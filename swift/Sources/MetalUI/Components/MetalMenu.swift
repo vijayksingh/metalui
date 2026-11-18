@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 // Menu and the correction popover, painted from the generated menu recipe.
@@ -279,5 +280,29 @@ private struct MetalMenuPlate<S: InsettableShape>: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+extension MetalMenuPanel {
+    /// The panel's height for these rows, from the tokens it draws with: its frame before it is
+    /// drawn, for a host that must place it (or cap and scroll it) first. Matches `body`: the
+    /// plate's padding, the heading, each row, separator and section.
+    public static func height(items: [MetalMenuItem], heading: String? = nil) -> CGFloat {
+        let recipe = MetalRecipes.menu
+        let role = MetalRecipes.label.typeRole("engraved.font", trackingKey: "engraved.tracking")
+        let font = MetalFonts.ctFont(role, size: role.size)
+        let line = (CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font)).rounded(.up)
+        let headed = line + recipe.points("heading.pad-top") + recipe.points("heading.pad-bottom")
+        var height = recipe.points("self.pad") + recipe.points("self.pad") + (heading == nil ? .zero : headed)
+        for item in items {
+            if item.section != nil {
+                height += headed
+            } else if item.isSeparator {
+                height += recipe.points("sep.thickness") + recipe.points("sep.inset-y") + recipe.points("sep.inset-y")
+            } else {
+                height += recipe.points("row.height")
+            }
+        }
+        return height
     }
 }
