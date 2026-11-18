@@ -127,9 +127,10 @@ public struct MetalToast: View {
             }
             if let onClose {
                 Button(action: onClose) {
+                    // Drawn at its recipe size; hit as a MetalTarget.min square around it.
                     MetalIcon(.close, size: 14)
                         .frame(width: recipe.points("close.size"), height: recipe.points("close.size"))
-                        .contentShape(Circle())
+                        .contentShape(Rectangle().inset(by: -max(0, (MetalTarget.min - recipe.points("close.size")) / 2)))
                 }
                 .buttonStyle(.plain)
                 .foregroundColor((recipe.color("close.ink", colorway: cw) ?? colorway.tokens.ink2).color)
