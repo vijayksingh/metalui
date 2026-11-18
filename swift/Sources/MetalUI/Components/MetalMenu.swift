@@ -57,6 +57,9 @@ public struct MetalMenuPanel: View {
     let heading: String?
     let items: [MetalMenuItem]
     let onClose: () -> Void
+    /// False: the rows without the menu's own plate, as the contents of a shape that is already
+    /// painted (a `MetalMorphShape` that opens from the key that asked for the menu).
+    let plated: Bool
 
     @Environment(\.metalColorway) private var colorway
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -64,9 +67,10 @@ public struct MetalMenuPanel: View {
     @FocusState private var focused: Bool
     @Namespace private var glide
 
-    public init(heading: String? = nil, items: [MetalMenuItem], onClose: @escaping () -> Void) {
+    public init(heading: String? = nil, items: [MetalMenuItem], plated: Bool = true, onClose: @escaping () -> Void) {
         self.heading = heading
         self.items = items
+        self.plated = plated
         self.onClose = onClose
     }
 
@@ -103,18 +107,8 @@ public struct MetalMenuPanel: View {
         .metalAnimation(.settle, value: highlighted)
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
         .fixedSize()
-        .metalObjectRecipe(recipe, part: "self", in: shape)
-        .background {
-            if reduceTransparency {
-                shape.fill(t.frostOpaque.color)
-            } else {
-                MetalBackdropView(backdrop: MetalBackdrop(
-                    blur: recipe.filterNumber("self.blur", function: "blur") ?? .zero,
-                    saturation: recipe.filterNumber("self.blur", function: "saturate") ?? .one,
-                    dark: colorway == .graphite))
-                    .clipShape(shape)
-            }
-        }
+        .modifier(MetalMenuPlate(plated: plated, shape: shape, recipe: recipe, opaque: t.frostOpaque,
+                                 reduceTransparency: reduceTransparency, dark: colorway == .graphite))
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
@@ -240,5 +234,36 @@ private struct MetalMenuPresenter: ViewModifier {
             }
             .zIndex(isPresented ? 1 : 0)
             .metalAnimation(isPresented ? .settle : .release, value: isPresented)
+    }
+}
+
+/// The menu's own plate: its recipe and the blur behind it; nothing when the rows are the
+/// contents of a shape that is painted already.
+private struct MetalMenuPlate<S: InsettableShape>: ViewModifier {
+    let plated: Bool
+    let shape: S
+    let recipe: MetalObjectRecipe
+    let opaque: MetalRGBA
+    let reduceTransparency: Bool
+    let dark: Bool
+
+    func body(content: Content) -> some View {
+        if plated {
+            content
+                .metalObjectRecipe(recipe, part: "self", in: shape)
+                .background {
+                    if reduceTransparency {
+                        shape.fill(opaque.color)
+                    } else {
+                        MetalBackdropView(backdrop: MetalBackdrop(
+                            blur: recipe.filterNumber("self.blur", function: "blur") ?? .zero,
+                            saturation: recipe.filterNumber("self.blur", function: "saturate") ?? .one,
+                            dark: dark))
+                            .clipShape(shape)
+                    }
+                }
+        } else {
+            content
+        }
     }
 }
