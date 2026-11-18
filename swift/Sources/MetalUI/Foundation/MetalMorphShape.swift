@@ -50,8 +50,9 @@ public struct MetalMorphShape<Part: View, Contents: View>: View {
     @MetalMotionPreference private var reduceMotion
 
     /// - Parameters:
-    ///   - from: the edge the body grows from, where the part and the contents stay pinned:
-    ///     `.top` (drops down) or `.leading` (opens sideways).
+    ///   - from: the edge the body grows from, where the part stays pinned: `.top` (drops
+    ///     down), `.bottom` (rises up: the contents above the part), `.leading` (opens to the
+    ///     right) or `.trailing` (opens to the left: the contents before the part).
     ///   - closedRadius: the part's own radius (a capsule's half height); nil keeps `openRadius`.
     ///   - openWidth: the open body's width; nil lets the contents decide.
     ///   - align: where the part sits across the growing edge (`.top` pins a part that opens
@@ -69,17 +70,34 @@ public struct MetalMorphShape<Part: View, Contents: View>: View {
         let layout = edge == .leading || edge == .trailing
             ? AnyLayout(HStackLayout(alignment: align?.vertical ?? .center, spacing: .zero))
             : AnyLayout(VStackLayout(alignment: align?.horizontal ?? .center, spacing: .zero))
+        // The part sits at the growing edge and the contents on its far side: below or after it
+        // from the top or leading edge, above or before it from the bottom or trailing edge.
+        let rises = edge == .bottom || edge == .trailing
         layout {
+            if open && rises {
+                contents
+                    .transition(.metalMorphContents(from: edge, reduceMotion: reduceMotion))
+            }
             part
-            if open {
+            if open && !rises {
                 contents
                     .transition(.metalMorphContents(from: edge, reduceMotion: reduceMotion))
             }
         }
-        .frame(width: open ? openWidth : nil, alignment: edge == .leading ? .leading : .top)
+        .frame(width: open ? openWidth : nil, alignment: pinned)
         .background { paint(shape) }
         .clipShape(shape)
         .contentShape(shape)
+    }
+
+    /// The body's growing edge, where the part stays.
+    private var pinned: Alignment {
+        switch edge {
+        case .leading: .leading
+        case .trailing: .trailing
+        case .bottom: .bottom
+        case .top: .top
+        }
     }
 
     @ViewBuilder private func paint(_ shape: RoundedRectangle) -> some View {
