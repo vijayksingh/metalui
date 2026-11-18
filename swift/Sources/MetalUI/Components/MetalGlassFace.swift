@@ -371,6 +371,7 @@ public struct MetalCodeFace: View {
     let code: String
     let language: String?
     let diff: [MetalCodeDiffClass]?
+    @Environment(\.metalColorway) private var colorway
 
     public init(_ code: String, language: String? = nil, diff: [MetalCodeDiffClass]? = nil) {
         self.code = code
@@ -380,6 +381,8 @@ public struct MetalCodeFace: View {
 
     public var body: some View {
         let r = MetalRecipes.codeCard
+        // The screen and its inks follow the colorway (pale on bone, dark on graphite).
+        let cw = MetalRecipeColorway(colorway)
         let role = r.typeRole("code.font", trackingKey: "code.tracking")
         let all = code.components(separatedBy: "\n")
         let lines = Array(all.prefix(Int(r.points("code.number"))))
@@ -399,13 +402,13 @@ public struct MetalCodeFace: View {
                         let signed = rowClass == .add || rowClass == .remove
                         HStack(spacing: 0) {
                             Text("\(index + 1)")
-                                .foregroundStyle((r.color("tint.line") ?? MetalRGBA(0, 0, 0, 0)).color)
+                                .foregroundStyle((r.color("tint.line", colorway: cw) ?? MetalRGBA(0, 0, 0, 0)).color)
                                 .frame(width: r.points("code.number"), alignment: .leading)
                             if signed {
                                 Text(String(line.prefix(1)))
-                                    .foregroundStyle((r.color(rowClass == .add ? "diff.add-ink" : "diff.remove-ink") ?? MetalRGBA(0, 0, 0, 0)).color)
+                                    .foregroundStyle((r.color(rowClass == .add ? "diff.add-ink" : "diff.remove-ink", colorway: cw) ?? MetalRGBA(0, 0, 0, 0)).color)
                             }
-                            Self.highlighted(signed ? String(line.dropFirst()) : line)
+                            Self.highlighted(signed ? String(line.dropFirst()) : line, colorway: cw)
                         }
                         .font(.metal(role))
                         .tracking(role.trackingPoints)
@@ -445,9 +448,9 @@ public struct MetalCodeFace: View {
     )
 
     /// One line with the recipe's syntax inks: strings, a trailing comment, keywords, Types, numbers.
-    static func highlighted(_ line: String) -> Text {
+    static func highlighted(_ line: String, colorway: MetalRecipeColorway = .graphite) -> Text {
         let r = MetalRecipes.codeCard
-        func ink(_ key: String) -> Color { (r.color(key) ?? MetalRGBA(0, 0, 0, 0)).color }
+        func ink(_ key: String) -> Color { (r.color(key, colorway: colorway) ?? MetalRGBA(0, 0, 0, 0)).color }
         let source = line as NSString
         var out = Text("")
         var cursor = 0
