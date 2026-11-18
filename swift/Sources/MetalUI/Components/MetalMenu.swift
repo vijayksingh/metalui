@@ -17,6 +17,8 @@ public struct MetalMenuItem: Identifiable {
     let checked: Bool?
     let indeterminate: Bool
     let closeOnSelect: Bool
+    /// A group's engraved name over its rows (not a row: nothing to choose).
+    let section: String?
 
     /// A 30pt action or setting row. Supplying checked keeps the panel open; the host changes its state.
     public init(_ label: String, icon: MetalIconName? = nil, shortcut: String? = nil, danger: Bool = false, disabled: Bool = false, checked: Bool? = nil, indeterminate: Bool = false, closeOnSelect: Bool? = nil, action: @escaping () -> Void) {
@@ -30,9 +32,10 @@ public struct MetalMenuItem: Identifiable {
         self.checked = checked
         self.indeterminate = indeterminate
         self.closeOnSelect = closeOnSelect ?? (checked == nil)
+        self.section = nil
     }
 
-    private init(separator id: String) {
+    private init(separator id: String, section: String? = nil) {
         self.id = id
         label = ""
         icon = nil
@@ -43,10 +46,15 @@ public struct MetalMenuItem: Identifiable {
         checked = nil
         indeterminate = false
         closeOnSelect = true
+        self.section = section
     }
 
     /// An engraved rule between groups of rows.
     public static var separator: MetalMenuItem { MetalMenuItem(separator: "separator") }
+
+    /// A group's name, engraved over its rows, where rows need saying what they are about
+    /// ("Recognised" over a block's corrections). It is never highlighted or chosen.
+    public static func section(_ title: String) -> MetalMenuItem { MetalMenuItem(separator: "section:" + title, section: title) }
 
     var isSeparator: Bool { action == nil }
 }
@@ -91,7 +99,13 @@ public struct MetalMenuPanel: View {
                     .accessibilityAddTraits(.isHeader)
             }
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                if item.isSeparator {
+                if let section = item.section {
+                    MetalLabel(section, style: .engraved)
+                        .padding(.top, recipe.points("heading.pad-top"))
+                        .padding(.horizontal, recipe.points("heading.pad-x"))
+                        .padding(.bottom, recipe.points("heading.pad-bottom"))
+                        .accessibilityAddTraits(.isHeader)
+                } else if item.isSeparator {
                     Color.clear
                         .frame(height: recipe.points("sep.thickness"))
                         .metalObjectRecipe(recipe, part: "sep", in: Rectangle())
