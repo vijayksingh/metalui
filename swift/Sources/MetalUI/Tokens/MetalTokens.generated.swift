@@ -495,6 +495,10 @@ public enum MetalMotionTokens {
     public static let nest: Double = 6.0
     public static let content: Double = 8.0
     public static let fanStagger: Double = 0.01
+    /// A whole surface summoned over other work fades in this long (seconds); instant under Reduce Motion.
+    public static let appear: Double = 0.14
+    /// …and fades out this long when put away.
+    public static let vanish: Double = 0.1
     public static let hopDuration: Double = 0.25
     public static let hopDurationFar: Double = 0.34
     public static let hopLift: Double = 14.0

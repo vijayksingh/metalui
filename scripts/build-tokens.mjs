@@ -845,6 +845,10 @@ public enum MetalMotionTokens {
     public static let nest: Double = ${num(parseFloat(T.motion.nest.value))}
     public static let content: Double = ${num(parseFloat(T.motion.content.value))}
     public static let fanStagger: Double = ${num(parseFloat(T.motion['fan-stagger'].value) / 1000)}
+    /// A whole surface summoned over other work fades in this long (seconds); instant under Reduce Motion.
+    public static let appear: Double = ${num(parseFloat(T.motion.appear.value) / 1000)}
+    /// …and fades out this long when put away.
+    public static let vanish: Double = ${num(parseFloat(T.motion.vanish.value) / 1000)}
     public static let hopDuration: Double = ${num(parseFloat(T.motion['hop-duration'].value) / 1000)}
     public static let hopDurationFar: Double = ${num(parseFloat(T.motion['hop-duration-far'].value) / 1000)}
     public static let hopLift: Double = ${num(parseFloat(T.motion['hop-lift'].value))}
