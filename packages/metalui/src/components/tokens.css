@@ -2629,7 +2629,7 @@
   --mu-r-link-card-screen-tint-lightness: 84%;
   --mu-r-link-card-screen-shade: #EEEDE9;
   --mu-r-link-card-host-ink: #1B1B1D;
-  --mu-r-link-card-path-ink: rgba(27,27,29,.55);
+  --mu-r-link-card-path-ink: rgba(27,27,29,.68);
   --mu-r-link-card-title-ink: #1B1B1D;
   --mu-r-link-card-meta-ink: rgba(27,27,29,.6);
   --mu-r-code-card-screen-background:
@@ -3177,7 +3177,7 @@
   --mu-r-code-card-screen-background:
     /* mu-recipe:code-card:1 */ radial-gradient(120% 80% at 20% 0, #26282C, #151618 60%, #0F1011);
   --mu-r-code-card-code-ink: #D7D8DB;
-  --mu-r-code-card-tint-line: #48494E;
+  --mu-r-code-card-tint-line: #909196;
   --mu-r-code-card-tint-keyword: #E7A6D9;
   --mu-r-code-card-tint-type: #E7C98A;
   --mu-r-code-card-tint-string: #9FE3BF;
@@ -3720,7 +3720,7 @@
     --mu-r-code-card-screen-background:
       radial-gradient(120% 80% at 20% 0, #26282C, #151618 60%, #0F1011);
     --mu-r-code-card-code-ink: #D7D8DB;
-    --mu-r-code-card-tint-line: #48494E;
+    --mu-r-code-card-tint-line: #909196;
     --mu-r-code-card-tint-keyword: #E7A6D9;
     --mu-r-code-card-tint-type: #E7C98A;
     --mu-r-code-card-tint-string: #9FE3BF;
