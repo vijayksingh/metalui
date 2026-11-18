@@ -88,12 +88,14 @@ public struct MetalRegionView<Rows: View>: View {
         }
     }
 
+    /// The head: the region's name set larger than what it holds (display, 18 pt, over the
+    /// canvas's 15 pt content), so the eye finds the column before its items.
     private func head(_ t: MetalColorwayTokens) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: MetalRegion.headGap) {
             if renaming {
                 TextField("name this region", text: $draft)
                     .textFieldStyle(.plain)
-                    .font(.metal(MetalType.title))
+                    .font(.metal(MetalType.display))
                     .foregroundColor(t.ink.color)
                     .focused($nameFocused)
                     .fixedSize()
@@ -106,7 +108,7 @@ public struct MetalRegionView<Rows: View>: View {
                     #endif
             } else {
                 Text(name.isEmpty ? "name this region" : name)
-                    .font(.metal(MetalType.title))
+                    .font(.metal(MetalType.display))
                     .foregroundColor((name.isEmpty ? t.ink3 : t.ink).color)
             }
             Text((state == .over ? dropRule ?? rule : rule)?.uppercased() ?? "")
