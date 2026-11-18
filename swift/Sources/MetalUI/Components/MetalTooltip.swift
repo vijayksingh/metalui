@@ -28,9 +28,20 @@ private struct MetalTooltipEdgeKey: EnvironmentKey {
     static let defaultValue: VerticalEdge? = nil
 }
 
+private struct MetalTooltipsHeldKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     /// The side tooltips open on inside a container, where a control doesn't name one:
     /// a toolbar under the thing it acts on opens them below, off that thing's words.
+    /// True while the container's own surface is open over its controls (a toolbar's menu):
+    /// no tooltip shows, and one showing goes, so a name never sits over the rows.
+    var metalTooltipsHeld: Bool {
+        get { self[MetalTooltipsHeldKey.self] }
+        set { self[MetalTooltipsHeldKey.self] = newValue }
+    }
+
     var metalTooltipEdge: VerticalEdge? {
         get { self[MetalTooltipEdgeKey.self] }
         set { self[MetalTooltipEdgeKey.self] = newValue }
@@ -54,6 +65,7 @@ private struct MetalTooltipModifier: ViewModifier {
     @MetalMotionPreference private var reduceMotion
     @Environment(\.metalTooltipHosted) private var hosted
     @Environment(\.metalTooltipEdge) private var inherited
+    @Environment(\.metalTooltipsHeld) private var held
     /// The control's own edge, else its container's, else above.
     private var edge: VerticalEdge { named ?? inherited ?? .top }
 
@@ -62,10 +74,10 @@ private struct MetalTooltipModifier: ViewModifier {
             // Hosted: the chip is drawn at the window root, above every sibling and
             // outside every clip (the trigger's own layer cut it off, audit F-008).
             .anchorPreference(key: MetalTooltipAnchorKey.self, value: .bounds) { anchor in
-                hosted && shown ? [MetalTooltipEntry(id: id, label: label, shortcut: shortcut, edge: edge, anchor: anchor)] : []
+                hosted && shown && !held ? [MetalTooltipEntry(id: id, label: label, shortcut: shortcut, edge: edge, anchor: anchor)] : []
             }
             .overlay(alignment: edge == .top ? .top : .bottom) {
-                if shown && !hosted { chip.transition(.opacity) }
+                if shown && !hosted && !held { chip.transition(.opacity) }
             }
             .onHover { hovering in
                 pending?.cancel()
@@ -80,6 +92,8 @@ private struct MetalTooltipModifier: ViewModifier {
                 }
             }
             .simultaneousGesture(TapGesture().onEnded { pending?.cancel(); shown = false })
+            // Held, a showing name goes for good: it doesn't return when the hold ends.
+            .onChange(of: held) { _, now in if now { pending?.cancel(); shown = false } }
             .accessibilityHint(shortcut.map { "\(label), \($0)" } ?? label)
     }
 
@@ -163,6 +177,11 @@ extension View {
     /// The control keeps its own accessibility label: the tooltip is visual.
     public func metalTooltip(_ label: String, shortcut: String? = nil, edge: VerticalEdge? = nil) -> some View {
         modifier(MetalTooltipModifier(label: label, shortcut: shortcut, named: edge))
+    }
+
+    /// Holds every tooltip inside back while `held` (a toolbar whose menu is open over it).
+    public func metalTooltipsHeld(_ held: Bool) -> some View {
+        environment(\.metalTooltipsHeld, held)
     }
 
     /// The side the tooltips inside open on, where a control doesn't name its own.
