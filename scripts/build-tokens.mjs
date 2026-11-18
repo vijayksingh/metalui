@@ -85,6 +85,8 @@ const swap = Object.entries(T.swap).filter(([k]) => !k.startsWith('$')).map(([k,
 // ---------- foundations ----------
 const F = T.foundations;
 const LAYOUT = F.layout;
+const TARGET = F.target;
+if (!Number.isFinite(TARGET?.min) || TARGET.min <= 0) throw new Error('foundations.target.min must be a positive finite size');
 const WAITING = F.waiting;
 for (const [name, duration] of Object.entries(WAITING)) {
   if (!Number.isFinite(duration) || duration < 0) throw new Error(`foundations.waiting.${name} must be a non-negative finite duration`);
@@ -102,6 +104,7 @@ const foundationVars = [
   ...F.space.map((v) => `  --mu-space-${v}: ${v}px;`),
   ...Object.entries(LAYOUT.gap).map(([k, v]) => `  --mu-layout-gap-${k}: var(--mu-space-${v});`),
   `  --mu-layout-column-min: ${LAYOUT['column-min']}px;`,
+  `  --mu-target-min: ${TARGET.min}px;`,
   `  --mu-nest: ${F.nest}px;`,
   ...Object.entries(F.ring).map(([k, v]) => `  --mu-${k}: ${v}px;`),
 ].join('\n');
@@ -1116,6 +1119,11 @@ ${F.space.map((v) => `    public static let s${v}: Double = ${num(v)}`).join('\n
 public enum MetalLayout {
 ${Object.entries(LAYOUT.gap).map(([k, v]) => `    public static let ${camel(`gap-${k}`)}: Double = MetalSpace.s${v}`).join('\n')}
     public static let columnMin: Double = ${num(LAYOUT['column-min'])}
+}
+
+/// Pointer targets: the smallest square a control takes to hit, whatever its drawn size.
+public enum MetalTarget {
+    public static let min: Double = ${num(TARGET.min)}
 }
 
 /// Waiting policy, in seconds. Fast work has no wait face; shown waits retain a minimum.

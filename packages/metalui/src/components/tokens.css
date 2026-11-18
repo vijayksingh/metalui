@@ -138,6 +138,7 @@
   --mu-layout-gap-group: var(--mu-space-24);
   --mu-layout-gap-section: var(--mu-space-48);
   --mu-layout-column-min: 240px;
+  --mu-target-min: 24px;
   --mu-nest: 6px;
   --mu-focus-offset: 2px;
   --mu-focus-width: 2px;

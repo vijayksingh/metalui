@@ -43,6 +43,11 @@ public enum MetalLayout {
     public static let columnMin: Double = 240.0
 }
 
+/// Pointer targets: the smallest square a control takes to hit, whatever its drawn size.
+public enum MetalTarget {
+    public static let min: Double = 24.0
+}
+
 /// Waiting policy, in seconds. Fast work has no wait face; shown waits retain a minimum.
 public enum MetalWaiting {
     public static let showDelay: Double = 0.4
