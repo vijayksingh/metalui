@@ -12,6 +12,9 @@ public struct MetalTimeScrubber: View {
     let onScrubChange: ((Bool) -> Void)?
     let isScrubbing: Bool
     let shape: Shape
+    /// The scrubber's own name on its readout ("MEMORY · NOW"); nil when its container
+    /// already names it, and the readout is the moment alone.
+    let title: String?
     @State private var wound: Bool
     @State private var initialCurl: Double?
 
@@ -24,7 +27,8 @@ public struct MetalTimeScrubber: View {
                 onFocusChange: ((Bool) -> Void)? = nil,
                 onScrubChange: ((Bool) -> Void)? = nil,
                 isScrubbing: Bool = false,
-                shape: Shape = .bar) {
+                shape: Shape = .bar,
+                title: String? = "Memory") {
         self.range = range
         _selection = selection
         self.marks = marks
@@ -33,6 +37,7 @@ public struct MetalTimeScrubber: View {
         self.onScrubChange = onScrubChange
         self.isScrubbing = isScrubbing
         self.shape = shape
+        self.title = title
         _wound = State(initialValue: shape == .dial)
     }
 
@@ -78,6 +83,7 @@ public struct MetalTimeScrubber: View {
 
     public var body: some View {
         let readout = selection.map(format) ?? "NOW"
+        let named = title.map { "\($0.uppercased()) · \(readout)" } ?? readout
         let value = Binding<Double>(
             get: { (selection ?? range.upperBound).timeIntervalSince1970 },
             set: { next in
@@ -102,7 +108,7 @@ public struct MetalTimeScrubber: View {
                         initialCurl: initialCurl,
                         barLength: MetalScrubberMetrics.width - MetalRecipes.dial.points("self.knob"),
                         marks: marks.map(fraction), ticks: dayTicks, tickStyle: .engraved,
-                        label: "Memory", valueText: { _ in "MEMORY · \(readout)" },
+                        label: title ?? "Time", valueText: { _ in named },
                         onCurlRest: { curl in
                             if curl == .zero && shape == .bar { wound = false; initialCurl = nil }
                         },
@@ -115,7 +121,7 @@ public struct MetalTimeScrubber: View {
                         step: MetalScrubberMetrics.stepMs / 1000,
                         largeStep: MetalScrubberMetrics.largeStepMs / 1000,
                         marks: marks.map(fraction), ticks: dayTicks, tickStyle: .engraved,
-                        label: "Memory", valueText: { _ in "MEMORY · \(readout)" },
+                        label: title ?? "Time", valueText: { _ in named },
                         onFocusChange: onFocusChange, onDragChange: onScrubChange,
                         isExternallyDragging: isScrubbing)
                     .frame(width: MetalScrubberMetrics.width)
@@ -137,7 +143,7 @@ public struct MetalTimeScrubber: View {
         HStack(spacing: MetalScrubberMetrics.readoutGap) {
                 if shape == .dial {
                     VStack(alignment: .leading, spacing: MetalScrubberMetrics.glyphGap) {
-                        MetalLabel("MEMORY", style: .small)
+                        if let title { MetalLabel(title.uppercased(), style: .small) }
                         ForEach(Array(readout.components(separatedBy: " · ").enumerated()), id: \.offset) { _, line in
                             MetalLabel(line, style: .engraved)
                         }
@@ -148,7 +154,7 @@ public struct MetalTimeScrubber: View {
                     HStack(spacing: MetalScrubberMetrics.glyphGap) {
                         MetalIcon(.clock, size: MetalScrubberMetrics.readoutGlyph)
                             .offset(y: MetalScrubberMetrics.glyphDrop)
-                        MetalLabel("MEMORY · \(readout)", style: .engraved)
+                        MetalLabel(title.map { "\($0.uppercased()) · \(readout)" } ?? readout, style: .engraved)
                     }
                     .allowsHitTesting(false)
                     .transition(.opacity)
