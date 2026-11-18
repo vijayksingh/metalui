@@ -112,7 +112,7 @@ public enum MetalTokens {
         ink2: MetalRGBA(92, 92, 96, 1.0),
         ink3: MetalRGBA(108, 108, 111, 1.0),
         icon: MetalRGBA(58, 58, 61, 1.0),
-        engrave: MetalRGBA(40, 38, 32, 0.65),
+        engrave: MetalRGBA(40, 38, 32, 0.72),
         lip: MetalRGBA(255, 255, 255, 0.95),
         lipShadow: [
             MetalShadow(inset: false, x: 0.0, y: 1.0, blur: 0.0, spread: 0.0, color: MetalRGBA(255, 255, 255, 0.95)),
@@ -265,7 +265,7 @@ public enum MetalTokens {
         ink2: MetalRGBA(166, 166, 169, 1.0),
         ink3: MetalRGBA(147, 147, 151, 1.0),
         icon: MetalRGBA(214, 214, 216, 1.0),
-        engrave: MetalRGBA(255, 255, 255, 0.49),
+        engrave: MetalRGBA(255, 255, 255, 0.55),
         lip: MetalRGBA(0, 0, 0, 0.35),
         lipShadow: [
             MetalShadow(inset: false, x: 0.0, y: 0.5, blur: 0.0, spread: 0.0, color: MetalRGBA(0, 0, 0, 0.35)),
@@ -1961,7 +1961,7 @@ public enum MetalRecipes {
             "engraved.font": .text("400 9px/1.36 mono"),
             "engraved.tracking": .text("0.11em"),
             "engraved.transform": .text("uppercase"),
-            "engraved.color": .perColorway(bone: "rgba(40,38,32,.65)", graphite: "rgba(255,255,255,.49)"),
+            "engraved.color": .perColorway(bone: "rgba(40,38,32,.72)", graphite: "rgba(255,255,255,.55)"),
             "small.font": .text("400 8.5px/1.36 mono"),
             "small.tracking": .text("0.11em"),
             "small.transform": .text("uppercase"),
@@ -1999,7 +1999,7 @@ public enum MetalRecipes {
             "on-graphite.font": .text("500 12.5px/1 sans"),
             "on-graphite.tracking": .text("-0.18px"),
             "on-graphite.color": .text("#EDEDEF"),
-            "readout-dim.color": .text("#7C7D82"),
+            "readout-dim.color": .perColorway(bone: "#6C6C6F", graphite: "#A6A6A9"),
             "accent.color": .perColorway(bone: "#2F9E63", graphite: "#5FCB93"),
             "placeholder.color": .perColorway(bone: "#6C6C6F", graphite: "#939397"),
             "placeholder.weight": .text("500"),
@@ -2165,7 +2165,7 @@ public enum MetalRecipes {
             "tag.pad-x": .number(6.0),
             "tag.font": .text("400 9px/15px mono"),
             "tag.tracking": .text("0.06em"),
-            "tag.ink": .perColorway(bone: "rgba(40,38,32,.65)", graphite: "rgba(255,255,255,.49)"),
+            "tag.ink": .perColorway(bone: "rgba(40,38,32,.72)", graphite: "rgba(255,255,255,.55)"),
         ]
     )
 

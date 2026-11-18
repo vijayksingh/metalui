@@ -175,12 +175,13 @@ public struct MetalCommandPalette: View {
                 if snapshot {
                     // ImageRenderer cannot draw a text field: the same text and its caret, drawn.
                     HStack(spacing: 1) {
-                        Text(query.isEmpty ? placeholder : query).foregroundColor((query.isEmpty ? t.ink3 : t.ink).color)
+                        // The hint reads at 4.5:1 or more over a translucent field (ink2, not ink3).
+                        Text(query.isEmpty ? placeholder : query).foregroundColor((query.isEmpty ? t.ink2 : t.ink).color)
                         Rectangle().fill(MetalShared.greenDeep.color).frame(width: MetalPaletteMetrics.caretWidth, height: MetalPaletteMetrics.caretHeight)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    TextField("", text: $query, prompt: Text(placeholder).foregroundColor(t.ink3.color))
+                    TextField("", text: $query, prompt: Text(placeholder).foregroundColor(t.ink2.color))
                         .textFieldStyle(.plain)
                         .foregroundColor(t.ink.color)
                         .tint(MetalShared.greenDeep.color)

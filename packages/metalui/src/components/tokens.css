@@ -627,7 +627,7 @@
   --mu-ink2: #5C5C60;
   --mu-ink3: #6C6C6F;
   --mu-icon: #3A3A3D;
-  --mu-engrave: rgba(40,38,32,.65);
+  --mu-engrave: rgba(40,38,32,.72);
   --mu-lip: rgba(255,255,255,.95);
   --mu-lip-shadow: 0 1px 0 rgba(255,255,255,.95);
   --mu-rule: rgba(0,0,0,.075);
@@ -717,7 +717,7 @@
   --mu-ink2: #A6A6A9;
   --mu-ink3: #939397;
   --mu-icon: #D6D6D8;
-  --mu-engrave: rgba(255,255,255,.49);
+  --mu-engrave: rgba(255,255,255,.55);
   --mu-lip: rgba(0,0,0,.35);
   --mu-lip-shadow: 0 .5px 0 rgba(0,0,0,.35);
   --mu-rule: rgba(0,0,0,.45);
@@ -809,7 +809,7 @@
     --mu-ink2: #A6A6A9;
     --mu-ink3: #939397;
     --mu-icon: #D6D6D8;
-    --mu-engrave: rgba(255,255,255,.49);
+    --mu-engrave: rgba(255,255,255,.55);
     --mu-lip: rgba(0,0,0,.35);
     --mu-lip-shadow: 0 .5px 0 rgba(0,0,0,.35);
     --mu-rule: rgba(0,0,0,.45);
@@ -1565,7 +1565,6 @@
   --mu-r-label-on-graphite-font: 500 12.5px/1 var(--mu-sans);
   --mu-r-label-on-graphite-tracking: -0.18px;
   --mu-r-label-on-graphite-color: #EDEDEF;
-  --mu-r-label-readout-dim-color: #7C7D82;
   --mu-r-label-placeholder-weight: 500;
   --mu-r-label-emphasis-weight: 500;
   --mu-r-label-name-font: 500 13.5px/1.3 var(--mu-sans);
@@ -2472,7 +2471,7 @@
     /* mu-recipe:well:35 */ 0 10px 24px -10px rgba(24,22,16,.12);
   --mu-r-label-engraved-text-shadow:
     /* mu-recipe:label:0 */ 0 1px 0 rgba(255,255,255,.95);
-  --mu-r-label-engraved-color: rgba(40,38,32,.65);
+  --mu-r-label-engraved-color: rgba(40,38,32,.72);
   --mu-r-label-title-color: #1B1B1D;
   --mu-r-label-heading-color: #1B1B1D;
   --mu-r-label-count-color: #6C6C6F;
@@ -2483,6 +2482,7 @@
   --mu-r-label-cell-color: #5C5C60;
   --mu-r-label-display-color: #1B1B1D;
   --mu-r-label-display-quiet-color: #6C6C6F;
+  --mu-r-label-readout-dim-color: #6C6C6F;
   --mu-r-label-accent-color: #2F9E63;
   --mu-r-label-placeholder-color: #6C6C6F;
   --mu-r-label-emphasis-color: rgba(40,38,32,.62);
@@ -2527,7 +2527,7 @@
   --mu-r-chip-suggestion-ink: #5C5C60;
   --mu-r-chip-glass-ink: rgba(27,27,29,.72);
   --mu-r-chip-glass-action-ink: rgba(27,27,29,.7);
-  --mu-r-chip-tag-ink: rgba(40,38,32,.65);
+  --mu-r-chip-tag-ink: rgba(40,38,32,.72);
   --mu-r-field-field-ink: #1B1B1D;
   --mu-r-field-field-hint: #6C6C6F;
   --mu-r-sparkline-line-color: #5C5C60;
@@ -3000,7 +3000,7 @@
     /* mu-recipe:well:37 */ 0 10px 24px -10px rgba(0,0,0,.5);
   --mu-r-label-engraved-text-shadow:
     /* mu-recipe:label:1 */ 0 .5px 0 rgba(0,0,0,.35);
-  --mu-r-label-engraved-color: rgba(255,255,255,.49);
+  --mu-r-label-engraved-color: rgba(255,255,255,.55);
   --mu-r-label-title-color: #F2F2F0;
   --mu-r-label-heading-color: #F2F2F0;
   --mu-r-label-count-color: #939397;
@@ -3011,6 +3011,7 @@
   --mu-r-label-cell-color: #A6A6A9;
   --mu-r-label-display-color: #F2F2F0;
   --mu-r-label-display-quiet-color: #939397;
+  --mu-r-label-readout-dim-color: #A6A6A9;
   --mu-r-label-accent-color: #5FCB93;
   --mu-r-label-placeholder-color: #939397;
   --mu-r-label-emphasis-color: rgba(255,255,255,.55);
@@ -3055,7 +3056,7 @@
   --mu-r-chip-suggestion-ink: #A6A6A9;
   --mu-r-chip-glass-ink: rgba(255,255,255,.8);
   --mu-r-chip-glass-action-ink: rgba(255,255,255,.75);
-  --mu-r-chip-tag-ink: rgba(255,255,255,.49);
+  --mu-r-chip-tag-ink: rgba(255,255,255,.55);
   --mu-r-field-field-ink: #F2F2F0;
   --mu-r-field-field-hint: #939397;
   --mu-r-sparkline-line-color: #A6A6A9;
@@ -3529,7 +3530,7 @@
       0 10px 24px -10px rgba(0,0,0,.5);
     --mu-r-label-engraved-text-shadow:
       0 .5px 0 rgba(0,0,0,.35);
-    --mu-r-label-engraved-color: rgba(255,255,255,.49);
+    --mu-r-label-engraved-color: rgba(255,255,255,.55);
     --mu-r-label-title-color: #F2F2F0;
     --mu-r-label-heading-color: #F2F2F0;
     --mu-r-label-count-color: #939397;
@@ -3540,6 +3541,7 @@
     --mu-r-label-cell-color: #A6A6A9;
     --mu-r-label-display-color: #F2F2F0;
     --mu-r-label-display-quiet-color: #939397;
+    --mu-r-label-readout-dim-color: #A6A6A9;
     --mu-r-label-accent-color: #5FCB93;
     --mu-r-label-placeholder-color: #939397;
     --mu-r-label-emphasis-color: rgba(255,255,255,.55);
@@ -3584,7 +3586,7 @@
     --mu-r-chip-suggestion-ink: #A6A6A9;
     --mu-r-chip-glass-ink: rgba(255,255,255,.8);
     --mu-r-chip-glass-action-ink: rgba(255,255,255,.75);
-    --mu-r-chip-tag-ink: rgba(255,255,255,.49);
+    --mu-r-chip-tag-ink: rgba(255,255,255,.55);
     --mu-r-field-field-ink: #F2F2F0;
     --mu-r-field-field-hint: #939397;
     --mu-r-sparkline-line-color: #A6A6A9;
