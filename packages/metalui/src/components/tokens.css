@@ -951,17 +951,15 @@
   --mu-r-swatch-led-size: 8px;
   --mu-r-swatch-led-inset: 10px;
   /* checkbox: reference style.css .dimple, .dimple:hover, .dimple.on, .dimple.ghost, .dimple.doing, .lrow .dimple, .lrow .dimple.on::after */
-  --mu-r-checkbox-self-on-background:
-    /* mu-recipe:checkbox:10 */ linear-gradient(#303033, #1E1E20);
   --mu-r-checkbox-self-on-shadow:
-    /* mu-recipe:checkbox:11 */ inset 0 1px 0 rgba(255,255,255,.12),
-    /* mu-recipe:checkbox:12 */ 0 1px 2px rgba(0,0,0,.2);
+    /* mu-recipe:checkbox:12 */ inset 0 1px 0 rgba(255,255,255,.12),
+    /* mu-recipe:checkbox:13 */ 0 1px 2px rgba(0,0,0,.2);
   --mu-r-checkbox-self-ghost-background:
-    /* mu-recipe:checkbox:13 */ rgba(0,0,0,0);
+    /* mu-recipe:checkbox:14 */ rgba(0,0,0,0);
   --mu-r-checkbox-self-ghost-hover-shadow:
-    /* mu-recipe:checkbox:18 */ inset 0 0 0 1px rgba(63,185,122,.55);
+    /* mu-recipe:checkbox:19 */ inset 0 0 0 1px rgba(63,185,122,.55);
   --mu-r-checkbox-doing-background:
-    /* mu-recipe:checkbox:19 */ linear-gradient(90deg, #3FB97A 50%, rgba(63,185,122,0) 50%);
+    /* mu-recipe:checkbox:20 */ linear-gradient(90deg, #3FB97A 50%, rgba(63,185,122,0) 50%);
   --mu-r-checkbox-self-size: 16px;
   --mu-r-checkbox-self-radius: 6px;
   --mu-r-checkbox-self-x: -25px;
@@ -2210,9 +2208,11 @@
     /* mu-recipe:checkbox:4 */ 0 .5px 0 rgba(255,255,255,.9);
   --mu-r-checkbox-self-hover-background:
     /* mu-recipe:checkbox:8 */ linear-gradient(#E1E0DC, #EAE9E5);
+  --mu-r-checkbox-self-on-background:
+    /* mu-recipe:checkbox:10 */ linear-gradient(#7A7A7E, #6C6C6F);
   --mu-r-checkbox-self-ghost-shadow:
-    /* mu-recipe:checkbox:14 */ inset 0 0 0 1px rgba(40,38,32,.16),
-    /* mu-recipe:checkbox:15 */ inset 0 2px 4px -2px rgba(60,55,40,.10);
+    /* mu-recipe:checkbox:15 */ inset 0 0 0 1px rgba(40,38,32,.16),
+    /* mu-recipe:checkbox:16 */ inset 0 2px 4px -2px rgba(60,55,40,.10);
   --mu-r-scroll-area-thumb-ink: rgba(27,27,29,.28);
   --mu-r-form-field-error-ink: #C23B30;
   --mu-r-skeleton-sheen-ink: rgba(255,255,255,.6);
@@ -2751,9 +2751,11 @@
     /* mu-recipe:checkbox:7 */ 0 .5px 0 rgba(255,255,255,.07);
   --mu-r-checkbox-self-hover-background:
     /* mu-recipe:checkbox:9 */ linear-gradient(#1A1A1C, #1F1F21);
+  --mu-r-checkbox-self-on-background:
+    /* mu-recipe:checkbox:11 */ linear-gradient(#303033, #1E1E20);
   --mu-r-checkbox-self-ghost-shadow:
-    /* mu-recipe:checkbox:16 */ inset 0 0 0 1px rgba(255,255,255,.18),
-    /* mu-recipe:checkbox:17 */ inset 0 2px 4px -2px rgba(0,0,0,.4);
+    /* mu-recipe:checkbox:17 */ inset 0 0 0 1px rgba(255,255,255,.18),
+    /* mu-recipe:checkbox:18 */ inset 0 2px 4px -2px rgba(0,0,0,.4);
   --mu-r-scroll-area-thumb-ink: rgba(255,255,255,.28);
   --mu-r-form-field-error-ink: #FF8A77;
   --mu-r-skeleton-sheen-ink: rgba(255,255,255,.05);
@@ -3292,6 +3294,8 @@
       0 .5px 0 rgba(255,255,255,.07);
     --mu-r-checkbox-self-hover-background:
       linear-gradient(#1A1A1C, #1F1F21);
+    --mu-r-checkbox-self-on-background:
+      linear-gradient(#303033, #1E1E20);
     --mu-r-checkbox-self-ghost-shadow:
       inset 0 0 0 1px rgba(255,255,255,.18),
       inset 0 2px 4px -2px rgba(0,0,0,.4);
