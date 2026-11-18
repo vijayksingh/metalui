@@ -57,13 +57,17 @@ public struct MetalToolButton: View {
     let shortcut: KeyEquivalent?
     let iconView: AnyView
     let latched: Bool
+    /// The key its tooltip names when the key is bound elsewhere (a menu's ⌘C): shown, not bound.
+    let keyHint: String?
     let action: () -> Void
 
-    public init(_ label: String, icon: MetalIconName, shortcut: KeyEquivalent? = nil, latched: Bool = false, action: @escaping () -> Void) {
+    public init(_ label: String, icon: MetalIconName, shortcut: KeyEquivalent? = nil, latched: Bool = false,
+                keyHint: String? = nil, action: @escaping () -> Void) {
         self.label = label
         self.iconView = AnyView(MetalIcon(icon, size: MetalToolbarMetrics.glyph))
         self.shortcut = shortcut
         self.latched = latched
+        self.keyHint = keyHint
         self.action = action
     }
 
@@ -74,13 +78,14 @@ public struct MetalToolButton: View {
         self.iconView = AnyView(icon())
         self.shortcut = shortcut
         self.latched = latched
+        self.keyHint = nil
         self.action = action
     }
 
     public var body: some View {
         let button = Button(action: action) { iconView }
             .buttonStyle(MetalToolButtonStyle(latched: latched))
-            .metalTooltip(label, shortcut: shortcut.map { String($0.character).uppercased() })
+            .metalTooltip(label, shortcut: shortcut.map { String($0.character).uppercased() } ?? keyHint)
             .accessibilityLabel(label)
             .accessibilityAddTraits(latched ? [.isSelected] : [])
         if let shortcut { button.keyboardShortcut(shortcut, modifiers: []) } else { button }
