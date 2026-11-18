@@ -24,7 +24,18 @@ private struct MetalTooltipHostedKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct MetalTooltipEdgeKey: EnvironmentKey {
+    static let defaultValue: VerticalEdge? = nil
+}
+
 extension EnvironmentValues {
+    /// The side tooltips open on inside a container, where a control doesn't name one:
+    /// a toolbar under the thing it acts on opens them below, off that thing's words.
+    var metalTooltipEdge: VerticalEdge? {
+        get { self[MetalTooltipEdgeKey.self] }
+        set { self[MetalTooltipEdgeKey.self] = newValue }
+    }
+
     /// True under `metalTooltipHost()`: tooltips publish anchors instead of
     /// drawing in their trigger's layer.
     var metalTooltipHosted: Bool {
@@ -36,12 +47,15 @@ extension EnvironmentValues {
 private struct MetalTooltipModifier: ViewModifier {
     let label: String
     let shortcut: String?
-    let edge: VerticalEdge
+    let named: VerticalEdge?
     @State private var shown = false
     @State private var pending: Task<Void, Never>?
     @State private var id = UUID().uuidString
     @MetalMotionPreference private var reduceMotion
     @Environment(\.metalTooltipHosted) private var hosted
+    @Environment(\.metalTooltipEdge) private var inherited
+    /// The control's own edge, else its container's, else above.
+    private var edge: VerticalEdge { named ?? inherited ?? .top }
 
     func body(content: Content) -> some View {
         content
@@ -147,8 +161,13 @@ extension View {
     ///         .metalTooltip("Undo", shortcut: "⌘Z")
     ///
     /// The control keeps its own accessibility label: the tooltip is visual.
-    public func metalTooltip(_ label: String, shortcut: String? = nil, edge: VerticalEdge = .top) -> some View {
-        modifier(MetalTooltipModifier(label: label, shortcut: shortcut, edge: edge))
+    public func metalTooltip(_ label: String, shortcut: String? = nil, edge: VerticalEdge? = nil) -> some View {
+        modifier(MetalTooltipModifier(label: label, shortcut: shortcut, named: edge))
+    }
+
+    /// The side the tooltips inside open on, where a control doesn't name its own.
+    public func metalTooltipEdge(_ edge: VerticalEdge) -> some View {
+        environment(\.metalTooltipEdge, edge)
     }
 
     /// Hosts the tooltips of everything inside: put it on the window's root
