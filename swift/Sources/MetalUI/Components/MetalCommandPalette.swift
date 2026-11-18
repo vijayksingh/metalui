@@ -54,6 +54,8 @@ public struct MetalCommandPalette: View {
     let filter: Bool
     let placeholder: String
     let status: String?
+    /// The line shown when no row matches: what was searched, so an empty result is not a dead end.
+    let empty: String
     let pinnable: Bool
     let onRun: (MetalCommandPaletteItem, Bool) -> Void
     let onClose: () -> Void
@@ -67,6 +69,7 @@ public struct MetalCommandPalette: View {
 
     /// - Parameters:
     ///   - filter: true filters `items` by every query word against label and keywords; false shows them as given.
+    ///   - empty: the line shown when no row matches.
     ///   - onRun: the row, and whether it was ⇧↩ (pin). Close the palette in it.
     public init(
         query: Binding<String>,
@@ -74,6 +77,7 @@ public struct MetalCommandPalette: View {
         filter: Bool = true,
         placeholder: String = "Try “open tasks about the poster”",
         status: String? = nil,
+        empty: String = "Nothing matches",
         pinnable: Bool = true,
         onRun: @escaping (MetalCommandPaletteItem, _ pin: Bool) -> Void,
         onClose: @escaping () -> Void
@@ -83,6 +87,7 @@ public struct MetalCommandPalette: View {
         self.filter = filter
         self.placeholder = placeholder
         self.status = status
+        self.empty = empty
         self.pinnable = pinnable
         self.onRun = onRun
         self.onClose = onClose
@@ -120,7 +125,7 @@ public struct MetalCommandPalette: View {
         VStack(spacing: 0) {
             field(t)
             if rows.isEmpty {
-                Text("Nothing matches").font(.metal(MetalType.ui)).foregroundColor(t.ink3.color)
+                Text(empty).font(.metal(MetalType.ui)).foregroundColor(t.ink3.color)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, MetalPaletteMetrics.rowPad).padding(.vertical, MetalPaletteMetrics.emptyPadY)
             } else {
