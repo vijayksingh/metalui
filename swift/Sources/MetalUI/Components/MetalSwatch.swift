@@ -2,15 +2,17 @@ import SwiftUI
 
 // Swatch. Mirrors components/swatch: every value is the swatch recipe (MetalRecipes.swatch).
 
-/// A colour as a hard, glossy chip in its own colour: a sheen, a bright top edge and a dark
-/// bottom rim, an inner glow, a contact shadow and a drop shadow in its own colour; the hex
-/// engraved in the corner in dark or light ink by the colour's luma; a recessed LED dimple top
-/// right. With an action it is a button (the host opens its colour picker); hover lifts it.
+/// A colour as a hard, glossy square chip in its own colour: a sheen, a bright top edge and a
+/// dark bottom rim, an inner glow, a contact shadow and a drop shadow in its own colour; a
+/// recessed LED dimple top right; its value under it in the colorway's second ink, so it reads
+/// at 4.5:1 whatever the colour (a value engraved on the chip, with the dimple at its end, read
+/// as a switch). With an action it is a button (the host opens its colour picker); hover lifts it.
 public struct MetalSwatch: View {
     let hex: String
     let label: String?
     let action: (() -> Void)?
     @MetalMotionPreference private var reduceMotion
+    @Environment(\.metalColorway) private var colorway
     @State private var hovering = false
 
     public init(hex: String, label: String? = nil, action: (() -> Void)? = nil) {
@@ -26,16 +28,8 @@ public struct MetalSwatch: View {
         let radius = r.points("self.radius")
         let ledSize = r.points("led.size")
         let ledInset = r.points("led.inset")
-        let ink = own.luma > Self.darkInkAbove ? r.color("label.ink-dark") : r.color("label.ink-light")
         let role = r.typeRole("label.font", trackingKey: "label.tracking")
-        let chip = ZStack(alignment: .topLeading) {
-            Text(label ?? hex)
-                .font(.metal(role))
-                .tracking(role.trackingPoints)
-                .foregroundStyle((ink ?? own).color)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                .padding(.leading, r.points("label.x"))
-                .padding(.bottom, r.points("label.y"))
+        let square = ZStack(alignment: .topLeading) {
             Color.clear
                 .frame(width: ledSize, height: ledSize)
                 .metalObjectRecipe(r, part: "led", in: Circle())
@@ -46,6 +40,15 @@ public struct MetalSwatch: View {
         }
         .frame(width: size, height: size)
         .metalObjectRecipe(r, part: "self", in: RoundedRectangle(cornerRadius: radius, style: .continuous), self: own)
+        let chip = VStack(alignment: .leading, spacing: Self.valueGap) {
+            square
+            Text(label ?? hex)
+                .font(.metal(role))
+                .tracking(role.trackingPoints)
+                .foregroundStyle(colorway.tokens.ink2.color)
+                .lineLimit(1)
+                .frame(width: size, height: role.line, alignment: .leading)
+        }
         .offset(y: hovering && !reduceMotion ? -MetalSpace.s2 : 0)
         .metalAnimation(.surface, value: hovering)
         .onHover { hovering = $0 }
@@ -59,12 +62,14 @@ public struct MetalSwatch: View {
         }
     }
 
-    /// The chip's size for layout.
+    /// The swatch's size for layout: the square and its value under it.
     public static var size: CGSize {
-        let side = MetalRecipes.swatch.points("self.size")
-        return CGSize(width: side, height: side)
+        let r = MetalRecipes.swatch
+        let side = r.points("self.size")
+        let line = r.typeRole("label.font", trackingKey: "label.tracking").line
+        return CGSize(width: side, height: side + valueGap + line)
     }
 
-    /// Luma above which the engraving is dark (the reference design's contrast rule).
-    static let darkInkAbove: Double = 150
+    /// The gap between the square and its value: a tight step of the spacing ladder.
+    public static let valueGap: Double = MetalSpace.s6
 }
