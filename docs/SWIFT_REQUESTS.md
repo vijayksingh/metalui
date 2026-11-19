@@ -42,7 +42,7 @@
 ## File card
 
 - **Object:** `file-card` recipe and matching Swift component.
-- **Missing:** the raised slab, extension tile, name and size engraving as one generated composition, including both colorways. The native file face still draws this locally because no component recipe exists.
+- **Missing:** a Swift component. The `file-card` recipe exists (slab radius, padding, gap, tile, type roles and inks); the native file face reads it.
 - **Demo CSS:** `style.css:303-306` sets the slab's 18 px radius, 10/14 px padding, 10 px gap, 32 by 38 px tile, type roles and layered raised shadows.
 
 ## Image glass face

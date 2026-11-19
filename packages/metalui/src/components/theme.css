@@ -1072,6 +1072,20 @@
   --spacing-link-card-meta-icon: var(--mu-r-link-card-meta-icon);
   --color-link-card-meta-ink: var(--mu-r-link-card-meta-ink);
   --spacing-link-card-preview-height: var(--mu-r-link-card-preview-height);
+  --spacing-file-card-radius: var(--mu-r-file-card-self-radius);
+  --radius-file-card-radius: var(--mu-r-file-card-self-radius);
+  --spacing-file-card-pad: var(--mu-r-file-card-self-pad);
+  --spacing-file-card-gap: var(--mu-r-file-card-self-gap);
+  --spacing-file-card-tile-width: var(--mu-r-file-card-tile-width);
+  --spacing-file-card-tile-height: var(--mu-r-file-card-tile-height);
+  --spacing-file-card-tile-radius: var(--mu-r-file-card-tile-radius);
+  --radius-file-card-tile-radius: var(--mu-r-file-card-tile-radius);
+  --tracking-file-card-tag-tracking: var(--mu-r-file-card-tag-tracking);
+  --color-file-card-tag-ink: var(--mu-r-file-card-tag-ink);
+  --tracking-file-card-name-tracking: var(--mu-r-file-card-name-tracking);
+  --color-file-card-name-ink: var(--mu-r-file-card-name-ink);
+  --tracking-file-card-meta-tracking: var(--mu-r-file-card-meta-tracking);
+  --color-file-card-meta-ink: var(--mu-r-file-card-meta-ink);
   --spacing-code-card-min-width: var(--mu-r-code-card-self-min-width);
   --spacing-code-card-max-width: var(--mu-r-code-card-self-max-width);
   --spacing-code-card-screen-pad-top: var(--mu-r-code-card-screen-pad-top);
@@ -2846,6 +2860,24 @@
 }
 @utility opacity-link-card-preview-image-opacity {
   opacity: var(--mu-r-link-card-preview-image-opacity);
+}
+@utility recipe-file-card-tile {
+  background: var(--mu-r-file-card-tile-background);
+}
+@utility stroke-width-file-card-tile-width {
+  stroke-width: var(--mu-r-file-card-tile-width);
+}
+@utility type-file-card-tag {
+  font: var(--mu-r-file-card-tag-font);
+  letter-spacing: var(--mu-r-file-card-tag-tracking);
+}
+@utility type-file-card-name {
+  font: var(--mu-r-file-card-name-font);
+  letter-spacing: var(--mu-r-file-card-name-tracking);
+}
+@utility type-file-card-meta {
+  font: var(--mu-r-file-card-meta-font);
+  letter-spacing: var(--mu-r-file-card-meta-tracking);
 }
 @utility recipe-code-card-screen {
   background: var(--mu-r-code-card-screen-background);
