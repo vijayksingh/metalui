@@ -280,7 +280,8 @@ public struct MetalLinkFace: View {
                     }
                 }
                 .padding(.horizontal, r.points("screen.pad-x"))
-                .padding(.vertical, r.points("screen.pad-y"))
+                .padding(.top, r.points("screen.pad-y"))
+                .padding(.bottom, r.points("screen.pad-bottom"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             }
         }

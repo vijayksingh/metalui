@@ -1057,6 +1057,7 @@
   --spacing-link-card-width: var(--mu-r-link-card-self-width);
   --spacing-link-card-screen-height: var(--mu-r-link-card-screen-height);
   --spacing-link-card-screen-pad-y: var(--mu-r-link-card-screen-pad-y);
+  --spacing-link-card-screen-pad-bottom: var(--mu-r-link-card-screen-pad-bottom);
   --spacing-link-card-screen-pad-x: var(--mu-r-link-card-screen-pad-x);
   --color-link-card-screen-tint: var(--mu-r-link-card-screen-tint);
   --color-link-card-screen-shade: var(--mu-r-link-card-screen-shade);

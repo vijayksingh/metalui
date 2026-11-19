@@ -22,7 +22,7 @@ import { Chip } from '../../components/chip/chip';
 /* The card's own colour is the recipe's tint unless a host passes one; the tinted screen replaces the
  * glass face's, and its type is the recipe's. The tag and action sit at the chip inset. */
 const CARD = 'mu-linkcard w-link-card-width link-card-tint';
-const SCREEN = 'mu-linkcard-screen box-border flex flex-col justify-end h-link-card-screen-height py-link-card-screen-pad-y px-link-card-screen-pad-x !recipe-link-card-screen link-card-grow reduced-motion:transition-none';
+const SCREEN = 'mu-linkcard-screen box-border flex flex-col justify-end h-link-card-screen-height pt-link-card-screen-pad-y pb-link-card-screen-pad-bottom px-link-card-screen-pad-x !recipe-link-card-screen link-card-grow reduced-motion:transition-none';
 const TAG = 'mu-linkcard-tag !absolute start-link-card-chip-inset top-link-card-chip-inset';
 const OPEN = 'mu-linkcard-open mu-icon-trigger focus-visible:focus-ring !absolute end-link-card-chip-inset top-link-card-chip-inset z-link-card-chip-z';
 const HOST = 'mu-linkcard-host type-link-card-host text-link-card-host-ink';
