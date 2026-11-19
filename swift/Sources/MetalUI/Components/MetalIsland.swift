@@ -98,26 +98,36 @@ public struct MetalIsland: View {
         return Button(action: activate) {
             HStack(spacing: recipe.points("self.gap")) {
                 MetalLED(tone.lamp, gesture: tone == .working ? .breathe : .steady)
+                // A new title (another place) nests in as the detail does: the old words leave
+                // upward, the new rise in, and the capsule settles to the new width.
                 Text(title).lineLimit(1).truncationMode(.tail)
                     .frame(maxWidth: recipe.points("self.title-max"))
                     .fixedSize(horizontal: true, vertical: false)
+                    .id(title)
+                    .transition(nested)
                 if let shown = passing ?? detail, !shown.isEmpty {
                     MetalLabel(shown, style: .readoutDim)
                         .id(shown)
-                        .transition(reduceMotion ? .opacity : .asymmetric(
-                            insertion: .offset(y: MetalMotionTokens.nest).combined(with: .opacity),
-                            removal: .offset(y: -MetalMotionTokens.nest).combined(with: .opacity)))
+                        .transition(nested)
                 }
                 MetalIcon(.chevron, size: MetalRecipes.button.points("compact.glyph"))
                     .rotationEffect(.degrees(open ? 180 : .zero))
             }
             .clipped()
             .metalAnimation(.settle, value: passing)
+            .metalAnimation(.settle, value: title)
+            .metalAnimation(.settle, value: detail)
         }
         .buttonStyle(MetalIslandCapStyle(focused: focused, flush: out))
         .modifier(MetalIslandFocus(focus: focus))
         .accessibilityLabel(spoken)
         .accessibilityValue(panel != nil ? (open ? "Expanded" : "Collapsed") : "")
+    }
+
+    private var nested: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(
+            insertion: .offset(y: MetalMotionTokens.nest).combined(with: .opacity),
+            removal: .offset(y: -MetalMotionTokens.nest).combined(with: .opacity))
     }
 
     private func activate() {
