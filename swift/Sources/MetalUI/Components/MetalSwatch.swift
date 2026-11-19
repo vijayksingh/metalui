@@ -4,8 +4,8 @@ import SwiftUI
 
 /// A colour as a hard, glossy square chip in its own colour: a sheen, a bright top edge and a
 /// dark bottom rim, an inner glow, a contact shadow and a drop shadow in its own colour; a
-/// recessed LED dimple top right; its value under it in the colorway's second ink, so it reads
-/// at 4.5:1 whatever the colour (a value engraved on the chip, with the dimple at its end, read
+/// recessed LED dimple top right; its value under it in the colorway's ink, so a 9 pt label
+/// reads at APCA Lc 60 whatever the colour (a value engraved on the chip, with the dimple at its end, read
 /// as a switch). With an action it is a button (the host opens its colour picker); hover lifts it.
 public struct MetalSwatch: View {
     let hex: String
@@ -45,7 +45,7 @@ public struct MetalSwatch: View {
             Text(label ?? hex)
                 .font(.metal(role))
                 .tracking(role.trackingPoints)
-                .foregroundStyle(colorway.tokens.ink2.color)
+                .foregroundStyle(colorway.tokens.ink.color)
                 .lineLimit(1)
                 .frame(width: size, height: role.line, alignment: .leading)
         }

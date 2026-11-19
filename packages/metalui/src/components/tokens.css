@@ -290,9 +290,9 @@
   --mu-provenance-dim: #8E8E93;
   --mu-region-big-at: 240px;
   --mu-region-head-height: 44px;
-  --mu-region-head-pad-top: 14px;
-  --mu-region-head-pad-x: 18px;
-  --mu-region-head-gap: 10px;
+  --mu-region-head-pad-top: 12px;
+  --mu-region-head-pad-x: 16px;
+  --mu-region-head-gap: 12px;
   --mu-region-over-ring: rgba(63,185,122,.45);
   --mu-region-over-fill-top: rgba(120,214,165,.07);
   --mu-region-over-fill-bot: rgba(120,214,165,.03);
@@ -942,14 +942,14 @@
     /* mu-recipe:swatch:9 */ 0 1px 0 rgba(255,255,255,.25);
   --mu-r-swatch-self-size: 76px;
   --mu-r-swatch-self-radius: 22px;
-  --mu-r-swatch-label-font: 600 9.5px/1 var(--mu-mono);
-  --mu-r-swatch-label-tracking: 0.04em;
+  --mu-r-swatch-label-font: 400 9px/12px var(--mu-mono);
+  --mu-r-swatch-label-tracking: 0.11em;
   --mu-r-swatch-label-x: 10px;
   --mu-r-swatch-label-y: 9px;
   --mu-r-swatch-label-ink-dark: rgba(0,0,0,.55);
   --mu-r-swatch-label-ink-light: rgba(255,255,255,.8);
   --mu-r-swatch-led-size: 8px;
-  --mu-r-swatch-led-inset: 10px;
+  --mu-r-swatch-led-inset: 12px;
   /* checkbox: reference style.css .dimple, .dimple:hover, .dimple.on, .dimple.ghost, .dimple.doing, .lrow .dimple, .lrow .dimple.on::after */
   --mu-r-checkbox-self-on-shadow:
     /* mu-recipe:checkbox:12 */ inset 0 1px 0 rgba(255,255,255,.12),
@@ -1543,8 +1543,8 @@
   --mu-r-label-title-tracking: -0.01em;
   --mu-r-label-heading-font: 660 15px/1 var(--mu-sans);
   --mu-r-label-heading-tracking: -0.015em;
-  --mu-r-label-count-font: 500 10px/1 var(--mu-mono);
-  --mu-r-label-count-tracking: -0.18px;
+  --mu-r-label-count-font: 400 9px/12px var(--mu-mono);
+  --mu-r-label-count-tracking: 0.11em;
   --mu-r-label-readout-font: 500 10.5px/1 var(--mu-mono);
   --mu-r-label-readout-tracking: 0.04em;
   --mu-r-label-dark-color: rgba(255,255,255,.4);
@@ -1881,16 +1881,29 @@
   --mu-r-link-card-preview-height: 128px;
   --mu-r-link-card-preview-fade: 220ms;
   --mu-r-link-card-preview-image-opacity: 0.55;
+  /* file-card: reference style.css .fileobj; sizes on the space ladder and type roles */
+  --mu-r-file-card-self-radius: 18px;
+  --mu-r-file-card-self-pad: 12px;
+  --mu-r-file-card-self-gap: 8px;
+  --mu-r-file-card-tile-width: 32px;
+  --mu-r-file-card-tile-height: 38px;
+  --mu-r-file-card-tile-radius: 6px;
+  --mu-r-file-card-tag-font: 400 9px/12px var(--mu-mono);
+  --mu-r-file-card-tag-tracking: 0.11em;
+  --mu-r-file-card-name-font: 600 13.5px/18px var(--mu-sans);
+  --mu-r-file-card-name-tracking: -0.01em;
+  --mu-r-file-card-meta-font: 400 9px/12px var(--mu-mono);
+  --mu-r-file-card-meta-tracking: 0.11em;
   /* code-card: reference style.css .codeobj, .codeobj .screen, .codeobj pre, .ln, .kw, .ty, .st, .cm, .nu */
   --mu-r-code-card-self-min-width: 260px;
   --mu-r-code-card-self-max-width: 460px;
-  --mu-r-code-card-screen-pad-top: 30px;
-  --mu-r-code-card-screen-pad-x: 14px;
-  --mu-r-code-card-screen-pad-bottom: 12px;
-  --mu-r-code-card-code-font: 400 11px/1.62 var(--mu-mono);
-  --mu-r-code-card-code-tracking: -0.01em;
+  --mu-r-code-card-screen-pad-top: 40px;
+  --mu-r-code-card-screen-pad-x: 12px;
+  --mu-r-code-card-screen-pad-bottom: 8px;
+  --mu-r-code-card-code-font: 400 10.5px/17px var(--mu-mono);
+  --mu-r-code-card-code-tracking: 0em;
   --mu-r-code-card-code-number: 18px;
-  --mu-r-code-card-chip-inset: 10px;
+  --mu-r-code-card-chip-inset: 12px;
   --mu-r-code-card-diff-add-bg: rgba(63,185,122,.14);
   --mu-r-code-card-diff-remove-bg: rgba(255,122,102,.12);
   /* silhouette: the native reference layer-only LOD (CanvasScene lodColor), re-authored per block kind */
@@ -2461,10 +2474,10 @@
     /* mu-recipe:well:35 */ 0 10px 24px -10px rgba(24,22,16,.12);
   --mu-r-label-engraved-text-shadow:
     /* mu-recipe:label:0 */ 0 1px 0 rgba(255,255,255,.95);
-  --mu-r-label-engraved-color: rgba(40,38,32,.72);
+  --mu-r-label-engraved-color: rgba(40,38,32,.86);
   --mu-r-label-title-color: #1B1B1D;
   --mu-r-label-heading-color: #1B1B1D;
-  --mu-r-label-count-color: #6C6C6F;
+  --mu-r-label-count-color: rgba(40,38,32,.86);
   --mu-r-label-readout-color: #2A2A2D;
   --mu-r-label-query-color: #1B1B1D;
   --mu-r-label-value-color: #1B1B1D;
@@ -2633,14 +2646,19 @@
   --mu-r-link-card-path-ink: rgba(27,27,29,.78);
   --mu-r-link-card-title-ink: #1B1B1D;
   --mu-r-link-card-meta-ink: rgba(27,27,29,.78);
+  --mu-r-file-card-tile-background:
+    /* mu-recipe:file-card:0 */ linear-gradient(#FFFFFF, #EDECE8);
+  --mu-r-file-card-tag-ink: #5C5C60;
+  --mu-r-file-card-name-ink: #1B1B1D;
+  --mu-r-file-card-meta-ink: rgba(40,38,32,.86);
   --mu-r-code-card-screen-background:
     /* mu-recipe:code-card:0 */ radial-gradient(120% 80% at 20% 0, #FCFBF9, #F0EFEB 60%, #E6E5E1);
   --mu-r-code-card-code-ink: #1B1B1D;
-  --mu-r-code-card-tint-line: #5C5C60;
+  --mu-r-code-card-tint-line: #3C3C40;
   --mu-r-code-card-tint-keyword: #9A2C82;
   --mu-r-code-card-tint-type: #875500;
   --mu-r-code-card-tint-string: #1D7247;
-  --mu-r-code-card-tint-comment: #5C5C60;
+  --mu-r-code-card-tint-comment: #3C3C40;
   --mu-r-code-card-tint-number: #2453B0;
   --mu-r-code-card-diff-add-ink: #17633D;
   --mu-r-code-card-diff-remove-ink: #9E3324;
@@ -3003,10 +3021,10 @@
     /* mu-recipe:well:37 */ 0 10px 24px -10px rgba(0,0,0,.5);
   --mu-r-label-engraved-text-shadow:
     /* mu-recipe:label:1 */ 0 .5px 0 rgba(0,0,0,.35);
-  --mu-r-label-engraved-color: rgba(255,255,255,.55);
+  --mu-r-label-engraved-color: rgba(255,255,255,.78);
   --mu-r-label-title-color: #F2F2F0;
   --mu-r-label-heading-color: #F2F2F0;
-  --mu-r-label-count-color: #939397;
+  --mu-r-label-count-color: rgba(255,255,255,.78);
   --mu-r-label-readout-color: #EDEDEF;
   --mu-r-label-query-color: #F2F2F0;
   --mu-r-label-value-color: #F2F2F0;
@@ -3175,15 +3193,19 @@
   --mu-r-link-card-path-ink: rgba(255,255,255,.85);
   --mu-r-link-card-title-ink: #EDEDEF;
   --mu-r-link-card-meta-ink: rgba(255,255,255,.85);
+  --mu-r-file-card-tile-background:
+  --mu-r-file-card-tag-ink: #C4C4C7;
+  --mu-r-file-card-name-ink: #F2F2F0;
+  --mu-r-file-card-meta-ink: rgba(255,255,255,.78);
   --mu-r-code-card-screen-background:
     /* mu-recipe:code-card:1 */ radial-gradient(120% 80% at 20% 0, #26282C, #151618 60%, #0F1011);
   --mu-r-code-card-code-ink: #D7D8DB;
-  --mu-r-code-card-tint-line: #909196;
-  --mu-r-code-card-tint-keyword: #E7A6D9;
+  --mu-r-code-card-tint-line: #C4C5C9;
+  --mu-r-code-card-tint-keyword: #F0BDE5;
   --mu-r-code-card-tint-type: #E7C98A;
   --mu-r-code-card-tint-string: #9FE3BF;
-  --mu-r-code-card-tint-comment: #6D6E73;
-  --mu-r-code-card-tint-number: #9EC2FF;
+  --mu-r-code-card-tint-comment: #BABBC0;
+  --mu-r-code-card-tint-number: #B8D3FF;
   --mu-r-code-card-diff-add-ink: #9FE3BF;
   --mu-r-code-card-diff-remove-ink: #E8A89E;
   --mu-r-silhouette-file-background:
@@ -3546,10 +3568,10 @@
       0 10px 24px -10px rgba(0,0,0,.5);
     --mu-r-label-engraved-text-shadow:
       0 .5px 0 rgba(0,0,0,.35);
-    --mu-r-label-engraved-color: rgba(255,255,255,.55);
+    --mu-r-label-engraved-color: rgba(255,255,255,.78);
     --mu-r-label-title-color: #F2F2F0;
     --mu-r-label-heading-color: #F2F2F0;
-    --mu-r-label-count-color: #939397;
+    --mu-r-label-count-color: rgba(255,255,255,.78);
     --mu-r-label-readout-color: #EDEDEF;
     --mu-r-label-query-color: #F2F2F0;
     --mu-r-label-value-color: #F2F2F0;
@@ -3718,15 +3740,19 @@
     --mu-r-link-card-path-ink: rgba(255,255,255,.85);
     --mu-r-link-card-title-ink: #EDEDEF;
     --mu-r-link-card-meta-ink: rgba(255,255,255,.85);
+    --mu-r-file-card-tile-background:
+    --mu-r-file-card-tag-ink: #C4C4C7;
+    --mu-r-file-card-name-ink: #F2F2F0;
+    --mu-r-file-card-meta-ink: rgba(255,255,255,.78);
     --mu-r-code-card-screen-background:
       radial-gradient(120% 80% at 20% 0, #26282C, #151618 60%, #0F1011);
     --mu-r-code-card-code-ink: #D7D8DB;
-    --mu-r-code-card-tint-line: #909196;
-    --mu-r-code-card-tint-keyword: #E7A6D9;
+    --mu-r-code-card-tint-line: #C4C5C9;
+    --mu-r-code-card-tint-keyword: #F0BDE5;
     --mu-r-code-card-tint-type: #E7C98A;
     --mu-r-code-card-tint-string: #9FE3BF;
-    --mu-r-code-card-tint-comment: #6D6E73;
-    --mu-r-code-card-tint-number: #9EC2FF;
+    --mu-r-code-card-tint-comment: #BABBC0;
+    --mu-r-code-card-tint-number: #B8D3FF;
     --mu-r-code-card-diff-add-ink: #9FE3BF;
     --mu-r-code-card-diff-remove-ink: #E8A89E;
     --mu-r-silhouette-file-background:

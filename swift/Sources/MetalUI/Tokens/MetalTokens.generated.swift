@@ -647,14 +647,14 @@ public enum MetalRecipes {
         props: [
             "self.size": .number(76.0),
             "self.radius": .number(22.0),
-            "label.font": .text("600 9.5px/1 mono"),
-            "label.tracking": .text("0.04em"),
+            "label.font": .text("400 9px/12px mono"),
+            "label.tracking": .text("0.11em"),
             "label.x": .number(10.0),
             "label.y": .number(9.0),
             "label.ink-dark": .text("rgba(0,0,0,.55)"),
             "label.ink-light": .text("rgba(255,255,255,.8)"),
             "led.size": .number(8.0),
-            "led.inset": .number(10.0),
+            "led.inset": .number(12.0),
         ]
     )
 
@@ -1962,7 +1962,7 @@ public enum MetalRecipes {
             "engraved.font": .text("400 9px/1.36 mono"),
             "engraved.tracking": .text("0.11em"),
             "engraved.transform": .text("uppercase"),
-            "engraved.color": .perColorway(bone: "rgba(40,38,32,.72)", graphite: "rgba(255,255,255,.55)"),
+            "engraved.color": .perColorway(bone: "rgba(40,38,32,.86)", graphite: "rgba(255,255,255,.78)"),
             "small.font": .text("400 8.5px/1.36 mono"),
             "small.tracking": .text("0.11em"),
             "small.transform": .text("uppercase"),
@@ -1972,9 +1972,9 @@ public enum MetalRecipes {
             "heading.font": .text("660 15px/1 sans"),
             "heading.tracking": .text("-0.015em"),
             "heading.color": .perColorway(bone: "#1B1B1D", graphite: "#F2F2F0"),
-            "count.font": .text("500 10px/1 mono"),
-            "count.tracking": .text("-0.18px"),
-            "count.color": .perColorway(bone: "#6C6C6F", graphite: "#939397"),
+            "count.font": .text("400 9px/12px mono"),
+            "count.tracking": .text("0.11em"),
+            "count.color": .perColorway(bone: "rgba(40,38,32,.86)", graphite: "rgba(255,255,255,.78)"),
             "readout.font": .text("500 10.5px/1 mono"),
             "readout.tracking": .text("0.04em"),
             "readout.color": .perColorway(bone: "#2A2A2D", graphite: "#EDEDEF"),
@@ -2627,6 +2627,31 @@ public enum MetalRecipes {
         ]
     )
 
+    /// A file as an object: a raised slab holding an extension tile, the file's name and its size. Name and size stack beside the tile; the tile sits one margin in from the slab's corner. (reference style.css .fileobj; sizes on the space ladder and type roles)
+    public static let fileCard = MetalObjectRecipe(
+        name: "file-card",
+        layers: [
+            .init(part: "tile", state: nil, colorway: .bone, fill: .linear(angle: 180.0, stops: [.init(.color(MetalRGBA(255.0, 255.0, 255.0, 1.0)), 0.0), .init(.color(MetalRGBA(237.0, 236.0, 232.0, 1.0)), 1.0)])), // mu-recipe:file-card:0 linear-gradient(#FFFFFF, #EDECE8)
+        ],
+        props: [
+            "self.radius": .number(18.0),
+            "self.pad": .number(12.0),
+            "self.gap": .number(8.0),
+            "tile.width": .number(32.0),
+            "tile.height": .number(38.0),
+            "tile.radius": .number(6.0),
+            "tag.font": .text("400 9px/12px mono"),
+            "tag.tracking": .text("0.11em"),
+            "tag.ink": .perColorway(bone: "#5C5C60", graphite: "#C4C4C7"),
+            "name.font": .text("600 13.5px/18px sans"),
+            "name.tracking": .text("-0.01em"),
+            "name.ink": .perColorway(bone: "#1B1B1D", graphite: "#F2F2F0"),
+            "meta.font": .text("400 9px/12px mono"),
+            "meta.tracking": .text("0.11em"),
+            "meta.ink": .perColorway(bone: "rgba(40,38,32,.86)", graphite: "rgba(255,255,255,.78)"),
+        ]
+    )
+
     /// Code as a glass object: numbered, tinted lines (at most 18) on a screen in the colorway (pale on bone, dark on graphite; every ink at 4.5:1 or more on its screen) under a CODE · LANG · N LINES tag. A diff fence tints whole lines by the core's class per line: added lines a faint green band with a green sign, removed lines a faint red band with a red sign; context lines stay plain. (reference style.css .codeobj, .codeobj .screen, .codeobj pre, .ln, .kw, .ty, .st, .cm, .nu)
     public static let codeCard = MetalObjectRecipe(
         name: "code-card",
@@ -2637,20 +2662,20 @@ public enum MetalRecipes {
         props: [
             "self.min-width": .number(260.0),
             "self.max-width": .number(460.0),
-            "screen.pad-top": .number(30.0),
-            "screen.pad-x": .number(14.0),
-            "screen.pad-bottom": .number(12.0),
-            "code.font": .text("400 11px/1.62 mono"),
-            "code.tracking": .text("-0.01em"),
+            "screen.pad-top": .number(40.0),
+            "screen.pad-x": .number(12.0),
+            "screen.pad-bottom": .number(8.0),
+            "code.font": .text("400 10.5px/17px mono"),
+            "code.tracking": .text("0em"),
             "code.ink": .perColorway(bone: "#1B1B1D", graphite: "#D7D8DB"),
             "code.number": .number(18.0),
-            "tint.line": .perColorway(bone: "#5C5C60", graphite: "#909196"),
-            "tint.keyword": .perColorway(bone: "#9A2C82", graphite: "#E7A6D9"),
+            "tint.line": .perColorway(bone: "#3C3C40", graphite: "#C4C5C9"),
+            "tint.keyword": .perColorway(bone: "#9A2C82", graphite: "#F0BDE5"),
             "tint.type": .perColorway(bone: "#875500", graphite: "#E7C98A"),
             "tint.string": .perColorway(bone: "#1D7247", graphite: "#9FE3BF"),
-            "tint.comment": .perColorway(bone: "#5C5C60", graphite: "#6D6E73"),
-            "tint.number": .perColorway(bone: "#2453B0", graphite: "#9EC2FF"),
-            "chip.inset": .number(10.0),
+            "tint.comment": .perColorway(bone: "#3C3C40", graphite: "#BABBC0"),
+            "tint.number": .perColorway(bone: "#2453B0", graphite: "#B8D3FF"),
+            "chip.inset": .number(12.0),
             "diff.add-bg": .text("rgba(63,185,122,.14)"),
             "diff.add-ink": .perColorway(bone: "#17633D", graphite: "#9FE3BF"),
             "diff.remove-bg": .text("rgba(255,122,102,.12)"),
@@ -3464,9 +3489,9 @@ public enum MetalProvenance {
 public enum MetalRegion {
     public static let bigAt: Double = 240.0
     public static let headHeight: Double = 44.0
-    public static let headPadTop: Double = 14.0
-    public static let headPadX: Double = 18.0
-    public static let headGap: Double = 10.0
+    public static let headPadTop: Double = 12.0
+    public static let headPadX: Double = 16.0
+    public static let headGap: Double = 12.0
     public static let overRing: MetalRGBA = MetalRGBA(63, 185, 122, 0.45)
     public static let overFillTop: MetalRGBA = MetalRGBA(120, 214, 165, 0.07)
     public static let overFillBot: MetalRGBA = MetalRGBA(120, 214, 165, 0.03)
