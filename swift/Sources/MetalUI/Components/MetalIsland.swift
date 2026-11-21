@@ -99,26 +99,31 @@ public struct MetalIsland: View {
             HStack(spacing: recipe.points("self.gap")) {
                 MetalLED(tone.lamp, gesture: tone == .working ? .breathe : .steady)
                 // A new title (another place) nests in as the detail does: the old words leave
-                // upward, the new rise in, and the capsule settles to the new width.
-                Text(title).lineLimit(1).truncationMode(.tail)
-                    .frame(maxWidth: recipe.points("self.title-max"))
-                    .fixedSize(horizontal: true, vertical: false)
-                    .id(title)
-                    .transition(nested)
+                // upward, the new rise in, over each other, and the capsule settles to the new
+                // width on the same spring. Side by side, the outline took the new width in one
+                // frame and its clip cut the leaving words at both ends.
+                MetalIslandNested(key: title, transition: nested, reduceMotion: reduceMotion) {
+                    Text(title).lineLimit(1).truncationMode(.tail)
+                        .frame(maxWidth: recipe.points("self.title-max"), alignment: .leading)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
                 if let shown = passing ?? detail, !shown.isEmpty {
-                    MetalLabel(shown, style: .readoutDim)
-                        .id(shown)
-                        .transition(nested)
+                    MetalIslandNested(key: shown, transition: nested, reduceMotion: reduceMotion) {
+                        MetalLabel(shown, style: .readoutDim).fixedSize()
+                    }
+                    .transition(.opacity)
                 }
                 MetalIcon(.chevron, size: MetalRecipes.button.points("compact.glyph"))
                     .rotationEffect(.degrees(open ? 180 : .zero))
             }
             .clipped()
-            .metalAnimation(.settle, value: passing)
-            .metalAnimation(.settle, value: title)
-            .metalAnimation(.settle, value: detail)
         }
         .buttonStyle(MetalIslandCapStyle(focused: focused, flush: out))
+        // On the whole capsule, its outline included: inside the label, the outline (the
+        // button style's) took a new width in one frame.
+        .metalAnimation(.settle, value: passing)
+        .metalAnimation(.settle, value: title)
+        .metalAnimation(.settle, value: detail)
         .modifier(MetalIslandFocus(focus: focus))
         .accessibilityLabel(spoken)
         .accessibilityValue(panel != nil ? (open ? "Expanded" : "Collapsed") : "")
@@ -177,6 +182,30 @@ struct MetalIslandCapStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         MetalIslandCapBody(configuration: configuration, focused: focused, flush: flush)
+    }
+}
+
+/// Words that change in place: the leaving and arriving words overlap, and the width settles
+/// from the old words' to the new ones' on the settle spring, never in one frame.
+private struct MetalIslandNested<Content: View>: View {
+    let key: String
+    let transition: AnyTransition
+    let reduceMotion: Bool
+    @ViewBuilder let content: () -> Content
+    @State private var width: CGFloat?
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            content().id(key).transition(transition)
+        }
+        .frame(width: width, alignment: .leading)
+        .background(alignment: .leading) {
+            content().hidden().onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { next in
+                guard let width, !reduceMotion else { self.width = next; return }
+                guard next != width else { return }
+                withAnimation(MetalMotion.resolve(.settle, reduceMotion: reduceMotion).animation) { self.width = next }
+            }
+        }
     }
 }
 
