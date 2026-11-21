@@ -28,8 +28,12 @@ public struct MetalCommandPaletteItem: Identifiable, Sendable {
     public let keywords: [String]
     /// A destructive action: the row is red.
     public let danger: Bool
+    /// How many the section holds when it shows fewer than that (five of 220 matches, then a
+    /// "Show all" row): its header's count. Nil: the header counts its rows.
+    public let sectionTotal: Int?
 
-    public init(id: String, label: String, section: String, icon: MetalIconName? = nil, hint: Hint? = nil, keywords: [String] = [], danger: Bool = false) {
+    public init(id: String, label: String, section: String, icon: MetalIconName? = nil, hint: Hint? = nil, keywords: [String] = [],
+                danger: Bool = false, sectionTotal: Int? = nil) {
         self.id = id
         self.label = label
         self.section = section
@@ -37,6 +41,7 @@ public struct MetalCommandPaletteItem: Identifiable, Sendable {
         self.hint = hint
         self.keywords = keywords
         self.danger = danger
+        self.sectionTotal = sectionTotal
     }
 
     func matches(_ query: String) -> Bool {
@@ -222,7 +227,8 @@ public struct MetalCommandPalette: View {
                 HStack {
                     engraving(section.name, t)
                     Spacer()
-                    engraving("\(section.rows.count)", t).accessibilityHidden(true)
+                    engraving("\(section.rows.lazy.compactMap(\.element.sectionTotal).first ?? section.rows.count)", t)
+                        .accessibilityHidden(true)
                 }
                 .padding(.top, MetalPaletteMetrics.secPadTop)
                 .padding(.bottom, MetalPaletteMetrics.secPadBottom)
