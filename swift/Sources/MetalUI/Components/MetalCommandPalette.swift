@@ -146,6 +146,11 @@ public struct MetalCommandPalette: View {
         .onChange(of: query) { _, _ in selected = 0 }
         .onKeyPress(.downArrow) { move(1, count: rows.count); return .handled }
         .onKeyPress(.upArrow) { move(-1, count: rows.count); return .handled }
+        // Tab and ⇧Tab step through the rows too, as in Spotlight; the field keeps the keyboard.
+        .onKeyPress(.tab, phases: .down) { press in
+            move(press.modifiers.contains(.shift) ? -1 : 1, count: rows.count)
+            return .handled
+        }
         .onKeyPress(.return, phases: .down) { press in
             guard rows.indices.contains(selected) else { return .handled }
             onRun(rows[selected], pinnable && press.modifiers.contains(.shift))
