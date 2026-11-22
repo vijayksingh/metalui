@@ -10,7 +10,7 @@ for (const colorway of COLORWAYS) {
   test(`ask, move, run and pin in ${colorway}`, async ({ page }) => {
     await open(page, '/components/command-palette', colorway);
     await page.keyboard.press('ControlOrMeta+k');
-    const field = page.getByRole('combobox', { name: 'Lenses and actions' });
+    const field = page.getByRole('combobox', { name: 'Search' });
     await expect(field).toBeFocused();
     const selected = page.locator(LIVE + ' .mu-palette-row[data-highlighted]');
     await expect(selected).toHaveText('open tasks');

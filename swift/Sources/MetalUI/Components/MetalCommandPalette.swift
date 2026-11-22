@@ -174,7 +174,7 @@ public struct MetalCommandPalette: View {
         .defaultFocus($fieldFocused, true)
         #endif
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Lenses and actions")
+        .accessibilityLabel("Search")
         .accessibilityAddTraits(.isModal)
     }
 
@@ -201,7 +201,7 @@ public struct MetalCommandPalette: View {
                         .foregroundColor(t.ink.color)
                         .tint(MetalShared.greenDeep.color)
                         .focused($fieldFocused)
-                        .accessibilityLabel("Lenses and actions")
+                        .accessibilityLabel("Search")
                 }
             }
             .font(.metal(MetalType.content))

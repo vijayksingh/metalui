@@ -125,7 +125,7 @@ export function CommandPalette({
   status,
   pinnable = true,
   empty = 'Nothing matches',
-  'aria-label': ariaLabel = 'Lenses and actions',
+  'aria-label': ariaLabel = 'Search',
   className,
 }: CommandPaletteProps) {
   const [own, setOwn] = React.useState(defaultQuery);

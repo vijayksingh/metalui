@@ -23,7 +23,7 @@ for (const colorway of COLORWAYS) {
     await openPage('/components/command-palette', colorway);
     // ⌘K or Ctrl+K: the page takes either (Playwright's ControlOrMeta); WebDriver's keyboard here has Control.
     await userEvent.keyboard('{Control>}k{/Control}');
-    const field = page.getByRole('combobox', { name: 'Lenses and actions' });
+    const field = page.getByRole('combobox', { name: 'Search' });
     await expect.element(field).toHaveFocus();
     const selected = () => text('.mu-palette-row[data-highlighted]');
     await expect.poll(selected).toBe('open tasks');
