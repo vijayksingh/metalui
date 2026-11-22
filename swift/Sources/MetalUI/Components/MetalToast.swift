@@ -292,6 +292,12 @@ public final class MetalToastDeck {
         catch { update(id, failure(error)); throw error }
     }
 
+    /// The card ⌘Z acts on: the focused one, else the newest that offers Undo.
+    var undoOwner: Card? {
+        let undoable = cards.filter { $0.model.undo != nil && $0.model.isUndo && $0.model.undoShortcut }
+        return undoable.first(where: { $0.id == focusedCard }) ?? undoable.first
+    }
+
     public func dismiss(_ id: UUID) {
         cards.removeAll { $0.id == id }
         if focusedCard == id { focusedCard = nil }
@@ -302,12 +308,15 @@ public final class MetalToastDeck {
 public struct MetalToastDeckView: View {
     let deck: MetalToastDeck
     let expanded: Bool
+    let bindsUndoShortcut: Bool
     @State private var drag: CGSize = .zero
     @MetalMotionPreference private var reduceMotion
 
-    public init(_ deck: MetalToastDeck, expanded: Bool = false) {
+    /// `bindsUndoShortcut`: false where the host answers ⌘Z itself; the cap still names the key.
+    public init(_ deck: MetalToastDeck, expanded: Bool = false, bindsUndoShortcut: Bool = true) {
         self.deck = deck
         self.expanded = expanded
+        self.bindsUndoShortcut = bindsUndoShortcut
     }
 
     public var body: some View {
@@ -339,11 +348,13 @@ public struct MetalToastDeckView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Notifications")
         .background {
-            let undoable = deck.cards.filter { $0.model.undo != nil && $0.model.isUndo && $0.model.undoShortcut }
-            if let owner = undoable.first(where: { $0.id == deck.focusedCard }) ?? undoable.first {
+            if bindsUndoShortcut, deck.undoOwner != nil {
                 // The shortcut remains available when its card is folded and disabled.
                 // EmptyView contributes no extra hit area or keyboard traversal stop.
                 Button {
+                    // Found at the press: a shortcut keeps the action it was first given, so it
+                    // fired an earlier card's Undo after a repeat or a newer card.
+                    guard let owner = deck.undoOwner else { return }
                     owner.model.undo?()
                     dismiss(owner.id)
                 } label: { EmptyView() }
@@ -469,13 +480,14 @@ private struct MetalToastDeckCard: View {
 
 private struct MetalToastDeckHost: ViewModifier {
     let deck: MetalToastDeck
+    let bindsUndoShortcut: Bool
     @State private var hovering = false
     private var expanded: Bool { hovering || deck.focusedCard != nil }
     @MetalMotionPreference private var reduceMotion
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
-            MetalToastDeckView(deck, expanded: expanded)
+            MetalToastDeckView(deck, expanded: expanded, bindsUndoShortcut: bindsUndoShortcut)
                 .contentShape(Rectangle())
                 .onHover { inside in
                     withMetalAnimation(.surface, reduceMotion: reduceMotion) { hovering = inside }
@@ -490,7 +502,7 @@ private struct MetalToastDeckHost: ViewModifier {
 extension View {
     /// Shows a deck of toasts at the bottom centre, newest in front: older ones step back behind it, the pointer
     /// fans them out and pauses their clocks, a swipe or the close key dismisses, a repeat counts.
-    public func metalToastDeck(_ deck: MetalToastDeck) -> some View {
-        modifier(MetalToastDeckHost(deck: deck))
+    public func metalToastDeck(_ deck: MetalToastDeck, bindsUndoShortcut: Bool = true) -> some View {
+        modifier(MetalToastDeckHost(deck: deck, bindsUndoShortcut: bindsUndoShortcut))
     }
 }
