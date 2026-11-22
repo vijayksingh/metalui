@@ -121,6 +121,13 @@ public struct MetalCommandPalette: View {
         }
     }
 
+    /// A row's identity in the lazy list: its section and its id. By id alone, an item that moved
+    /// to another section (Recent, then Blocks) kept the old row's label, glyph and hint.
+    private struct RowID: Hashable {
+        let section: String, item: String
+        init(_ row: MetalCommandPaletteItem) { (section, item) = (row.section, row.id) }
+    }
+
     /// The rows in display order.
     private var ordered: [MetalCommandPaletteItem] { sections.flatMap { $0.rows.map(\.element) } }
 
@@ -236,7 +243,7 @@ public struct MetalCommandPalette: View {
                 .accessibilityAddTraits(.isHeader)
                 ForEach(section.rows, id: \.element.id) { row in
                     MetalCommandPaletteRow(item: row.element, query: query, selected: row.offset == selected)
-                        .id(row.element.id)
+                        .id(RowID(row.element))
                         .onHover { if $0 { selected = row.offset } }
                         .onTapGesture { onRun(row.element, false) }
                 }
@@ -266,7 +273,7 @@ public struct MetalCommandPalette: View {
                     .padding(.horizontal, MetalPaletteMetrics.barLeft)
                     .onChange(of: selected) { _, now in
                         let rows = ordered
-                        if rows.indices.contains(now) { proxy.scrollTo(rows[now].id) }
+                        if rows.indices.contains(now) { proxy.scrollTo(RowID(rows[now])) }
                     }
             }
         }
