@@ -124,7 +124,7 @@ public struct MetalIsland: View {
         .metalAnimation(.settle, value: passing)
         .metalAnimation(.settle, value: title)
         .metalAnimation(.settle, value: detail)
-        .modifier(MetalIslandFocus(focus: focus))
+        .modifier(MetalIslandFocus(focus: focus, action: activate))
         .accessibilityLabel(spoken)
         .accessibilityValue(panel != nil ? (open ? "Expanded" : "Collapsed") : "")
     }
@@ -168,9 +168,20 @@ public struct MetalIsland: View {
 /// ImageRenderer has no focus system; real islands keep the capsule's focus binding.
 private struct MetalIslandFocus: ViewModifier {
     let focus: FocusState<Bool>.Binding?
+    let action: () -> Void
+    @Environment(\.metalKeyboardStops) private var stops
     @ViewBuilder func body(content: Content) -> some View {
-        if let focus { content.focused(focus) }
-        else { content }
+        if let focus {
+            if stops {
+                // Opted in, the capsule is a stop without the Mac's Keyboard navigation setting.
+                content.focusable().focusEffectDisabled().focused(focus)
+                    .onKeyPress(keys: [.space, .return], phases: .down) { _ in action(); return .handled }
+            } else {
+                content.focused(focus)
+            }
+        } else {
+            content
+        }
     }
 }
 

@@ -51,6 +51,46 @@ extension EnvironmentValues {
     }
 }
 
+private struct MetalKeyboardStopsKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// A host whose tools the keyboard walks opts them in; elsewhere they are not focus stops.
+    public var metalKeyboardStops: Bool {
+        get { self[MetalKeyboardStopsKey.self] }
+        set { self[MetalKeyboardStopsKey.self] = newValue }
+    }
+}
+
+/// An opted-in tool takes focus, wears the button's ring, and Space or Return presses it.
+private struct MetalToolFocus: ViewModifier {
+    let action: () -> Void
+    @Environment(\.metalKeyboardStops) private var stops
+    @Environment(\.metalToolbarVariant) private var graphite
+    @Environment(\.isEnabled) private var isEnabled
+    @FocusState private var focused: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if stops {
+            let button = MetalRecipes.button
+            let radius = graphite ? MetalRecipes.toolbar.points("tool.radius") : MetalToolbarMetrics.tool / 2
+            content
+                .focusable(isEnabled)
+                .focusEffectDisabled()
+                .focused($focused)
+                .overlay {
+                    if focused {
+                        RoundedRectangle(cornerRadius: radius, style: .continuous)
+                            .inset(by: -(button.points("self.focus-offset") + button.points("self.focus-width") / 2))
+                            .stroke(MetalShared.focus.color, lineWidth: button.points("self.focus-width"))
+                            .allowsHitTesting(false)
+                    }
+                }
+                .onKeyPress(keys: [.space, .return], phases: .down) { _ in action(); return .handled }
+        } else {
+            content
+        }
+    }
+}
+
 /// A circular 36 tool cap with a 16 glyph. Latched tools sit pressed with a 4 pt green LED.
 public struct MetalToolButton: View {
     let label: String
@@ -85,6 +125,7 @@ public struct MetalToolButton: View {
     public var body: some View {
         let button = Button(action: action) { iconView }
             .buttonStyle(MetalToolButtonStyle(latched: latched))
+            .modifier(MetalToolFocus(action: action))
             .metalTooltip(label, shortcut: shortcut.map { String($0.character).uppercased() } ?? keyHint)
             .accessibilityLabel(label)
             .accessibilityAddTraits(latched ? [.isSelected] : [])
