@@ -20,6 +20,8 @@ public struct MetalRecipe: Equatable, Sendable {
     public let opaqueFill: MetalGradient?
     /// The hairline that rims the surface under Increase Contrast.
     public let contrastEdge: MetalRGBA?
+    /// That hairline's width in points, for renderers outside SwiftUI too.
+    public static let contrastEdgeWidth: Double = 1
 
     public init(
         fill: MetalGradient,
@@ -193,7 +195,7 @@ private struct MetalRecipeModifier<S: InsettableShape>: ViewModifier {
                 shape.fill(fill.linearGradient)
                 MetalInnerShadows(layers: recipe.shadows.filter(\.inset), shape: shape)
                 if contrast == .increased, let edge = recipe.contrastEdge {
-                    shape.strokeBorder(edge.color, lineWidth: 1)
+                    shape.strokeBorder(edge.color, lineWidth: MetalRecipe.contrastEdgeWidth)
                 }
             }
             .allowsHitTesting(false)

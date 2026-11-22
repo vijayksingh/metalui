@@ -81,7 +81,8 @@ public struct MetalRegionView<Rows: View>: View {
         if lens {
             ZStack {
                 if !reduceTransparency { MetalBackdropView(backdrop: MetalBackdrop(blur: MetalRegion.lensBlur, saturation: 1, dark: colorway == .graphite)).clipShape(shape) }
-                Color.clear.metalRecipe(MetalRecipe(fill: reduceTransparency ? .solid(t.frostOpaque) : t.regionLensFill, shadows: t.raiseLite), in: shape)
+                Color.clear.metalRecipe(MetalRecipe(fill: reduceTransparency ? .solid(t.frostOpaque) : t.regionLensFill, shadows: t.raiseLite,
+                                                      contrastEdge: t.contrastEdge), in: shape)
             }
         } else {
             MetalWell(.region, radius: shape.cornerSize.width, over: state == .over, hue: hue) { Color.clear }
