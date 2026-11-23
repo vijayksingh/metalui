@@ -77,6 +77,17 @@ public struct MetalIsland: View {
                     .accessibilityLabel(title)
             }
         }
+        // Closed, the capsule's ring lies outside the body's outline, which clips what it holds:
+        // the ring is drawn over the body instead (F291: Tab rang the pill and nothing showed).
+        .overlayPreferenceValue(MetalIslandRingKey.self) { stopFocused in
+            if !snapshot, !out, stopFocused {
+                let button = MetalRecipes.button
+                Capsule(style: .continuous)
+                    .inset(by: -(button.points("self.focus-offset") + button.points("self.focus-width") / 2))
+                    .stroke(MetalShared.focus.color, lineWidth: button.points("self.focus-width"))
+                    .allowsHitTesting(false)
+            }
+        }
         // A change made without a morph (a host setting the binding) still rides the right spring.
         .animation(MetalMotion.resolve(out ? .part : .release, reduceMotion: reduceMotion).animation, value: out)
         .onKeyPress(.escape) {
@@ -165,19 +176,34 @@ public struct MetalIsland: View {
 }
 
 
+/// The capsule has the keys through a host's stop (MetalStopFocus).
+private struct MetalIslandRingKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
 /// ImageRenderer has no focus system; real islands keep the capsule's focus binding.
 private struct MetalIslandFocus: ViewModifier {
     let focus: FocusState<Bool>.Binding?
     let action: () -> Void
     @Environment(\.metalKeyboardStops) private var stops
     @Environment(\.metalStopFocus) private var stop
+    @FocusState private var mine: Bool
     @ViewBuilder func body(content: Content) -> some View {
         if let focus {
             if stops {
-                // Opted in, the capsule is a stop without the Mac's Keyboard navigation setting,
-                // and a host that walks its own ring can name it.
-                content.focusable().focusEffectDisabled().focused(focus).metalStopFocused(stop)
-                    .onKeyPress(keys: [.space, .return], phases: .down) { _ in action(); return .handled }
+                // Opted in, the capsule is a stop without the Mac's Keyboard navigation setting.
+                // A host that walks its own ring binds it alone: two bindings on the capsule left
+                // the host's set and the capsule's own unset, so no ring showed.
+                if let stop {
+                    // Its own focus beside the host's, as a tool's (MetalToolFocus): the ring reads it.
+                    content.focusable().focusEffectDisabled().focused($mine).focused(stop.binding, equals: stop.id)
+                        .preference(key: MetalIslandRingKey.self, value: mine)
+                        .onKeyPress(keys: [.space, .return], phases: .down) { _ in action(); return .handled }
+                } else {
+                    content.focusable().focusEffectDisabled().focused(focus)
+                        .onKeyPress(keys: [.space, .return], phases: .down) { _ in action(); return .handled }
+                }
             } else {
                 content.focused(focus)
             }

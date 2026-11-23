@@ -80,13 +80,6 @@ extension EnvironmentValues {
     }
 }
 
-extension View {
-    /// Binds this focusable view to a host's stop, when the host named one.
-    @ViewBuilder func metalStopFocused(_ stop: MetalStopFocus?) -> some View {
-        if let stop { focused(stop.binding, equals: stop.id) } else { self }
-    }
-}
-
 /// An opted-in tool takes focus, wears the button's ring, and Space or Return presses it.
 private struct MetalToolFocus: ViewModifier {
     let action: () -> Void
