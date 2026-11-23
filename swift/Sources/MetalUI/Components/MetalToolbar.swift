@@ -60,6 +60,33 @@ extension EnvironmentValues {
     }
 }
 
+/// A host that moves the keyboard's ring itself names a stop inside a component it can't reach,
+/// such as the island's capsule: the component binds that focusable part to the host's state.
+public struct MetalStopFocus {
+    public let binding: FocusState<String?>.Binding
+    public let id: String
+    public init(_ binding: FocusState<String?>.Binding, id: String) {
+        self.binding = binding
+        self.id = id
+    }
+}
+
+private struct MetalStopFocusKey: EnvironmentKey { static var defaultValue: MetalStopFocus? { nil } }
+extension EnvironmentValues {
+    /// The host's name for the component's stop (read by the island's capsule).
+    public var metalStopFocus: MetalStopFocus? {
+        get { self[MetalStopFocusKey.self] }
+        set { self[MetalStopFocusKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Binds this focusable view to a host's stop, when the host named one.
+    @ViewBuilder func metalStopFocused(_ stop: MetalStopFocus?) -> some View {
+        if let stop { focused(stop.binding, equals: stop.id) } else { self }
+    }
+}
+
 /// An opted-in tool takes focus, wears the button's ring, and Space or Return presses it.
 private struct MetalToolFocus: ViewModifier {
     let action: () -> Void

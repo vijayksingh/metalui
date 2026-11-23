@@ -170,11 +170,13 @@ private struct MetalIslandFocus: ViewModifier {
     let focus: FocusState<Bool>.Binding?
     let action: () -> Void
     @Environment(\.metalKeyboardStops) private var stops
+    @Environment(\.metalStopFocus) private var stop
     @ViewBuilder func body(content: Content) -> some View {
         if let focus {
             if stops {
-                // Opted in, the capsule is a stop without the Mac's Keyboard navigation setting.
-                content.focusable().focusEffectDisabled().focused(focus)
+                // Opted in, the capsule is a stop without the Mac's Keyboard navigation setting,
+                // and a host that walks its own ring can name it.
+                content.focusable().focusEffectDisabled().focused(focus).metalStopFocused(stop)
                     .onKeyPress(keys: [.space, .return], phases: .down) { _ in action(); return .handled }
             } else {
                 content.focused(focus)
