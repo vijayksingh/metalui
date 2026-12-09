@@ -150,22 +150,6 @@ test('shape: top edge, right end and lamp change the specimen and the bench', as
   expect(await computed(badge.locator('.mu-led'), 'width')).not.toBe(specLed);
 });
 
-test('readouts scrub by drag and by arrow keys; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openXray(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const h0 = Number(await value(card, 'Height').innerText());
-  await drag(page, readout(card, 'Height'), 0, -24);
-  await expect(value(card, 'Height')).toHaveText(String(h0 + 3));
-  await readout(card, 'Height').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Height')).toHaveText(String(h0 + 2));
-  await card.getByRole('slider', { name: 'Space on the ends' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Space on the ends');
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.ed-tag')).toBeVisible();
-});
-
 test('layers: a switch takes a layer off the specimen and the bench', async ({ page }) => {
   const xray = await openXray(page, 'bone');
   const card = xray.locator('.xr-card');

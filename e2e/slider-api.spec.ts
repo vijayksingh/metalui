@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { open } from './helpers';
 
 // Slider API: glyphs at the ends (each plays its act as the value arrives there), three sizes that
 // set the groove and knob together from the recipe, full width by default or a set width, and a
@@ -91,15 +91,6 @@ test('full width by default; a set width is kept', async ({ page }) => {
   await expect(full).toHaveCount(1);
   await expect(fixed).toHaveCount(1);
 });
-
-for (const colorway of COLORWAYS) {
-  test(`sizes, scale and width read clearly in ${colorway}`, async ({ page }) => {
-    await open(page, '/components/slider', colorway);
-    await playground(page).locator('.stage').first().screenshot({ path: capture(`slider-zoom-${colorway}`) });
-    await section(page, 'sizes').screenshot({ path: capture(`slider-sizes-${colorway}`) });
-    await section(page, 'scale').screenshot({ path: capture(`slider-scale-marks-${colorway}`) });
-  });
-}
 
 test('at 375 px wide the slider fits with no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });

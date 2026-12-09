@@ -170,29 +170,6 @@ test('layer switches remove the same layer from specimen and bench; hover lights
   expect(await strip.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(shadow);
 });
 
-test('readouts scrub by drag and by arrows; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Strip');
-  const pad0 = await num(value(card, 'Space around the tools'));
-  await drag(page, card.locator('.ed-readout').filter({ hasText: 'Space around the tools' }), 0, -24);
-  const pad1 = await num(value(card, 'Space around the tools'));
-  expect(pad1).toBeGreaterThan(pad0);
-  await card.locator('.ed-readout').filter({ hasText: 'Space around the tools' }).focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Space around the tools')).toHaveText(String(pad1 - 1));
-  // the tool steps through the real tools only
-  await part(xray, 'Tools');
-  const tool = card.locator('.ed-readout').filter({ hasText: 'Tool' }).first();
-  const t0 = await value(card, 'Tool').first().textContent();
-  await tool.focus();
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Tool').first()).not.toHaveText(t0!);
-  expect(['Select', 'Note', 'Draw', 'Tidy']).toContain(await value(card, 'Tool').first().textContent());
-  await card.getByRole('slider', { name: 'Space between tools' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Space between tools');
-});
-
 test('graphite at 375 px: the floating table opens the toolbar x-ray, and its cards never scroll sideways', async ({ page }) => {
   // the toolbar's own docs page has a wide playground; the overview's x-ray overlay is the x-ray alone
   await page.setViewportSize({ width: 375, height: 812 });

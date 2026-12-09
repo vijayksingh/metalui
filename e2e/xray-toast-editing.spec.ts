@@ -199,35 +199,6 @@ test('layer switches remove the same layer from specimen and bench; a row points
   await expect(xray.locator('.xr-face.is-layer.is-focus')).toContainText('Cap rim');
 });
 
-test('readouts scrub by drag and by arrow keys; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const left = card.getByRole('slider', { name: 'Space on the left' });
-  const start = await now(left);
-  await drag(page, readout(card, 'space on the left'), 0, -24);
-  const scrubbed = await now(left);
-  expect(scrubbed).toBeGreaterThan(start);
-  await expect(value(card, 'space on the left')).toHaveText(String(scrubbed));
-  await readout(card, 'space on the left').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'space on the left')).toHaveText(String(scrubbed - 1));
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'space on the left')).toHaveText(String(scrubbed));
-  await part(xray, 'Timing');
-  const rises = await now(card.getByRole('slider', { name: 'Rises from' }));
-  await readout(card, 'rises from').focus();
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'rises from')).toHaveText(String(rises + 1));
-  await card.getByRole('slider', { name: 'Rises from' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Rises from');
-  // clicking a readout hands its handle the keyboard, with the hint showing
-  await part(xray, 'Type');
-  await readout(card, 'space before the detail').click();
-  await expect(card.getByRole('slider', { name: 'Space before the detail' })).toBeFocused();
-  await expect(page.locator('.ed-tag')).toContainText('Space before the detail');
-});
-
 test('375 px graphite card fits without sideways scroll, with reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

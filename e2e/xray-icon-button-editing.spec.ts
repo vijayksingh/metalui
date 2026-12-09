@@ -161,27 +161,6 @@ test('layers: a switch removes the same layer from the specimen and the bench', 
   await expect(xray.locator('.xr-face.is-layer.is-focus')).toContainText('Edge');
 });
 
-test('readouts scrub by drag and by arrow keys; a focused handle shows its hint', async ({ page }) => {
-  const xray = await open(page, 'bone'), card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const start = (await value(card, /^Size/).textContent())!;
-  await drag(page, readout(card, /^Size/), 0, -24);
-  await expect(value(card, /^Size/)).not.toHaveText(start);
-  const scrubbed = (await value(card, /^Size/).textContent())!;
-  await readout(card, /^Size/).focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, /^Size/)).not.toHaveText(scrubbed);
-  await handle(card, 'Size').focus();
-  await expect(page.locator('.ed-tag')).toContainText('Size');
-  await part(xray, 'Kinds');
-  const kind = (await value(card, /^Kind/).textContent())!;
-  await readout(card, /^Kind/).focus();
-  await page.keyboard.press(kind === 'mini' ? 'ArrowDown' : 'ArrowUp');
-  await expect(value(card, /^Kind/)).not.toHaveText(kind);
-  await handle(card, 'Kind').focus();
-  await expect(page.locator('.ed-tag')).toContainText('Kind');
-});
-
 test('floating tool opens the icon button x-ray; narrow graphite card has no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.addInitScript(() => localStorage.setItem('metalui:colorway', 'graphite'));

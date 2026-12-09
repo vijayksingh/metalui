@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { open } from './helpers';
 
 // Lamp gestures (tokens status.gestures) on the LED, as Parts › LED shows them: each gesture runs
 // for its token length, breathing loops, a replay starts it again, and reduced motion holds steady.
@@ -38,14 +38,6 @@ test('reduced motion holds every lamp steady and keeps its kind', async ({ page 
   for (const g of ['flicker', 'breathe', 'blink2', 'rise']) expect(await timing(cell(page, 'failed', g)), g).toEqual([]);
   await expect(cell(page, 'failed', 'blink2')).toHaveAttribute('data-kind', 'failed');
 });
-
-for (const colorway of COLORWAYS) {
-  test(`LED page in ${colorway}`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, '/components/led', colorway);
-    await page.getByTestId('led-gestures').screenshot({ path: capture(`led-gestures-${colorway}`) });
-  });
-}
 
 test('socket stays opaque while only the lens dims, including scoped reduction', async ({ page }) => {
   await open(page, '/components/led', 'bone');

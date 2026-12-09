@@ -153,30 +153,6 @@ test('layers: a switch takes its layer off the specimen and the bench', async ({
   expect(await computed(card.locator('.mu-slider-fill'), 'background-image')).toBe('none');
 });
 
-test('readouts scrub by drag and by arrows; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Move');
-  const k0 = Number(await value(card, 'Stiffness').textContent());
-  await drag(page, card.locator('.ed-readout').filter({ hasText: 'Stiffness' }), 0, -24);
-  await expect(value(card, 'Stiffness')).toHaveText(String(k0 + 30));
-  const c0 = Number(await value(card, 'Damping').textContent());
-  await card.locator('.ed-readout').filter({ hasText: 'Damping' }).focus();
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Damping')).toHaveText(String(c0 + 1));
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Damping')).toHaveText(String(c0));
-  await card.getByRole('slider', { name: 'Stiffness' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Stiffness');
-  await part(xray, 'Knob');
-  // clicking a readout hands its handle the keyboard, with the hint showing
-  await card.locator('.ed-readout').filter({ hasText: 'Shine' }).click();
-  await expect(card.getByRole('slider', { name: 'Shine' })).toBeFocused();
-  await expect(page.locator('.ed-tag')).toContainText('Shine');
-  await page.keyboard.press('ArrowRight');
-  await expect(value(card, 'Shine')).not.toHaveText('200');
-});
-
 test('at 375 px wide in graphite, every card fits with no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const xray = await openDocs(page, 'graphite');

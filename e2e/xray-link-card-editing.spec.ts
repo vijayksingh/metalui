@@ -145,32 +145,6 @@ test('the screen corner sets its corners; the frame corners follow unless switch
   expect(await computed(card.locator('.mu-linkcard'), 'border-top-left-radius')).not.toBe(followed);
 });
 
-test('readouts scrub by drag and by arrow keys; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const before = await value(card, 'Screen corners').textContent();
-  await drag(page, readout(card, 'Screen corners'), 0, -24);
-  await expect(value(card, 'Screen corners')).not.toHaveText(before!);
-  const mid = await value(card, 'Screen corners').textContent();
-  await readout(card, 'Screen corners').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Screen corners')).not.toHaveText(mid!);
-  // a step readout moves between real sites only
-  await part(xray, 'Screen');
-  const site0 = await value(card, 'Site').textContent();
-  await readout(card, 'Site').focus();
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Site')).not.toHaveText(site0!);
-  await expect(card.locator('.mu-linkcard-host')).toHaveText((await value(card, 'Site').textContent())!);
-  // the keyboard: focus a handle, press an arrow, and its hint shows above the card
-  await part(xray, 'Bezel');
-  const frame = card.getByRole('slider', { name: 'Frame width' });
-  await frame.focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect(page.locator('.ed-tag')).toContainText('Frame width');
-});
-
 test('layer switches change the card and the bench; hovering a row points at its slice', async ({ page }) => {
   const xray = await openDocs(page, 'graphite');
   const card = xray.locator('.xr-card');

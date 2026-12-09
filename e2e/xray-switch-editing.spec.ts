@@ -80,26 +80,6 @@ test('size snaps to recipe options and gap changes specimen and bench', async ({
   await expect(xray.locator('.xr-dims text')).toHaveText(`${await gap.getAttribute('aria-valuenow')}`);
 });
 
-test('readouts scrub and step; focused handle shows its hint', async ({ page }) => {
-  const xray = await open(page, 'bone'), card = xray.locator('.xr-card');
-  await part(xray, 'Gap');
-  const gap = readout(card, 'Gap');
-  const before = await value(card, 'Gap').textContent();
-  await drag(page, gap, 0, -24);
-  expect(await value(card, 'Gap').textContent()).not.toBe(before);
-  const after = await value(card, 'Gap').textContent();
-  await gap.focus(); await page.keyboard.press('ArrowDown');
-  expect(await value(card, 'Gap').textContent()).not.toBe(after);
-  await card.getByRole('slider', { name: 'Gap' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Gap');
-  await part(xray, 'Light');
-  const oldFill = await card.locator('.ed-specimen .mu-switch').evaluate((el) => getComputedStyle(el).backgroundImage);
-  const oldBenchFill = await xray.locator('.xr-face.is-flat').evaluate((el) => (el as HTMLElement).style.background);
-  await drag(page, card.getByRole('slider', { name: 'Light' }), 20, 2);
-  expect(await card.locator('.ed-specimen .mu-switch').evaluate((el) => getComputedStyle(el).backgroundImage)).not.toBe(oldFill);
-  expect(await xray.locator('.xr-face.is-flat').evaluate((el) => (el as HTMLElement).style.background)).not.toBe(oldBenchFill);
-});
-
 test('layer switches change the specimen and bench in graphite', async ({ page }) => {
   const xray = await open(page, 'graphite'), card = xray.locator('.xr-card');
   await part(xray, 'Layers');

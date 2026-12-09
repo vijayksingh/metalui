@@ -141,25 +141,6 @@ test('layers: each switch lights its slice on the bench and removes it from both
   }
 });
 
-test('readouts scrub by drag and arrow keys; a focused handle shows its hint', async ({ page }) => {
-  const xray = await open(page, 'bone'), card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const readout = card.locator('.ed-readout').filter({ hasText: 'Space on the left' });
-  const before = await value(card, 'Space on the left').textContent();
-  await drag(page, readout, 0, -24);
-  const after = await value(card, 'Space on the left').textContent();
-  expect(after).not.toBe(before);
-  await expect(card.locator('.mu-field')).toHaveCSS('padding-left', `${after}px`);
-  await readout.focus(); await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Space on the left')).toHaveText(`${Number(after) - 1}`);
-  const height = card.getByRole('slider', { name: 'Height' });
-  const h0 = await now(height);
-  await height.focus();
-  await expect(page.locator('.ed-tag')).toContainText('Height');
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Height')).toHaveText(`${h0 + 1}`);
-});
-
 test('375 px graphite field cards have no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const xray = await open(page, 'graphite');

@@ -163,37 +163,6 @@ test('layers are switches: turning one off takes it off the specimen and the ben
   expect(await style(chip, 'box-shadow')).not.toBe(shadow);
 });
 
-test('readouts scrub by drag and by arrows; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const h0 = Number(await value(card, 'Height').textContent());
-  await drag(page, card.locator('.ed-readout').filter({ hasText: 'Height' }), 0, -24);
-  await expect(value(card, 'Height')).not.toHaveText(`${h0}`);
-  const h1 = Number(await value(card, 'Height').textContent());
-  expect(h1).toBeGreaterThan(h0);
-  await card.locator('.ed-readout').filter({ hasText: 'Height' }).focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Height')).toHaveText(`${h1 - 1}`);
-  // the question readout steps between real questions too
-  await part(xray, 'Type');
-  const q0 = (await value(card, 'Question').textContent())!;
-  await card.locator('.ed-readout').filter({ hasText: 'Question' }).focus();
-  await page.keyboard.press(q0 === QUESTIONS.at(-1) ? 'ArrowDown' : 'ArrowUp');
-  const q1 = (await value(card, 'Question').textContent())!;
-  expect(q1).not.toBe(q0);
-  expect(QUESTIONS).toContain(q1);
-  // keyboard focus on a handle shows its tag above the chip
-  await part(xray, 'Surface');
-  // reach the handle by keyboard (Shift+Tab back from its readout), as a keyboard user would
-  await card.locator('.ed-readout').filter({ hasText: 'Frost' }).focus();
-  await page.keyboard.press('Shift+Tab');
-  await expect(card.getByRole('slider', { name: 'Frost' })).toBeFocused();
-  await expect(page.locator('.ed-tag')).toContainText('Frost');
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Frost')).not.toHaveText('70');
-});
-
 test('narrow graphite: every card fits 375 px with no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const xray = await openDocs(page, 'graphite');

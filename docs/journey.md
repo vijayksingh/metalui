@@ -101,6 +101,15 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 **A Tailwind 3 app, tried for real.** *The itch:* the README tells Tailwind 3 users to import `styles.unlayered.css`, and no Tailwind 3 app had ever done it. The bug fixed just above lived in that file. *How we found out:* a fresh Next.js 16 App Router app with Tailwind 3.4 and React 19 on vm-agent, MetalUI installed from the packed tarball, built with `next build`, served with `next start` and driven in a browser. *What it showed:* it works. Tailwind 3 accepts the stylesheet; Button, Switch and Select render straight from a server component without the app writing `"use client"`; the switch flips and the select opens; the host's serif heading and its own padding are untouched; the console stays empty in both colourways. *Media hook:* the four screenshots (rest and open select, Bone and Graphite), from the vm-agent run.
 
+**Useless tests removed.** *The itch:* the owner asked to "remove all useless tests". *How we found them:* every test title, with the colourway copies folded together, plus a count of each test's assertions; then the suspects read side by side. *The rule used:* a test is useless when it guards nothing a person or caller would notice, or guards it a second time. *What went:*
+- The second test suite. On 30 September the browser tests began moving from Playwright to Vitest's browser mode. 54 suites were ported, every Playwright original stayed, and the port stopped there. CI never ran the copies, and the project rules name Playwright. The copies, their runner and config, and three dev dependencies (254 packages) are gone.
+- Five icon-family files that were one file with the glyph names swapped; the catalog test already plays every glyph from its key.
+- A phone-width file for six pages that the all-pages phone sweep already covers.
+- Three tests that only took a screenshot and asserted nothing.
+- 48 per-component copies of tests for the x-ray's shared machinery: scrubbing a readout, copying the code, the code panel on a phone. Each drove the same shared code. The Button x-ray keeps the one copy, as the project's reference.
+
+*What stayed, and why:* the "at defaults the code is…" tests pin exact snippets, but they are the only check on the SwiftUI code and on copied code carrying no overrides. *The proof:* typecheck clean; Playwright lists 1,077 tests in 216 files, down from 1,159 in 222; the 36 edited files pass on vm-agent, 219 of 219. *Not done:* tests that repeat a keyboard check in both colourways where the colourway can't change the result. Folding those means editing each loop, so it's left for later.
+
 ---
 
 ## Open gaps

@@ -222,18 +222,6 @@ test('an empty folder has no blocks to write', async ({ page }) => {
   expect(react).not.toMatch(/PEEKS|FolderPeek/);
 });
 
-test('copy puts the code on the clipboard', async ({ page }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  const xray = await openXray(page, 'graphite');
-  await part(xray, 'Flap');
-  await step(xray, 'Tilt', 'ArrowUp', 4);
-  const shown = await text(xray);
-  await xray.locator('.xr-code').getByRole('button', { name: 'Copy' }).click();
-  await expect(xray.locator('.xr-code')).toContainText('Copied');
-  // the file ends in a newline the <pre> does not draw
-  expect((await page.evaluate(() => navigator.clipboard.readText())).trimEnd()).toBe(shown.trimEnd());
-});
-
 for (const start of COLORWAYS) {
   test(`the snippet copied in ${start} renders as the specimen does, in every colorway`, async ({ page }) => {
     // it compiles, renders and compares twice: slow alone, slower in parallel
@@ -263,14 +251,3 @@ for (const start of COLORWAYS) {
     }
   });
 }
-
-test('the code panel fits a phone and reduced motion', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('metalui:colorway', 'graphite'));
-  await page.goto('/overview');
-  // the table's objects overlap at this width, so the folder takes the click itself
-  await page.locator('[data-float="folder"] .mu-folder').dispatchEvent('click');
-  await expect(page.locator('.xr-overlay .xr-code pre code')).toContainText(DEFAULT);
-  await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(375);
-});

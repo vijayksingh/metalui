@@ -213,17 +213,6 @@ test('every tweak reaches the code: the heading and the line as what is there, t
   await expect(xray.getByRole('tab', { name: 'CSS' })).toHaveCount(0);
 });
 
-test('copy puts the code on the clipboard', async ({ page }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  const xray = await openXray(page, 'graphite');
-  await part(xray, 'Shape');
-  await step(page, xray.locator('.xr-card'), 'Space around the rows', 'ArrowUp', 3);
-  const shown = await text(xray);
-  await xray.locator('.xr-code').getByRole('button', { name: 'Copy' }).click();
-  await expect(xray.locator('.xr-code')).toContainText('Copied');
-  expect((await page.evaluate(() => navigator.clipboard.readText())).trimEnd()).toBe(shown.trimEnd());
-});
-
 for (const start of COLORWAYS) {
   test(`the snippet copied in ${start} opens a real menu that looks as the specimen does, in every colorway`, async ({ page }) => {
     // two compiles, a handful of tweaks, a real menu opened twice and four screenshots: about 14 s alone
@@ -266,13 +255,3 @@ for (const start of COLORWAYS) {
     }
   });
 }
-
-test('the code panel fits a phone and reduced motion', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('metalui:colorway', 'graphite'));
-  await page.goto('/overview');
-  await page.locator('[data-float="menu"] .mu-menu-heading').dispatchEvent('click');
-  await expect(page.locator('.xr-overlay .xr-code pre code')).toContainText('heading="NOTE · 3 LINES"');
-  await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(375);
-});

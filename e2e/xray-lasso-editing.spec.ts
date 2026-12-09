@@ -115,24 +115,6 @@ test('timing: letting go fades the real lasso and clears the bench', async ({ pa
   await expect(card.locator('.ed-specimen .mu-lasso')).toHaveCount(1);
 });
 
-test('readouts scrub by drag and arrows; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Box');
-  const w0 = Number(await value(card, 'Width').textContent());
-  await drag(page, readout(card, 'Width'), 0, -24);
-  await expect(value(card, 'Width')).not.toHaveText(String(w0));
-  const w1 = Number(await value(card, 'Width').textContent());
-  expect(w1).toBeGreaterThan(w0);
-  await readout(card, 'Width').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Width')).toHaveText(String(w1 - 5));
-  await card.getByRole('slider', { name: 'Line' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Line');
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Line')).not.toHaveText('1');
-});
-
 test('narrow graphite card has no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const xray = await openDocs(page, 'graphite');

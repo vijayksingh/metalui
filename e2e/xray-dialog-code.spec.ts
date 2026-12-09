@@ -201,19 +201,6 @@ test('every tweak reaches the code: its place and drop on the popup, its plate p
   await expect(xray.getByRole('tab', { name: 'CSS' })).toHaveCount(0);
 });
 
-test('copy puts the code on the clipboard', async ({ page }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  const xray = await openXray(page, 'graphite');
-  await part(xray, 'Place');
-  await step(page, xray.locator('.xr-card'), 'From the top', 'ArrowUp', 2);
-  const shown = await text(xray);
-  expect(shown).toContain('18vh');
-  await xray.locator('.xr-code').getByRole('button', { name: 'Copy' }).click();
-  await expect(xray.locator('.xr-code')).toContainText('Copied');
-  // the file ends in a newline the <pre> does not draw
-  expect((await page.evaluate(() => navigator.clipboard.readText())).trimEnd()).toBe(shown.trimEnd());
-});
-
 for (const start of COLORWAYS) {
   test(`the snippet copied in ${start} opens a real dialog whose plate is the specimen's, in every colorway`, async ({ page }) => {
     test.slow();
@@ -285,14 +272,3 @@ for (const start of COLORWAYS) {
     }
   });
 }
-
-test('the code panel fits a phone and reduced motion', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('metalui:colorway', 'graphite'));
-  await page.goto('/overview');
-  // the table's objects overlap at this width, so the dialog takes the click itself
-  await page.locator('[data-float="dialog"] .mu-dialog').dispatchEvent('click');
-  await expect(page.locator('.xr-overlay .xr-code pre code')).toContainText('Rename canvas');
-  await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(375);
-});

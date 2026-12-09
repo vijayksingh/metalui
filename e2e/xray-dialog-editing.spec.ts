@@ -163,29 +163,6 @@ test('layer switches take the same layer off the specimen and the bench', async 
   await expect(xray.locator('.xr-face.is-layer').filter({ hasText: 'Rim' })).toHaveClass(/is-focus/);
 });
 
-test('readouts scrub by drag and by arrows; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Sheet');
-  const start = await num(card, 'Dim');
-  await drag(page, readout(card, 'Dim'), 0, -24);
-  const scrubbed = await num(card, 'Dim');
-  expect(scrubbed).toBeGreaterThan(start);
-  await readout(card, 'Dim').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Dim')).toHaveText(String(scrubbed - 5));
-  await card.getByRole('slider', { name: 'Dim' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Dim');
-
-  await part(xray, 'Place');
-  const top = await num(card, 'From the top');
-  await readout(card, 'From the top').focus();
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'From the top')).toHaveText(String(top + 1));
-  await card.getByRole('slider', { name: 'Distance from the top' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Distance from the top');
-});
-
 test('at 375 px wide in graphite every card fits with no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const xray = await openDocs(page, 'graphite');

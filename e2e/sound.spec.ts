@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { open } from './helpers';
 
 // The sound foundation (tokens.sound), as a reader meets it on Foundations → Sound:
 // off until asked, acts and states obey the Plays setting, a muted material stays
@@ -65,14 +65,6 @@ test('a muted material stays silent, and settings survive a reload but sound doe
   await expect(page.getByTestId('sound-settings')).toHaveAttribute('data-on', 'false');
   await expect(page.locator('label', { hasText: 'Stone' }).getByRole('checkbox')).not.toBeChecked();
 });
-
-for (const colorway of COLORWAYS) {
-  test(`sound page in ${colorway}`, async ({ page }) => {
-    await open(page, '/foundations/sound', colorway);
-    await page.locator('section', { hasText: 'The library exposes three settings' }).first().screenshot({ path: capture(`sound-settings-${colorway}`) });
-    await page.locator('section', { hasText: 'Seven materials, closed' }).first().screenshot({ path: capture(`sound-materials-${colorway}`) });
-  });
-}
 
 test('a part dragged along a groove scrapes, faster is louder, and it stops when let go', async ({ page }) => {
   await open(page, '/foundations/sound', 'bone');

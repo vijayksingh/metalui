@@ -186,18 +186,6 @@ test('every tweak reaches the code: props as props, tunables as the library\'s v
   await expect(xray.getByRole('tab', { name: 'CSS' })).toHaveCount(0);
 });
 
-test('copy puts the code on the clipboard', async ({ page }) => {
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  const xray = await openXray(page, 'graphite');
-  await part(xray, 'Knob');
-  await drag(page, xray.locator('.xr-card').getByRole('slider', { name: 'Shine' }), 30, 0);
-  const shown = await text(xray);
-  await xray.locator('.xr-code').getByRole('button', { name: 'Copy' }).click();
-  await expect(xray.locator('.xr-code')).toContainText('Copied');
-  // the file ends in a newline the <pre> does not draw
-  expect((await page.evaluate(() => navigator.clipboard.readText())).trimEnd()).toBe(shown.trimEnd());
-});
-
 for (const start of COLORWAYS) {
   test(`the snippet copied in ${start} renders as the specimen does, in every colorway`, async ({ page }) => {
     test.setTimeout(180_000);
@@ -233,14 +221,3 @@ for (const start of COLORWAYS) {
     }
   });
 }
-
-test('the code panel fits a phone and reduced motion', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('metalui:colorway', 'graphite'));
-  await page.goto('/overview');
-  // the table's objects overlap at this width, so the groove takes the click itself
-  await page.locator('[data-float="slider"] .mu-slider-control').dispatchEvent('click');
-  await expect(page.locator('.xr-overlay .xr-code pre code')).toContainText(`useState(62)`);
-  await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(375);
-});

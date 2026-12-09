@@ -3,7 +3,6 @@ import { COLORWAYS } from './helpers';
 
 const CALLOUTS = ['Field', 'Rows', 'Labels', 'Keys', 'Plate', 'Layers'];
 const part = (xray: Locator, name: string) => xray.locator(`.xr-callout[aria-label^="${name}"]`).click();
-const value = (card: Locator, name: string) => card.locator('.ed-readout').filter({ hasText: name }).locator('.ed-roll > span:not(.is-out)');
 const now = async (handle: Locator) => Number(await handle.getAttribute('aria-valuenow'));
 /** The model's planes: the palette itself, laid out at the object's zoom (the plate alone, the body, the chosen row). */
 const platePlane = (xray: Locator) => xray.locator('.xr-segface.is-pplate');
@@ -190,30 +189,6 @@ test('layers: a switch removes the layer from the still and the bench; hover lig
   await expect(xray.locator('.xr-face.is-layer.is-off').filter({ hasText: 'Rim' })).toHaveCount(1);
   await card.locator('.ed-layer').filter({ hasText: 'Frost' }).hover();
   await expect(xray.locator('.xr-face.is-layer.is-focus').filter({ hasText: 'Frost' })).toHaveCount(1);
-});
-
-test('readouts scrub by drag and arrow keys; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Field');
-  const height = card.getByRole('slider', { name: 'Field height' });
-  const h0 = await now(height);
-  await drag(page, card.locator('.ed-readout').filter({ hasText: 'Field height' }), 0, -32);
-  expect(await now(height)).toBeGreaterThan(h0);
-  const before = await value(card, 'Space on the left').textContent();
-  await card.locator('.ed-readout').filter({ hasText: 'Space on the left' }).focus();
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Space on the left')).not.toHaveText(before!);
-  await card.getByRole('slider', { name: 'Field corners' }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.ed-tag')).toContainText('Field corners');
-  // the chosen row steps by readout too, and only ever onto a row
-  await part(xray, 'Rows');
-  const cap = card.getByRole('slider', { name: 'Chosen row' });
-  const c0 = await now(cap);
-  await card.locator('.ed-readout').filter({ hasText: 'Chosen row' }).focus();
-  await page.keyboard.press('ArrowDown');
-  expect(await now(cap)).toBe(c0 + 1);
 });
 
 test('375 px graphite: every card fits the x-ray without sideways scroll', async ({ page }) => {

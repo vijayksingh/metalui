@@ -6,7 +6,6 @@ const recipe = JSON.parse(readFileSync(new URL('../tokens/tokens.json', import.m
 const sizes = [recipe.props.row.size, recipe.props.self.size];
 
 const part = (xray: Locator, name: string) => xray.locator(`.xr-callout[aria-label^="${name}"]`).click();
-const value = (card: Locator, name: string) => card.locator('.ed-readout').filter({ hasText: name }).locator('.ed-roll > span:not(.is-out)');
 /** The model's face on the bench: the real checkbox, which every handle must change along with the specimen. */
 const bench = (xray: Locator) => xray.locator('.xr-segface.is-top .mu-dimple');
 
@@ -105,22 +104,6 @@ test('corners, tick, depth and light handles change specimen and bench', async (
   await drag(page, card.getByRole('slider', { name: 'Light' }), 28, 3);
   expect(await bench(xray).evaluate((el) => getComputedStyle(el).backgroundImage)).not.toBe(lightFill);
   expect(await card.locator('.mu-dimple').evaluate((el) => getComputedStyle(el).backgroundImage)).not.toBe(specimenFill);
-});
-
-test('readout scrubs by drag and arrows; focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const readout = card.locator('.ed-readout').filter({ hasText: 'Corners' });
-  const initial = await value(card, 'Corners').textContent();
-  await drag(page, readout, 0, -24);
-  expect(await value(card, 'Corners').textContent()).not.toBe(initial);
-  const afterDrag = await value(card, 'Corners').textContent();
-  await readout.focus();
-  await page.keyboard.press('ArrowDown');
-  expect(await value(card, 'Corners').textContent()).not.toBe(afterDrag);
-  await card.getByRole('slider', { name: 'Corners' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Corners');
 });
 
 test('layer switch removes same layer from specimen and bench', async ({ page }) => {

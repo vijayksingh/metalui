@@ -121,20 +121,6 @@ test('type, surface, light, shadow and layer handles change specimen and bench',
   }
 });
 
-test('readout scrubs by drag and arrow keys; focused handle shows its hint', async ({ page }) => {
-  const xray = await open(page, 'bone'), card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const readout = card.locator('.ed-readout').filter({ hasText: 'Space beside the glyph' });
-  const before = await value(card, 'Space beside the glyph').textContent();
-  await drag(page, readout, 0, -24);
-  expect(await value(card, 'Space beside the glyph').textContent()).not.toBe(before);
-  const after = await value(card, 'Space beside the glyph').textContent();
-  await readout.focus(); await page.keyboard.press('ArrowDown');
-  expect(await value(card, 'Space beside the glyph').textContent()).not.toBe(after);
-  await card.getByRole('slider', { name: 'Size' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Size');
-});
-
 test('375 px graphite Kbd card has no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   const xray = await open(page, 'graphite');

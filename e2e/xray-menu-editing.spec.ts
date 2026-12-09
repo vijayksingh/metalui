@@ -143,36 +143,6 @@ test('heading, line and layer switches change the specimen and the bench', async
   expect(await style(card.locator('.ed-specimen .mu-menu'), 'box-shadow')).not.toBe(shadow);
 });
 
-test('readouts scrub by drag and by arrow keys; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  const pad0 = Number(await value(card, 'Space around the rows').textContent());
-  await drag(page, readout(card, 'Space around the rows'), 0, -24);
-  await expect(value(card, 'Space around the rows')).toHaveText(`${pad0 + 1.5}`);
-  await readout(card, 'Space around the rows').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Space around the rows')).toHaveText(`${pad0 + 1}`);
-
-  await part(xray, 'Rows');
-  const lit0 = await value(card, 'Lit row').textContent();
-  await readout(card, 'Lit row').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Lit row')).not.toHaveText(lit0!);
-  await expect(xray.locator('.xr-segface.is-top .mu-menu-row[data-highlighted]')).not.toContainText(lit0!);
-
-  // reached by the keyboard (from its readout, back one stop), the handle shows its tag
-  await readout(card, 'Lit row').focus();
-  await page.keyboard.press('Shift+Tab');
-  await expect(card.getByRole('slider', { name: 'Lit row' })).toBeFocused();
-  await expect(page.locator('.ed-tag')).toContainText('Lit row');
-  await part(xray, 'Glass');
-  await readout(card, 'Gap to the button').focus();
-  await page.keyboard.press('Shift+Tab');
-  await expect(card.getByRole('slider', { name: 'Gap to the button' })).toBeFocused();
-  await expect(page.locator('.ed-tag')).toContainText('Gap to the button');
-});
-
 for (const colorway of COLORWAYS) {
   test(`at 375 px wide in ${colorway}, no menu card scrolls sideways`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });

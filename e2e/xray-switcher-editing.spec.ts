@@ -106,18 +106,6 @@ test('layer switches remove the same layer from specimen and bench', async ({ pa
   expect(await card.locator('.mu-switcher-thumb').evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(shadow);
 });
 
-test('readouts scrub and arrow keys step; focused handle shows its hint', async ({ page }) => {
-  const xray = await openDocs(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Shape');
-  await drag(page, card.locator('.ed-readout').filter({ hasText: 'Space beside each word' }), 0, -24);
-  await expect(value(card, 'Space beside each word')).not.toHaveText('10');
-  await card.locator('.ed-readout').filter({ hasText: 'Space beside each word' }).focus();
-  await page.keyboard.press('ArrowDown');
-  await card.getByRole('slider', { name: 'Size' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Size');
-});
-
 test('floating table opens switcher x-ray; narrow graphite card has no sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.addInitScript(() => localStorage.setItem('metalui:colorway', 'graphite'));

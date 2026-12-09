@@ -155,33 +155,6 @@ test('timing: letting go fades the guides on the specimen and the bench; pressin
   await expect(specimenGuides(card)).toHaveCount(0);
 });
 
-test('readouts scrub by drag and arrow keys; a focused handle shows its hint', async ({ page }) => {
-  const xray = await openXray(page, 'bone');
-  const card = xray.locator('.xr-card');
-  await part(xray, 'Overshoot');
-  const start = Number(await value(card, 'Overshoot').textContent());
-  await drag(page, readout(card, 'Overshoot'), 0, -24);
-  const scrubbed = Number(await value(card, 'Overshoot').textContent());
-  expect(scrubbed).toBeGreaterThan(start);
-  await readout(card, 'Overshoot').focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(value(card, 'Overshoot')).toHaveText(`${scrubbed - 0.5}`);
-  // a readout step is never caught: it steps past the token
-  await part(xray, 'Line');
-  await readout(card, 'Zoom').focus();
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Zoom')).toHaveText('125');
-  await card.getByRole('slider', { name: 'Zoom' }).focus();
-  await expect(page.locator('.ed-tag')).toContainText('Zoom');
-  // clicking a readout hands its handle the keyboard, hint and all
-  await part(xray, 'Centre');
-  await readout(card, 'Dash').click();
-  await expect(card.getByRole('slider', { name: 'Dash' })).toBeFocused();
-  await expect(page.locator('.ed-tag')).toContainText('Dash');
-  await page.keyboard.press('ArrowUp');
-  await expect(value(card, 'Dash')).toHaveText('3.5');
-});
-
 // The page itself scrolls sideways at 375 px before the x-ray opens: the playground's haptic caption
 // (SnapCanvas, shared with the lasso page) is wider than the phone. That is outside this x-ray.
 test('narrow graphite x-ray has no sideways scroll on any card', async ({ page }) => {
