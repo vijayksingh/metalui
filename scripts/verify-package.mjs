@@ -200,7 +200,8 @@ if (css.includes('button,input,optgroup')) throw new Error('Global reset leaked 
   const react18 = JSON.parse(readFileSync(join(temp, 'node_modules/react/package.json'), 'utf8')).version;
   if (!react18.startsWith('18.')) throw new Error(`Expected React 18 for the second pass, got ${react18}`);
   execFileSync('node', [script], { cwd: temp, stdio: 'inherit' });
-  console.log(`Package consumer: ${pkg.name}@${pkg.version} from ${registry ? 'registry' : 'local tarball'}, source-host types, controlled cues, React render and CSS passed on React 19 and ${react18}`);
+  const baseUi = JSON.parse(readFileSync(join(temp, 'node_modules/@base-ui/react/package.json'), 'utf8')).version;
+  console.log(`Package consumer: ${pkg.name}@${pkg.version} from ${registry ? 'registry' : 'local tarball'}, source-host types, controlled cues, React render and CSS passed on React 19 and ${react18}, Base UI ${baseUi}`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
