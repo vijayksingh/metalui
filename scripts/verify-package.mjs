@@ -93,6 +93,90 @@ for (const [Control, props, marker] of cues) {
 const namedGlyph = renderToStaticMarkup(createElement(SendAwayIcon, { title: 'Send away', animate: false, size: 16 }));
 if (!namedGlyph.includes('mu-ic-send-away') || !namedGlyph.includes('<path') || !namedGlyph.includes('<title>Send away</title>') || !LifeIcon) throw new Error('Icon subpath render failed');
 if (!Object.keys(Sound).length) throw new Error('Sound subpath failed');
+// Every capitalised export of every entry renders on the server from the installed tarball:
+// with no props, or with the smallest props its types require, inside the parent it needs.
+const M = await import('@unlocalhosted/metalui');
+const Icons = await import('@unlocalhosted/metalui/icons');
+const Life = await import('@unlocalhosted/metalui/icons/life');
+const e = createElement;
+const choices = [{ value: 'Day', label: 'Day' }, { value: 'Week', label: 'Week' }];
+const needs = {
+  Attachment: { name: 'report.pdf' },
+  Avatar: { name: 'Sam Rivera' },
+  AvatarGroup: { people: [{ name: 'Sam Rivera' }, { name: 'Ana Ito' }], 'aria-label': 'Team' },
+  Breadcrumbs: { items: [{ id: '/', label: 'Home', href: '/' }, { id: '/docs', label: 'Docs' }] },
+  CodeCard: { code: 'const answer = 42;' },
+  ColourCue: { value: '#FF6B3D', label: 'Ink', onChange: noop },
+  CommandPalette: { open: true, onOpenChange: noop, items: [{ id: 'open', label: 'Open', section: 'ACTIONS' }], onRun: noop },
+  Connector: { from: { x: 0, y: 0, attached: true }, to: { x: 40, y: 20, attached: false } },
+  DateCue: cues[2][1],
+  EnumCue: cues[1][1],
+  FilterBar: { query: 'cats', onClose: noop, glyphs: { filter: e('span'), close: e('span') } },
+  LensBar: { query: 'cats', onClose: noop, glyphs: { lens: e('span'), close: e('span') } },
+  LineHandles: { from: { x: 0, y: 0 }, to: { x: 10, y: 10 }, state: 'selected' },
+  LinkCue: cues[6][1],
+  MorphPart: { name: 'title', children: e('span', null, 'Title') },
+  MorphShape: { material: 'chrome', children: e('div', null, 'Body') },
+  NumericCue: cues[0][1],
+  PersonCue: cues[5][1],
+  PreviewCard: { preview: { title: 'MetalUI' }, children: e('a', { href: '/' }, 'MetalUI') },
+  ProvenanceTooltip: { source: 'From your notes', children: e('span', null, 'tired') },
+  RenameEditor: { value: 'report.pdf', onRename: noop, onCancel: noop },
+  Segmented: { options: choices, 'aria-label': 'Range' },
+  Select: { options: choices },
+  SnapGuides: { guides: [{ axis: 'vertical', position: 10, start: 0, end: 100, kind: 'edge' }] },
+  Sparkline: { points: [{ value: 1 }, null, { value: 3 }] },
+  SplitButton: { children: e(M.Button, null, 'Save'), menu: e('span', null, 'Save as'), menuLabel: 'More ways to save' },
+  SplitPane: { label: 'Divider', children: [e('div', null, 'Left'), e('div', null, 'Right')] },
+  SuggestionChip: { label: 'Track as mood?', confidence: 0.8, onAccept: noop, onDismiss: noop },
+  Swatch: { hex: '#FF6B3D' },
+  Switcher: { options: choices, 'aria-label': 'Range' },
+  TabList: { items: choices, 'aria-label': 'Sections' },
+  Table: { columns: [{ key: 'name', header: 'Name' }], rows: [{ name: 'Sam' }], rowKey: (row) => row.name, caption: 'People' },
+  TagCue: cues[4][1],
+  Weather: { place: 'Lisbon', hour: 14, sky: 'clear', condition: 'Clear', temp: 21 },
+  WeatherTile: { sky: 'rain', hour: 9, temp: 12, name: 'Oslo' },
+  InkPicks: { value: M.INKS[0]?.id ?? M.INKS[0], onValueChange: noop },
+  WidthPicks: { value: M.INK_WIDTHS[0]?.id ?? M.INK_WIDTHS[0], onValueChange: noop },
+  ToolButton: { label: 'Pen', icon: e('span') },
+  ToolbarSearch: { onOpen: noop },
+  MenuItem: { children: 'Rename' },
+  MenuCheckboxItem: { children: 'Show grid' },
+  TabPanel: { value: 'Day', children: 'Panel' },
+};
+const inToolbar = (child) => e(M.Toolbar, { 'aria-label': 'Tools' }, child);
+const parents = {
+  InkPicks: inToolbar, WidthPicks: inToolbar, ToolButton: inToolbar, ToolbarSearch: inToolbar, ToolbarSeparator: inToolbar,
+  MenuItem: (child) => e(M.Menu, { trigger: e(M.Button, null, 'More'), defaultOpen: true }, child),
+  MenuCheckboxItem: (child) => e(M.Menu, { trigger: e(M.Button, null, 'More'), defaultOpen: true }, child),
+  TabPanel: (child) => e(M.Tabs, { defaultValue: 'Day' }, child),
+  TabList: (child) => e(M.Tabs, { defaultValue: 'Day' }, child),
+};
+const iconNeeds = {
+  Icon: { name: Icons.ICON_NAMES[0] },
+  MorphIcon: { name: Icons.MORPH_NAMES[0] },
+  MorphGlyph: { frame: Icons.partsFrom([]) },
+  LifeIcon: { name: Life.LIFE_ICON_NAMES[0] },
+};
+const classes = new Set(['CueDocument', 'SpatialFieldController']);
+const failures = [];
+let rendered = 0;
+for (const [entry, exports] of [['.', M], ['/icons', Icons], ['/icons/life', Life]]) {
+  for (const [name, value] of Object.entries(exports)) {
+    if (!/^[A-Z]/.test(name) || classes.has(name)) continue;
+    if (typeof value !== 'function' && !(value && typeof value === 'object' && value.$$typeof)) continue;
+    const element = e(value, (entry === '.' ? needs[name] : iconNeeds[name]) ?? {});
+    try {
+      renderToStaticMarkup(e(TooltipProvider, null, (parents[name] ?? ((child) => child))(element)));
+      rendered += 1;
+    } catch (error) {
+      failures.push(\`\${entry} \${name}: \${String(error.message).split('\\n')[0]}\`);
+    }
+  }
+}
+if (failures.length) throw new Error(\`\${failures.length} exports failed to render:\\n  \${failures.join('\\n  ')}\`);
+if (rendered < 140) throw new Error(\`Only \${rendered} exports rendered; the export scan is broken\`);
+console.log(\`Every export renders: \${rendered} components across ., /icons and /icons/life\`);
 const css = readFileSync(new URL('./node_modules/@unlocalhosted/metalui/dist/styles.css', import.meta.url), 'utf8');
 if (!css.includes('.recipe-button-primary') || !css.includes('.recipe-surface-raise') || !css.includes('--mu-page')) throw new Error('Component CSS missing');
 const flat = readFileSync(new URL('./node_modules/@unlocalhosted/metalui/dist/styles.unlayered.css', import.meta.url), 'utf8');

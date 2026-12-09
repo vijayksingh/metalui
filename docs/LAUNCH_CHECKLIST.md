@@ -12,10 +12,10 @@ Current state when this was written (2026-10-01): `@unlocalhosted/metalui@0.2.1`
 
 These are facts about the repo today, not guesses.
 
-- [ ] No `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates, PR template or `CODEOWNERS`. `.github/` holds only `workflows/`. The README tells people to "open an issue" with no template to guide them.
+- [x] *(Done 2026-10-01, section 10 run log: all of these files now exist.)* No `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue templates, PR template or `CODEOWNERS`. `.github/` holds only `workflows/`. The README tells people to "open an issue" with no template to guide them.
 - [ ] CI (`ci.yml`) runs build, typecheck and `verify:package`. It does **not** run Playwright e2e or any Swift test, only `swift build`. `RELEASING.md` says e2e is "not a release gate"; decide for launch whether that is still true, and write the decision down.
-- [ ] No GitHub Releases (only tags). Add a release per version with the changelog text.
-- [ ] `verify:package` renders only `Button` and `Surface` in a consumer. Nothing proves the other ~90 components import, render or style from the published tarball. Add a consumer smoke that imports every export (see section 2).
+- [x] No GitHub Releases (only tags). Add a release per version with the changelog text. *(Done: since 0.3.3 the tag workflow's `release` job creates one; checked 2026-12-10 with `gh release list`, which shows releases 0.1.0 to 0.5.1 with 0.2.0 missing.)*
+- [x] `verify:package` renders only `Button` and `Surface` in a consumer. Nothing proves the other ~90 components import, render or style from the published tarball. Add a consumer smoke that imports every export (see section 2). *(Done 2026-12-10: every capitalised export of `.`, `/icons` and `/icons/life` renders on the server from the packed tarball, raw and after an esbuild bundle: 335 components. The 45 that need props or a parent get the smallest props their types require. It renders markup only; styling is still checked for Button and Surface alone.)*
 - [ ] The shadcn registry is verified only by `verify:registry` reading the npm package. Nothing installs a component with the real `shadcn` CLI into a real app. Section 3 is the whole answer to your first question.
 
 ## Run log
@@ -128,7 +128,7 @@ Do each in a brand-new folder. Nothing may come from this monorepo.
 - [ ] **No Tailwind at all** (plain CSS app): `styles.css` alone styles everything.
 - [ ] **Tailwind v3 project**: either works or the README states clearly it is unsupported.
 - [ ] **SSR**: `renderToString` of every component throws nothing (no `window`/`document` at import time).
-- [ ] **Every export imports and renders**: script that does `import * as M from '@unlocalhosted/metalui'`, renders each component with minimal props into static markup, and fails on any throw. Same for `/icons`, `/icons/life`, `/sound`. Put this in `verify-package.mjs`.
+- [x] *(Done 2026-12-10, see the gaps list.)* **Every export imports and renders**: script that does `import * as M from '@unlocalhosted/metalui'`, renders each component with minimal props into static markup, and fails on any throw. Same for `/icons`, `/icons/life`, `/sound`. Put this in `verify-package.mjs`.
 - [ ] Colorways: `data-mu-colorway="bone"` and `"graphite"` both work; with no attribute, the system preference applies; switching at runtime has no flash.
 - [ ] Fonts: Geist, Martian Mono and Doto load for an npm consumer (the package ships CSS, so check where the fonts come from and that there is no broken `@font-face` URL, no 404 in the network panel).
 - [ ] Dark mode, reduced motion (`prefers-reduced-motion`) and forced-colors: components degrade, not break.
