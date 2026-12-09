@@ -30,7 +30,6 @@
     "check:slots": "node scripts/check-slots.mjs",
     "check:utilities": "node scripts/check-utilities.mjs",
     "check:host-safe": "node scripts/check-host-safe.mjs",
-    "slices": "npm run slices -w @metalui/docs --",
     "bench:bundle": "node scripts/bench-bundle.mjs",
     "bench:web": "playwright test -c bench/playwright.config.ts",
     "bench:idle-report": "node scripts/bench-idle-report.mjs",
@@ -45,10 +44,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.60.0",
-    "@vitest/browser-webdriverio": "^5.0.0",
     "esbuild": "^0.27.7",
-    "postcss": "^8.5.28",
-    "vitest": "^5.0.2",
-    "webdriverio": "^9.32.0"
+    "postcss": "^8.5.28"
   }
 }

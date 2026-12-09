@@ -17,5 +17,5 @@
       "@unlocalhosted/metalui/sound": ["../../packages/metalui/src/sound.ts"],
     }
   },
-  "include": ["src", "slices", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "vite.config.ts"]
 }

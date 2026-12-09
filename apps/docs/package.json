@@ -6,9 +6,7 @@
     "dev": "vite --host 127.0.0.1 --port 4193",
     "build": "vite build && node ../../scripts/build-site-discovery.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4193",
-    "typecheck": "tsc --noEmit",
-    "slices": "node scripts/slices.mjs",
-    "slices:watch": "vitest --browser.headless=false"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/doto": "^5.3.0",

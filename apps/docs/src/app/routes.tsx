@@ -3,8 +3,7 @@ import type { RouteObject } from 'react-router';
 import { Shell } from './Shell';
 import { NotFound } from '../pages/NotFound';
 
-/* Every page of the site, one table: the site mounts it on the browser's address (main.tsx), and the
- * feature slices mount the same table in memory at any route (slices/harness.tsx). */
+/* Every page of the site, one table, mounted on the browser's address (main.tsx). */
 
 const lazy = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
 const iconDetail = async () => {

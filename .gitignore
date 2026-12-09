@@ -11,8 +11,6 @@ playwright-report/
 # Local review captures (apps/docs/scripts/capture.mjs)
 docs/captures/review/
 
-# vitest browser mode: attachments and cache
-apps/docs/.vitest/
 
 # Benchmark output (produced by CI, never committed)
 bench/results/
