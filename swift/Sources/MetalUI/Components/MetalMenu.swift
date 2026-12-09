@@ -165,7 +165,7 @@ public struct MetalMenuPanel: View {
 
     private func row(_ item: MetalMenuItem, index: Int, _ recipe: MetalObjectRecipe) -> some View {
         let t = colorway.tokens
-        let ink = item.danger ? MetalShared.red : t.ink
+        let ink = item.danger ? t.danger : t.ink
         let on = highlighted == index
         return HStack(spacing: recipe.points("row.gap")) {
             if let checked = item.checked {
@@ -173,7 +173,7 @@ public struct MetalMenuPanel: View {
                                side: recipe.points("row.glyph"), color: t.ink.color)
             } else if let icon = item.icon {
                 MetalIcon(icon, size: recipe.points("row.glyph"))
-                    .foregroundStyle((item.danger ? MetalShared.red : t.ink2).color)
+                    .foregroundStyle((item.danger ? t.danger : t.ink2).color)
             } else if hasIcons {
                 // Rows without a glyph keep the glyph's slot: every label starts on one line.
                 Color.clear.frame(width: recipe.points("row.glyph"), height: recipe.points("row.glyph"))

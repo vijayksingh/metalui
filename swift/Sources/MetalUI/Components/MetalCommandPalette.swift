@@ -308,10 +308,10 @@ private struct MetalCommandPaletteRow: View {
 
     var body: some View {
         let t = colorway.tokens
-        let ink = item.danger ? MetalShared.red : t.ink
+        let ink = item.danger ? t.danger : t.ink
         HStack(spacing: MetalPaletteMetrics.rowGap) {
             if let icon = item.icon {
-                MetalIcon(icon, size: MetalPaletteMetrics.rowGlyph).foregroundStyle((item.danger ? MetalShared.red : t.ink2).color)
+                MetalIcon(icon, size: MetalPaletteMetrics.rowGlyph).foregroundStyle((item.danger ? t.danger : t.ink2).color)
             }
             Text(marked(ink: ink)).lineLimit(1).truncationMode(.tail)
             Spacer(minLength: 0)

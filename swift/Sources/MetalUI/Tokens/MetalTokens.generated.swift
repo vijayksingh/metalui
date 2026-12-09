@@ -4,6 +4,7 @@
 /// Every value one colorway supplies. Mirrors the `--mu-*` colorway custom properties.
 public struct MetalColorwayTokens: Sendable {
     public let invalid: MetalRGBA
+    public let danger: MetalRGBA
     public let sHi: MetalRGBA
     public let s: MetalRGBA
     public let sLo: MetalRGBA
@@ -103,6 +104,7 @@ public struct MetalCapTokens: Sendable {
 public enum MetalTokens {
     public static let bone = MetalColorwayTokens(
         invalid: MetalRGBA(216, 69, 59, 0.55),
+        danger: MetalRGBA(184, 53, 44, 1.0),
         sHi: MetalRGBA(252, 251, 249, 1.0),
         s: MetalRGBA(246, 245, 242, 1.0),
         sLo: MetalRGBA(240, 239, 235, 1.0),
@@ -256,6 +258,7 @@ public enum MetalTokens {
 
     public static let graphite = MetalColorwayTokens(
         invalid: MetalRGBA(255, 122, 102, 0.5),
+        danger: MetalRGBA(255, 138, 126, 1.0),
         sHi: MetalRGBA(44, 44, 47, 1.0),
         s: MetalRGBA(37, 37, 39, 1.0),
         sLo: MetalRGBA(32, 32, 34, 1.0),

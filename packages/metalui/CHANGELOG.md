@@ -2,6 +2,21 @@
 
 All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/) (while the package is `0.x`, a minor version may change behaviour, and every such change is listed under **Changed**).
 
+## Unreleased
+
+### Added
+
+- A `danger` ink per colorway (`--mu-danger`, Tailwind `text-danger`; SwiftUI `tokens.danger`): `#B8352C` on Bone and `#FF8A7E` on Graphite, for danger words on the colorway's own surfaces.
+
+### Changed
+
+- Component descriptions (registry, `llms.txt`, `components.json`, search) are one plain sentence about what each component is for.
+
+### Fixed
+
+- Danger text now meets WCAG AA. The danger rows in [Menu](https://metalui.dev/components/menu) and [Command palette](https://metalui.dev/components/command-palette), a Toast's error, a [Textarea](https://metalui.dev/components/textarea) counter at its limit and a link cue's error used the shared red `#D8453B` in both colorways: 4.1:1 on Bone's menu and 3.7:1 on Graphite's. They use the `danger` ink, at 5.2:1 or better on Bone and 6.3:1 or better on Graphite, on web and SwiftUI.
+- [Swatch](https://metalui.dev/components/swatch) no longer reads the host's spacing scale for the gap under its chip.
+
 ## 0.5.1 - 2026-11-04
 
 The first published release of this line. The `v0.5.0` tag was cut but never reached npm: its publish stopped on a type error in the docs site's build config, now fixed. Everything below is in 0.5.1.

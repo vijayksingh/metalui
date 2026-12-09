@@ -399,7 +399,7 @@ emit('packages/metalui/src/components/tokens.css', css);
 // ---------- Tailwind v4 theme ----------
 // Spacing is 1px per unit, so the utility number is the token value: h-32, gap-12, p-6.
 // Colors and materials reference the --mu-* variables, so they follow the colorway.
-const inks = ['ink', 'ink2', 'ink3', 'engrave', 'icon'];
+const inks = ['ink', 'ink2', 'ink3', 'engrave', 'icon', 'danger'];
 const surfaces = ['s-hi', 's', 's-lo', 'rule', 'stage-bar'];
 const synKeys = Object.keys(T.colorways.bone).filter((k) => k.startsWith('syn-'));
 const ED = T.editorial;

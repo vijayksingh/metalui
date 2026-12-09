@@ -84,6 +84,10 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 **Descriptions a person can read.** *The itch:* component descriptions were written as specs ("A frosted plate of 30 rows (frost-strong at .92, radius 18, padding 6 …"), and 56 of 85 ran past the 160 characters a search result shows, so they were cut mid-clause on Google, in the shadcn registry and in `llms.txt`. *The fix:* 78 rewritten as one sentence about what the component is for, none over 105 characters; the detail stays in each agent guide. *Proof:* on the component library page, none of the 51 cards cuts its text, at desktop width or at 375 px; looked at in Bone and Graphite. *Found on the way:* `npm run check` had been failing on main since 18 November, because Swatch used `gap-1.5`, which follows the host app's spacing scale. It now uses the named 6 px step, and the check passes.
 
+**Danger words that can be read.** *The itch:* the checklist had measured the red "Delete" row in Graphite's menu at 3.7:1, under the 4.5:1 that text needs. *The system behind it:* one shared red, `#D8453B`, served two jobs: a fill (the destructive button, the ink bead) and words on the colourway's own surface. A red that works as a fill is too dark on Graphite and a little too light on Bone, so it failed on both menus (4.1:1 on Bone). Five components drew danger words with it. *The fix:* a `danger` ink per colourway, `#B8352C` on Bone and `#FF8A7E` on Graphite (the strip button already used these values), as a token, a `text-danger` utility and a SwiftUI token. All five components use it on web and SwiftUI. *Proof:* worked out on each menu's backdrop at 5.2:1 or better on Bone and 6.3:1 or better on Graphite. On the menu page the Delete row reads `rgb(184,53,44)` on Bone and `rgb(255,138,126)` on Graphite; looked at in both. `swift build` passes. *Still open:* white on the destructive button's red is 3.6:1 at the top of its gradient.
+
+**A shadcn install, seen and clicked.** *The itch:* the checklist's own words: a shadcn-installed component had been "built, type-checked, server-rendered HTML, never seen". *How:* on vm-agent, in an empty folder with no access to this repository, a Vite + Tailwind 4 + React 19 app took Button, Switch and Select from metalui.dev through the real shadcn CLI. It type-checked with TypeScript 7 and built, then a headless Chromium pressed the key, flipped the switch and chose from the select in both colourways. *Proof:* every interaction changed the app's state, with no console errors or warnings; the screenshots match the docs site. *Found:* the package's fonts are the system's by design, but the pixel face (Doto) needs the host to load it, and no install guide says so. *Media hook:* the two four-frame strips, rest to chosen, in each colourway.
+
 ---
 
 ## Open gaps
@@ -91,9 +95,9 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
-- Only Button and Surface are checked for styling from the published package (every export is checked for rendering); a shadcn-installed component has never been looked at in a browser; CI's browser tests still don't block a merge.
+- Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge.
 - `AI.md` is 201 kB, about 50,000 tokens for an agent to read.
-- The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commits ahead of GitHub), and partly unseen in a running app.
+- The changelog has no lines for the 34 November commits; they need writing before the next release. The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commits ahead of GitHub), and partly unseen in a running app.
 - Every test run rewrites the committed captures byte-differently, which is how the repository got heavy.
 - About 18 sections of component feedback (calendar, checkbox, slider and button group redesigns, spinner, status, toast, cues, lasso demo, snap-guide haptics on the web, SwiftUI on iOS). Which of them are done hasn't been checked against the code.
 - A decision on what the web does in place of a haptic is still open (backlog, "Snap guides").
@@ -134,3 +138,5 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - Every component in the package is now checked to render from the npm tarball before a release, not only Button and Surface. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
 - Every component's description fits a search snippet and the library cards, in plain words. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
+- Danger words in menus, the palette, toasts, text areas and link cues meet 4.5:1 contrast in both colourways, on web and SwiftUI. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
+- A shadcn install from metalui.dev was opened in a browser and clicked for the first time; it works in both colourways. [Ch. 8](#8-back-to-the-launch-checklist-10-december)

@@ -152,7 +152,7 @@ public struct MetalLinkCue: View {
                     .frame(height: MetalRecipes.field.points("regular.height"))
                 }
                 .overlay { if fieldFocused { RoundedRectangle(cornerRadius: MetalRecipes.field.points("regular.radius"), style: .continuous).strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
-                if let error { Text(error).font(.metal(MetalType.meta)).foregroundStyle(MetalShared.red.color).accessibilityLabel(error) }
+                if let error { Text(error).font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.danger.color).accessibilityLabel(error) }
                 HStack(spacing: MetalSpace.s8) {
                     MetalButton("Apply URL", icon: .check, cap: .primary, size: .compact, action: apply)
                     MetalButton("Cancel URL edit", icon: .close, cap: .standard, size: .compact, action: cancel)

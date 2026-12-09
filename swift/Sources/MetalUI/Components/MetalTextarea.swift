@@ -40,7 +40,7 @@ public struct MetalTextarea: View {
             .accessibilityLabel(label)
         if let limit, Double(text.count) >= Double(limit) * counterThreshold {
             Text("\(text.count)/\(limit)").font(.metal(MetalType.meta)).monospacedDigit()
-                .foregroundStyle(text.count >= limit ? colorway.tokens.invalid.color : colorway.tokens.ink3.color)
+                .foregroundStyle(text.count >= limit ? colorway.tokens.danger.color : colorway.tokens.ink3.color)
                 .accessibilityLabel("\(text.count) of \(limit) characters")
         }
         }

@@ -120,7 +120,7 @@ export const LinkCue = React.forwardRef<HTMLAnchorElement, LinkCueProps>(functio
         <Popover.Description>Write the full URL. The document keeps your exact words.</Popover.Description>
         <Popover.Body><form className="mu-stack gap-mu-related" onSubmit={event => { event.preventDefault(); apply(); }}>
           <Field size="regular" invalid={!!error}><Field.Icon><Icon name="link" /></Field.Icon><Field.Input {...inputAria} aria-label={`${label} URL`} value={draft} onChange={event => { setDraft(event.target.value); setError(undefined); }} /></Field>
-          {error && <p role="alert" className="type-meta text-red m-0">{error}</p>}
+          {error && <p role="alert" className="type-meta text-danger m-0">{error}</p>}
           <div className="mu-cluster gap-mu-related"><Button size="compact" cap="primary" type="submit" icon={<Icon name="check" />}>Apply URL</Button><Button size="compact" cap="standard" onClick={() => cancel()} icon={<Icon name="close" />}>Cancel URL edit</Button></div>
         </form></Popover.Body>
       </Popover.Content>

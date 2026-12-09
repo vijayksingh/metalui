@@ -85,7 +85,7 @@ public struct MetalToast: View {
         return HStack(spacing: recipe.points("self.gap")) {
             HStack(spacing: recipe.points("text.gap")) {
                 MetalMorphIcon(model.glyph ?? (model.tone == .success ? .check : model.tone == .error ? .syncError : .info), size: 14)
-                    .foregroundColor((model.tone == .success ? MetalShared.success : model.tone == .error ? MetalShared.red : recipe.color("sub.ink", colorway: cw) ?? colorway.tokens.ink2).color)
+                    .foregroundColor((model.tone == .success ? MetalShared.success : model.tone == .error ? colorway.tokens.danger : recipe.color("sub.ink", colorway: cw) ?? colorway.tokens.ink2).color)
                     .accessibilityHidden(true)
                 ZStack {
                     Text(model.title).id(model.title)
