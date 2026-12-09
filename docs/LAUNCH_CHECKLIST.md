@@ -151,8 +151,8 @@ Test in a fresh app for each of: **Vite + React + Tailwind v4**, **Next.js App R
 - [ ] Icons: does a shadcn user get icons? If not, is that said on the page?
 - [ ] Short name form works: `npx shadcn add @metalui/button` **if** you register a namespace in `components.json`. Decide whether to support it; document the exact line either way.
 - [ ] Each registry JSON validates against `https://ui.shadcn.com/schema/registry-item.json`; `registry.json` validates against the registry schema.
-- [ ] Response headers for `/r/*.json`: `content-type: application/json`, `access-control-allow-origin: *` (the CLI and browsers fetch cross-origin), sane cache headers, HTTP 200 with no redirect chain. `curl -sI https://metalui.dev/r/button.json`.
-- [ ] `https://metalui.dev/r/does-not-exist.json` returns a real 404, not the SPA HTML with status 200 (the CLI would choke on HTML).
+- [x] *(2026-12-10, production: `/r/button.json` is 200 `application/json` with `access-control-allow-origin: *` and `max-age=0, must-revalidate`, no redirect)* Response headers for `/r/*.json`: `content-type: application/json`, `access-control-allow-origin: *` (the CLI and browsers fetch cross-origin), sane cache headers, HTTP 200 with no redirect chain. `curl -sI https://metalui.dev/r/button.json`.
+- [x] *(2026-12-10, production: 404, as is an unknown page like `/components/does-not-exist`)* `https://metalui.dev/r/does-not-exist.json` returns a real 404, not the SPA HTML with status 200 (the CLI would choke on HTML).
 - [ ] Every component's docs page shows the exact, copy-pasteable `npx shadcn@latest add …` command, and the copy button copies it intact. Also show `pnpm dlx`, `yarn dlx`, `bunx` variants if you show any package-manager tabs.
 - [ ] Registry stays in step with npm: a check (extend `verify:registry`) that the registry's files match the tagged source so a site deploy cannot serve a registry older or newer than the package.
 
@@ -194,7 +194,7 @@ Test in a fresh app for each of: **Vite + React + Tailwind v4**, **Next.js App R
 
 ## 6. Agent and AI surfaces 🤖
 
-- [ ] `/AI.md` and `/llms.txt` return 200 as `text/markdown` / `text/plain`, are current (regenerate with `npm run generate`; `npm run check` proves freshness), and every link inside them resolves.
+- [ ] *(2026-12-10, production: both 200, `text/markdown` and `text/plain`; all 104 `metalui.dev` links in them return 200, the other 3 are `<name>` templates. Not current until the next deploy: production serves the last deployed build, and main has changed descriptions since.)* `/AI.md` and `/llms.txt` return 200 as `text/markdown` / `text/plain`, are current (regenerate with `npm run generate`; `npm run check` proves freshness), and every link inside them resolves.
 - [ ] Every component page links its `.agent.md` and each one is reachable at its public URL.
 - [ ] Try it for real: start a blank project, give an agent only `https://metalui.dev/AI.md`, ask it to build a settings panel, and read what it gets wrong. Fix the guide, not the agent.
 - [ ] `<link rel="alternate" type="text/markdown">` is in the head of the pages that promise it.
