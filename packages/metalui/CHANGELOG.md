@@ -39,6 +39,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - Danger text now meets WCAG AA. The danger rows in [Menu](https://metalui.dev/components/menu) and [Command palette](https://metalui.dev/components/command-palette), a Toast's error, a [Textarea](https://metalui.dev/components/textarea) counter at its limit and a link cue's error used the shared red `#D8453B` in both colorways: 4.1:1 on Bone's menu and 3.7:1 on Graphite's. They use the `danger` ink, at 5.2:1 or better on Bone and 6.3:1 or better on Graphite, on web and SwiftUI.
 - The destructive [Button](https://metalui.dev/components/button)'s label meets WCAG AA: its red runs `#D2443A` to `#BC362D` (was `#E6594E` to `#D0433A`), so white reads at 4.5:1 or better across the cap (it was 3.6:1 at the top); the pressed face darkens by the same step.
 - [Swatch](https://metalui.dev/components/swatch) no longer reads the host's spacing scale for the gap under its chip.
+- `styles.unlayered.css` no longer overrides the host's own theme. Its `:root` block, which sets Tailwind's `--spacing` and fonts, outweighed a host's `:root` when imported after it, so a host's `p-4` shrank from its own scale to 16px. That block now sits inside `:where()`, so the host's values win whatever the import order, as they do with `styles.css`.
 
 ## 0.5.1 - 2026-11-04
 
