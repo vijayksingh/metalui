@@ -75,9 +75,9 @@
   --mu-primary-pressed-bg: linear-gradient(#1C1C1E,#242427);
   --mu-primary-pressed-sh: inset 0 1px 3px rgba(0,0,0,.6), 0 0 0 .5px rgba(0,0,0,.7);
   --mu-primary-ink: #FFFFFF;
-  --mu-destructive-bg: linear-gradient(#E6594E,#D0433A);
+  --mu-destructive-bg: linear-gradient(#D2443A,#BC362D);
   --mu-destructive-sh: inset 0 0 6px 1px rgba(255,255,255,.14), inset 1px 2px 2px -1px rgba(255,255,255,.32), 0 0 0 .5px rgba(120,20,10,.3), 0 1px 2px rgba(110,10,0,.14), 0 5px 12px -4px rgba(170,30,20,.24);
-  --mu-destructive-pressed-bg: linear-gradient(#BE352C,#CF4238);
+  --mu-destructive-pressed-bg: linear-gradient(#A82E26,#B8352C);
   --mu-destructive-pressed-sh: inset 0 1px 3px rgba(80,0,0,.45), 0 0 0 .5px rgba(110,10,0,.55);
   --mu-destructive-ink: #FFFFFF;
   --mu-motion-press: 1px; /* a cap's travel into its well (the material's depth) */
@@ -1396,7 +1396,7 @@
   --mu-r-status-ink-off: #242427;
   /* button: reference style.css .pill, .pill:hover, .pill:active; the object sheet .btn, .sc-read button, #pastBanner button, #selTools button, #selTools button.danger, the object sheet primary and destructive caps */
   --mu-r-button-destructive-background:
-    /* mu-recipe:button:52 */ linear-gradient(#E6594E,#D0433A);
+    /* mu-recipe:button:52 */ linear-gradient(#D2443A,#BC362D);
   --mu-r-button-destructive-shadow:
     /* mu-recipe:button:53 */ inset 0 0 6px 1px rgba(255,255,255,.14),
     /* mu-recipe:button:54 */ inset 1px 2px 2px -1px rgba(255,255,255,.32),
@@ -1404,7 +1404,7 @@
     /* mu-recipe:button:56 */ 0 1px 2px rgba(110,10,0,.14),
     /* mu-recipe:button:57 */ 0 5px 12px -4px rgba(170,30,20,.24);
   --mu-r-button-destructive-pressed-background:
-    /* mu-recipe:button:58 */ linear-gradient(#BE352C,#CF4238);
+    /* mu-recipe:button:58 */ linear-gradient(#A82E26,#B8352C);
   --mu-r-button-destructive-pressed-shadow:
     /* mu-recipe:button:59 */ inset 0 1px 3px rgba(80,0,0,.45),
     /* mu-recipe:button:60 */ 0 0 0 .5px rgba(110,10,0,.55);

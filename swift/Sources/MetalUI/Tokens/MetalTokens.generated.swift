@@ -457,7 +457,7 @@ public enum MetalCaps {
         ink: MetalRGBA(255, 255, 255, 1.0)
     )
     public static let destructive = MetalCapTokens(
-        bg: MetalGradient(angle: 180.0, stops: [.init(MetalRGBA(230, 89, 78, 1.0), 0.0), .init(MetalRGBA(208, 67, 58, 1.0), 1.0)]),
+        bg: MetalGradient(angle: 180.0, stops: [.init(MetalRGBA(210, 68, 58, 1.0), 0.0), .init(MetalRGBA(188, 54, 45, 1.0), 1.0)]),
         sh: [
             MetalShadow(inset: true, x: 0.0, y: 0.0, blur: 6.0, spread: 1.0, color: MetalRGBA(255, 255, 255, 0.14)),
             MetalShadow(inset: true, x: 1.0, y: 2.0, blur: 2.0, spread: -1.0, color: MetalRGBA(255, 255, 255, 0.32)),
@@ -465,7 +465,7 @@ public enum MetalCaps {
             MetalShadow(inset: false, x: 0.0, y: 1.0, blur: 2.0, spread: 0.0, color: MetalRGBA(110, 10, 0, 0.14)),
             MetalShadow(inset: false, x: 0.0, y: 5.0, blur: 12.0, spread: -4.0, color: MetalRGBA(170, 30, 20, 0.24)),
         ],
-        pressedBg: MetalGradient(angle: 180.0, stops: [.init(MetalRGBA(190, 53, 44, 1.0), 0.0), .init(MetalRGBA(207, 66, 56, 1.0), 1.0)]),
+        pressedBg: MetalGradient(angle: 180.0, stops: [.init(MetalRGBA(168, 46, 38, 1.0), 0.0), .init(MetalRGBA(184, 53, 44, 1.0), 1.0)]),
         pressedSh: [
             MetalShadow(inset: true, x: 0.0, y: 1.0, blur: 3.0, spread: 0.0, color: MetalRGBA(80, 0, 0, 0.45)),
             MetalShadow(inset: false, x: 0.0, y: 0.0, blur: 0.0, spread: 0.5, color: MetalRGBA(110, 10, 0, 0.55)),
@@ -1573,13 +1573,13 @@ public enum MetalRecipes {
             .init(part: "primary", state: "pressed", colorway: .bone, fill: .linear(angle: 180.0, stops: [.init(.color(MetalRGBA(28.0, 28.0, 30.0, 1.0)), 0.0), .init(.color(MetalRGBA(36.0, 36.0, 39.0, 1.0)), 1.0)])), // mu-recipe:button:49 linear-gradient(#1C1C1E,#242427)
             .init(part: "primary", state: "pressed", colorway: .bone, shadow: .init(inset: true, x: 0.0, y: 1.0, blur: 3.0, spread: 0.0, paint: .color(MetalRGBA(0.0, 0.0, 0.0, 0.6)))), // mu-recipe:button:50 inset 0 1px 3px rgba(0,0,0,.6)
             .init(part: "primary", state: "pressed", colorway: .bone, shadow: .init(inset: false, x: 0.0, y: 0.0, blur: 0.0, spread: 0.5, paint: .color(MetalRGBA(0.0, 0.0, 0.0, 0.7)))), // mu-recipe:button:51 0 0 0 .5px rgba(0,0,0,.7)
-            .init(part: "destructive", state: nil, colorway: nil, fill: .linear(angle: 180.0, stops: [.init(.color(MetalRGBA(230.0, 89.0, 78.0, 1.0)), 0.0), .init(.color(MetalRGBA(208.0, 67.0, 58.0, 1.0)), 1.0)])), // mu-recipe:button:52 linear-gradient(#E6594E,#D0433A)
+            .init(part: "destructive", state: nil, colorway: nil, fill: .linear(angle: 180.0, stops: [.init(.color(MetalRGBA(210.0, 68.0, 58.0, 1.0)), 0.0), .init(.color(MetalRGBA(188.0, 54.0, 45.0, 1.0)), 1.0)])), // mu-recipe:button:52 linear-gradient(#D2443A,#BC362D)
             .init(part: "destructive", state: nil, colorway: nil, shadow: .init(inset: true, x: 0.0, y: 0.0, blur: 6.0, spread: 1.0, paint: .color(MetalRGBA(255.0, 255.0, 255.0, 0.14)))), // mu-recipe:button:53 inset 0 0 6px 1px rgba(255,255,255,.14)
             .init(part: "destructive", state: nil, colorway: nil, shadow: .init(inset: true, x: 1.0, y: 2.0, blur: 2.0, spread: -1.0, paint: .color(MetalRGBA(255.0, 255.0, 255.0, 0.32)))), // mu-recipe:button:54 inset 1px 2px 2px -1px rgba(255,255,255,.32)
             .init(part: "destructive", state: nil, colorway: nil, shadow: .init(inset: false, x: 0.0, y: 0.0, blur: 0.0, spread: 0.5, paint: .color(MetalRGBA(120.0, 20.0, 10.0, 0.3)))), // mu-recipe:button:55 0 0 0 .5px rgba(120,20,10,.3)
             .init(part: "destructive", state: nil, colorway: nil, shadow: .init(inset: false, x: 0.0, y: 1.0, blur: 2.0, spread: 0.0, paint: .color(MetalRGBA(110.0, 10.0, 0.0, 0.14)))), // mu-recipe:button:56 0 1px 2px rgba(110,10,0,.14)
             .init(part: "destructive", state: nil, colorway: nil, shadow: .init(inset: false, x: 0.0, y: 5.0, blur: 12.0, spread: -4.0, paint: .color(MetalRGBA(170.0, 30.0, 20.0, 0.24)))), // mu-recipe:button:57 0 5px 12px -4px rgba(170,30,20,.24)
-            .init(part: "destructive", state: "pressed", colorway: nil, fill: .linear(angle: 180.0, stops: [.init(.color(MetalRGBA(190.0, 53.0, 44.0, 1.0)), 0.0), .init(.color(MetalRGBA(207.0, 66.0, 56.0, 1.0)), 1.0)])), // mu-recipe:button:58 linear-gradient(#BE352C,#CF4238)
+            .init(part: "destructive", state: "pressed", colorway: nil, fill: .linear(angle: 180.0, stops: [.init(.color(MetalRGBA(168.0, 46.0, 38.0, 1.0)), 0.0), .init(.color(MetalRGBA(184.0, 53.0, 44.0, 1.0)), 1.0)])), // mu-recipe:button:58 linear-gradient(#A82E26,#B8352C)
             .init(part: "destructive", state: "pressed", colorway: nil, shadow: .init(inset: true, x: 0.0, y: 1.0, blur: 3.0, spread: 0.0, paint: .color(MetalRGBA(80.0, 0.0, 0.0, 0.45)))), // mu-recipe:button:59 inset 0 1px 3px rgba(80,0,0,.45)
             .init(part: "destructive", state: "pressed", colorway: nil, shadow: .init(inset: false, x: 0.0, y: 0.0, blur: 0.0, spread: 0.5, paint: .color(MetalRGBA(110.0, 10.0, 0.0, 0.55)))), // mu-recipe:button:60 0 0 0 .5px rgba(110,10,0,.55)
             .init(part: "strip", state: "focus", colorway: nil, shadow: .init(inset: false, x: 0.0, y: 0.0, blur: 0.0, spread: 1.5, paint: .color(MetalRGBA(63.0, 185.0, 122.0, 1.0)))), // mu-recipe:button:61 0 0 0 1.5px #3FB97A
