@@ -117,7 +117,7 @@ Not yet run: the rest of section 1, the rest of section 2, and sections 4–12.
 - [ ] npm account: 2FA on; the `@unlocalhosted` org exists and you are an owner; package is public; trusted publishing (GitHub Actions OIDC, workflow `publish.yml`) is configured and token publishing restricted.
 - [ ] `npm view @unlocalhosted/metalui` shows the right description, repository, homepage, license, keywords, and `latest` dist-tag.
 - [ ] After publish: the npm page renders the README (images, code blocks, links all work on npmjs.com, not only on GitHub), shows a provenance badge, and `npm run verify:registry` passes against the registry.
-- [ ] Deprecation plan: decide what you'll do if a bad version ships (`npm deprecate`, never unpublish; publish a patch). Write the command in RELEASING.md.
+- [x] *(Already written: `docs/RELEASING.md`, "When something goes wrong", has `npm deprecate` with an example, never-unpublish, and the site rollback.)* Deprecation plan: decide what you'll do if a bad version ships (`npm deprecate`, never unpublish; publish a patch). Write the command in RELEASING.md.
 
 ## 2. A stranger installs it from npm 👤🤖
 
