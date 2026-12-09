@@ -689,14 +689,17 @@ html.rm .drift-item { animation: none; }
 .cta-rim > span {
   position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; margin: -130% 0 0 -130%;
   background: conic-gradient(from 0deg, transparent 0 60%, rgba(255,236,222,.18) 65%, rgba(255,246,238,.75) 69%, #fff 70.5%, rgba(255,240,228,.45) 72.5%, transparent 77% 100%);
-  animation: cta-glint 6s linear infinite;
+  /* the light sits still on the rim at rest (nothing runs at rest, docs/PERFORMANCE.md); it travels while the key is hovered or focused */
+  animation: cta-glint 6s linear infinite paused;
 }
+.landing-cta:focus-visible .cta-rim > span { animation-play-state: running; }
 .cta-rim-glow { padding: 3px; filter: blur(3px); opacity: .35; }
 @keyframes cta-glint { to { transform: rotate(360deg); } }
 @media (hover: hover) and (pointer: fine) {
   .landing-cta:hover:not(:active) { transform: translateY(-1px); transition: transform var(--mu-spring-settle-d) var(--mu-spring-settle); }
   .landing-cta:hover .cta-rim { opacity: 1; transition: opacity var(--mu-spring-settle-d) var(--mu-spring-settle); }
   .landing-cta:hover .cta-rim-glow { opacity: .55; }
+  .landing-cta:hover .cta-rim > span { animation-play-state: running; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cta-rim > span { animation: none; transform: rotate(-35deg); }
