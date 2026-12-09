@@ -123,17 +123,17 @@ Not yet run: the rest of section 1, the rest of section 2, and sections 4–12.
 
 Do each in a brand-new folder. Nothing may come from this monorepo.
 
-- [ ] **Vite + React 19 + TypeScript + Tailwind v4**: `npm i @unlocalhosted/metalui`, import `styles.css`, render `Button`. Looks right, no console errors.
+- [x] *(2026-12-10, on vm-agent from the packed tarball, built with `vite build`, served with `vite preview` and driven in a browser in both colourways: Button, Switch and Select render, the switch flips, the select opens, the host keeps its font and padding, no console errors or warnings; Vite 8.4, React 19.3, Tailwind 4.3, `tsc` strict with `skipLibCheck: false` clean)* **Vite + React 19 + TypeScript + Tailwind v4**: `npm i @unlocalhosted/metalui`, import `styles.css`, render `Button`. Looks right, no console errors.
 - [x] *(2026-12-10, on vm-agent from the packed tarball: Next.js 16.5 App Router, Tailwind 3.4, React 19.3, `styles.unlayered.css` imported in the root layout. A server component renders Button, Switch and Select with no `"use client"` in the app: the package's own directives hold. `next build` and `next start` pass; no console errors or warnings, so no hydration warnings)* **Next.js App Router (server + client components)**: does it need `"use client"`? Is that handled by the package or documented? No hydration warnings. Try `next build` and `next start`, not only `next dev`.
-- [ ] **Vite + React 18** and **Next.js Pages Router**.
-- [ ] **No Tailwind at all** (plain CSS app): `styles.css` alone styles everything.
+- [ ] *(2026-12-10: Vite + React 18.3 done, same run and result as the React 19 app, with no Tailwind. Next.js Pages Router not tried.)* **Vite + React 18** and **Next.js Pages Router**.
+- [x] *(2026-12-10, on vm-agent from the packed tarball, built with `vite build`, served with `vite preview` and driven in a browser in both colourways: Button, Switch and Select render, the switch flips, the select opens, the host keeps its font and padding, no console errors or warnings; a Vite + React 18 app with only its own CSS and `styles.css`)* **No Tailwind at all** (plain CSS app): `styles.css` alone styles everything.
 - [x] *(2026-12-10, on vm-agent from the packed tarball: Next.js 16.5 App Router, Tailwind 3.4, React 19.3, `styles.unlayered.css` imported in the root layout. Tailwind 3's PostCSS accepts it, the host keeps its own font and `p-4`, the switch flips and the select opens, in both colourways)* **Tailwind v3 project**: either works or the README states clearly it is unsupported.
 - [ ] **SSR**: `renderToString` of every component throws nothing (no `window`/`document` at import time).
 - [x] *(Done 2026-12-10, see the gaps list.)* **Every export imports and renders**: script that does `import * as M from '@unlocalhosted/metalui'`, renders each component with minimal props into static markup, and fails on any throw. Same for `/icons`, `/icons/life`, `/sound`. Put this in `verify-package.mjs`.
 - [ ] Colorways: `data-mu-colorway="bone"` and `"graphite"` both work; with no attribute, the system preference applies; switching at runtime has no flash.
 - [ ] Fonts: Geist, Martian Mono and Doto load for an npm consumer (the package ships CSS, so check where the fonts come from and that there is no broken `@font-face` URL, no 404 in the network panel).
 - [ ] Dark mode, reduced motion (`prefers-reduced-motion`) and forced-colors: components degrade, not break.
-- [ ] Bundle sizes: record the CSS and JS weight of a Button-only app and a full-library app. Put the numbers in the README or docs so nobody has to guess.
+- [ ] *(2026-12-10, measured: a Vite app using Button, Switch and Select ships 346 to 350 kB of CSS, 55 to 56 kB gzipped, because `styles.css` is precompiled and whole; its JS is 324 kB, 110 kB gzipped, on React 18 and 403 kB, 133 kB gzipped, on React 19, React included. A full-library app not measured yet.)* Bundle sizes: record the CSS and JS weight of a Button-only app and a full-library app. Put the numbers in the README or docs so nobody has to guess.
 - [ ] Each README code sample compiles and runs as written. Copy them from the rendered README, don't retype.
 
 ## 3. shadcn CLI install (your question) 👤🤖
