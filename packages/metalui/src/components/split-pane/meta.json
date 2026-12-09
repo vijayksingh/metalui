@@ -5,7 +5,7 @@
   "layer": "place",
   "kind": "composed",
   "uses": ["rule", "switch"],
-  "description": "Two places with a divider you can move: dragged one to one, it snaps to the default size or shut on the part spring; keys step it on settle.",
+  "description": "Two areas side by side with a divider you drag to resize them.",
   "base": "div role=separator (the ARIA window splitter pattern)",
   "react": {
     "export": "SplitPane",

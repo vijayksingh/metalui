@@ -3,7 +3,7 @@
   "title": "Rename editor",
   "status": "alpha",
   "layer": "component",
-  "description": "A name field and one async rename confirm: basename selection, host validation, pending lock, glyph/drum result and captured-original Undo callback.",
+  "description": "A name field with a confirm button for renaming a file or item, with validation and Undo.",
   "base": "@base-ui/react/form + field (composed with Button)",
   "react": {
     "export": "RenameEditor",

@@ -3,7 +3,7 @@
   "title": "Link",
   "status": "alpha",
   "layer": "component",
-  "description": "An inline destination with a persistent engraved underline, directional hover emphasis, press travel, current/unavailable/visited/loading states, and external/download glyphs.",
+  "description": "A link in running text, with states for current, visited, unavailable, loading, external and download.",
   "base": "@base-ui/react/use-render",
   "react": {
     "export": "Link",

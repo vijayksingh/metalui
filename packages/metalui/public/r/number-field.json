@@ -3,7 +3,7 @@
   "name": "number-field",
   "type": "registry:ui",
   "title": "Number field",
-  "description": "A number you step, scrub or type: keycaps at each end of a pill well; each step turns the value one drum step (plus up, minus down) and an arrow past a limit shakes only the digits.",
+  "description": "A field for a number that you step with buttons, scrub by dragging or type.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

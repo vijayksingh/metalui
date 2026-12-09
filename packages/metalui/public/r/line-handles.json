@@ -3,7 +3,7 @@
   "name": "line-handles",
   "type": "registry:ui",
   "title": "Line handles",
-  "description": "The presence of a drawn line or arrow: a green halo and end dots on hover, two end handles when selected; the connector's selection language.",
+  "description": "The hover and selection marks of a drawn line or arrow on a canvas, with a handle at each end.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

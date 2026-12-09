@@ -3,7 +3,7 @@
   "name": "textarea",
   "type": "registry:ui",
   "title": "Textarea",
-  "description": "Several lines of text in the field well that grows with what is written on the settle spring; with a limit, a counter fades in near it and shakes on the refusal spring when writing goes past it.",
+  "description": "A text field for several lines that grows as you write, with an optional character limit.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/field.json",

@@ -82,6 +82,8 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 **Every export renders from the tarball.** *The itch:* the consumer check rendered Button, Surface, the cues and one icon. A component that crashed when imported from npm would have shipped unnoticed. *The fix:* `npm run verify:package` now packs the package, installs it in an empty folder and renders every exported component on the server, both as installed and after a bundler tree-shakes it. The 45 components that need props or a parent get the smallest props their types require. *Proof:* 335 components across the main entry and both icon sets render. The first run failed on 5 (Tabs parts outside Tabs, icon wrappers without a name), which shows the check catches a crash. *Limit:* it proves markup, not styling. Styling is still checked only for Button and Surface.
 
+**Descriptions a person can read.** *The itch:* component descriptions were written as specs ("A frosted plate of 30 rows (frost-strong at .92, radius 18, padding 6 …"), and 56 of 85 ran past the 160 characters a search result shows, so they were cut mid-clause on Google, in the shadcn registry and in `llms.txt`. *The fix:* 78 rewritten as one sentence about what the component is for, none over 105 characters; the detail stays in each agent guide. *Proof:* on the component library page, none of the 51 cards cuts its text, at desktop width or at 375 px; looked at in Bone and Graphite. *Found on the way:* `npm run check` had been failing on main since 18 November, because Swatch used `gap-1.5`, which follows the host app's spacing scale. It now uses the named 6 px step, and the check passes.
+
 ---
 
 ## Open gaps
@@ -90,7 +92,7 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); a shadcn-installed component has never been looked at in a browser; CI's browser tests still don't block a merge.
-- Some component descriptions read like token specs in search results; `AI.md` is 201 kB.
+- `AI.md` is 201 kB, about 50,000 tokens for an agent to read.
 - The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commits ahead of GitHub), and partly unseen in a running app.
 - Every test run rewrites the committed captures byte-differently, which is how the repository got heavy.
 - About 18 sections of component feedback (calendar, checkbox, slider and button group redesigns, spinner, status, toast, cues, lasso demo, snap-guide haptics on the web, SwiftUI on iOS). Which of them are done hasn't been checked against the code.
@@ -131,3 +133,4 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 ## Shipped · 2026-W50
 
 - Every component in the package is now checked to render from the npm tarball before a release, not only Button and Surface. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
+- Every component's description fits a search snippet and the library cards, in plain words. [Ch. 8](#8-back-to-the-launch-checklist-10-december)

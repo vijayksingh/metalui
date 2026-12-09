@@ -28,7 +28,7 @@ export function swatchInk(hex: string): 'dark' | 'light' {
 }
 
 /* Styled with the theme's utilities (the swatch recipe, in the object's own colour, --mu-self). */
-const SWATCH = 'mu-swatch inline-flex flex-col gap-1.5 cursor-pointer focus-visible:focus-ring';
+const SWATCH = 'mu-swatch inline-flex flex-col gap-mu-space-6 cursor-pointer focus-visible:focus-ring';
 const CHIP = 'mu-swatch-chip relative box-border size-swatch-size rounded-swatch-radius recipe-swatch';
 const LABEL = 'mu-swatch-label type-swatch-label whitespace-nowrap text-ink2';
 const LED = 'mu-swatch-led absolute end-swatch-led-inset top-swatch-led-inset size-swatch-led-size rounded-round recipe-swatch-led';

@@ -2,7 +2,7 @@
   "name": "fan",
   "title": "Fan",
   "status": "alpha",
-  "description": "A compact canvas control bar: grouped tools unfold in a three-column grid, contextual glyph actions expand in a tray, and named ink and stroke keys latch the current settings. One cell opens at a time.",
+  "description": "A compact canvas tool bar that unfolds its tools in a grid and keeps the current ink and width.",
   "react": {
     "export": "Fan",
     "files": [

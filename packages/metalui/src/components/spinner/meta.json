@@ -3,7 +3,7 @@
   "title": "Spinner",
   "status": "alpha",
   "layer": "component",
-  "description": "Unknown work in a host glyph slot: current ink, delayed arrival and minimum visibility. Large hosts show their incoming shape; known amounts use Progress.",
+  "description": "A sign that work of unknown length is under way; use Progress when the amount is known.",
   "base": "span role=status",
   "react": {
     "export": "Spinner",

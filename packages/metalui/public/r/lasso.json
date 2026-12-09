@@ -3,7 +3,7 @@
   "name": "lasso",
   "type": "registry:ui",
   "title": "Lasso",
-  "description": "The box a drag on empty canvas draws: a 1 pt intent-green hairline over a faint fill, and a graphite readout under it counting what it will select (● 3 blocks). The same on screen at every zoom.",
+  "description": "The box drawn by dragging on an empty canvas, with a count of how many things it will select.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/motion.json",

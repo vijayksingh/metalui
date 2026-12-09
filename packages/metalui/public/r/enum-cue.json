@@ -3,7 +3,7 @@
   "name": "enum-cue",
   "type": "registry:ui",
   "title": "Enum cue",
-  "description": "A finite host-declared source state: cycle, keyboard step, focused wheel or held vertical drag with one source/history transaction and a fixed footprint.",
+  "description": "A word in text that stands for one of a few states, such as #todo or #done, that you change in place.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

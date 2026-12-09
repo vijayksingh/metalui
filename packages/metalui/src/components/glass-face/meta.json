@@ -3,7 +3,7 @@
   "title": "Glass face",
   "status": "alpha",
   "layer": "part",
-  "description": "A dark glass object: a bezel around a screen with a glare, a shaded rim and an inner shadow.",
+  "description": "A dark glass screen in a bezel, for showing an image or a preview as a physical object.",
   "base": "none",
   "react": {
     "export": "GlassFace",

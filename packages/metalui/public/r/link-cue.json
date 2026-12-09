@@ -3,7 +3,7 @@
   "name": "link-cue",
   "type": "registry:ui",
   "title": "Link cue",
-  "description": "A real URL host-chip link and a separate anchored source field, with an explicit footprint and one confirmed source-history transaction.",
+  "description": "A web address written in text, shown as a link you can follow, with its source editable in place.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

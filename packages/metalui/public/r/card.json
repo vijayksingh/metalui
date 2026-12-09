@@ -3,7 +3,7 @@
   "name": "card",
   "type": "registry:ui",
   "title": "Card",
-  "description": "A person's thing on a raised plate: media, title, a line, actions. A card with a link lifts one grid step on the settle spring as its shadow grows; a card that goes nowhere is still.",
+  "description": "Something that belongs to a person, such as a document, on a raised plate with its actions.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

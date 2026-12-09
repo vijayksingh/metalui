@@ -3,7 +3,7 @@
   "name": "connector",
   "type": "registry:ui",
   "title": "Connector",
-  "description": "The look around ink that joins two blocks: a green halo and end dots on hover (solid attached, hollow free), end handles when selected, and a label chip at the middle; same size on screen at every zoom.",
+  "description": "A line that joins two blocks on a canvas, with handles to move its ends and an optional label.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

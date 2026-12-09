@@ -3,7 +3,7 @@
   "name": "table",
   "type": "registry:ui",
   "title": "Table",
-  "description": "Rows of things, read across and compared down: engraved labels and hairlines; sorting turns the column's arrow and every row travels to its new place on the settle spring; rows select with the checkbox.",
+  "description": "Rows of data with sortable columns and selectable rows.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/checkbox.json",

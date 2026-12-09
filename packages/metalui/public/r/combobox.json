@@ -3,7 +3,7 @@
   "name": "combobox",
   "type": "registry:ui",
   "title": "Combobox",
-  "description": "Type to find one of many: a field well that opens the menu's frosted plate; rows filter at once while the plate's height settles to the new count, and the highlight glides row to row.",
+  "description": "A field you type into to find and pick one option from a long list.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

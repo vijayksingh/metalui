@@ -3,7 +3,7 @@
   "name": "navigation-menu",
   "type": "registry:ui",
   "title": "Navigation menu",
-  "description": "A site's sections across the top with panels of links: the plate rises on the surface spring, slides and resizes between keys on the settle spring, and its content moves the way you went.",
+  "description": "A site's main sections across the top, each opening a panel of links.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

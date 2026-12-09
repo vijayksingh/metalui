@@ -3,7 +3,7 @@
   "name": "tag-cue",
   "type": "registry:ui",
   "title": "Tag cue",
-  "description": "Recent source tags cycle with canonical identity colour; a shared autocomplete chooses tags for a captured unfinished hash range.",
+  "description": "A tag written in text, such as #poster, that you change in place from your recent tags.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

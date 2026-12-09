@@ -3,7 +3,7 @@
   "title": "Icon button",
   "status": "alpha",
   "layer": "component",
-  "description": "A pressable cap with only a glyph: tool (a graphite cap that latches with a green LED), ghost (flat, round) and mini (inside a chip).",
+  "description": "A button that shows only a glyph, such as a tool in a tool bar or a small action inside a chip.",
   "base": "none",
   "react": {
     "export": "IconButton",

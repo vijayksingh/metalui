@@ -2,7 +2,7 @@
   "name": "button",
   "title": "Button",
   "status": "alpha",
-  "description": "A press-in pill button with compact caps, async waiting/result faces and opt-in irreversible hold confirmation. React on Base UI and SwiftUI share recipes and timing.",
+  "description": "A button that presses in, with waiting and result states and an optional hold to confirm.",
   "base": "@base-ui/react/button",
   "react": {
     "export": "Button",

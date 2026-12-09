@@ -3,7 +3,7 @@
   "title": "Scroll area",
   "status": "alpha",
   "layer": "component",
-  "description": "A region that scrolls with the system's own scrollbar: a slim thumb that fades in while scrolling and widens when reached for, and edge fades that show there is more.",
+  "description": "A region that scrolls with the system's own scrollbar and fades at an edge where there is more.",
   "base": "@base-ui/react/scroll-area",
   "react": {
     "export": "ScrollArea",

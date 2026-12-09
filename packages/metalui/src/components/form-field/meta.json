@@ -3,7 +3,7 @@
   "title": "Form field",
   "status": "alpha",
   "layer": "component",
-  "description": "A control with its words: label, description and an error that grows open from under the control on the settle spring; invalid and disabled reach every control inside. Fieldset groups fields under a legend.",
+  "description": "A control with its label, description and error tied to it; Fieldset groups fields.",
   "base": "@base-ui/react/field",
   "react": {
     "export": "FormField, Fieldset, Form",

@@ -3,7 +3,7 @@
   "name": "switch",
   "type": "registry:ui",
   "title": "Switch",
-  "description": "A setting that is on or off and takes effect at once: a sunk pill track with a raised thumb that slides on the part spring; on, the track fills soft green.",
+  "description": "A setting that is on or off and takes effect at once.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

@@ -3,7 +3,7 @@
   "title": "Checkbox",
   "status": "alpha",
   "layer": "component",
-  "description": "The dimple checkbox: a recessed well that turns into a dark pressed key with a drawn tick; doing (half green) and ghost (an inferred task's hollow ring) states.",
+  "description": "A box that is ticked or not, for a single choice that can be on or off.",
   "base": "@base-ui/react/checkbox",
   "react": {
     "export": "Checkbox (Dimple)",

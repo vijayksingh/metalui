@@ -3,7 +3,7 @@
   "name": "button-group",
   "type": "registry:ui",
   "title": "Button group",
-  "description": "Related action segments cut from one raised bar with engraved seams, independent presses and noninteractive readout windows. SplitButton shares one cap material with a held menu segment.",
+  "description": "Related buttons joined into one bar; SplitButton pairs an action with a menu of its variants.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/button.json",

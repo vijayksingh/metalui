@@ -3,7 +3,7 @@
   "name": "label",
   "type": "registry:ui",
   "title": "Label",
-  "description": "Text in a set role: engraved, small, title, heading, query, count, cell, value, display, readout, on-graphite and dark; as=\"input\" edits in place.",
+  "description": "Text in one of MetalUI's type roles, such as an engraved label, a heading or a value.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

@@ -3,7 +3,7 @@
   "name": "rename-editor",
   "type": "registry:ui",
   "title": "Rename editor",
-  "description": "A name field and one async rename confirm: basename selection, host validation, pending lock, glyph/drum result and captured-original Undo callback.",
+  "description": "A name field with a confirm button for renaming a file or item, with validation and Undo.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

@@ -3,7 +3,7 @@
   "name": "slider",
   "type": "registry:ui",
   "title": "Slider",
-  "description": "Scalar or range amounts on a clamped track: horizontal/vertical, centred or neutral fill, named independent knobs, step detents, transient value bubble, drum readout and volume/brightness glyphs. Base UI preserves keyboard and form behavior.",
+  "description": "A control for choosing a number or a range by dragging along a track, horizontal or vertical.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

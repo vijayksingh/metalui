@@ -3,7 +3,7 @@
   "title": "Alert dialog",
   "status": "alpha",
   "layer": "component",
-  "description": "A question that must be answered: the dialog's plate and motion; a click outside shakes it once on the refusal spring instead of closing it, and focus starts on Cancel.",
+  "description": "A question that must be answered before going on, such as confirming a delete.",
   "base": "@base-ui/react/alert-dialog",
   "react": {
     "export": "AlertDialog",

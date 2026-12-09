@@ -246,7 +246,7 @@
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
-      "description": "Sections that open in place: row headers with a chevron; the panel grows to its content on the settle spring while the shared chevron morphs from right to down on settle, and leaves on release.",
+      "description": "Sections of a page that open in place, so a reader expands only the parts they need.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -267,7 +267,7 @@
       "name": "alert-dialog",
       "type": "registry:ui",
       "title": "Alert dialog",
-      "description": "A question that must be answered: the dialog's plate and motion; a click outside shakes it once on the refusal spring instead of closing it, and focus starts on Cancel.",
+      "description": "A question that must be answered before going on, such as confirming a delete.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -290,7 +290,7 @@
       "name": "attachment",
       "type": "registry:ui",
       "title": "Attachment",
-      "description": "A file someone attached, as a small raised plate: type, name, size or an explicit upload receipt; shared glyphs morph from upload to check only after host confirmation. It lands on the object spring when added, fills while uploading, says when it failed, and leaves on release when removed.",
+      "description": "A file someone attached, with its name and size, upload progress, and whether it arrived.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
@@ -313,7 +313,7 @@
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
-      "description": "A person as a small raised disc: initials, or a photo that fades in once loaded; presence as the LED; a group overlaps and spreads apart on the object spring when hovered.",
+      "description": "A person shown as initials or a photo, with an optional presence light; groups overlap.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -334,7 +334,7 @@
       "name": "block-silhouette",
       "type": "registry:ui",
       "title": "Block silhouette",
-      "description": "A block seen from far away: below the far-zoom threshold the canvas draws one flat, cheap shape per block that still says its kind (text bars, a dark code card, a link's tinted glass, a colour, a light file plate, a region's tray and name).",
+      "description": "How a canvas draws blocks when zoomed far out: one cheap shape that still shows each kind.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -352,7 +352,7 @@
       "name": "breadcrumbs",
       "type": "registry:ui",
       "title": "Breadcrumbs",
-      "description": "Where you are, as a path you can climb: levels above in ink2, the current in ink, engraved chevrons between; a new level arrives from the right on the settle spring; long paths fold the middle into a menu.",
+      "description": "The path from the top of a site to the current page, so a reader can climb back up.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/icons.json",
@@ -372,7 +372,7 @@
       "name": "brush-cursor",
       "type": "registry:ui",
       "title": "Brush cursor",
-      "description": "The pointer while drawing or erasing: a disc in the ink colour at the stroke width times the zoom, or a dashed ring the size of what the eraser removes; it follows the pointer in the same frame.",
+      "description": "The pointer while drawing or erasing; it shows the size of the stroke, or of what the eraser will remove.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -390,7 +390,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "A press-in pill button with compact caps, async waiting/result faces and opt-in irreversible hold confirmation. React on Base UI and SwiftUI share recipes and timing.",
+      "description": "A button that presses in, with waiting and result states and an optional hold to confirm.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -411,7 +411,7 @@
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button group",
-      "description": "Related action segments cut from one raised bar with engraved seams, independent presses and noninteractive readout windows. SplitButton shares one cap material with a held menu segment.",
+      "description": "Related buttons joined into one bar; SplitButton pairs an action with a menu of its variants.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
@@ -433,7 +433,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "description": "A calendar for single dates, inclusive ranges and independent dates. Localized segmented date entry, eligibility and form validation share the same selection; date and time can be displayed in an IANA time zone.",
+      "description": "A month of days for picking one date, a range or several dates.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
@@ -456,7 +456,7 @@
       "name": "card",
       "type": "registry:ui",
       "title": "Card",
-      "description": "A person's thing on a raised plate: media, title, a line, actions. A card with a link lifts one grid step on the settle spring as its shadow grows; a card that goes nowhere is still.",
+      "description": "Something that belongs to a person, such as a document, on a raised plate with its actions.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -474,7 +474,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "The dimple checkbox: a recessed well that turns into a dark pressed key with a drawn tick; doing (half green) and ghost (an inferred task's hollow ring) states.",
+      "description": "A box that is ticked or not, for a single choice that can be on or off.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -495,7 +495,7 @@
       "name": "checkbox-group",
       "type": "registry:ui",
       "title": "Checkbox group",
-      "description": "Several independent choices in a form: row-size checkboxes with labels and an optional parent; ticking the parent ticks its rows in a cascade from the top, clearing clears them at once.",
+      "description": "Several choices that can each be on or off, with an optional parent that ticks or clears them all.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -516,7 +516,7 @@
       "name": "chip",
       "type": "registry:ui",
       "title": "Chip",
-      "description": "A small pill with an optional leading LED or glyph and trailing actions: suggestion, glass, glass-action and tag.",
+      "description": "A small pill for a suggestion or a tag, with an optional light or glyph and its own actions.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -554,7 +554,7 @@
       "name": "colour-cue",
       "type": "registry:ui",
       "title": "Colour cue",
-      "description": "A fixed-footprint six-digit colour word opens the shared hue well and rewrites source through one gesture transaction.",
+      "description": "A colour written in text, such as #FF6B3D, that you change in place with a hue picker.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -579,7 +579,7 @@
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
-      "description": "Type to find one of many: a field well that opens the menu's frosted plate; rows filter at once while the plate's height settles to the new count, and the highlight glides row to row.",
+      "description": "A field you type into to find and pick one option from a long list.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -602,7 +602,7 @@
       "name": "command-palette",
       "type": "registry:ui",
       "title": "Command palette",
-      "description": "⌘K: a 560 frost plate with a 44 field well, sections of 36 rows with matches marked, a raised selected row with a green bar, destructive rows in red, and a footer of keycaps. Hover moves the selection; ↩ runs, ⇧↩ pins. Built on Base UI Dialog and an inline Combobox.",
+      "description": "A searchable list of commands, opened with ⌘K: type to find an action and press Return to run it.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -623,7 +623,7 @@
       "name": "connector",
       "type": "registry:ui",
       "title": "Connector",
-      "description": "The look around ink that joins two blocks: a green halo and end dots on hover (solid attached, hollow free), end handles when selected, and a label chip at the middle; same size on screen at every zoom.",
+      "description": "A line that joins two blocks on a canvas, with handles to move its ends and an optional label.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -641,7 +641,7 @@
       "name": "date-cue",
       "type": "registry:ui",
       "title": "Date cue",
-      "description": "An inline civil date: day/week detents, nearby relative source words, a resolved date and a Calendar opened by hold or keyboard. Explicit today, bounds and footprint keep date/source semantics stable.",
+      "description": "A date written in text that you change in place by dragging, with the keyboard or from a calendar.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -691,7 +691,7 @@
       "name": "dial",
       "type": "registry:ui",
       "title": "Dial",
-      "description": "A slider wound into a ring: one track carries a curl from a straight bar to a ring with its gap at six o'clock, min at seven and max at five. Turning anticlockwise lowers the value. Marks and ticks ride the track; the knob travels to the centre and grows into a knurled disc whose dot faces the value. Drag round or along, wheel, or use the slider keys. Winding runs on the surface spring.",
+      "description": "A slider wound into a ring, for setting a value where a straight track would take too much room.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/motion.json",
@@ -731,7 +731,7 @@
       "name": "dot-display",
       "type": "registry:ui",
       "title": "Dot display",
-      "description": "Square dots on one pitch, printed into a well: each dot one px colour or unlit. A slow display that steps six times a second and never tweens. The picture (a sky, a sticker) is the caller's.",
+      "description": "A small screen of square dots for a slow picture, such as a weather sky or a sticker.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -749,7 +749,7 @@
       "name": "draw-picks",
       "type": "registry:ui",
       "title": "Draw picks",
-      "description": "The ink and width choices in the drawing group: five glossy ink beads and three width dots in the current ink; the chosen one sits in a sunk well like a latched tool.",
+      "description": "The ink colour and stroke width choices in a drawing tool bar.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -793,7 +793,7 @@
       "name": "drop-zone",
       "type": "registry:ui",
       "title": "Drop zone",
-      "description": "A place that receives files, by drop or by picking: a sunk tray whose edge lights while files are dragged in the window, sinks and says 'Let go to attach' with files over it, refuses a file it won't take with a shake, and comes back up on the object spring when they land.",
+      "description": "A place that accepts files, dropped on it or picked, and says clearly when it refuses one.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/morph-icons.json",
@@ -813,7 +813,7 @@
       "name": "empty-state",
       "type": "registry:ui",
       "title": "Empty state",
-      "description": "A place with nothing in it yet: an engraved glyph in a well, what would be here, how to start, one action; it rises in on the settle spring when the place empties.",
+      "description": "What a place shows before it holds anything: what will be here, and how to add the first thing.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -831,7 +831,7 @@
       "name": "enum-cue",
       "type": "registry:ui",
       "title": "Enum cue",
-      "description": "A finite host-declared source state: cycle, keyboard step, focused wheel or held vertical drag with one source/history transaction and a fixed footprint.",
+      "description": "A word in text that stands for one of a few states, such as #todo or #done, that you change in place.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -865,7 +865,7 @@
       "name": "fan",
       "type": "registry:ui",
       "title": "Fan",
-      "description": "A compact canvas control bar: grouped tools unfold in a three-column grid, contextual glyph actions expand in a tray, and named ink and stroke keys latch the current settings. One cell opens at a time.",
+      "description": "A compact canvas tool bar that unfolds its tools in a grid and keeps the current ink and width.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/draw-picks.json",
@@ -887,7 +887,7 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Text input in a well with a leading glyph and trailing keycaps; SearchField, a button in a well that opens search.",
+      "description": "A text input with an optional leading glyph and trailing keys; SearchField opens search.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/kbd.json",
@@ -933,7 +933,7 @@
       "name": "folder",
       "type": "registry:ui",
       "title": "Folder",
-      "description": "A folder on the canvas that holds blocks: a back panel with a tab, up to three blocks peeking up as cards, a frosted flap with its name and count; fans on hover, opens wide when a block is dragged over, swings shut when one lands; six paper colours.",
+      "description": "A folder on a canvas that holds blocks and opens when a block is dragged over it.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/label.json",
@@ -952,7 +952,7 @@
       "name": "form-field",
       "type": "registry:ui",
       "title": "Form field",
-      "description": "A control with its words: label, description and an error that grows open from under the control on the settle spring; invalid and disabled reach every control inside. Fieldset groups fields under a legend.",
+      "description": "A control with its label, description and error tied to it; Fieldset groups fields.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -972,7 +972,7 @@
       "name": "glass-face",
       "type": "registry:ui",
       "title": "Glass face",
-      "description": "A dark glass object: a bezel around a screen with a glare, a shaded rim and an inner shadow.",
+      "description": "A dark glass screen in a bezel, for showing an image or a preview as a physical object.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -990,7 +990,7 @@
       "name": "glyph",
       "type": "registry:ui",
       "title": "Glyph",
-      "description": "A static icon at a size (10, 14, 16) in an ink (ink, ink2, ink3, inherit); decorative.",
+      "description": "A static icon at a set size and ink, for decoration beside words.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1030,7 +1030,7 @@
       "name": "icon-button",
       "type": "registry:ui",
       "title": "Icon button",
-      "description": "A pressable cap with only a glyph: tool (a graphite cap that latches with a green LED), ghost (flat, round) and mini (inside a chip).",
+      "description": "A button that shows only a glyph, such as a tool in a tool bar or a small action inside a chip.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1048,7 +1048,7 @@
       "name": "island",
       "type": "registry:ui",
       "title": "Island",
-      "description": "Where you are and how things stand, in one capsule at the top of a place, in the colorway: a status LED, the place's name, one quiet fact and a chevron. It opens the place's menu; a passing event turns into the fact's place on the swap drum and the capsule follows it, then turns back.",
+      "description": "A capsule at the top of a place that says where you are and opens into the place's menu.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
@@ -1072,7 +1072,7 @@
       "name": "kbd",
       "type": "registry:ui",
       "title": "Keycap",
-      "description": "A key's glyph on a small raised cap, in the readout role: 20 tall (16 in a footer), on a light surface, a graphite strip, or sunk into a toast's Undo.",
+      "description": "A keyboard key drawn as a small raised cap, for naming shortcuts in text, menus and tooltips.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1090,7 +1090,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "Text in a set role: engraved, small, title, heading, query, count, cell, value, display, readout, on-graphite and dark; as=\"input\" edits in place.",
+      "description": "Text in one of MetalUI's type roles, such as an engraved label, a heading or a value.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1108,7 +1108,7 @@
       "name": "lasso",
       "type": "registry:ui",
       "title": "Lasso",
-      "description": "The box a drag on empty canvas draws: a 1 pt intent-green hairline over a faint fill, and a graphite readout under it counting what it will select (● 3 blocks). The same on screen at every zoom.",
+      "description": "The box drawn by dragging on an empty canvas, with a count of how many things it will select.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/motion.json",
@@ -1128,7 +1128,7 @@
       "name": "led",
       "type": "registry:ui",
       "title": "LED",
-      "description": "An 8pt lens in an opaque 1pt socket, beside words. Five shared inks; waiting breathes, failure blinks twice once, off stays dark. Reduced motion holds steady.",
+      "description": "A small status light beside words that shows a state at a glance: on, off, waiting or failed.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/motion.json",
@@ -1147,7 +1147,7 @@
       "name": "line-handles",
       "type": "registry:ui",
       "title": "Line handles",
-      "description": "The presence of a drawn line or arrow: a green halo and end dots on hover, two end handles when selected; the connector's selection language.",
+      "description": "The hover and selection marks of a drawn line or arrow on a canvas, with a handle at each end.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1165,7 +1165,7 @@
       "name": "link",
       "type": "registry:ui",
       "title": "Link",
-      "description": "An inline destination with a persistent engraved underline, directional hover emphasis, press travel, current/unavailable/visited/loading states, and external/download glyphs.",
+      "description": "A link in running text, with states for current, visited, unavailable, loading, external and download.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1209,7 +1209,7 @@
       "name": "link-cue",
       "type": "registry:ui",
       "title": "Link cue",
-      "description": "A real URL host-chip link and a separate anchored source field, with an explicit footprint and one confirmed source-history transaction.",
+      "description": "A web address written in text, shown as a link you can follow, with its source editable in place.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1239,7 +1239,7 @@
       "name": "mark",
       "type": "registry:ui",
       "title": "Mark",
-      "description": "Inline, metric-neutral text marks: dated and quiet underlines, a tag pill, a derived-tag ring, a hex underline with its swatch, a URL host pill, an inferred pill, the urgency LED and a trailing glyph.",
+      "description": "Marks on words in running text, such as a date underline, a tag, a colour swatch or a link's host.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/icons.json",
@@ -1265,7 +1265,7 @@
       "name": "menu",
       "type": "registry:ui",
       "title": "Menu and correction popover",
-      "description": "A frosted plate of 30 rows (frost-strong at .92, radius 18, padding 6, at least 200 wide) from a trigger or at the pointer: an engraved heading says what it acts on, pointer and keyboard share one highlight, keys at the right, destructive rows red, engraved separators; fades on settle. The correction popover is its right-click form. Built on Base UI Menu and Context Menu.",
+      "description": "A list of actions that opens from a button or at the pointer, with each action's shortcut.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1289,7 +1289,7 @@
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",
-      "description": "An app's commands under a few words across the top: quiet keys that open the menu's plates; while one is open, a highlight glides between the keys on the settle spring and the next menu opens at once.",
+      "description": "An app's menus in a row across the top; while one is open, moving along the bar opens the next at once.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1311,7 +1311,7 @@
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",
-      "description": "A level in a range as a row of LED segments coloured by position (green, amber, red); a change sweeps segment by segment from the old edge to the new.",
+      "description": "A level within a range, such as battery or storage, shown as a row of lit segments.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1331,7 +1331,7 @@
       "name": "navigation-menu",
       "type": "registry:ui",
       "title": "Navigation menu",
-      "description": "A site's sections across the top with panels of links: the plate rises on the surface spring, slides and resizes between keys on the settle spring, and its content moves the way you went.",
+      "description": "A site's main sections across the top, each opening a panel of links.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1352,7 +1352,7 @@
       "name": "number-field",
       "type": "registry:ui",
       "title": "Number field",
-      "description": "A number you step, scrub or type: keycaps at each end of a pill well; each step turns the value one drum step (plus up, minus down) and an arrow past a limit shakes only the digits.",
+      "description": "A field for a number that you step with buttons, scrub by dragging or type.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1375,7 +1375,7 @@
       "name": "numeric-cue",
       "type": "registry:ui",
       "title": "Numeric cue",
-      "description": "A bounded canonical quantity operated inline: vertical detent scrub, typed spinbutton and horizontal unit conversion. Explicit font footprint and one source transaction per gesture.",
+      "description": "A quantity written in text, such as 6 h, that you change in place by dragging, typing or switching units.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1403,7 +1403,7 @@
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",
-      "description": "Moving through pages of results: page numbers in the switcher's track with previous and next shared-chevron keys; the current page's thumb glides to the chosen page on the part spring.",
+      "description": "Controls for moving through pages of results, with the current page marked.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/icons.json",
@@ -1447,7 +1447,7 @@
       "name": "perfect-preview",
       "type": "registry:ui",
       "title": "Perfect preview",
-      "description": "Hold to perfect: while the pen is held still after a rough stroke, the fitted clean shape draws itself round as a faint green outline over 450 ms; when it closes the host morphs the stroke into the shape.",
+      "description": "While the pen rests after a rough stroke, a faint outline previews the clean shape it will become.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1465,7 +1465,7 @@
       "name": "person-cue",
       "type": "registry:ui",
       "title": "Person cue",
-      "description": "An exact source name opens a host-provided avatar/name picker with a fixed footprint and one confirmed document transaction.",
+      "description": "A person's name written in text that you change in place by picking from the people the app knows.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1497,7 +1497,7 @@
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
-      "description": "A small panel that comes out of its trigger: the menu's frosted plate rising one nest from the trigger's side on the surface spring, fading out on release without travelling back.",
+      "description": "A small panel that opens from its trigger to show detail or a short form without leaving the page.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1519,7 +1519,7 @@
       "name": "preview-card",
       "type": "registry:ui",
       "title": "Preview card",
-      "description": "What is behind a link, seen by resting on it: after a steady hover the popover's plate rises out of the link with an image, title, description and host; it lingers so you can move onto it.",
+      "description": "A glance at what is behind a link, shown when you rest the pointer on it.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1540,7 +1540,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "Task amount and explicit idle, running, paused, failed, cancelled and complete states. Bars, slim bars, rings, segmented steps and buffered tracks share one contract; Reset drains on release and values turn on the drum.",
+      "description": "How far a task has got, or whether it is running, paused, failed or done, as a bar, a ring or steps.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1583,7 +1583,7 @@
       "name": "radio",
       "type": "registry:ui",
       "title": "Radio group",
-      "description": "One choice from a short list: round wells beside their labels; pressing darkens the well, releasing latches a pip in on the part spring while the old choice's pip drops out (the preset-button interlock).",
+      "description": "One choice from a short list of options shown side by side.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1625,7 +1625,7 @@
       "name": "rename-editor",
       "type": "registry:ui",
       "title": "Rename editor",
-      "description": "A name field and one async rename confirm: basename selection, host validation, pending lock, glyph/drum result and captured-original Undo callback.",
+      "description": "A name field with a confirm button for renaming a file or item, with validation and Undo.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1656,7 +1656,7 @@
       "name": "row",
       "type": "registry:ui",
       "title": "Row",
-      "description": "A list, panel or option row; selection raises its plate, opened detail marks its rail, and completion strikes its text.",
+      "description": "A row in a list, panel or menu that can be selected, opened or marked done.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1692,7 +1692,7 @@
       "name": "scroll-area",
       "type": "registry:ui",
       "title": "Scroll area",
-      "description": "A region that scrolls with the system's own scrollbar: a slim thumb that fades in while scrolling and widens when reached for, and edge fades that show there is more.",
+      "description": "A region that scrolls with the system's own scrollbar and fades at an edge where there is more.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1712,7 +1712,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "One value from a list of named options: a raised cap showing the value and an up-down chevron, opening the menu's frosted list with the chosen row over the trigger; the chosen row carries the latched green LED.",
+      "description": "A button that opens a list of named options and shows the one chosen.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1736,7 +1736,7 @@
       "name": "selection-frame",
       "type": "registry:ui",
       "title": "Selection frame",
-      "description": "The one selection for every kind of object: a 1.25 green ring with a flat collar at offset 6, eight handles on the ring line, and a graphite readout of the measured frame. Hover shows only faint corner dots and an edge light.",
+      "description": "The frame around whatever is selected on a canvas, with handles to resize it and a readout of its size.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/motion.json",
@@ -1778,7 +1778,7 @@
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "A panel that slides in from an edge (right or bottom) on the surface spring, follows a drag one to one, and leaves on release, sooner for a harder flick.",
+      "description": "A panel that slides in from the right or bottom edge and follows a drag to dismiss it.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1799,7 +1799,7 @@
       "name": "sidebar",
       "type": "registry:ui",
       "title": "Sidebar",
-      "description": "An app's side place for moving between places: sections of items with one highlight that glides to the current place; it collapses to a rail (words first, then width) with tooltips.",
+      "description": "An app's side navigation with the current place marked; it can fold to a narrow rail.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/morph-icons.json",
@@ -1820,7 +1820,7 @@
       "name": "size-readout",
       "type": "registry:ui",
       "title": "Size readout",
-      "description": "A pill in the colorway that reads a measured value: an object's size, a multi-selection's count, a copy, a zoom level. Surface(chrome) with a live Led and the value in Label(readout).",
+      "description": "A small readout of a measured value, such as an object's size, a selection count or the zoom level.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/label.json",
@@ -1841,7 +1841,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "Where content will be before it arrives: blocks, lines and circles in the well's sunk look, shown after a beat with a soft sheen, swapped for the content on the settle spring.",
+      "description": "Placeholder shapes that hold the layout while content loads, then give way to it.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1859,7 +1859,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Scalar or range amounts on a clamped track: horizontal/vertical, centred or neutral fill, named independent knobs, step detents, transient value bubble, drum readout and volume/brightness glyphs. Base UI preserves keyboard and form behavior.",
+      "description": "A control for choosing a number or a range by dragging along a track, horizontal or vertical.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -1882,7 +1882,7 @@
       "name": "snap-guides",
       "type": "registry:ui",
       "title": "Snap guides",
-      "description": "The lines that explain a snap while a person moves or resizes on the canvas: 1 pt intent green, solid for aligned edges, dashed for aligned centres, spanning the aligned objects plus 8 pt, the same on screen at every zoom.",
+      "description": "The lines that show what an object has snapped to while it is moved or resized on a canvas.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/motion.json",
@@ -1919,7 +1919,7 @@
       "name": "spatial-field",
       "type": "registry:ui",
       "title": "Spatial field",
-      "description": "One quiet, content-aware dot field for a Place. It yields to object footprints and reinforces the host-selected Region while the host retains placement authority.",
+      "description": "A quiet dot pattern behind an area of a canvas that moves aside for the objects on it.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1937,7 +1937,7 @@
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
-      "description": "Unknown work in a host glyph slot: current ink, delayed arrival and minimum visibility. Large hosts show their incoming shape; known amounts use Progress.",
+      "description": "A sign that work of unknown length is under way; use Progress when the amount is known.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/motion.json",
@@ -1956,7 +1956,7 @@
       "name": "split-pane",
       "type": "registry:ui",
       "title": "Split pane",
-      "description": "Two places with a divider you can move: dragged one to one, it snaps to the default size or shut on the part spring; keys step it on settle.",
+      "description": "Two areas side by side with a divider you drag to resize them.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -1974,7 +1974,7 @@
       "name": "status",
       "type": "registry:ui",
       "title": "Status badge",
-      "description": "A readable 26pt status plate with words and a sunk LED or retained morphing meaning glyph. Quiet, opaque strong tint, explicit transparent/frosted surfaces and a solid override. State gestures have reduced-motion alternatives.",
+      "description": "A short status message with a light or glyph, such as Synced or Offline, readable at a glance.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -2020,7 +2020,7 @@
       "name": "surface",
       "type": "registry:ui",
       "title": "Surface",
-      "description": "A raised plate or card from a material recipe: raise, raise-lite, raise-sm, frost, plate, panel, pop, tip, lens and the graphites.",
+      "description": "A raised plate or panel in one of MetalUI's materials, the base other components sit on.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -2038,7 +2038,7 @@
       "name": "swatch",
       "type": "registry:ui",
       "title": "Swatch",
-      "description": "A colour as a hard, glossy chip in its own colour: a sheen, an engraved hex in dark or light ink by the colour's luma, a recessed LED dimple. A click hands it to the host's colour picker.",
+      "description": "A colour as a glossy chip with its hex value, which hands the colour to a picker when clicked.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -2056,7 +2056,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "A setting that is on or off and takes effect at once: a sunk pill track with a raised thumb that slides on the part spring; on, the track fills soft green.",
+      "description": "A setting that is on or off and takes effect at once.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -2076,7 +2076,7 @@
       "name": "switcher",
       "type": "registry:ui",
       "title": "Switcher",
-      "description": "A pill of pills on Base UI RadioGroup: a well track, options on the height ladder, and a raised thumb that glides to the selection on the part spring.",
+      "description": "A row of options where exactly one is chosen, like a segmented control.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -2097,7 +2097,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "Rows of things, read across and compared down: engraved labels and hairlines; sorting turns the column's arrow and every row travels to its new place on the settle spring; rows select with the checkbox.",
+      "description": "Rows of data with sortable columns and selectable rows.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/checkbox.json",
@@ -2118,7 +2118,7 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Switches which panel is shown: the switcher track and gliding thumb as the tab list, and panels that drift in from the side the thumb went.",
+      "description": "Tabs that switch which of several panels is shown.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -2140,7 +2140,7 @@
       "name": "tag-cue",
       "type": "registry:ui",
       "title": "Tag cue",
-      "description": "Recent source tags cycle with canonical identity colour; a shared autocomplete chooses tags for a captured unfinished hash range.",
+      "description": "A tag written in text, such as #poster, that you change in place from your recent tags.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -2163,7 +2163,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "Several lines of text in the field well that grows with what is written on the settle spring; with a limit, a counter fades in near it and shakes on the refusal spring when writing goes past it.",
+      "description": "A text field for several lines that grows as you write, with an optional character limit.",
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/field.json",
@@ -2209,7 +2209,7 @@
       "name": "toast",
       "type": "registry:ui",
       "title": "Toast",
-      "description": "The result of a person's own action, with Undo: a 44 tall pill in the colorway at the bottom centre. Results stack as a deck in depth, newest in front; pointing fans it out, a swipe dismisses, a repeat counts. Built on Base UI Toast. Retained updates and promise results morph their authored glyph and label in place, preserving card identity and dismissal.",
+      "description": "A short message about the result of something a person just did, with Undo; several stack as a deck.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -2233,7 +2233,7 @@
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
-      "description": "A latching push button: the button cap with a lamp; pressing sinks it past the catch, releasing into on settles it at the latch on the part spring with the lamp lit. Toggle group puts the keys in a row.",
+      "description": "A button that stays pressed in while it is on, with a light; Toggle group sets several in a row.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -2283,7 +2283,7 @@
       "name": "toolbar",
       "type": "registry:ui",
       "title": "Toolbar and tool button",
-      "description": "A frosted capsule strip of circular 36 tool caps (frost in the colorway, or graphite), latched tools pressed with a green LED, engraved separators, a search well, and tooltips with the key. Built on Base UI Toolbar, Toggle and Tooltip.",
+      "description": "A strip of tool buttons for a canvas or editor, with the current tool latched.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],
@@ -2305,7 +2305,7 @@
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "Names an icon-only control and its key: a graphite pill chip in the label role, SELECT · V with the key dimmed, 10 from the trigger after 120 ms, grouped so the next trigger shows at once; flips near the edge; fades on settle. Built on Base UI Tooltip. wrap makes a longer note that wraps at 280 with its detail in Tooltip.Dim.",
+      "description": "A short label that names an icon-only control and its keyboard shortcut when you point at or focus it.",
       "dependencies": [
         "@base-ui/react@^1.8.0"
       ],

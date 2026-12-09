@@ -5,7 +5,7 @@
   "layer": "object",
   "kind": "composed",
   "uses": ["surface", "led"],
-  "description": "A person as a small raised disc: initials, or a photo that fades in once loaded; presence as the LED; a group overlaps and spreads apart on the object spring when hovered.",
+  "description": "A person shown as initials or a photo, with an optional presence light; groups overlap.",
   "base": "@base-ui/react/avatar",
   "react": {
     "export": "Avatar, AvatarGroup",

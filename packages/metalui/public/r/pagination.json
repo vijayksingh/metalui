@@ -3,7 +3,7 @@
   "name": "pagination",
   "type": "registry:ui",
   "title": "Pagination",
-  "description": "Moving through pages of results: page numbers in the switcher's track with previous and next shared-chevron keys; the current page's thumb glides to the chosen page on the part spring.",
+  "description": "Controls for moving through pages of results, with the current page marked.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/icons.json",

@@ -3,7 +3,7 @@
   "name": "form-field",
   "type": "registry:ui",
   "title": "Form field",
-  "description": "A control with its words: label, description and an error that grows open from under the control on the settle spring; invalid and disabled reach every control inside. Fieldset groups fields under a legend.",
+  "description": "A control with its label, description and error tied to it; Fieldset groups fields.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],
