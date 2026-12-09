@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, open } from './helpers';
+import { COLORWAYS, capture, open } from './helpers';
 
 for (const colorway of COLORWAYS) for (const motion of ['no-preference', 'reduce'] as const) {
   test(`Fan grouped tools and named glyph trays in ${colorway}/${motion}`, async ({ page }) => {
@@ -56,7 +56,7 @@ for (const colorway of COLORWAYS) for (const motion of ['no-preference', 'reduce
     if (motion === 'reduce') expect(await choice.evaluate(el => getComputedStyle(el).transitionProperty)).toBe('opacity');
     const area = (await fan.boundingBox())!;
     const x = Math.max(0, area.x - 100), y = Math.max(0, area.y - 200);
-    await page.screenshot({ path: `docs/captures/web/fan-grid-${colorway}-${motion}.png`, clip: { x, y, width: Math.min(600, 1280 - x), height: Math.min(300, 900 - y) } });
+    await page.screenshot({ path: capture(`fan-grid-${colorway}-${motion}`), clip: { x, y, width: Math.min(600, 1280 - x), height: Math.min(300, 900 - y) } });
     await page.mouse.click(5, 5);
     await expect(tool).toHaveAttribute('aria-expanded', 'false');
   });

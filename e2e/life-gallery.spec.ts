@@ -50,7 +50,7 @@ test('the composer draws every feeling the four variables name', async ({ page }
     await expect(fig.getByRole('img')).toHaveCount(2); // composed and authored
     expect(await fig.locator('svg').first().locator('circle.v').count()).toBe(1);
   }
-  await page.locator('section', { hasText: 'The feelings language' }).first().screenshot({ path: 'docs/captures/web/feelings-composer-bone.png' });
+  await page.locator('section', { hasText: 'The feelings language' }).first().screenshot({ path: capture('feelings-composer-bone') });
 });
 
 // Feelings grid (import plan §3.4): every feeling in its cell, tinted; in ink under Increase Contrast.
@@ -61,7 +61,7 @@ for (const colorway of ['bone', 'graphite'] as const) {
     await expect(grid.locator('[data-feeling]')).toHaveCount(23);
     const angry = grid.locator('[data-feeling="angry"] svg');
     const tinted = await angry.evaluate((el) => getComputedStyle(el).color);
-    await page.locator('section', { hasText: 'The feelings grid' }).first().screenshot({ path: `docs/captures/web/feelings-grid-${colorway}.png` });
+    await page.locator('section', { hasText: 'The feelings grid' }).first().screenshot({ path: capture(`feelings-grid-${colorway}`) });
     await page.emulateMedia({ contrast: 'more' });
     const ink = await angry.evaluate((el) => getComputedStyle(el).color);
     const icon = await grid.evaluate((el) => getComputedStyle(el).color);

@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
-import fs from 'node:fs/promises';
-import { withoutPointerLock } from './helpers';
+import { capture, withoutPointerLock } from './helpers';
 const input = (page: import('@playwright/test').Page) => page.getByRole('spinbutton', { name: 'Meeting day', exact: true });
 const source = (page: import('@playwright/test').Page) => page.getByRole('textbox', { name: 'Date source document' });
 async function press(page: import('@playwright/test').Page, y = 0) {
@@ -92,7 +91,7 @@ for (const colourway of ['bone', 'graphite'] as const) test(`${colourway} popup 
   await expect(dialog).toHaveCSS('opacity', '1');
   await expect(page.locator('[data-testid="date-document"] .mu-date-cue')).toHaveAttribute('data-reduced', 'true');
   expect(Math.abs((await dialog.boundingBox())!.x - (await input(page).boundingBox())!.x)).toBeLessThan(2);
-  await fs.mkdir('docs/captures/web', { recursive: true }); await page.screenshot({ path: `docs/captures/web/date-cue-${colourway}.png` });
+  await page.screenshot({ path: capture(`date-cue-${colourway}`) });
   await page.getByTestId('date-document').evaluate(element => element.setAttribute('data-mu-colorway', 'bone')); await expect(dialog.locator('..')).toHaveAttribute('data-mu-colorway', 'bone');
 });
 test('America/New_York DST boundary is a civil day, not a shifted instant', async ({ browser }) => {

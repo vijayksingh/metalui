@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
-import fs from 'node:fs/promises';
-import { withoutPointerLock } from './helpers';
+import { capture, withoutPointerLock } from './helpers';
 
 test.beforeEach(async ({ page }) => { await withoutPointerLock(page); await page.goto('/components/numeric-cue'); await page.getByRole('spinbutton', { name: 'Sleep', exact: true }).waitFor(); });
 const sleep = (page: import('@playwright/test').Page) => page.getByRole('spinbutton', { name: 'Sleep', exact: true });
@@ -95,8 +94,7 @@ for (const colourway of ['bone', 'graphite'] as const) test(`${colourway} keeps 
   expect((await sleep(page).boundingBox())!.width).toBe(width);
   await expect(page.locator('[data-testid="numeric-document"] .mu-numeric-cue')).toHaveAttribute('data-reduced', 'true');
   await expect(page.locator('[data-testid="numeric-document"] .mu-mark-meaning svg')).toHaveCount(1);
-  await fs.mkdir('docs/captures/web', { recursive: true });
-  await page.getByTestId('numeric-document').screenshot({ path: `docs/captures/web/numeric-cue-${colourway}.png` });
+  await page.getByTestId('numeric-document').screenshot({ path: capture(`numeric-cue-${colourway}`) });
 });
 
 for (const caret of [2, 17]) test(`UTF16 source caret ${caret} survives a numeric gesture after emoji`, async ({ page }) => {

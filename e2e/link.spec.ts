@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, open } from './helpers';
+import { COLORWAYS, capture, open } from './helpers';
 
 for (const colorway of COLORWAYS) for (const motion of ['no-preference', 'reduce'] as const) {
   test(`Link destinations expose state and physical feedback in ${colorway}/${motion}`, async ({ page }) => {
@@ -58,7 +58,7 @@ for (const colorway of COLORWAYS) for (const motion of ['no-preference', 'reduce
     await states.getByRole('button', { name: 'Route arrived' }).click();
     await expect(route).not.toHaveAttribute('aria-busy');
     await expect(progress).toHaveCount(0);
-    await states.screenshot({ path: `docs/captures/web/link-states-${colorway}-${motion}.png` });
+    await states.screenshot({ path: capture(`link-states-${colorway}-${motion}`) });
   });
 }
 
