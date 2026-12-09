@@ -6,14 +6,36 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Added
 
+- A smallest pointer target, `target.min` (`--mu-target-min`, SwiftUI `MetalTarget.min`): a control drawn smaller than 24 pt keeps its look and takes a 24 pt square hit area. The [Toast](https://metalui.dev/components/toast)'s close key uses it.
+- Appear and vanish timing for a surface summoned over other work (`--mu-motion-appear`, `--mu-motion-vanish`; SwiftUI `MetalMotionTokens.appear` and `.vanish`): a 140 ms fade and settle in, 100 ms out, instant under reduced motion.
+- SwiftUI [Menu](https://metalui.dev/components/menu): `MetalMenuPanel(plated: false)` draws the rows without the plate, for a panel that opens inside a `MetalMorphShape`; `MetalMenuItem.section(_:)` engraves a group's name over its rows; `MetalMenuPanel.height(items:heading:)` gives the panel's height before it is drawn.
+- SwiftUI [Tooltip](https://metalui.dev/components/tooltip): `metalTooltipEdge(_:)` sets the side for every tooltip inside a container, and `metalTooltipsHeld(_:)` keeps them hidden while it is true.
+- SwiftUI [Command palette](https://metalui.dev/components/command-palette): `empty:` names what was searched when nothing matches; Tab and ⇧Tab step through the rows; a row can carry its section's total (`sectionTotal`) for the header's count.
+- SwiftUI tool keys: a [Toolbar](https://metalui.dev/components/toolbar) button's `keyHint` names a key bound elsewhere, such as ⌘C in a menu.
+- SwiftUI keyboard stops: with `metalKeyboardStops`, tool buttons and the Island capsule take focus without the Mac's keyboard-navigation setting, and `MetalStopFocus` lets a host bind the capsule to its own focus state. Off by default.
+- SwiftUI `MetalFlowLayout` wraps children into rows at their ideal size.
+- SwiftUI time scrubber: the readout's `title` may be `nil`.
+- A file card recipe on both platforms.
 - A `danger` ink per colorway (`--mu-danger`, Tailwind `text-danger`; SwiftUI `tokens.danger`): `#B8352C` on Bone and `#FF8A7E` on Graphite, for danger words on the colorway's own surfaces.
 
 ### Changed
 
+- [Code card](https://metalui.dev/components/code-card): the code face follows the colorway. Bone has a pale screen with inks at 4.5:1 or more; Graphite keeps its dark screen.
+- [Swatch](https://metalui.dev/components/swatch): a square chip in its own colour with its value underneath, so it no longer reads as a switch. SwiftUI `MetalSwatch.size` grows by the value's line.
+- [Checkbox](https://metalui.dev/components/checkbox): a ticked box on Bone is mid grey instead of near black; the white tick reads at 5.2:1.
+- Region: its name uses the display role, larger than the items it holds.
+- [Link card](https://metalui.dev/components/link-card), code card, file card, swatch and region sit on the foundations: one 12 pt margin and MetalUI type roles.
+- SwiftUI Island: a new title rises in as the old one leaves, and the capsule settles to the new width on the same spring.
 - Component descriptions (registry, `llms.txt`, `components.json`, search) are one plain sentence about what each component is for.
 
 ### Fixed
 
+- Engraved labels, `readout-dim` and the palette's hint read at 4.5:1 or better on their own surfaces in both colorways; so do code line numbers on Graphite and the link card's path on Bone.
+- SwiftUI `MetalMorphShape` growing from `.bottom` or `.trailing` puts its contents on the far side, so a menu meant to rise no longer grows down.
+- SwiftUI Island: the capsule never takes a new width in one frame, and it shows its focus ring when a host's Tab lands on it.
+- SwiftUI Command palette: the field is named "Search" for screen readers (the web default too); a row that moves to another section shows its new content.
+- SwiftUI Toast: the deck's Undo key acts on the card it shows now, not the first one; `bindsUndoShortcut: false` leaves ⌘Z to the host.
+- SwiftUI Region: a pinned lens plate is rimmed under Increase Contrast.
 - Danger text now meets WCAG AA. The danger rows in [Menu](https://metalui.dev/components/menu) and [Command palette](https://metalui.dev/components/command-palette), a Toast's error, a [Textarea](https://metalui.dev/components/textarea) counter at its limit and a link cue's error used the shared red `#D8453B` in both colorways: 4.1:1 on Bone's menu and 3.7:1 on Graphite's. They use the `danger` ink, at 5.2:1 or better on Bone and 6.3:1 or better on Graphite, on web and SwiftUI.
 - The destructive [Button](https://metalui.dev/components/button)'s label meets WCAG AA: its red runs `#D2443A` to `#BC362D` (was `#E6594E` to `#D0433A`), so white reads at 4.5:1 or better across the cap (it was 3.6:1 at the top); the pressed face darkens by the same step.
 - [Swatch](https://metalui.dev/components/swatch) no longer reads the host's spacing scale for the gap under its chip.
