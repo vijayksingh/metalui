@@ -110,6 +110,8 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 *What stayed, and why:* the "at defaults the code is…" tests pin exact snippets, but they are the only check on the SwiftUI code and on copied code carrying no overrides. *The proof:* typecheck clean; Playwright lists 1,077 tests in 216 files, down from 1,159 in 222; the 36 edited files pass on vm-agent, 219 of 219. *Not done:* tests that repeat a keyboard check in both colourways where the colourway can't change the result. Folding those means editing each loop, so it's left for later.
 
+**Driven by React Plumber.** *The itch:* the owner asked whether MetalUI is driven with React Plumber, their own design-drift tool, and to use it if not. It wasn't: MetalUI was Plumber's first test bed in October, but never installed it. *What changed:* Plumber 0.10.0 is a dev dependency. The library and the docs site each have rules taken from their own 1,630 tokens and a ledger of today's state as known debt: 5,892 entries for the library, 7,324 for the site. From here only new drift fails. On the running docs site, Alt+B opens Plumber's bar; on the Button page it counts 75 concerns and points at each on the page. An edit hook checks changed files after every agent edit (4 to 6 seconds per app), and a pull-request workflow checks both apps. *First thing it noticed:* white written by hand at 6 to 8% opacity in 70 places in the library, where theme tokens exist. *Limits:* the ledger holds the debt, it doesn't pay it; fixing it is its own work.
+
 ---
 
 ## Open gaps
@@ -119,6 +121,7 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
 - The Island has no docs page, though every component should have one. Most of November's SwiftUI additions (menu sections, tooltip edges, palette keys, keyboard stops) have no React twin yet.
+- React Plumber's ledgers hold 5,892 known drift entries in the library and 7,324 in the docs site; none is paid down yet.
 - `AI.md` is 201 kB, about 50,000 tokens for an agent to read.
 The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commits ahead of GitHub), and partly unseen in a running app.
 - Every test run rewrites the committed captures byte-differently, which is how the repository got heavy.

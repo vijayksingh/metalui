@@ -1,0 +1,30 @@
+name: React Plumber
+on:
+  pull_request:
+  pull_request_review:
+    types: [submitted, dismissed]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  plumb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+      - run: npm ci
+      - uses: unlocalhosted/plumb@v0.10.0
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          working-directory: "packages/metalui"
+          ledger-approvers: ""
+      - uses: unlocalhosted/plumb@v0.10.0
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          working-directory: "apps/docs"
+          ledger-approvers: ""

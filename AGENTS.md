@@ -34,6 +34,7 @@ e2e/                       Playwright feature slices; captures land in docs/capt
 - **One shape, many states** (`docs/ONE-SHAPE.md`): when a thing changes what it shows (a capsule opening into a panel, a trigger becoming its popover, a bar winding into a dial) it is one shape that morphs: the outline travels on the surface spring with true corners, the content dissolves inside it. Use `MorphShape` / `morphTo()` (View Transitions); never fake a size with clip-path or scale, never hang a panel off its trigger, never animate width or height.
 - **Performance rules live in `docs/PERFORMANCE.md`.** Nothing runs at rest, only transform and opacity animate, one low-power switch, one import ships one component. `npm run check` lints transitions; `npm run bench:gate` and `npm run bench:bundle:gate` hold the numbers.
 - **CSS habits live in `docs/CSS_HABITS.md`.** Hover only for a fine pointer (`pointer-hover:`, never `hover:`), focus is an outline, inner scrollers contain their scroll, timing from tokens, logical inline sides, `dvh`/`svh`, named stacking, `overflow-clip`. `npm run lint:habits` (part of `npm run check`) checks the shipped CSS; its allowlist only shrinks.
+- **Design drift is checked by React Plumber** (`@unlocalhosted/react-plumber`, the `plumber` CLI). The library (`packages/metalui`) and the docs site (`apps/docs`) each have a `plumber.config.ts` built from their own tokens and a committed ledger of known debt, so only new drift fails: run `npx plumber --root <app> check` before committing styling, press Alt+B on the running docs site to see drift on the page, and expect the edit hook and the pull-request check to report it. Fix the code; never edit the config or ledger to make a finding pass. A real exception is recorded with `npx plumber --root <app> ledger accept <key> --why "…"`. Each app's `AGENTS.md` has Plumber's own instructions.
 - **Tests are integration or e2e only** (Playwright feature slices). No unit tests.
 - **X-ray cards are handled, not slid.** Every x-ray card holds a specimen: the real component, changed by handling it, never sliders. Follow `docs/EDITING_LAYER.md` (the Button x-ray is the reference) and build on `apps/docs/src/ui/edit`.
 - **Every docs page is real documentation.** No throwaway demo pages. Tunable values go in a DialKit panel on the page.
@@ -49,6 +50,7 @@ npm run symbols      # SF Symbols for both icon sets (macOS, Xcode toolchain); s
 npm run test:e2e     # Playwright feature slices against the docs site (captures are not written)
 npm run test:e2e:captures   # the same, writing docs/captures/web
 npm run typecheck
+npx plumber --root packages/metalui check   # new design drift in the library (and --root apps/docs for the site)
 npm run build        # check + package (packages/metalui/dist) + docs (apps/docs/dist)
 swift build
 ```

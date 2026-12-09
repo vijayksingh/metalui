@@ -1,3 +1,4 @@
+import { plumb } from '@unlocalhosted/react-plumber/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { UserConfig } from 'vite';
@@ -22,7 +23,7 @@ async function githubStars(): Promise<number | null> {
 }
 
 export default defineConfig(async () => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [plumb(), react(), tailwindcss()],
   define: { __GITHUB_STARS__: JSON.stringify(await githubStars()) },
   // The library's generated registry, icons and agent docs are served as the site's static files.
   publicDir: pkg('public'),

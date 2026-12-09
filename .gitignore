@@ -14,3 +14,6 @@ docs/captures/review/
 
 # Benchmark output (produced by CI, never committed)
 bench/results/
+
+# React Plumber: per-machine cache (the ledger is committed)
+.plumber/cache/
