@@ -32,7 +32,8 @@ jobs:
   # runner is, so they gate here. Durations are only ever published from the benchmark machine (bench/run.sh).
   # continue-on-error until it has run green on GitHub once; then drop it and the gate is hard.
   idle:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright 1.60 cannot install Chromium.
+    runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +50,8 @@ jobs:
   # The feature slices against the real docs site. Non-blocking until it has proven stable on GitHub's runners
   # (fonts and timing differ from a Mac); it uploads the report when it fails.
   e2e:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright 1.60 cannot install Chromium.
+    runs-on: ubuntu-24.04
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4

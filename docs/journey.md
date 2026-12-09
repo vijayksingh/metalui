@@ -88,6 +88,8 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 **A shadcn install, seen and clicked.** *The itch:* the checklist's own words: a shadcn-installed component had been "built, type-checked, server-rendered HTML, never seen". *How:* on vm-agent, in an empty folder with no access to this repository, a Vite + Tailwind 4 + React 19 app took Button, Switch and Select from metalui.dev through the real shadcn CLI. It type-checked with TypeScript 7 and built, then a headless Chromium pressed the key, flipped the switch and chose from the select in both colourways. *Proof:* every interaction changed the app's state, with no console errors or warnings; the screenshots match the docs site. *Found:* the package's fonts are the system's by design, but the pixel face (Doto) needs the host to load it, and no install guide says so. *Media hook:* the two four-frame strips, rest to chosen, in each colourway.
 
+**CI's browser tests weren't running at all.** *The itch:* the plan was to make CI's browser tests block a merge once they'd been green for a few runs. They had failed on every run since 4 November. *The system behind it:* the jobs ran on `ubuntu-latest`, which GitHub moved to Ubuntu 26.04, and Playwright 1.60 can't install Chromium there. So the failures were the machine, not the product, and nobody had looked because the jobs were allowed to fail. *The fix:* both browser jobs are pinned to Ubuntu 24.04. *Still open:* main's last real run had 4 failing tests out of 1,159 and failed the idle-performance gate.
+
 ---
 
 ## Open gaps
@@ -95,7 +97,7 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
-- Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge.
+- Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge; on 4 November, main had 4 failures out of 1,159 and failed the idle gate.
 - `AI.md` is 201 kB, about 50,000 tokens for an agent to read.
 - The changelog has no lines for the 34 November commits; they need writing before the next release. The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commits ahead of GitHub), and partly unseen in a running app.
 - Every test run rewrites the committed captures byte-differently, which is how the repository got heavy.
