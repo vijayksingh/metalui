@@ -30,7 +30,7 @@ for (const colorway of COLORWAYS) {
     await expect(page.getByText('last chosen · Pin')).toBeVisible();
     await expect(more).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('menuitem', { name: /Delete/ })).toHaveCSS('color', 'rgb(216, 69, 59)');
+    await expect(page.getByRole('menuitem', { name: /Delete/ })).toHaveCSS('color', colorway === 'bone' ? 'rgb(184, 53, 44)' : 'rgb(255, 138, 126)'); // the colorway's danger ink
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menu')).toHaveCount(0);
     await expect(more).toBeFocused();

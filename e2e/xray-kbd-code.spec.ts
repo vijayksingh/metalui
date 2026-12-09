@@ -184,7 +184,7 @@ test('every tweak reaches the code: props as props, tunables as the library\'s v
   await expect(xray.getByRole('tab', { name: 'CSS' })).toHaveCount(0);
 });
 
-test('a strip or sunk keycap keeps one set of colours, and a sunk one is a pill whatever its corners', async ({ page }) => {
+test('a sunk keycap follows the colorway, and is a pill whatever its corners', async ({ page }) => {
   const xray = await openXray(page, 'bone');
   const card = xray.locator('.xr-card');
   await part(xray, 'Shape');
@@ -197,9 +197,9 @@ test('a strip or sunk keycap keeps one set of colours, and a sunk one is a pill 
   await part(xray, 'Light');
   await drag(page, card.getByRole('slider', { name: 'Light' }), 30, 4);
   const sheet = (await files(xray)).CSS!;
-  // the sunk key's colours are the same in every colorway: one block, not two
-  expect(sheet).toContain('.search-key {');
-  expect(sheet).not.toContain('data-mu-colorway');
+  // the sunk key follows the colorway (since 2026-10-18): a block for each, with its own sunk stacks
+  expect(sheet).toContain('[data-mu-colorway="bone"] .search-key');
+  expect(sheet).toContain('[data-mu-colorway="graphite"] .search-key');
   expect(sheet).toContain('--mu-r-kbd-sunk-background:');
   expect(sheet).toContain('--mu-r-kbd-sunk-shadow:');
   expect(typeErrors(await files(xray) as { React: string; CSS?: string })).toEqual([]);

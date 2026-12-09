@@ -92,6 +92,13 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 **A changelog for November.** The 34 commits since 0.5.1 had no changelog lines, and a release can't go out without them. The Unreleased section now has one line per user-visible change. Most of November's work reached SwiftUI only (menus, tooltips, palette keys, keyboard stops), so each line says which platform it reaches. Writing them turned up one more gap: the Island, shipped in 0.5.1, has no docs page.
 
+**The full browser suite, run and sorted.** *The itch:* with CI's browser jobs dead since 4 November, nobody knew what failed today. *How we found it:* the whole suite on vm-agent, four at a time: 1,147 of 1,159 passed in 28 minutes. *The system behind it:* the 12 failures were three different things.
+- Two were the machine: my copy on vm-agent hadn't built the package, so the host-CSS test had no stylesheet to read. CI builds first.
+- Nine were tests that had fallen behind the product. One pinned the old shared red, which changed today. Three read the Swatch's paint from its outer box, which became a chip with a label on 18 November. One still said the sunk keycap has one set of colours; it has followed the colorway since 18 October. Two compared a copied menu with the specimen pixel by pixel and missed the 1% bar by 0.2%: the two menus sit a fraction of a pixel apart. They now compare at the best one-pixel alignment, as the button's test already did; 0.5 to 0.65% of pixels differ. The bell test moved the pointer onto the page before checking rest, and Chromium counts a pointer anywhere over a standalone SVG as a hover. The person cue's footprint check asked for 1/200 px and got a 1/64 px rounding.
+- One was the product, hidden behind the machine failure until the package was built: `styles.unlayered.css`, the file for Tailwind v3 apps, overrode the host's own theme. Its `:root` block sets Tailwind's `--spacing`, and with no cascade layer around it, importing it after the host's CSS shrank every host `p-4` from 28px to 16px in the test. *The fix:* the build puts that block inside `:where()`, so it weighs nothing and the host wins in either order, as with the layered file.
+
+*The proof:* each failing file rerun on vm-agent, the flaky-looking ones three times each: 78 of 78, then the host-CSS test twice in each of its three modes, 6 of 6. The menu pictures were looked at side by side: the only differences are anti-aliasing at glyph edges. *Media hook:* the specimen and the copied menu side by side with their difference map. *Still open:* the idle-performance gate failed on 4 November and hasn't been rerun.
+
 ---
 
 ## Open gaps
@@ -99,7 +106,7 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
-- Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge; on 4 November, main had 4 failures out of 1,159 and failed the idle gate.
+- Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
 - The Island has no docs page, though every component should have one. Most of November's SwiftUI additions (menu sections, tooltip edges, palette keys, keyboard stops) have no React twin yet.
 - `AI.md` is 201 kB, about 50,000 tokens for an agent to read.
 The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commits ahead of GitHub), and partly unseen in a running app.
@@ -145,3 +152,4 @@ The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commi
 - Every component's description fits a search snippet and the library cards, in plain words. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
 - Danger words in menus, the palette, toasts, text areas and link cues meet 4.5:1 contrast in both colourways, on web and SwiftUI. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
 - A shadcn install from metalui.dev was opened in a browser and clicked for the first time; it works in both colourways. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
+- A Tailwind v3 app that imports MetalUI's unlayered stylesheet keeps its own spacing scale and fonts; the full browser suite passes again. [Ch. 8](#8-back-to-the-launch-checklist-10-december)

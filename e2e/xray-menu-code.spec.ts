@@ -111,12 +111,20 @@ async function compare(page: Page, a: Buffer, b: Buffer) {
     if (Math.abs(ia.width - ib.width) > 2 || Math.abs(ia.height - ib.height) > 2) return { off: 1, mean: 255, size: `${ia.width}x${ia.height} vs ${ib.width}x${ib.height}` };
     const px = (im: HTMLImageElement) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d')!; g.drawImage(im, 0, 0); return g.getImageData(0, 0, w, h).data; };
     const pa = px(ia), pb = px(ib);
-    let off = 0, sum = 0; const n = w * h;
-    for (let i = 0; i < n * 4; i += 4) {
-      const d = Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2]));
-      sum += d; if (d > 40) off++;
-    }
-    return { off: off / n, mean: sum / n, size: `${w}x${h}` };
+    // the two menus can sit a fraction of a pixel apart, which moves every glyph edge's anti-aliasing:
+    // compare at the best alignment within one pixel, as the button's handoff does
+    const at = (dx: number, dy: number) => {
+      let off = 0, sum = 0, n = 0;
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = (y * w + x) * 4, j = ((y + dy) * w + x + dx) * 4;
+        const d = Math.max(Math.abs(pa[i] - pb[j]), Math.abs(pa[i + 1] - pb[j + 1]), Math.abs(pa[i + 2] - pb[j + 2]));
+        sum += d; n++; if (d > 40) off++;
+      }
+      return { off: off / n, mean: sum / n };
+    };
+    let best = at(0, 0);
+    for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) { const r = at(dx, dy); if (r.off < best.off) best = r; }
+    return { ...best, size: `${w}x${h}` };
   }, [a.toString('base64'), b.toString('base64')]);
 }
 

@@ -51,7 +51,8 @@ for (const colorway of COLORWAYS) {
 }
 
 test('a standalone product act plays under a mouse', async ({ page }) => {
-  await page.mouse.move(600, 600); // the 24px glyph sits at the document's origin, where the pointer starts
+  // a standalone SVG is the whole document: Chromium counts a pointer anywhere in the window as over it, so rest is
+  // checked before the pointer has entered the page at all
   await page.goto('/icons/svg-animated/bell.svg');
   expect(await playing(page)).toBe(0);
   await page.locator('svg').hover();

@@ -40,8 +40,9 @@ test('shape handles tune the real chip and the bench, with recipe tokens at rest
   const xray = await openDocs(page, 'bone');
   await part(xray, 'Shape');
   const card = xray.locator('.xr-card');
-  const specimen = card.locator('.mu-swatch');
-  const face = xray.locator('.xr-segface .mu-swatch');
+  // the chip carries the swatch's shape and paint; the value sits under it
+  const specimen = card.locator('.mu-swatch-chip');
+  const face = xray.locator('.xr-segface .mu-swatch-chip');
   const size0 = await style(specimen, 'width');
   const benchSize0 = await style(face, 'width');
   const sizeHandle = card.getByRole('slider', { name: 'Size' });
@@ -72,11 +73,11 @@ test('colour, light, dimple and shadow handles change specimen and bench', async
   await expect(chip).not.toHaveAttribute('aria-label', colour0!);
   await expect(xray.locator('.xr-segface .mu-swatch')).toHaveAttribute('aria-label', (await chip.getAttribute('aria-label'))!);
   await part(xray, 'Light');
-  const specimenFill0 = await style(card.locator('.mu-swatch'), 'background-image');
-  const benchFill0 = await style(xray.locator('.xr-segface .mu-swatch'), 'background-image');
+  const specimenFill0 = await style(card.locator('.mu-swatch-chip'), 'background-image');
+  const benchFill0 = await style(xray.locator('.xr-segface .mu-swatch-chip'), 'background-image');
   await drag(page, card.getByRole('slider', { name: 'Light' }), 30, 0);
-  expect(await style(card.locator('.mu-swatch'), 'background-image')).not.toBe(specimenFill0);
-  expect(await style(xray.locator('.xr-segface .mu-swatch'), 'background-image')).not.toBe(benchFill0);
+  expect(await style(card.locator('.mu-swatch-chip'), 'background-image')).not.toBe(specimenFill0);
+  expect(await style(xray.locator('.xr-segface .mu-swatch-chip'), 'background-image')).not.toBe(benchFill0);
   await part(xray, 'Dimple');
   const dimple0 = await style(card.locator('.mu-swatch-led'), 'width');
   const modelDimple0 = await style(xray.locator('.xr-segface .mu-swatch-led'), 'width');
@@ -84,10 +85,10 @@ test('colour, light, dimple and shadow handles change specimen and bench', async
   expect(await style(card.locator('.mu-swatch-led'), 'width')).not.toBe(dimple0);
   expect(await style(xray.locator('.xr-segface .mu-swatch-led'), 'width')).not.toBe(modelDimple0);
   await part(xray, 'Shadow');
-  const specimenShadow0 = await style(card.locator('.mu-swatch'), 'box-shadow');
+  const specimenShadow0 = await style(card.locator('.mu-swatch-chip'), 'box-shadow');
   const modelShadow0 = await xray.locator('.xr-shadow').first().evaluate((el) => (el as HTMLElement).style.filter);
   await drag(page, card.getByRole('slider', { name: 'Shadow blur' }), 0, -28);
-  expect(await style(card.locator('.mu-swatch'), 'box-shadow')).not.toBe(specimenShadow0);
+  expect(await style(card.locator('.mu-swatch-chip'), 'box-shadow')).not.toBe(specimenShadow0);
   expect(await xray.locator('.xr-shadow').first().evaluate((el) => (el as HTMLElement).style.filter)).not.toBe(modelShadow0);
 });
 
@@ -106,10 +107,10 @@ test('readouts scrub by drag and arrows; layer switches affect chip and bench', 
   await expect(value(card, 'Corners')).not.toHaveText(before!);
   await part(xray, 'Layers');
   const drop = card.getByRole('switch', { name: 'Coloured drop' });
-  const chipShadow0 = await style(card.locator('.mu-swatch'), 'box-shadow');
+  const chipShadow0 = await style(card.locator('.mu-swatch-chip'), 'box-shadow');
   await drop.click();
   await expect(drop).toHaveAttribute('aria-checked', 'false');
-  expect(await style(card.locator('.mu-swatch'), 'box-shadow')).not.toBe(chipShadow0);
+  expect(await style(card.locator('.mu-swatch-chip'), 'box-shadow')).not.toBe(chipShadow0);
   await expect(xray.locator('.xr-face.is-layer.is-off').filter({ hasText: 'Coloured drop' })).toHaveCount(1);
   await card.locator('.ed-layer').filter({ hasText: 'Shine' }).hover();
   await expect(xray.locator('.xr-face.is-layer.is-focus').filter({ hasText: 'Shine' })).toHaveCount(1);
