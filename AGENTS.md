@@ -46,9 +46,8 @@ npm run dev          # docs on http://127.0.0.1:4193
 npm run generate     # tokens, icons, registry, agent docs
 npm run check        # generated files are fresh
 npm run symbols      # SF Symbols for both icon sets (macOS, Xcode toolchain); symbols:check to verify
-npm run test:e2e     # Playwright feature slices against the docs site
-npm run symbols      # SF Symbols for both icon sets (macOS, Xcode toolchain); symbols:check to verify
-npm run test:e2e     # Playwright feature slices against the docs site
+npm run test:e2e     # Playwright feature slices against the docs site (captures are not written)
+npm run test:e2e:captures   # the same, writing docs/captures/web
 npm run typecheck
 npm run build        # check + package (packages/metalui/dist) + docs (apps/docs/dist)
 swift build
@@ -58,5 +57,6 @@ swift build
 
 - Make atomic, layered changes: one foundation or one component at a time, finished and reviewed before the next. Run targeted checks, then one full `npm run build` plus `swift build`.
 - Commit each coherent chunk with a conventional commit message. Don't push unless asked.
+- Keep `docs/journey.md` current in the same turn as the work: a new entry when a gap is found, feedback lands, a fix ships or a direction changes, a line under that ISO week's **Shipped** heading, and the **Open gaps** list kept true. Commit it with the work.
 - Visual changes: verify them in the running site in both colorways and with reduced motion before calling them done.
 - Don't publish to npm, tag, or deploy without an explicit request.

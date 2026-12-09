@@ -1,0 +1,123 @@
+# Journey
+
+How MetalUI got built, in the order it happened. Chapters 1 to 7 were rebuilt on 2026-12-10 from the git history (1,280 commits, 24 September to 23 November 2026), the package changelog, the backlog and the launch checklist. The owner's exact words from that period weren't written down, so those chapters quote commit messages and the backlog, not conversations. From chapter 8 on, entries are written in the same turn as the work.
+
+Each entry says what was wrong or missing, how we found out, the system behind it, what we chose, the proof, and what would show it best.
+
+---
+
+## 1. A library from a reference sheet (24–25 September)
+
+**The itch.** The owner's own app had an approved look called Soft Hardware: raised keys, sunk wells, engraved labels, frosted plates. It lived in one app and a reference sheet. No other app could use it, and nothing kept the web and SwiftUI versions the same.
+
+**What we chose.** One source for every fact. Materials, colourways (Bone and Graphite), springs and foundations went into `tokens/tokens.json`; generators write the CSS variables, the Tailwind theme and the Swift tokens from it. Every component ships React, SwiftUI and an agent guide together. The first commit scaffolded tokens taken exactly from the sheet, a Button and 31 icons.
+
+**Dead end.** The first motion scale and icon set were borrowed. Both were replaced on day one: motion was worked out again from Soft Hardware's own physics (things with mass, on springs), and the icons were redrawn as a set that morphs from one glyph into the next.
+
+**What happened in two days.** About 600 commits. Parts (well, plate, label, glyph, LED, keycap), the first components (button, tooltip, toolbar, segmented control, status badge), the objects that app needed (selection frame, suggestion chip, provenance tooltip, past banner, size readout), and a second icon set for life tracking (feelings, sleep, steps). Every component then moved off hand-written stylesheets onto Tailwind v4 utilities generated from the tokens. Each one is a commit titled "Tailwind v4 utilities from the theme; no stylesheet".
+
+**Proof.** `v0.1.0` tagged and published on 25 September; metalui.dev deployed on Cloudflare Pages the same day (`docs/DEPLOYMENT.md`).
+
+**Media hooks.** The first commit beside the 0.1.0 home page. The icon morph gallery (`/icons` on the site). `docs/captures/web` holds 600-odd component screenshots in both colourways.
+
+## 2. X-ray docs (25–26 September)
+
+**The itch.** A component page with a props table doesn't show what makes Soft Hardware feel right: the press depth, the spring, the timing.
+
+**What we chose.** X-ray cards. Each one holds the real component, and you change it by handling it (press it, drag it, hover it), with callouts naming each layer. An early version used sliders; it was replaced on 26 September ("the checkbox x-ray is handled, not slid", and the same for link card, chip, slider, snap guides). That rule now lives in `docs/EDITING_LAYER.md`, with the Button x-ray as the reference.
+
+**Also.** Icon motion became data: one act per icon, played the same way by CSS and SwiftUI from the same file ("icon motion as data, one act per icon"). Each icon got its own act: the clock passes an hour on hover, the tag swings on its eyelet, the document's corner folds.
+
+**Media hooks.** The Button x-ray on metalui.dev; a screen recording of pressing a key while its layers are called out.
+
+## 3. Gadgets and the launch film (26–30 September)
+
+**The itch.** We wanted to show what the library is for, so we tried gadgets: small devices assembled from parts, with rigs and an emotion study kit. A launch film was also started (`apps/launch-video`), on a white canvas of rippling dots, built from the real components and cut to a track by a pipeline that reads the music into beats and bars.
+
+**What we chose.** On 30 September the gadget engine, its sixteen parts, their tokens and generators were removed, on web and SwiftUI. They were a second product inside the library. Sound stayed. The film's music tooling later became its own public repository, beatboard.
+
+**Media hooks.** The animatic in `apps/launch-video` (Remotion); the commit that removes the gadget engine, for its size.
+
+## 4. Becoming a full library (30 September – 1 October)
+
+**The itch.** The library had that app's controls but not what any app needs: radio, textarea, popover, alert dialog, progress, combobox, form fields, accordion, sheet, table, sidebar, calendar, date picker, avatar, pagination, menubar, navigation menu.
+
+**How we found the next gaps.** Six blocks were built as real screens (metrics dashboard, share panel, AI composer, availability picker, task inbox, settings). Each block's missing pieces went into `docs/BACKLOG.md` ("gaps from the share panel block", and so on).
+
+**What we chose.** Every new component wraps Base UI for focus, keyboard and ARIA, and is drawn in Soft Hardware. Some redesigns ran in parallel worktrees: the slider redesign, toasts as a deck in depth, a checkbox tick drawn by a pen, the button's icon slot. Tests became feature slices in Vitest browser mode, beside Playwright.
+
+**Proof.** 0.3.0 on 1 October added more than 30 components and put the six blocks in the shadcn registry. A clean machine with no access to the repo then installed all 92 registry items from metalui.dev: 0 type errors, 1,836 `--mu-` variables in the built CSS (launch checklist, run log). That run found three bugs, all fixed in 0.3.1 and 0.3.2. `theme.css` was shrinking a host app's spacing to a quarter. The CSS import path failed in Next.js. `Icon` lacked `'use client'`.
+
+**Media hooks.** The six blocks on the site; a before/after of a host's `p-4` with and without the spacing fix.
+
+## 5. Speed and contrast gates and release 0.4 (1–8 October)
+
+**The itch.** The look was there; the numbers weren't held. Tertiary text read at 2.5:1 on Bone.
+
+**What we chose.** Benchmarks with gates: bundle bytes per file, tree-shake cost per export, idle cost across every route (`npm run bench:gate`, `docs/PERFORMANCE.md`). One low-power switch turns frost opaque and drops every blur. Ink and engraved labels were raised to 4.5:1 in both colourways (0.3.3). The CSS habits were written down and linted on the shipped CSS (`docs/CSS_HABITS.md`).
+
+**What shipped.** 0.4.0 (6 October): SwiftUI on iOS 17 as well as macOS, 30 new glyphs, morphing in SwiftUI using the web's own planner, hold-to-confirm, async states in a button, a shared waiting foundation, calendar ranges, date-picker forms with time zones, range and vertical sliders, cues you operate inside text (colour, number, choice, date, tag), status lamps re-cut into a socket, and the button group as one machined bar. 0.4.1 the next day: 0.4.0 compiled only on Swift 6.4, so Xcode 16 and CI's macOS build failed; four implicit expressions were made explicit.
+
+**One shape, many states.** When a thing changes what it shows (a capsule opening into a panel, a tray unfolding) it is one shape whose outline travels on a spring while its content dissolves inside. The Island and the Fan were rebuilt on it (`docs/ONE-SHAPE.md`).
+
+**Media hooks.** The Island opening into its panel; the Dial winding from a slider; `docs/captures/performance`.
+
+## 6. The quiet month and 0.5.1 (9 October – 4 November)
+
+Few commits: about ten fixes in a month. 0.5.0 was tagged on 4 November, but its publish stopped on a type error in the docs build config, so nothing reached npm. 0.5.1 shipped the same day with the fix: the Island, the Dial, one-shape morphing, and CSS habits on every component.
+
+## 7. What a host app needs (18–23 November)
+
+**The itch.** The owner's app, using MetalUI as a host, kept meeting small gaps: a pointer target smaller than it should be, menu rows without their plate, tooltips a container couldn't hold back, an Island capsule that the keyboard couldn't reach.
+
+**How we found it.** In the host app's QA build, where Tab put a ring on the Island's pill.
+
+**What we chose.** Each gap as a small opt-in on the component, so hosts that don't opt in see no change. A `target.min` token for the smallest pointer square. Menu section headings. A tooltip side a container names. Tab and Shift-Tab through the command palette's rows. Keyboard stops for tool buttons and the island capsule (`metalKeyboardStops`). The last three commits (21–23 November) gave the capsule its own focus ring when a host's Tab lands on it.
+
+**Not yet proven.** One of those commits says it compiles in the host app but hadn't been seen running. None of this is released; the last release is still 0.5.1.
+
+---
+
+## Open gaps
+
+As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
+
+- The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
+- Nothing shows the other ~90 components import and render from the published package (only Button and Surface are checked); a shadcn-installed component has never been looked at in a browser; CI runs no browser tests; no GitHub Releases; no CONTRIBUTING, SECURITY or issue templates.
+- Some component descriptions read like token specs in search results; `AI.md` is 201 kB.
+- The November host fixes (chapter 7) sit on main, unreleased, and partly unseen in a running app.
+- Every test run rewrites the committed captures byte-differently, which is how the repository got heavy.
+- About 18 sections of component feedback (calendar, checkbox, slider and button group redesigns, spinner, status, toast, cues, lasso demo, snap-guide haptics on the web, SwiftUI on iOS). Which of them are done hasn't been checked against the code.
+- A decision on what the web does in place of a haptic is still open (backlog, "Snap guides").
+
+---
+
+## Shipped · 2026-W39
+
+- MetalUI exists: tokens from one source, Button, 31 Soft Hardware icons and a life icon set, on npm as 0.1.0 to 0.2.1 and live at metalui.dev. [Ch. 1](#1-a-library-from-a-reference-sheet-2425-september)
+- X-ray cards you handle with the real component inside, not sliders. [Ch. 2](#2-x-ray-docs-2526-september)
+- Icon motion as data, one act per icon, played the same on web and SwiftUI. [Ch. 2](#2-x-ray-docs-2526-september)
+
+## Shipped · 2026-W40
+
+- 0.3.0: more than 30 new components and six installable blocks, so the library covers a whole app, not one. [Ch. 4](#4-becoming-a-full-library-30-september--1-october)
+- shadcn install works on a clean machine in Vite and Next.js (92 of 92 items, 0 type errors), and no longer breaks a host's spacing. [Ch. 4](#4-becoming-a-full-library-30-september--1-october)
+- Text meets 4.5:1 contrast in both colourways; Tailwind v3 apps get an unlayered stylesheet (0.3.3). [Ch. 5](#5-speed-and-contrast-gates-and-release-04-18-october)
+- Performance gates and one low-power switch. [Ch. 5](#5-speed-and-contrast-gates-and-release-04-18-october)
+
+## Shipped · 2026-W41
+
+- 0.4.0 and 0.4.1: SwiftUI on iOS, 30 new glyphs that morph on both platforms, hold-to-confirm, async buttons, date ranges and time zones, cues you edit inside text. [Ch. 5](#5-speed-and-contrast-gates-and-release-04-18-october)
+- One shape, many states: the Island and the Fan open as one body. [Ch. 5](#5-speed-and-contrast-gates-and-release-04-18-october)
+
+## Shipped · 2026-W45
+
+- 0.5.1 on npm: Island, Dial, one-shape morphing, CSS habits on every component. [Ch. 6](#6-the-quiet-month-and-051-9-october--4-november)
+
+## Shipped · 2026-W47
+
+- (on main, not released) Menu headings, tooltip sides, palette keyboard stepping, a minimum pointer target, contrast fixes for code and link paths. [Ch. 7](#7-what-a-host-app-needs-1823-november)
+
+## Shipped · 2026-W48
+
+- (on main, not released) Tool buttons and the Island capsule can be keyboard stops in a host app. [Ch. 7](#7-what-a-host-app-needs-1823-november)
