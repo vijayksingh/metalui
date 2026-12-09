@@ -99,6 +99,8 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 *The proof:* each failing file rerun on vm-agent, the flaky-looking ones three times each: 78 of 78, then the host-CSS test twice in each of its three modes, 6 of 6. The menu pictures were looked at side by side: the only differences are anti-aliasing at glyph edges. *Media hook:* the specimen and the copied menu side by side with their difference map. *Still open:* the idle-performance gate failed on 4 November and hasn't been rerun.
 
+**A Tailwind 3 app, tried for real.** *The itch:* the README tells Tailwind 3 users to import `styles.unlayered.css`, and no Tailwind 3 app had ever done it. The bug fixed just above lived in that file. *How we found out:* a fresh Next.js 16 App Router app with Tailwind 3.4 and React 19 on vm-agent, MetalUI installed from the packed tarball, built with `next build`, served with `next start` and driven in a browser. *What it showed:* it works. Tailwind 3 accepts the stylesheet; Button, Switch and Select render straight from a server component without the app writing `"use client"`; the switch flips and the select opens; the host's serif heading and its own padding are untouched; the console stays empty in both colourways. *Media hook:* the four screenshots (rest and open select, Bone and Graphite), from the vm-agent run.
+
 ---
 
 ## Open gaps
