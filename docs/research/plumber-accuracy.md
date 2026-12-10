@@ -1,0 +1,184 @@
+# React Plumber on MetalUI: what it gets wrong
+
+MetalUI adopted React Plumber 0.10.0 on 2026-12-10 (the library at `packages/metalui`, the docs site at `apps/docs`).
+The owner asked for its findings to be fixed by Plumber itself, every fix proven, and everything Plumber gets wrong
+written down, so Plumber can become the most accurate tool of its kind. This file is that list. Each entry says what
+Plumber did, what is true instead, how we know, and how many findings it touches.
+
+How findings are judged: every site is read against the code; a class is checked against the stylesheets the app
+loads, the code and tests that look it up, and the CSS the docs build ships; a hover or focus finding against the
+rule it sits in. Fixes are proven on vm-agent by fingerprinting every element's computed style (and ::before, ::after
+and its box) on every docs page in both colourways, before and after, plus a full-page pixel comparison.
+
+## Accuracy by rule (judged so far)
+
+| Rule | Sites | Right | Wrong | Notes |
+|---|---|---|---|---|
+| `existence/dead-class` | 962 | 56 | 906 | 857 are names used on purpose (below); 47 are styled by nested CSS; 2 are object keys |
+| `dead/*` tokens in the library's theme | 917 | 0 | 327 | 327 ship in a class built from them; the other 590 are unused inside the library but published for apps (section B) |
+| `habits/hover-gate` | 112 | 112 | 0 | every ungated `:hover` in hand-written CSS, and none missed |
+| `provenance/*` in the library | 1,738 | 0 | 1,738 | all inside generated token files (below) |
+
+## Wrong findings
+
+### 1. Generated token files are judged as if they used tokens
+
+The library's raw colours, shadows, type and timings are defined in `src/components/tokens.css` and
+`src/components/theme.css`, both generated from `tokens/tokens.json`, and in the generated icon stylesheets. Plumber
+reports the values inside them as raw values that should be tokens. In the library that is every provenance finding:
+colour 710 of 710, elevation 415 of 415, type 192 of 192, motion 421 of 421 (369 in `icons.generated.css`).
+
+These files are where the tokens are made. They cannot use tokens, and the project forbids editing them by hand.
+`plumber init` read `theme.css` for the decisions (`--color-*`, `--radius-*`, `--spacing-*`) but not the `--mu-*`
+layer in `tokens.css` that those decisions point at, so the definitions look like loose values.
+
+**Should:** treat a file that declares the decisions (and files marked generated, or matching `*.generated.*`) as the
+token source, not as a consumer.
+
+### 2. Classes styled inside nested CSS are reported as dead
+
+47 classes are styled in `theme.css`, but only inside CSS nesting, and Plumber does not see them:
+
+- `& .mu-cue { … }` and `& :is(.mu-button, .mu-toggle) { … }` inside an `@utility` block (theme.css lines 1692, 2372)
+- `.mu-slider-control { … }` nested without `&` (line 2627)
+- `.mu-folder:hover & { … }` with the `&` after the class (line 3132)
+
+Plumber reads plain top-level selectors and `:is()` lists in hand-written CSS (for example `.layers-scene :is(.mu-region-name, …)`).
+
+**Should:** index classes in nested rules, at any depth and in any position relative to `&`.
+
+### 3. Part names and hook classes are reported as dead
+
+MetalUI puts a stable `mu-*` name on every part (`mu-chip`, `mu-link-line`, `mu-accordion-panel`) beside the
+utilities that style it (`mu-link-line link-line`). Hosts, tests and the agent guides find parts by these names. 555
+findings are such names that no stylesheet styles, and 302 more are names that code or tests look up
+(`querySelector`, `closest`, Playwright locators), for example `mu-accordion-item`, `date-cue`.
+
+Plumber offers "did you mean" replacements for them: `mu-chip` → `mark-chip`, `mu-combobox-list` → `combobox-fit`,
+`mu-accordion-panel` → `accordion-panel`. Taking one removes the part's public name and adds a different class with
+its own styles: a visible change and a broken host selector at once.
+
+**Should:** not call a class dead when code or tests in the project select it; and never offer a rename for a class
+that has no near-identical spelling of a real utility. A project-wide prefix for part names (here `mu-`) could be a
+setting, or inferred when most such classes share it.
+
+### 4. Object keys are read as class names
+
+In `packages/metalui/src/components/sheet/sheet.tsx:27-28`, `const POPUP = { right: '…', bottom: '…' }` is a record of
+class strings keyed by side. Plumber reports `right` and `bottom` as dead classes and suggests `bottom-0`.
+
+**Should:** read only the values of such records as classes.
+
+### 5. Replacements for dead classes that change something else
+
+Where a class truly does not exist, some suggestions are wrong:
+
+- `font-inherit` → `text-inherit`: the element already has `text-inherit`, and `font: inherit` is already set by
+  the theme's nested rule. The right fix is to delete the class.
+- `rounded-mu-space-3` → `inset-mu-space-0`: a different property altogether.
+- `text-ink-dim` → `text-ink!`: a different colour, and `!important` added.
+
+**Should:** suggest only replacements for the same property, and say when deleting is the fix.
+
+### 12. Tokens used through `@theme inline` utilities are reported as unused
+
+The library's theme declares its tokens in `@theme inline` blocks, so Tailwind copies each value into the class and
+the variable never appears in the built CSS. Plumber reports 327 such tokens as "never used in your source", though
+a class named after each ships in `dist/styles.css` with the token's exact value: `--spacing-accordion-trigger-height`
+makes `.h-accordion-trigger-height{height:var(--mu-r-accordion-trigger-height)}`, used at `accordion.tsx:24`;
+`--radius-surface-radius-card` makes `.rounded-surface-radius-card`, used at `card.tsx:22`. `plumber why` on the first
+says "632 spacing tokens are never used in your source".
+
+**Should:** count a token as used when a class the source uses resolves to it, inline or not.
+
+## Tool behaviour
+
+### 6. The overlay collides with the page's own roles
+
+On the dev server the overlay adds a dock with `role="toolbar"` (named "React Plumber") and a live region with
+`role="status"` to every page. Any test or script that asks for the page's toolbar or status finds two; seven of
+MetalUI's browser tests failed this way. There is no documented switch to keep the overlay out of a test server;
+MetalUI now leaves `plumb()` out of the Vite config when `METALUI_E2E` is set.
+
+**Should:** keep the overlay out of the page's accessibility tree until it is opened (or out of automated browsers,
+`navigator.webdriver`), and document an option to turn it off.
+
+### 7. The overlay says "Checking this page…" while the server is not ready
+
+For about a minute after the dev server starts, the overlay's page, places and batch requests get `503` and the bar
+shows "Checking this page…" with no count and no reason. `/__plumb/health` already says `ready` when it is.
+
+**Should:** say it is still reading the project, and retry when ready.
+
+### 8. `--family` does not filter JSON output
+
+`plumber check --debt --family color --json` returns all 1,779 library findings across every family.
+
+### 9. An agent cannot get fix keys for recorded debt
+
+`plumber check --debt --agent` prints "0 new" and nothing else: agent output covers only new findings, so the
+`plumber fix <key>` path the agent rules recommend cannot be used to pay down the ledger.
+
+### 10. The site's ledger counts the library's debt again
+
+The docs site imports the library from source, so its ledger also records findings in `packages/metalui/…` files
+(for example the dead classes in `calendar.tsx`, `table.tsx`). The same debt is counted in both ledgers.
+
+### 11. The site's config says it found no components
+
+`apps/docs/plumber.config.ts` was written with "Components: 0 found", though the site has components in `src/ui`,
+`src/blocks` and `src/pages`.
+
+## How a design system and its consumers work
+
+A design-system team publishes tokens, components and part names; consumer teams build products on them and may not
+change them. MetalUI has both in one repository: the library is the design system and the docs site is a consumer.
+Plumber treats each as a self-contained app, which goes wrong in these ways.
+
+### A. The design system's token source is judged as a consumer
+
+See 1. The files that define the system are the one place raw values belong.
+
+### B. Published tokens are called dead when the design system itself does not use them
+
+The library ships `theme.css` so apps can build with its tokens. 590 of the tokens Plumber calls unused are unused
+inside the library (for example `--color-avatar-ring-ink`, `--container-measure`), but they are part of what the
+library publishes. Whether a published token is dead depends on its consumers, which Plumber does not look at.
+
+**Should:** treat a package's exported token files as public API: report their unused tokens apart from debt, or
+check usage across the consumers it can see (here, the docs site in the same workspace).
+
+### C. Part names are public API
+
+See 3. A design system's stable class names are how consumers and their tests find a part. Calling them dead, and
+offering to rename them, would break consumers the design-system team cannot see.
+
+### D. The consumer's ledger holds the design system's debt
+
+3,855 of the docs site's 5,483 recorded debt entries (70%) are in the library's files: 2,296 provenance, 982 unused
+tokens, 545 dead classes. The consumer team cannot fix those; the design-system team already sees them in its own
+ledger. The site's own debt is 1,628 entries.
+
+**Should:** judge a consumer only on its own files, and read the design system's files only to resolve its tokens,
+components and classes.
+
+### E. Component overrides are caught inside the design system and missed in the consumer
+
+The same snippet, a `Button` with `className="px-0! bg-transparent shadow-none"`, checked with `plumber check --stdin`:
+
+- in the library (`--root packages/metalui`, importing `../button/button`): 4 findings, `ownership/Button`, with the
+  Button's own variants offered as the fix;
+- in the docs site (`--root apps/docs`, importing `@unlocalhosted/metalui`): 0 findings.
+
+This is backwards for a design system. Inside the library the team is composing its own parts (the 40
+`ownership/*` findings there are of that kind, such as the button group setting its keys' padding). A consumer
+overriding a published component's colour or padding is the case the rule exists for, and the one that breaks when the
+design system changes. The site's config also says "Components: 0 found" (11).
+
+**Should:** resolve a consumer's imports of the design system (package name, workspace link, or bundler alias) to its
+components, and apply ownership to them; weigh ownership inside the design system's own source lower, or not at all.
+
+## Still to judge
+
+Provenance in the docs site's hand-written CSS, focus-outline (75, by focusing each element), the 82 unused `--mu-*` variables,
+`provenance/opaque-inline` (259), ownership (60), and the 9 `security/dom-sink` sites.
