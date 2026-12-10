@@ -18,6 +18,8 @@ and its box) on every docs page in both colourways, before and after, plus a ful
 | `dead/*` `--mu-*` variables in the library | 82 | 26 | 13 | 13 are read by the library's code at runtime; 43 feed published utilities the library itself does not use (B) |
 | `dead/*` tokens in the library's theme | 917 | 0 | 327 | 327 ship in a class built from them; the other 590 are unused inside the library but published for apps (section B) |
 | `habits/hover-gate` | 112 | 112 | 0 | every ungated `:hover` in hand-written CSS, and none missed |
+| `provenance/elevation` in the site | 196 lines | 52 | 67 | 67 are aliases (13); 77 are rings, real drift in the wrong family (24) |
+| `provenance/z` in the site | 61 | 61 | 0 | every literal z-index above 1 (the project's own rule), and none missed |
 | `provenance/*` in the library | 1,738 | 0 | 1,738 | all inside generated token files (below) |
 | `provenance/type` in the site | 134 lines | 134 | 0 | right that they are off the scale it knows; that scale has no sizes (18), and 20 match a real type style exactly |
 | `provenance/opaque-inline` | 242 | 242 | 0 | all runtime expressions, as it says; but counted as debt (12a) |
@@ -104,7 +106,11 @@ var(--mu-green-deep)`, `--bw-cap-ink` → `--mu-ink`. The theme declares the sam
 
 - 109 shadow findings say `var(--raise)` "isn't one of your shadow tokens" (`kds.css:102`, `:124` and on);
 - 8 colour findings say `var(--bw-cap-ink)` is "a raw colour";
-- 69 findings put `var(--green-deep)` under "colour values match tokens but don't use them".
+- 69 findings put `var(--green-deep)` under "colour values match tokens but don't use them";
+- 30 more shadow lines use `var(--btn-sh)`, which is `var(--mu-btn-sh)` (`kds.css:5`), and 5 x-ray rings use
+  `--ed-chip-guide`, which is the library's guide green in Bone and `--green-deep` in Graphite.
+
+Of the site's 196 distinct shadow lines, 67 are a whole-value alias like these.
 
 **Should:** resolve custom properties through the project's own aliases before judging, and if an alias is debt,
 report the alias's definition once, not each use.
@@ -161,11 +167,23 @@ exactly (`font: 600 18px/24px var(--sans)` at `kds.css:108` is `--mu-type-displa
 - `group-data-checked:recipe-status-led-live`, the lit state of a status light, → `…recipe-status-lamp-off`: the
   opposite state.
 
-### 20. The fixer refuses a plain class in a JSX string
+### 20. `plumber fix` never writes recorded debt
 
-`plumber fix existence/dead-class:max-w-mu-measure --token max-w-measure` answers "None of the places … can be
-rewritten automatically. Change them by hand", for `className="m-0 max-w-mu-measure type-lead text-ink"` at
-`Link.tsx:14`. Each `plumber fix` also reads the whole project (54 s here), even with the dev server's session running.
+The owner asked for Plumber to fix MetalUI's debt itself. It cannot: `plumber fix` keeps only the places that are
+not in the ledger (`newSites` in `dist/surfaces/sites.js` drops every site whose ledger status is not `new`), so for
+recorded debt it always ends with "None of the places of … can be rewritten automatically. Change them by hand". We
+ran it on every docs-site finding that offers a token or a replacement, 129 of them: 81 reached the fixer and all 81
+refused, with no file changed; the other 48 were stopped once the source showed the outcome (the first 117 attempts
+never reached the fixer, see 23). Each refusal still reads the whole project first: 52 s on the laptop, 23 s on an
+idle 8-core server. Together with 9 (agent output lists only new findings), Plumber has no path for paying down debt:
+the ledger can only shrink by hand edits followed by `ledger --ratchet`, which is how the 28 entries fixed so far went.
+
+For new drift the fixer does write. A probe stylesheet with `color: #3FB97B` got `Apply: npx plumber fix
+029186e69393 --token <…>` from `check --agent`, and `plumber fix 029186e69393 --token=--color-button-link-ink`
+rewrote it to `var(--color-button-link-ink)`, with an undo id.
+
+**Should:** let `fix` take a debt key, at least with a flag, so a team can pay down its ledger through the same
+checked writer; or say in the help and in the error that it only fixes new findings.
 
 ### 21. Token suggestions are the nearest number, from any token
 
@@ -188,6 +206,47 @@ person should see the difference before taking it.
 
 **Should:** offer only tokens of the same property and family; never a component's private (recipe) token outside it;
 never a token for a computed expression; and when no token has the value, say so and show the difference.
+
+### 24. A ring is reported as elevation, and one shadow counts twice
+
+Of the docs site's 196 distinct shadow lines, 77 are rings only: `0 0 0 .9px var(--mu-presence-guide)`, spread with no
+offset and no blur. They are outlines, the x-ray's "this is what you point at" guide, and do not raise anything. They
+are real drift, though: the guide ring is drawn at nine widths (0.5, 0.6, 0.75, 0.8, 0.9, 1, 1.1, 1.5 and 2 px)
+across the specimens, and Plumber's message ("isn't one of your shadow tokens") does not say so. Ten of the 77 are a
+ring's transparent resting state, kept so it can fade in.
+
+46 hand-made shadow lines are reported twice, once as `provenance/elevation` and once as `provenance/color` for the
+`rgba()` inside them, so the debt count holds each one twice.
+
+The other 52 shadow lines are right: shadows made by hand in the site's chrome instead of from the library's material
+recipes.
+
+**Should:** treat a spread-only shadow as a border or outline, judged by its width and its colour; report one finding
+per shadow, with its colours inside it.
+
+### 25. Any value some component uses counts as on the scale
+
+MetalUI's spacing scale is 14 steps (`--mu-space-*`: 0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80 px). Plumber's
+spacing scale is every `--spacing-*` token in the theme, 873 of them, which resolve to 113 distinct pixel values and
+cover 33 of the 41 whole pixels from 0 to 40. Ten tokens are 15 px, among them `--spacing-toolbar-tool-radius`, a
+corner radius published in the spacing namespace. A probe with `padding: 15px` in a stylesheet, `margin: '15px'`
+inline, `p-[16px]` and `rounded-[11px]` produced no finding at all; only its colour was reported.
+
+**Should:** take the scale from the tokens the project names as its scale (`--mu-space-*` here, or what `init`
+asked for), not from every value a component's private recipe happens to use.
+
+### 26. The "match tokens" group cannot be fixed by its own key
+
+`check --json` puts colours that equal a token in one group, `by-value:color` ("309 colour values match tokens but
+don't use them"). `plumber fix by-value:color` answers "has no token close enough to write", for a group defined by
+an exact match, with or without `--token`. `check --agent` instead lists each new place on its own with a short key
+(`Apply: npx plumber fix 4cce3af27c4a`), and `plumber fix 4cce3af27c4a`, run as printed from the app's folder seconds
+later, answers "No problem group is called "4cce3af27c4a" now". The probe's exact match `#3FB97A` was offered
+`--color-button-link-ink`, the link Button's private ink, and told to use `decoration-button-link-ink` or
+`text-decoration-color` for a `color:` line; the library's public token with that value is `--mu-presence-guide`.
+
+**Should:** give the per-place finding and the group the same key in both commands, and write an exact match
+without asking. A public token should win over a component's private one.
 
 ## Tool behaviour
 
@@ -234,6 +293,27 @@ template strings), and Plumber says so: "computed at runtime, so it can't be che
 of them as `debt`, so the debt count includes values nobody has judged.
 
 **Should:** keep "can't check" out of the debt count, or count it on its own line.
+
+### 22. `why` does not know the keys that `check --json` prints
+
+`check --debt --json` names the `DialogXray.tsx:269` finding `9cc7c98d…4862c`. `plumber why 9cc7c98d…4862c` answers
+"No matching finding, declaration or ledger entry". The same finding is found by its ledger key,
+`provenance/spacing:div:top:top: dy@src/ui/xray/DialogXray.tsx#DialogXray`, which the JSON carries only inside
+`sites[].ledger.key`. `plumber fix` does accept the hashed key.
+
+**Should:** accept every key the tool prints, in every command.
+
+### 23. Token names start with dashes, and `--token <name>` reads them as options
+
+`plumber fix <key> --token --spacing-checkbox-ghost-radius` stops with "Option --token needs a valid value". Every
+token name in the JSON's `decisions[].name` starts with `--`, and the help shows `--token <name>`. Only
+`--token=--spacing-…` works. Our first run of all 129 fixes passed tokens the first way, so 117 of them never reached
+the fixer; that part was our harness, and the run was repeated.
+
+Plumber's own hints print the broken form: the refusal for a wrong token ends with `→ plumber fix <key> --token
+${choices[0]}` (`dist/cli-apply.js`), and `check --agent` prints `--token <--color-a|--color-b>`.
+
+**Should:** accept a token name after `--token` even when it starts with `--`, and print `--token=<name>` in its hints.
 
 ## How a design system and its consumers work
 
@@ -287,6 +367,15 @@ design system changes. The site's config also says "Components: 0 found" (11).
 **Should:** resolve a consumer's imports of the design system (package name, workspace link, or bundler alias) to its
 components, and apply ownership to them; weigh ownership inside the design system's own source lower, or not at all.
 
+The site also reaches into a component's private recipe from a stylesheet. The home page's call to action
+(`.landing-cta`, `kds.css:670-681`) sets five of the Button's private tokens, `--mu-r-button-primary-ink`,
+`-background`, `-shadow`, `-pressed-background` and `-pressed-shadow`, to its own red gradient and shadows. Plumber
+reports those lines as a raw shadow and raw colours. It never says that `--mu-r-*` names belong to the Button, which
+is the part that breaks when the library renames or retunes its recipe.
+
+**Should:** know which tokens are a component's private recipe (`--mu-r-<component>-*` here) and report a consumer
+that sets one as an ownership finding.
+
 ### F. Dangerous-looking code that is safe
 
 The 9 `security/dom-sink` sites are right to review once, and none is a bug: the code card (`tintCode`) and the docs
@@ -297,5 +386,5 @@ two.
 
 ## Still to judge
 
-The site's colour, shadow, spacing, radius and z-index findings without suggestions, focus-outline (75, by focusing each element),
+The site's colour, shadow, spacing and radius findings without suggestions, focus-outline (75, by focusing each element),
 and every fix Plumber offers (129, running).
