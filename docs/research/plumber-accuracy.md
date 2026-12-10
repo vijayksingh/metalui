@@ -10,6 +10,47 @@ loads, the code and tests that look it up, and the CSS the docs build ships; a h
 rule it sits in. Fixes are proven on vm-agent by fingerprinting every element's computed style (and ::before, ::after
 and its box) on every docs page in both colourways, before and after, plus a full-page pixel comparison.
 
+## How sure, and how far each entry reaches
+
+MetalUI is one project with strong conventions of its own, so every entry was checked against a second project that
+is not MetalUI: a seven-file Vite app with Tailwind 4.3, its own `@theme` and `@theme inline` tokens, a raw `:root`
+layer, dark-mode overrides, and a `Button` imported from the published `@unlocalhosted/metalui` package. `plumber init
+--yes` set it up; each pattern below was added and the check rerun (`check --all --json`). Each entry is marked:
+
+- **Reproduced:** happens in the second project, so it is Plumber's behaviour, not MetalUI's.
+- **Source:** shown in Plumber's own code (`node_modules/@unlocalhosted/react-plumber/dist`).
+- **MetalUI only:** seen here and not reproduced; the mechanism may be general, but one project is the evidence.
+- **Convention:** right or wrong depending on a MetalUI convention Plumber cannot know without being told; the
+  "Should" is a setting for projects like this, not a new default.
+
+| Entry | Status | Narrowed to |
+|---|---|---|
+| 1, A token source | Reproduced, Convention | a raw value is judged where a rule uses it directly; MetalUI's recipe layer was never registered as decisions, which the config can fix. Not a wrong rule |
+| 2 nested CSS | Reproduced | only classes nested inside an `@utility` block; ordinary nested rules, with or without `&`, are read |
+| 3 part and hook names | Convention | |
+| 4 object keys | Reproduced | only when the record is read through a variable (`const own = POPUP[side]`) |
+| 5, 19 replacements | MetalUI only | |
+| 6 overlay roles, 7 warm-up | MetalUI only | |
+| 8 `--family` JSON | Reproduced | |
+| 9 `--debt --agent` | Reproduced, Source | |
+| 10, D two ledgers | MetalUI only | a workspace where the site imports the library's source |
+| 11 "0 components" | Reproduced | |
+| 12 unused tokens | Reproduced | spacing tokens used by `w`, `h`, `size`, `min-h`, `max-w`, `translate-*`, and colours used by `ring-*`, `shadow-*`; not `@theme inline` itself |
+| 12a opaque values | MetalUI only | |
+| 13 local aliases | Reproduced | only aliases of a raw value that differs by theme (dark mode, colourways) |
+| 14, 15, 16, 18 | MetalUI only | |
+| 17 `var(--c)` | Reproduced | |
+| 20 fix and debt | Reproduced, Source | |
+| 21 suggestions | Reproduced | mechanism reproduced (27); the counts are MetalUI's |
+| 22, 23, 26 keys and `--token` | Reproduced, Source | |
+| 24 rings, double count | Reproduced | |
+| 25 scale from every token | Reproduced | |
+| 27 fix changes the value | Reproduced | |
+| 28 ring on a parent | Reproduced | |
+| B published tokens, C part names | Convention | |
+| E consumer overrides | Reproduced | missed for a plain npm consumer too; the private-token part is Convention |
+| F safe sinks | MetalUI only | |
+
 ## Accuracy by rule (judged so far)
 
 | Rule | Sites | Right | Wrong | Notes |
@@ -20,39 +61,41 @@ and its box) on every docs page in both colourways, before and after, plus a ful
 | `habits/hover-gate` | 112 | 112 | 0 | every ungated `:hover` in hand-written CSS, and none missed |
 | `provenance/elevation` in the site | 196 lines | 52 | 67 | 67 are aliases (13); 77 are rings, real drift in the wrong family (24) |
 | `provenance/z` in the site | 61 | 61 | 0 | every literal z-index above 1 (the project's own rule), and none missed |
-| `provenance/*` in the library | 1,738 | 0 | 1,738 | all inside generated token files (below) |
+| `provenance/*` in the library | 2,191 | setup | setup | 2,134 are raw values in generated files, right by Plumber's rules because the recipe layer was never registered as decisions (1); 57 in components not judged |
 | `provenance/type` in the site | 134 lines | 134 | 0 | right that they are off the scale it knows; that scale has no sizes (18), and 20 match a real type style exactly |
 | `provenance/opaque-inline` | 242 | 242 | 0 | all runtime expressions, as it says; but counted as debt (12a) |
 | `security/dom-sink` | 9 | 9 to review | 0 | none is a bug: escaped first, generated, or test-only (below) |
 | `ownership/*` in the library | 40 | 4 | 36 | 36 size a part from the part's composer, which is how the system is built (E) |
+| `habits/focus-outline` in the site | 69 | 1 | 2 | keyboard walk of 31 pages: the card's 2 draw focus on the card (28); the Selection frame's block showed nothing (fixed in 3fd60281), and its inner text, focused only while writing, shows a caret in the writing frame; 13 more sit in components whose every walk stop showed focus (likely wrong, matched by component, not line); 4 in Field are mixed; 48 were not reached (x-ray specimens, popups that open on demand, blocks) |
 
 ## Wrong findings
 
-### 1. Generated token files are judged as if they used tokens
+### 1. The design system's recipe layer is judged as use, because setup never registered it
 
-The library's raw colours, shadows, type and timings are defined in `src/components/tokens.css` and
-`src/components/theme.css`, both generated from `tokens/tokens.json`, and in the generated icon stylesheets. Plumber
-reports the values inside them as raw values that should be tokens. In the library that is every provenance finding:
-colour 710 of 710, elevation 415 of 415, type 192 of 192, motion 421 of 421 (369 in `icons.generated.css`).
+In the library, 2,134 of 2,191 provenance findings sit in generated files: 1,348 in `src/components/tokens.css`
+(generated from `tokens/tokens.json`), 617 in the generated icon stylesheets and 169 in the generated `theme.css`
+(`check --all --json`, counted by site). The other 57 are in component files and were not judged. Plumber
+judges a custom property's value where a rule uses it: `--mu-r-dialog-self-top: 16svh` is reported as "top 16svh isn't
+on your spacing scale" because the dialog sets `top: var(--mu-r-dialog-self-top)`.
 
-These files are where the tokens are made. They cannot use tokens, and the project forbids editing them by hand.
-`plumber init` read `theme.css` for the decisions (`--color-*`, `--radius-*`, `--spacing-*`) but not the `--mu-*`
-layer in `tokens.css` that those decisions point at, so the definitions look like loose values.
+That is consistent. The second project behaves the same way: `:root { --card-pad: 14px }` used as `padding:
+var(--card-pad)` is reported at its definition, while a shadcn-style raw value reached only through a theme token
+(`--spacing-pad2: var(--pad-raw)`) is left alone. What goes wrong here is setup: MetalUI's components read the recipe
+layer (`--mu-r-*`) directly, and `plumber init` registered only the theme's namespaces (`--color-*`, `--spacing-*` …)
+as decisions. The config can list `tokens.css#--mu-r-*` as a source; nobody told it to.
 
-**Should:** treat a file that declares the decisions (and files marked generated, or matching `*.generated.*`) as the
-token source, not as a consumer.
+**Should:** in `init`, offer a file of custom-property definitions that components read directly as a decision
+source, and skip files that say they are generated (`Generated by … Do not edit`, `*.generated.*`) unless asked.
 
-### 2. Classes styled inside nested CSS are reported as dead
+### 2. Classes styled inside an `@utility` block are reported as dead
 
-47 classes are styled in `theme.css`, but only inside CSS nesting, and Plumber does not see them:
+47 classes are styled in `theme.css` only inside the body of a Tailwind v4 `@utility` block, for example
+`@utility … { & > .mu-cue-md { … } }` (line 2369) and `& :is(.mu-button, .mu-toggle) { … }` (line 1692). Plumber
+reports them as doing nothing. The second project reproduces it with `@utility cue-row { & > .cue-md { … } }`: `cue-md`
+is reported dead. Ordinary nested rules are read correctly there, with and without `&`
+(`.panel { & .panel-title {…} .panel-note {…} }` gave no finding).
 
-- `& .mu-cue { … }` and `& :is(.mu-button, .mu-toggle) { … }` inside an `@utility` block (theme.css lines 1692, 2372)
-- `.mu-slider-control { … }` nested without `&` (line 2627)
-- `.mu-folder:hover & { … }` with the `&` after the class (line 3132)
-
-Plumber reads plain top-level selectors and `:is()` lists in hand-written CSS (for example `.layers-scene :is(.mu-region-name, …)`).
-
-**Should:** index classes in nested rules, at any depth and in any position relative to `&`.
+**Should:** index the selectors nested inside `@utility` bodies, as it already does for nested rules.
 
 ### 3. Part names and hook classes are reported as dead
 
@@ -72,7 +115,9 @@ setting, or inferred when most such classes share it.
 ### 4. Object keys are read as class names
 
 In `packages/metalui/src/components/sheet/sheet.tsx:27-28`, `const POPUP = { right: '…', bottom: '…' }` is a record of
-class strings keyed by side. Plumber reports `right` and `bottom` as dead classes and suggests `bottom-0`.
+class strings keyed by side, read as `const own = POPUP[side]` and then `className={own}`. Plumber reports `right` and
+`bottom` as dead classes and suggests `bottom-0`. The second project reproduces it in the same shape; written inline
+(`` className={`absolute ${SIDE[side]}`} ``) the keys are not read as classes.
 
 **Should:** read only the values of such records as classes.
 
@@ -87,16 +132,21 @@ Where a class truly does not exist, some suggestions are wrong:
 
 **Should:** suggest only replacements for the same property, and say when deleting is the fix.
 
-### 12. Tokens used through `@theme inline` utilities are reported as unused
+### 12. Tokens used through sizing, transform, ring and shadow utilities are reported as unused
 
-The library's theme declares its tokens in `@theme inline` blocks, so Tailwind copies each value into the class and
-the variable never appears in the built CSS. Plumber reports 327 such tokens as "never used in your source", though
-a class named after each ships in `dist/styles.css` with the token's exact value: `--spacing-accordion-trigger-height`
-makes `.h-accordion-trigger-height{height:var(--mu-r-accordion-trigger-height)}`, used at `accordion.tsx:24`;
-`--radius-surface-radius-card` makes `.rounded-surface-radius-card`, used at `card.tsx:22`. `plumber why` on the first
-says "632 spacing tokens are never used in your source".
+Tailwind v4 builds sizing utilities from `--spacing-*` too. Plumber counts a spacing token as used when a padding,
+margin, gap or inset utility uses it, but not `w-*`, `h-*`, `size-*`, `min-h-*`, `max-w-*` or `translate-*`; and a
+colour token used by `ring-*` or `shadow-*` is reported unused too. In the second project, one token per utility in
+one class string: `--spacing-qh`, `-qw`, `-qsize`, `-qminh`, `-qmaxw`, `-qtranslatey`, `--color-zring` and
+`--color-zshadow` were reported "never used"; `m-`, `p-`, `px-`, `gap-`, `top-`, `inset-x-`, `rounded-*`, `text-`,
+`bg-`, `stroke-`, `fill-`, `border-`, `outline-`, `decoration-` and `caret-` counted.
 
-**Should:** count a token as used when a class the source uses resolves to it, inline or not.
+In MetalUI, 327 theme tokens reported unused ship in a class the build contains, for example
+`--spacing-accordion-trigger-height` behind `h-accordion-trigger-height` at `accordion.tsx:24`. The doc first blamed
+`@theme inline`; the second project shows the utility is what matters. Not every one of the 327 was traced to this
+cause, and the radius example given before (`rounded-surface-radius-card`) did not reproduce in a simple case.
+
+**Should:** map every utility Tailwind builds from a namespace back to its token.
 
 ### 13. A local alias of a token is reported as a raw value
 
@@ -112,8 +162,14 @@ var(--mu-green-deep)`, `--bw-cap-ink` → `--mu-ink`. The theme declares the sam
 
 Of the site's 196 distinct shadow lines, 67 are a whole-value alias like these.
 
-**Should:** resolve custom properties through the project's own aliases before judging, and if an alias is debt,
-report the alias's definition once, not each use.
+The second project narrows it: `:root { --lift: var(--shadow-raise) }` used as `box-shadow: var(--lift)` passes, and so
+does an alias of a raw value that a theme token also uses. Once that raw value has a dark-mode override
+(`[data-theme="dark"] { --raise-raw: … }`), the alias is reported: "box-shadow var(--lift2) isn't one of your shadow
+tokens". MetalUI's raw layer has a value per colourway, so every alias of it is reported. Any app with a dark mode
+that aliases its raw layer would see this.
+
+**Should:** compare an alias and a token by the variable they resolve to, not by one theme's value; and if an alias is
+debt, report its definition once, not each use.
 
 ### 14. The motion-tier rule calls system springs raw and offers another component's timing
 
@@ -248,6 +304,84 @@ later, answers "No problem group is called "4cce3af27c4a" now". The probe's exac
 **Should:** give the per-place finding and the group the same key in both commands, and write an exact match
 without asking. A public token should win over a component's private one.
 
+### 27. A fix changes the value and does not say so
+
+In the second project, `padding: 13px` (new, off the scale) got `Apply: npx plumber fix 06858ee84fb0`, and running it
+wrote `padding: var(--spacing-card-icon-nudge)`, a 15px token made for one component's icon. The output says
+"Applied --spacing-card-icon-nudge … in 1 place", with no word that 13px became 15px. The MetalUI probe did the same
+for colour, choosing the link Button's ink for an unrelated green.
+
+**Should:** show the old and new value in the output, and never apply a different value without `--token` naming it.
+
+### 28. `outline: none` is flagged when a parent draws the focus ring
+
+A Card's title link has `outline-none`; the card draws the ring itself, `:has(:focus-visible)` on the card. In the
+running site the card gets a 2px green outline when its link has keyboard focus (seen on the Card page, both cards).
+Plumber reports `card.tsx` as removing the focus outline. The second project reproduces it with
+`.card2:has(.card2-link:focus-visible) { outline: 2px solid … }`. A keyboard walk of 31 docs pages (3,088 stops,
+each compared with and without focus) points the same way for 13 more flagged places in the calendar, combobox,
+number field, radio, switch and textarea: every stop inside those components changed visibly on focus. The walk
+matched stops by component, not by the flagged line, so those 13 are likely wrong, not proven. One flagged place was a real gap: the Selection frame page's text block showed nothing when
+it had keyboard focus (`SelectionFrame.tsx:80`, fixed in 3fd60281).
+
+**Should:** before reporting, look for a `:focus-visible`, `:focus-within` or `:has(:focus-visible)` rule on the
+element's ancestors that draws an outline, ring or border.
+
+## How Plumber could learn a project instead of assuming one
+
+Most entries above share a cause: Plumber assumes a shape (one token layer, one scale, every class styled, every
+token public, focus drawn on the element) and judges the project against it. An existing project already says what
+its shape is: in how its variables resolve, which files read which tokens, what its tests select, which package
+imports which, and the rules it has written down. Each proposal below reads one of those signals, says which entries
+it would fix, and says how `init` should confirm it with one question, so that a guess becomes a decision the team
+made. None of them names a MetalUI convention; MetalUI appears only as what the method would find.
+
+1. **Resolve tokens as a graph, not by value.** Follow every `var()` from use to definition, across files and under
+   each theme selector (`:root`, `.dark`, `[data-theme]`, `@media (prefers-color-scheme)`), and compare an alias and
+   a token by the variable they reach. Fixes 13 and 17 (a per-element variable has no definition in CSS and is set
+   from code: report it as runtime, not raw).
+2. **Find the layers from who reads them.** A custom property that components read directly is a decision layer,
+   whatever its name; one reached only through a theme token is raw material. Offer each layer at `init`: "Your
+   components read 442 `--mu-r-*` variables in `tokens.css` directly. Are these design decisions?" Fixes 1 and A.
+3. **Take utilities from Tailwind, not from a list.** Ask Tailwind's own compiler which variable each used class
+   reads, so every namespace use counts, sizing, transforms, rings and shadows included. Fixes 12.
+4. **Find the scale among the tokens, not as all of them.** A scale is a family that varies in one step: a numeric
+   ladder (`--space-4`, `--space-8` …) or t-shirt sizes, used across many components. Tokens with a component's name
+   in them, or used by one component only, are recipe values: allowed where they belong, never the scale and never
+   a suggestion elsewhere. Ask which family is the scale when there is more than one. Fixes 25, 21, 26 and 27.
+5. **Tell public tokens from private ones by fan-out and by package.** A token used by one component's files, or
+   sharing a component's prefix with many others, is private to it. A token exported by a package that apps install is
+   public API: unused inside the package is not dead. Fixes B and part of E, and keeps suggestions on public tokens.
+6. **Learn hook classes from what selects them.** A class no CSS styles but code or tests select (`querySelector`,
+   `closest`, Playwright and Testing Library locators) is a hook, not dead. If most unstyled classes share a prefix,
+   ask whether that prefix names parts. Fixes 3 and C.
+7. **Find the boundary between design system and app.** Read `package.json` `exports` and workspace links: classes
+   passed to a component imported from another package are a consumer override (E); findings inside a workspace
+   package belong to that package's ledger, not the app's (10, D).
+8. **Read the rules the project already wrote.** Stylelint and ESLint configs, a project's own lint scripts, and
+   rule documents agents are pointed at (`AGENTS.md`, `CLAUDE.md`, a CSS guide) state rules Plumber often has as
+   habits. MetalUI writes 16 CSS rules in `docs/CSS_HABITS.md` and enforces them with its own linter; Plumber has a
+   habit for 10 of them (hover gate, focus outline, named transitions, no `ease-in`, logical sides, dynamic
+   viewport, safe-area fallback, `overflow: clip`, scroll containment, composited motion). `init` turned on 4 and
+   left `safe-area-fallback` and `overflow-clip` off with 0 breaks each, though the project's own linter
+   (`scripts/lint-css-habits.mjs`) already enforces both. Map each written rule to a habit and propose it with its source.
+9. **Judge by the rendered page when the source cannot tell.** Where a rule depends on the cascade (focus drawn on a
+   parent, 28; a shadow that is really a ring, 24), confirm in the browser it already drives (`check --page`): focus
+   each element by keyboard and compare. Our walk did this for 3,088 stops in 31 pages.
+10. **Skip what the project marks as not hand-written.** Files with a "generated, do not edit" header or a
+    `*.generated.*` name, unless asked. Fixes most of what remains of 1.
+11. **Learn from decisions, not only from the first scan.** Every `ledger accept --why`, every refused suggestion and
+    every hand edit that pays down debt is the team saying what it means. When the same kind of exception is accepted
+    several times (a ring width, a hook prefix), propose the rule change instead of the next exception.
+12. **Fix only what keeps the value,** unless a person picks the token; show old and new values; let `fix` take debt
+    keys (20, 27).
+
+**Guarding against one project:** every heuristic here was shaped by MetalUI and checked against one small second
+project. Before any of them ships it should be measured on a corpus of real projects of different shapes (a shadcn
+app with a raw `:root` layer, a Tailwind v3 app, a CSS-modules app, a design-system monorepo, an app consuming an npm
+component library), each with findings judged by hand: right, wrong, or setup. A heuristic stays if it removes wrong
+findings in several of them and adds no new wrong ones anywhere.
+
 ## Tool behaviour
 
 ### 6. The overlay collides with the page's own roles
@@ -323,7 +457,7 @@ Plumber treats each as a self-contained app, which goes wrong in these ways.
 
 ### A. The design system's token source is judged as a consumer
 
-See 1. The files that define the system are the one place raw values belong.
+See 1. Narrowed by the second project, this is a setup gap: the recipe layer was not registered as decisions.
 
 ### B. Published tokens are called dead when the design system itself does not use them
 
@@ -373,8 +507,11 @@ The site also reaches into a component's private recipe from a stylesheet. The h
 reports those lines as a raw shadow and raw colours. It never says that `--mu-r-*` names belong to the Button, which
 is the part that breaks when the library renames or retunes its recipe.
 
-**Should:** know which tokens are a component's private recipe (`--mu-r-<component>-*` here) and report a consumer
-that sets one as an ownership finding.
+**Should:** let a design system declare which of its tokens are private (MetalUI would give `--mu-r-*`; Plumber cannot
+know the pattern on its own), and report a consumer that sets one as an ownership finding.
+
+The missed override itself is not MetalUI's setup: in the second project, which installs the library from npm like
+any app, `<Button className="px-0! bg-transparent shadow-none">` gave no finding either.
 
 ### F. Dangerous-looking code that is safe
 
@@ -384,7 +521,29 @@ highlighter escape `& < > " '` before adding markup; the icons insert the catalo
 is called only by the browser tests, to prove copied code runs. Plumber could see the escape that precedes the first
 two.
 
+## Proof of the hand fixes
+
+The fixes Plumber could not apply (20), 27 recorded findings in the site and 1 in the library, were made by hand in
+commit 1063d068 and proven on vm-agent: both builds
+of the docs site served side by side, every element's computed style and box fingerprinted on all 309 pages in both
+colourways (618 captures each), then compared.
+
+- Every page differed at first, by two elements in the header and sidebar. That was the build, not the fixes: the
+  site bakes the live GitHub star count in at build time, and the earlier build got 27 where the later got none, so
+  the star badge was missing. Builds of this site are not reproducible while that count is fetched live.
+- Outside the header and sidebar, 51 captures differ. 34 are the fixes taking effect: the studio-week light renders
+  (6px to 8px, with its lamp, on its page and in the blocks index), cue fields gain their 11px corners, the Link and Progress paragraphs stop at the
+  reading width (640px), status captions take the caption style (15px to 12.5px), prose takes the prose style, the
+  scroll-area readout takes the second ink, the Menu, Popover and Select hosts grow by their new padding (every
+  element below moves 14px), and the Numeric cue's code sample loses `font-inherit`.
+- The other 17 are not the fixes. The landing page's 2 are the star badge again, in its own header. Day and Past
+  banner (4) differ between two runs of the same build (a date drawn from the clock, a slider settling). The 11 icon
+  captures each differ by one animated group of the icon on show, in one colourway only; 3 of them differed in a
+  rerun of the same build, and none of the fixes touch icons.
+- The crops of Status, Colour cue and Link were compared by eye and show the change and nothing else.
+
 ## Still to judge
 
-The site's colour, shadow, spacing and radius findings without suggestions, focus-outline (75, by focusing each element),
-and every fix Plumber offers (129, running).
+The site's colour, shadow, spacing and radius findings without suggestions; the 48 focus-outline flags the walk did
+not reach; the 57 provenance findings in the library's components; and, for each heuristic in "How Plumber could learn
+a project", a corpus of other projects to measure it on.
