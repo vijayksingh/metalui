@@ -70,6 +70,13 @@ partial write reported as a failure, and an edit in a file the same version call
 ends "Defined in ../../../../../../..../../../../../../..../…". That project reaches `node_modules` through a link, so a
 plain install may not show it.
 
+**N4. Re-recording puts another package's debt back.** `ledger --migrate` moved 3,854 lines out of the site's ledger
+("packages judged by their own React Plumber config"). `ledger --record --force` then wrote 429 lines for
+`packages/metalui` back in, and `check` reported them as `ledger/elsewhere`, telling us to run `--migrate` again, which
+moved them out. `--migrate` also carried no renamed finding across (N1): the new count was unchanged by it.
+*Should:* `--record` should leave out what `--migrate` moves out; `--migrate` should be the step that carries renamed
+keys, as its name suggests.
+
 ## How sure, and how far each entry reaches
 
 MetalUI is one project with strong conventions of its own, so every entry was checked against a second project that
