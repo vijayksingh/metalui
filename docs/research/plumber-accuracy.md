@@ -10,6 +10,66 @@ loads, the code and tests that look it up, and the CSS the docs build ships; a h
 rule it sits in. Fixes are proven on vm-agent by fingerprinting every element's computed style (and ::before, ::after
 and its box) on every docs page in both colourways, before and after, plus a full-page pixel comparison.
 
+## React Plumber 0.11 against this list
+
+Checked 2026-12-11. On the same commit, `check --all --json` was run under 0.10 and then 0.11 for both apps. `init`
+was run fresh under 0.11 (no config, no ledger), and the configs were put back afterwards. The second project was
+rebuilt with one probe per entry, plus an `AGENTS.md`, a `src/ui` folder, a hook class selected from `e2e/` and a file
+headed "Generated … Do not edit". The entries below are as they stood under 0.10; this table says what 0.11 did to each.
+
+| Entry | Under 0.11 | How we know |
+|---|---|---|
+| 2 `@utility` nesting, 4 object keys | fixed | second project: `cue-md`, `right` and `bottom` no longer reported; MetalUI: none left |
+| 3, C part and hook names | fixed by setup | fresh `init` on the library writes `markers: ['mu-*']` ("368 of the 369 class names nothing styles start with mu-"); with it, the library's dead classes fall from 905 to 1. The one left, `date-cue`, is selected only by a test in `e2e/` outside the package, and `classList.contains('js-open')` is still missed. A test in the project's own `e2e/` is seen |
+| 9 `--debt --agent`, 20 `fix` and debt | fixed | `check --debt --agent` lists 580 debt groups on the site; `fix <key> --debt --token=<name>` wrote `280ms` → `var(--mu-spring-chrome-d)` in `catalog-transition.css` (reverted after) |
+| 10, D two ledgers | fixed | the site counts "3,414 places judged by another package's config" apart; no site finding sits in a library file |
+| 11 "0 components" | fixed | fresh `init`: "Components: 375 found in src/ui, src/app, src/blocks, 262 more from @unlocalhosted/metalui". In the second project, 2 components in `src/ui` used from 3 files were not found |
+| 12 tokens used by sizing utilities | fixed | second project: `--color-zring`, `--color-zshadow` and the sizing tokens count as used; library: `--spacing-accordion-trigger-height` no longer dead |
+| 12a runtime values | fixed | "Not judged: 242 values computed at runtime (242 of them recorded in the ledger)", on its own line |
+| 13 local aliases | fixed, 2 left | site shadow findings 612 → 54; 2 still name `var(--raise)` or `var(--btn-sh)` (`kds.css:102`, `button-workbench.css:76`); second project: none |
+| 15 font token | fixed | no "Tailwind's default font" finding; the 5 left are `font-semibold` and similar, where the site's theme sets no weights |
+| 16 group titles | fixed | titles now list each property ("padding, padding-inline, border, …") |
+| 17 `var(--c)` | fixed | counted as "a variable with no value in your CSS" |
+| 22 `why` keys, 23 `--token --x` | fixed | `why <hash>` answers; `--token --spacing-pad2` is accepted; hints print `--token=<…>` |
+| 24 rings | fixed | own rule, one line per ring: "a ring; rings use 11 widths (.5px, .6px, .75px, .8px, .9px, …)"; a hand-made shadow is no longer counted again as a colour |
+| 27 silent value change | fixed | `fix` refuses without `--token` and says "13px → --spacing-qgap, which is 8px"; with `--token` it prints old and new |
+| 28 ring on a parent | fixed | `card.tsx` and the second project's `.card2` no longer flagged |
+| E consumer overrides | fixed, with new wrong ones | the site now gets 72 override places; the second project's npm `Button` gets 4. The 8 on the landing page's call to action, which set the Button's private `--mu-r-button-*` tokens, are the case E asked for. 29 more give a part (Surface, Well, Row, MarkLine, Skeleton text) the text colour or type of the place it sits in, which is how MetalUI's parts are meant to be used (entry E's convention, now in the consumer too); 3 apply the Button's own pressed recipe on its docs page. Not judged one by one |
+| Proposal 8, written rules | done | fresh `init` turns on 11 habits, each with the line that says it (`../../docs/CSS_HABITS.md:42 says it: Safe-area insets have a fallback`). The second project's `AGENTS.md` turned on 2 of its 3 rules; the safe-area line was not matched |
+| 1, A generated files | in part | the library is told "2,564 places with findings are in 4 generated files … Fix them in what generates the file", and `check --agent` asks it as a question; the findings are still counted. `init` still registers no `--mu-r-*` spacing or colour |
+| 26 exact match | in part | `check --agent` prints `Apply: npx plumber fix … (keeps every value as it is)`, and `plumber fix` then refuses the same key: "Not written: each of these changes the page or needs a choice … #2564eb → --color-badge-ink (the same value)". All 5 such offers on the site behave this way |
+| B published tokens | in part | a setting exists (`decisions.<family>.exported: true`); nothing infers it from the package's exports |
+| 5, 19 renames | open without `markers` | `mu-chip` → `mark-chip`, `mu-dialog-title` → `m-dialog-width` still offered |
+| 8 `--family` JSON | open | `check --debt --family color --json` returns 8 families |
+| 14 motion tier | open | the same 5 sites: `--mu-spring-release-d` "is a raw motion token", `.4s` titled `--mu-waiting-show-delay` |
+| 18 type scale | open | fresh `init` still takes type from `--font-*` and `--tracking-*` only |
+| 21 suggestions | open | `border-radius: fh / 2` → the checkbox's 3px radius; `1px` → a 0.8px dot radius. Of the 5 value-keeping offers on the site, 4 tie a line to another component's private token: the copy button's background to the tool strip's hover, the hover card's ink to the past banner's, page transitions to the "perfect" mark's hold time, the x-ray overlay's z-index to the tooltip's |
+| 25 scale | open | fresh `init`: spacing is all 873 `--spacing-*` tokens; `.row { padding: 15px }` still passes because one private token is 15px |
+| 6 overlay roles, 7 warm-up | not retested | `role="toolbar"` and `role="status"` are still in 0.11's overlay code |
+
+### New in 0.11
+
+**N1. Upgrading turns the check red.** With no code change, 0.11 reports 130 new findings on the site and 214 in the
+library, and marks 279 and 804 ledger entries stale. Of the site's 130, 72 are the new override check, 35 were already
+recorded at the same line under an older rule name (31 are z-index findings that moved from `provenance/z/by-value` to
+`provenance/z`), and 23 were not flagged before (seven `72px`, off MetalUI's 14-step scale, are right). Of the
+library's 214, 101 were recorded at the same line before. The changelog says "Recorded debt follows a finding to its
+new rule"; these 136 lost their ledger entry in the rename. A team that upgrades gets a failed CI run and has to re-record its ledger, which
+mixes renamed debt with real new findings.
+*Should:* carry a ledger entry across a rule or key rename, and say on upgrade how many findings are renamed and how
+many are new.
+
+**N2. `fix --debt` writes a generated file, then reports failure.** In the second project, one group held
+`padding: 13px` in `src/app.css` (which defines the theme) and in `src/gen/out.css` (headed "Generated … Do not edit").
+`plumber fix 06858ee84fb0 --debt --token=--spacing-pad2` printed "Apply cannot edit config or a stylesheet that defines
+the theme" and exited 2, yet `git diff` showed `src/gen/out.css` rewritten to `var(--spacing-pad2)`. Two faults: a
+partial write reported as a failure, and an edit in a file the same version calls generated.
+*Should:* check every place before writing any; never write a file it reports as generated.
+
+**N3. The library's path in an override finding is garbled.** In the second project the npm `Button`'s finding
+ends "Defined in ../../../../../../..../../../../../../..../…". That project reaches `node_modules` through a link, so a
+plain install may not show it.
+
 ## How sure, and how far each entry reaches
 
 MetalUI is one project with strong conventions of its own, so every entry was checked against a second project that
