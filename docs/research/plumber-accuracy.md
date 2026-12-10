@@ -112,6 +112,8 @@ its own styles: a visible change and a broken host selector at once.
 that has no near-identical spelling of a real utility. A project-wide prefix for part names (here `mu-`) could be a
 setting, or inferred when most such classes share it.
 
+*Cause in Plumber's code* (`collect/selector-hooks.js`): a class counts as looked up only where `.name` appears in a script inside the app's own source. MetalUI's browser tests sit in `e2e/` at the repository root, outside the library's folder, and calls like `classList.contains('x')` or `toHaveClass('x')` have no dot, so neither is seen.
+
 ### 4. Object keys are read as class names
 
 In `packages/metalui/src/components/sheet/sheet.tsx:27-28`, `const POPUP = { right: '…', bottom: '…' }` is a record of
@@ -170,6 +172,8 @@ that aliases its raw layer would see this.
 
 **Should:** compare an alias and a token by the variable they resolve to, not by one theme's value; and if an alias is
 debt, report its definition once, not each use.
+
+*Likely cause in Plumber's code* (`decisions/css.js`): a variable is marked as a dark value only under the exact selector `.dark`. `[data-theme="dark"]` and MetalUI's `[data-mu-colorway]` count as theme scopes but not as dark, which fits the second project's result; not traced line by line.
 
 ### 14. The motion-tier rule calls system springs raw and offers another component's timing
 
@@ -433,11 +437,15 @@ shows "Checking this page…" with no count and no reason. `/__plumb/health` alr
 The docs site imports the library from source, so its ledger also records findings in `packages/metalui/…` files
 (for example the dead classes in `calendar.tsx`, `table.tsx`). The same debt is counted in both ledgers.
 
+*Cause in Plumber's code* (`project.js`, `defaultSourceSelectors`): with no `source` set, an app's files include its own code reached through links, a workspace package among them, so the site audits the library's source as its own.
+
 ### 11. The site's config says it found no components
 
 `apps/docs/plumber.config.ts` was written with "Components: 0 found", though the site has reusable components in
 `src/ui` and `src/blocks`. (Pages in `src/pages` are not components with a contract and should not count.) The bigger
 miss is the components the site imports from the library (E).
+
+*Cause in Plumber's code* (`adoption/init.js`, `componentSource`): `init` looks for components only in `src/components/ui` or `src/components`.
 
 ### 12a. Values it cannot check are recorded as debt
 
@@ -533,6 +541,8 @@ know the pattern on its own), and report a consumer that sets one as an ownershi
 
 The missed override itself is not MetalUI's setup: in the second project, which installs the library from npm like
 any app, `<Button className="px-0! bg-transparent shadow-none">` gave no finding either.
+
+*Cause in Plumber's code* (`presets/index.js`, `moduleTarget`): an installed package's components are known only when its `package.json` has a `plumb` field or a `./plumb` export. MetalUI publishes neither, so a plain npm consumer gets no ownership checks.
 
 ### F. Dangerous-looking code that is safe
 
