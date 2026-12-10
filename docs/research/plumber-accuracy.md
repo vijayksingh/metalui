@@ -187,11 +187,16 @@ is a raw motion token", naming a token the line does not use (it matched the val
 **Should:** treat a system's own named motion tokens as named; never offer a component's private (`-r-`, recipe)
 token outside that component; never offer a shorthand for a single property; name the value the line holds.
 
-### 15. The site's font token is mistaken for Tailwind's default
+### 15. The site's own font token is labelled as Tailwind's default
 
 `--sans: var(--mu-sans)` (`kds.css:38`) and `--mono: var(--mu-mono)` (`kds.css:24`) are reported as using
-"Tailwind's default font (`--font-sans`)". `--mu-sans` is MetalUI's own font stack, defined in `tokens.css`; nothing
-here reads `--font-sans`.
+"Tailwind's default font (`--font-sans`)". The site sets `--font-sans: var(--mu-sans)` itself, in `@theme inline` in
+`src/styles.css:12`, so pointing at `--font-sans` is right; calling it Tailwind's default is wrong. The config's
+`decisions.type.from` lists only the library's `theme.css`, so Plumber took the name from Tailwind's own list instead
+of the project's override. (First written as "nothing here reads `--font-sans`", which was wrong; neon caught it.)
+
+**Should:** prefer a project's own definition of a framework variable, wherever in the CSS it is made, over the
+framework's.
 
 ### 16. A group's title can describe another site
 
@@ -215,7 +220,8 @@ MetalUI's type scale is 13 `font` shorthands in `tokens.css` (`--mu-type-display
 heights: "font-weight 600 isn't on your type scale", with nothing offered. 20 of those lines equal a type style
 exactly (`font: 600 18px/24px var(--sans)` at `kds.css:108` is `--mu-type-display`), and the fix is to use it.
 
-**Should:** read font shorthand tokens and `type-*` style utilities as the type scale, and offer the exact match.
+**Should:** read font shorthand tokens, and any utility or class that sets only typography, as the type scale, and
+offer the exact match. (MetalUI's are named `type-*`; the name should not matter.)
 
 ### 19. More replacements that change the meaning
 
@@ -327,14 +333,14 @@ it had keyboard focus (`SelectionFrame.tsx:80`, fixed in 3fd60281).
 **Should:** before reporting, look for a `:focus-visible`, `:focus-within` or `:has(:focus-visible)` rule on the
 element's ancestors that draws an outline, ring or border.
 
-## How Plumber could learn a project instead of assuming one
+## Learning a project's shape from the project
 
 Most entries above share a cause: Plumber assumes a shape (one token layer, one scale, every class styled, every
 token public, focus drawn on the element) and judges the project against it. An existing project already says what
 its shape is: in how its variables resolve, which files read which tokens, what its tests select, which package
-imports which, and the rules it has written down. Each proposal below reads one of those signals, says which entries
-it would fix, and says how `init` should confirm it with one question, so that a guess becomes a decision the team
-made. None of them names a MetalUI convention; MetalUI appears only as what the method would find.
+imports which, and the rules it has written down. Each proposal below reads one of those signals and says which entries
+it would fix. Where the reading could be wrong (2, 4, 6), `init` should confirm it with one question, so that a guess
+becomes a decision the team made. None of them names a MetalUI convention; MetalUI appears only as what the method would find.
 
 1. **Resolve tokens as a graph, not by value.** Follow every `var()` from use to definition, across files and under
    each theme selector (`:root`, `.dark`, `[data-theme]`, `@media (prefers-color-scheme)`), and compare an alias and
@@ -345,7 +351,11 @@ made. None of them names a MetalUI convention; MetalUI appears only as what the 
    components read 442 `--mu-r-*` variables in `tokens.css` directly. Are these design decisions?" Fixes 1 and A.
 3. **Take utilities from Tailwind, not from a list.** Ask Tailwind's own compiler which variable each used class
    reads, so every namespace use counts, sizing, transforms, rings and shadows included. Fixes 12.
-4. **Find the scale among the tokens, not as all of them.** A scale is a family that varies in one step: a numeric
+4. **Find the scale among the tokens, not as all of them.** Today a token that references another token of the same
+   family is tagged "semantic" and one holding a literal "primitive" (`decisions/index.js`, the `tier` assignment).
+   In a three-layer system (raw values, a shared scale, component recipes) that inverts: a recipe referencing the
+   scale counts as the meaningful token, and Plumber recommends `--mu-r-icon-button-tool-transition` over the shared
+   `--mu-spring-release-d` (14). A scale is a family that varies in one step: a numeric
    ladder (`--space-4`, `--space-8` …) or t-shirt sizes, used across many components. Tokens with a component's name
    in them, or used by one component only, are recipe values: allowed where they belong, never the scale and never
    a suggestion elsewhere. Ask which family is the scale when there is more than one. Fixes 25, 21, 26 and 27.
@@ -364,12 +374,17 @@ made. None of them names a MetalUI convention; MetalUI appears only as what the 
    habit for 10 of them (hover gate, focus outline, named transitions, no `ease-in`, logical sides, dynamic
    viewport, safe-area fallback, `overflow: clip`, scroll containment, composited motion). `init` turned on 4 and
    left `safe-area-fallback` and `overflow-clip` off with 0 breaks each, though the project's own linter
-   (`scripts/lint-css-habits.mjs`) already enforces both. Map each written rule to a habit and propose it with its source.
+   (`scripts/lint-css-habits.mjs`) already enforces both. Map each written rule to a habit and propose it with its source. Without any written rules, the
+   code says the same: `init` already counts each habit's breaks, then turns on the same four for every project
+   (`adoption/init.js`, `defaults`). It could measure how often the code already follows each habit and propose the
+   ones it follows almost everywhere. Written prose should only draft config for `init` to confirm, not run as a rule at check time.
 9. **Judge by the rendered page when the source cannot tell.** Where a rule depends on the cascade (focus drawn on a
    parent, 28; a shadow that is really a ring, 24), confirm in the browser it already drives (`check --page`): focus
    each element by keyboard and compare. Our walk did this for 3,088 stops in 31 pages.
-10. **Skip what the project marks as not hand-written.** Files with a "generated, do not edit" header or a
-    `*.generated.*` name, unless asked. Fixes most of what remains of 1.
+10. **Read generated files, but don't ask anyone to hand-edit them.** Files with a "generated, do not edit" header,
+    a `*.generated.*` name or a codegen script in `package.json` still count for resolving tokens, classes and
+    habits (MetalUI's own linter checks the generated icon CSS), but their values are not reported as hand-written
+    drift. Fixes most of what remains of 1.
 11. **Learn from decisions, not only from the first scan.** Every `ledger accept --why`, every refused suggestion and
     every hand edit that pays down debt is the team saying what it means. When the same kind of exception is accepted
     several times (a ring width, a hook prefix), propose the rule change instead of the next exception.
@@ -380,7 +395,10 @@ made. None of them names a MetalUI convention; MetalUI appears only as what the 
 project. Before any of them ships it should be measured on a corpus of real projects of different shapes (a shadcn
 app with a raw `:root` layer, a Tailwind v3 app, a CSS-modules app, a design-system monorepo, an app consuming an npm
 component library), each with findings judged by hand: right, wrong, or setup. A heuristic stays if it removes wrong
-findings in several of them and adds no new wrong ones anywhere.
+findings in several of them and adds no new wrong ones anywhere. Because cutting wrong findings can also blind the
+tool, each project in the corpus also gets planted drift (an off-scale value equal to a private token, a consumer
+override of an imported component, a real typo in a class, a missing focus ring, a raw colour), and the heuristics
+must still catch it. A fix that keeps the value must leave every computed style unchanged, as the proof below did.
 
 ## Tool behaviour
 
@@ -391,8 +409,8 @@ On the dev server the overlay adds a dock with `role="toolbar"` (named "React Pl
 MetalUI's browser tests failed this way. There is no documented switch to keep the overlay out of a test server;
 MetalUI now leaves `plumb()` out of the Vite config when `METALUI_E2E` is set.
 
-**Should:** keep the overlay out of the page's accessibility tree until it is opened (or out of automated browsers,
-`navigator.webdriver`), and document an option to turn it off.
+**Should:** keep the overlay out of the page's accessibility tree until it is opened, and document a switch to turn
+it off for test runs. (Hiding it from every automated browser would also hide it from Plumber's own page checks.)
 
 ### 7. The overlay says "Checking this page…" while the server is not ready
 
@@ -417,8 +435,9 @@ The docs site imports the library from source, so its ledger also records findin
 
 ### 11. The site's config says it found no components
 
-`apps/docs/plumber.config.ts` was written with "Components: 0 found", though the site has components in `src/ui`,
-`src/blocks` and `src/pages`.
+`apps/docs/plumber.config.ts` was written with "Components: 0 found", though the site has reusable components in
+`src/ui` and `src/blocks`. (Pages in `src/pages` are not components with a contract and should not count.) The bigger
+miss is the components the site imports from the library (E).
 
 ### 12a. Values it cannot check are recorded as debt
 
@@ -426,7 +445,8 @@ All 242 `provenance/opaque-inline` sites in the docs site are runtime expression
 template strings), and Plumber says so: "computed at runtime, so it can't be checked". The ledger still records 243
 of them as `debt`, so the debt count includes values nobody has judged.
 
-**Should:** keep "can't check" out of the debt count, or count it on its own line.
+**Should:** keep it in the ledger, so wrapping a raw value in a variable can't hide drift, but count it on its own
+line, apart from proven debt.
 
 ### 22. `why` does not know the keys that `check --json` prints
 
@@ -499,7 +519,8 @@ overriding a published component's colour or padding is the case the rule exists
 design system changes. The site's config also says "Components: 0 found" (11).
 
 **Should:** resolve a consumer's imports of the design system (package name, workspace link, or bundler alias) to its
-components, and apply ownership to them; weigh ownership inside the design system's own source lower, or not at all.
+components, and apply ownership to them. Inside the design system, let a part declare that its composer sizes it,
+rather than weighing all internal ownership lower: 4 of the 40 internal findings were real.
 
 The site also reaches into a component's private recipe from a stylesheet. The home page's call to action
 (`.landing-cta`, `kds.css:670-681`) sets five of the Button's private tokens, `--mu-r-button-primary-ink`,
@@ -518,8 +539,19 @@ any app, `<Button className="px-0! bg-transparent shadow-none">` gave no finding
 The 9 `security/dom-sink` sites are right to review once, and none is a bug: the code card (`tintCode`) and the docs
 highlighter escape `& < > " '` before adding markup; the icons insert the catalogue's own drawing with the title's
 `<` and `&` removed; the feelings composer inserts a drawing it composes; `new Function` in the x-ray snippet runner
-is called only by the browser tests, to prove copied code runs. Plumber could see the escape that precedes the first
-two.
+is called only by the browser tests, to prove copied code runs. `ledger accept --why` is the
+right tool for these; recognising a project's own escaping function would be brittle and out of a drift checker's
+scope.
+
+## Second opinion
+
+This note went to neon (Gemini 4 Neon, read-only, given the evidence and Plumber's code but not my proposals) for its
+own list. Its full answer is in [plumber-neon-review.md](plumber-neon-review.md). Where it changed this note: entry 15
+was wrong (the site does set `--font-sans`), and 6, 11, 12a, 18, E, F and proposal 10 were overstated or tied to
+MetalUI's names; each is corrected above. It found the two-tier inversion (proposal 4) and the fixed habit defaults
+in Plumber's code; both are checked there. Where I differ: its sample `init` questions quote counts nobody measured,
+and its precision targets (95% and so on) are its own picks, not derived from anything; the corpus should set them.
+It filed 2, 4, 12, 24 and 28 as parser bugs rather than heuristics, and 6 to 9, 16, 20, 22, 23 and 26 as CLI bugs.
 
 ## Proof of the hand fixes
 
