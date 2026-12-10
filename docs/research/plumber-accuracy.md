@@ -91,6 +91,55 @@ says "632 spacing tokens are never used in your source".
 
 **Should:** count a token as used when a class the source uses resolves to it, inline or not.
 
+### 13. A local alias of a token is reported as a raw value
+
+The docs site's stylesheet names the library's tokens locally: `--raise: var(--mu-raise)`, `--green-deep:
+var(--mu-green-deep)`, `--bw-cap-ink` → `--mu-ink`. The theme declares the same values as decisions
+(`--shadow-raise: var(--mu-raise)`, `--color-green-deep: var(--mu-green-deep)`). Plumber does not follow the alias:
+
+- 109 shadow findings say `var(--raise)` "isn't one of your shadow tokens" (`kds.css:102`, `:124` and on);
+- 8 colour findings say `var(--bw-cap-ink)` is "a raw colour";
+- 69 findings put `var(--green-deep)` under "colour values match tokens but don't use them".
+
+**Should:** resolve custom properties through the project's own aliases before judging, and if an alias is debt,
+report the alias's definition once, not each use.
+
+### 14. The motion-tier rule calls system springs raw and offers another component's timing
+
+`--mu-spring-release-d` is one of the design system's named springs (`tokens/tokens.json`, `springs`). Plumber calls it
+"a raw motion token; use a named one" at 27 places in the site's report (the theme's accordion panel, attachment,
+toast deck, sheet, sidebar and 15 more utilities, and two lines of the docs chrome), and offers
+`--mu-r-icon-button-tool-transition` as the replacement everywhere: a whole `transition` shorthand that belongs to
+one icon button. The theme already has the named form, the `duration-release` utility. Taking it would replace a duration with
+a shorthand and tie unrelated parts to one button's timing.
+
+Where a line holds a literal `.4s` (`kds.css:555`, `kds.css:746`), the finding is titled "`--mu-waiting-show-delay`
+is a raw motion token", naming a token the line does not use (it matched the value, 400 ms), and offers the spinner's
+`--mu-r-spinner-self-delay`.
+
+**Should:** treat a system's own named motion tokens as named; never offer a component's private (`-r-`, recipe)
+token outside that component; never offer a shorthand for a single property; name the value the line holds.
+
+### 15. The site's font token is mistaken for Tailwind's default
+
+`--sans: var(--mu-sans)` (`kds.css:38`) and `--mono: var(--mu-mono)` (`kds.css:24`) are reported as using
+"Tailwind's default font (`--font-sans`)". `--mu-sans` is MetalUI's own font stack, defined in `tokens.css`; nothing
+here reads `--font-sans`.
+
+### 16. A group's title can describe another site
+
+Findings are grouped and each group has one title. Some titles name a property or value the site does not have:
+`Radius.tsx:127` sets `border` under "This padding is computed at runtime"; `Sizing.tsx:56` sets `borderRadius` under
+"This padding-inline is computed at runtime"; the `.4s` sites above are titled with a token they do not use.
+
+**Should:** title each site with its own property and value.
+
+### 17. A per-element custom property is called a raw colour
+
+`.rx-tint { background: var(--c); }` (`kds.css:514-515`): `--c` is set on each swatch at runtime. Plumber says
+"`var(--c)` is a raw colour". It is a value Plumber cannot see, which it reports correctly elsewhere as
+`provenance/opaque-inline`.
+
 ## Tool behaviour
 
 ### 6. The overlay collides with the page's own roles
