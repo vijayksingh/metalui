@@ -15,9 +15,14 @@ and its box) on every docs page in both colourways, before and after, plus a ful
 | Rule | Sites | Right | Wrong | Notes |
 |---|---|---|---|---|
 | `existence/dead-class` | 962 | 56 | 906 | 857 are names used on purpose (below); 47 are styled by nested CSS; 2 are object keys |
+| `dead/*` `--mu-*` variables in the library | 82 | 26 | 13 | 13 are read by the library's code at runtime; 43 feed published utilities the library itself does not use (B) |
 | `dead/*` tokens in the library's theme | 917 | 0 | 327 | 327 ship in a class built from them; the other 590 are unused inside the library but published for apps (section B) |
 | `habits/hover-gate` | 112 | 112 | 0 | every ungated `:hover` in hand-written CSS, and none missed |
 | `provenance/*` in the library | 1,738 | 0 | 1,738 | all inside generated token files (below) |
+| `provenance/type` in the site | 134 lines | 134 | 0 | right that they are off the scale it knows; that scale has no sizes (18), and 20 match a real type style exactly |
+| `provenance/opaque-inline` | 242 | 242 | 0 | all runtime expressions, as it says; but counted as debt (12a) |
+| `security/dom-sink` | 9 | 9 to review | 0 | none is a bug: escaped first, generated, or test-only (below) |
+| `ownership/*` in the library | 40 | 4 | 36 | 36 size a part from the part's composer, which is how the system is built (E) |
 
 ## Wrong findings
 
@@ -140,6 +145,50 @@ Findings are grouped and each group has one title. Some titles name a property o
 "`var(--c)` is a raw colour". It is a value Plumber cannot see, which it reports correctly elsewhere as
 `provenance/opaque-inline`.
 
+### 18. The type scale it inferred has no sizes
+
+MetalUI's type scale is 13 `font` shorthands in `tokens.css` (`--mu-type-display: 600 18px/24px var(--mu-sans)`) and
+75 `type-*` utilities in `theme.css`. `plumber init` took the type decisions from `--font-*` (1 token) and
+`--tracking-*` (42) only. So the site's 134 type lines are judged against a scale with no sizes, weights or line
+heights: "font-weight 600 isn't on your type scale", with nothing offered. 20 of those lines equal a type style
+exactly (`font: 600 18px/24px var(--sans)` at `kds.css:108` is `--mu-type-display`), and the fix is to use it.
+
+**Should:** read font shorthand tokens and `type-*` style utilities as the type scale, and offer the exact match.
+
+### 19. More replacements that change the meaning
+
+- `mu-dialog-title`, the dialog title's part name, → `m-dialog-width`: a margin made from the dialog's width.
+- `group-data-checked:recipe-status-led-live`, the lit state of a status light, → `…recipe-status-lamp-off`: the
+  opposite state.
+
+### 20. The fixer refuses a plain class in a JSX string
+
+`plumber fix existence/dead-class:max-w-mu-measure --token max-w-measure` answers "None of the places … can be
+rewritten automatically. Change them by hand", for `className="m-0 max-w-mu-measure type-lead text-ink"` at
+`Link.tsx:14`. Each `plumber fix` also reads the whole project (54 s here), even with the dev server's session running.
+
+### 21. Token suggestions are the nearest number, from any token
+
+For the docs site's own findings that come with suggested tokens (96 provenance findings), the first suggestion, which
+the fix bar would take, never has the value the line holds, and mostly belongs to another component:
+
+- colour, 57 findings: 0 the same value; 43 are another component's private recipe colour (`#38383C` →
+  `--color-status-ink-off`, the status light's off ink; `#E6594E` → `--color-draw-ink-red`), 3 more another
+  component's own (`text-black` → `--color-pastbanner-engrave-lip`, 60% black);
+- spacing, radius, motion and the rest, 39 findings: 0 the same value; 40 of 96 overall point at a private token of an
+  unrelated component (`border-radius: 28px` → the folder back's 26px; `-left-27` → the compact button's height);
+- across properties: `fontSize: m.fontSize * 1.55` → `--tracking-button-compact-tracking` (a letter-spacing);
+  `top-[100px]` → `--spacing-surface-radius-pill` (a corner radius, 99px);
+- computed values: `borderRadius: R`, `top: HH * 0.64` and `top: (WH * m.top) / 100` are given fixed tokens, which
+  would replace a calculation with a constant;
+- motion: the home button's 6 s glint loop → `--mu-toast-undo-ms` (5000 ms, the toast's undo window).
+
+Taking any of these changes what the page shows. A suggestion that changes the value is a design decision, and the
+person should see the difference before taking it.
+
+**Should:** offer only tokens of the same property and family; never a component's private (recipe) token outside it;
+never a token for a computed expression; and when no token has the value, say so and show the difference.
+
 ## Tool behaviour
 
 ### 6. The overlay collides with the page's own roles
@@ -177,6 +226,14 @@ The docs site imports the library from source, so its ledger also records findin
 
 `apps/docs/plumber.config.ts` was written with "Components: 0 found", though the site has components in `src/ui`,
 `src/blocks` and `src/pages`.
+
+### 12a. Values it cannot check are recorded as debt
+
+All 242 `provenance/opaque-inline` sites in the docs site are runtime expressions (`borderRadius: R`, ternaries,
+template strings), and Plumber says so: "computed at runtime, so it can't be checked". The ledger still records 243
+of them as `debt`, so the debt count includes values nobody has judged.
+
+**Should:** keep "can't check" out of the debt count, or count it on its own line.
 
 ## How a design system and its consumers work
 
@@ -219,15 +276,26 @@ The same snippet, a `Button` with `className="px-0! bg-transparent shadow-none"`
   Button's own variants offered as the fix;
 - in the docs site (`--root apps/docs`, importing `@unlocalhosted/metalui`): 0 findings.
 
-This is backwards for a design system. Inside the library the team is composing its own parts (the 40
-`ownership/*` findings there are of that kind, such as the button group setting its keys' padding). A consumer
+This is backwards for a design system. Inside the library the team is composing its own parts: 36 of the 40
+`ownership/*` findings there size a part (Surface, Well, Glass face, Label, Chip, Mark, Kbd) from the composer's own
+tokens, which is what `docs/COMPOSITION.md` says parts are for ("has a look but no job; never used alone"). The other
+4 force a component's look from outside (`px-0!` on the button group's Button, `data-flush:not-hover:bg-transparent` in
+the island) and are worth fixing. A consumer
 overriding a published component's colour or padding is the case the rule exists for, and the one that breaks when the
 design system changes. The site's config also says "Components: 0 found" (11).
 
 **Should:** resolve a consumer's imports of the design system (package name, workspace link, or bundler alias) to its
 components, and apply ownership to them; weigh ownership inside the design system's own source lower, or not at all.
 
+### F. Dangerous-looking code that is safe
+
+The 9 `security/dom-sink` sites are right to review once, and none is a bug: the code card (`tintCode`) and the docs
+highlighter escape `& < > " '` before adding markup; the icons insert the catalogue's own drawing with the title's
+`<` and `&` removed; the feelings composer inserts a drawing it composes; `new Function` in the x-ray snippet runner
+is called only by the browser tests, to prove copied code runs. Plumber could see the escape that precedes the first
+two.
+
 ## Still to judge
 
-Provenance in the docs site's hand-written CSS, focus-outline (75, by focusing each element), the 82 unused `--mu-*` variables,
-`provenance/opaque-inline` (259), ownership (60), and the 9 `security/dom-sink` sites.
+The site's colour, shadow, spacing, radius and z-index findings without suggestions, focus-outline (75, by focusing each element),
+and every fix Plumber offers (129, running).
