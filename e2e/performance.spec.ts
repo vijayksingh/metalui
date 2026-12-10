@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // /performance: methodology and limits always; the latest run only when one is published, and honest
 // about a run taken on a busy machine (durations withheld, counters kept).
@@ -25,7 +25,7 @@ test('with nothing published it says so, and still explains the method', async (
   await expect(page.getByRole('heading', { name: 'What these numbers do not prove' })).toBeVisible();
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`a valid run shows its machine, the pages that run at rest and what an import costs in ${colorway}`, async ({ page }) => {
     await page.route(SUMMARY_URL, (r) => r.fulfill({ json: run() }));
     await open(page, '/performance', colorway);

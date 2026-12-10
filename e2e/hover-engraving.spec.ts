@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 const opacity = (l: import('@playwright/test').Locator) => l.evaluate((el) => Number(getComputedStyle(el).opacity));
 
 // Hover engraving: a pass shows nothing, a 420 ms dwell shows it beside the first line, selection hides it.
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`dwell, not a pass, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/hover-engraving', colorway);
     const list = page.getByTestId('eng-list');

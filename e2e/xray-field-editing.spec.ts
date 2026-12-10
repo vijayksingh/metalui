@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 const CALLOUTS = ['Well', 'Type', 'Key', 'Shape', 'Light', 'Layers'];
 const part = (xray: Locator, name: string) => xray.locator(`.xr-callout[aria-label^="${name}"]`).click();
@@ -28,7 +28,7 @@ async function open(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`each field card holds one real field and no dials in ${colorway}`, async ({ page }) => {
     const xray = await open(page, colorway), card = xray.locator('.xr-card');
     for (const name of CALLOUTS) {

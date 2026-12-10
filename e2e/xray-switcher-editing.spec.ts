@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 const part = (xray: Locator, name: string) => xray.locator(`.xr-callout[aria-label^="${name}"]`).click();
 const value = (card: Locator, name: string) => card.locator('.ed-readout').filter({ hasText: name }).locator('.ed-roll > span:not(.is-out)');
@@ -23,7 +23,7 @@ async function openDocs(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`switcher cards hold one real specimen in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');

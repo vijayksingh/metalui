@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 const SPOTS = ['Bezel', 'Screen', 'Type', 'Open', 'Shape', 'Layers'];
 const part = (xray: Locator, name: string) => xray.locator(`.xr-callout[aria-label^="${name}:"]`).click();
@@ -30,7 +30,7 @@ async function openDocs(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`each link card callout holds the real card and no sliders in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');
@@ -159,7 +159,7 @@ test('layer switches change the card and the bench; hovering a row points at its
   await expect(xray.locator('.xr-face.is-layer.is-focus').filter({ hasText: 'Glare' })).toHaveCount(1);
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`375 px ${colorway}: every card fits without sideways scroll`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });

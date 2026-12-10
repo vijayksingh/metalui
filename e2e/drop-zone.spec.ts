@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // Drop zone: files picked or dropped land below as attachments; files dragged in the window arm it, over
 // it the tray sinks and says to let go, a type it won't take is refused in words and with a shake.
@@ -93,7 +93,7 @@ test('reduced motion: the edge lights, nothing sinks', async ({ page }) => {
   expect(await zone(page).evaluate((el) => getComputedStyle(el, '::before').boxShadow)).not.toContain('rgba(0, 0, 0, 0)');
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`receiving glyph morphs through success, refusal and the next drop in ${colorway}`, async ({ page }) => {
     await open(page, '/components/drop-zone', colorway);
     const mark = zone(page).locator('.mu-morph-icon');

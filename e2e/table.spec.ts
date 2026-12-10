@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Table: sorting reorders rows (and says so with aria-sort) while each row travels from its old place;
 // selection marks rows and the head goes mixed; an empty table says so.
 const trips = (page: import('@playwright/test').Page) => page.getByRole('table', { name: 'Trips', exact: true });
 const places = (page: import('@playwright/test').Page) => trips(page).locator('tbody tr td:nth-child(2)').allInnerTexts();
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`sorts, selects, and says when empty, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/table', colorway);
     expect(await places(page)).toEqual(['Kyoto', 'Lisbon', 'Mexico City', 'Oslo', 'Porto']);

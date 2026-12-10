@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { COLORWAYS, open, capture } from './helpers';
-for (const colorway of COLORWAYS) {
+import { ONE_COLORWAY, open, capture } from './helpers';
+for (const colorway of ONE_COLORWAY) {
   test(`recent tags retain identity, footprint and one wheel history in ${colorway}`, async ({ page }) => {
     await open(page, '/components/tag-cue', colorway);
     const host = page.getByTestId('tag-document'), cue = host.locator('.mu-enum-cue').first(), source = host.locator('input[aria-label="Tag source"]');

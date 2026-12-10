@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Pagination: the current page is marked and the thumb glides to a chosen page; ends disable the
 // arrows; long runs fold into gaps.
 const nav = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'Pagination', exact: true });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`chooses, steps, folds and stops at the ends in ${colorway}`, async ({ page }) => {
     await open(page, '/components/pagination', colorway);
     await expect(nav(page).getByRole('button', { name: 'Page 3' })).toHaveAttribute('aria-current', 'page');

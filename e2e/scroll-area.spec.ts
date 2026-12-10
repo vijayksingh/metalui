@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // Scroll area: the bar comes in while scrolling or with the pointer over the region, the thumb widens
 // only when the bar itself is reached for, and edges fade only where there is more beyond them.
@@ -49,7 +49,7 @@ test('the bar leaves after the pointer does', async ({ page }) => {
   await expect(bar).toHaveCSS('opacity', '0', { timeout: 2000 });
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`viewport access and scroll events stay linked in ${colorway}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/components/scroll-area', colorway);

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Attachment: a new file lands and uploads to done; a failed one says why and retries; a removed one
 // leaves before it goes.
 const tray = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Attachments', exact: true });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`attaches, uploads, fails and retries, removes, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/attachment', colorway);
     const long = tray(page).getByRole('group', { name: /^Tram map of Lisbon/ });
@@ -60,7 +60,7 @@ for (const colorway of COLORWAYS) {
   });
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`delivery is explicit and retry waits for its host in ${colorway}`, async ({ page }) => {
     await open(page, '/components/attachment#receipt', colorway);
     const host = page.getByTestId('attachment-receipt');

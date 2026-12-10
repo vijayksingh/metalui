@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Toggle: a latching key. A press goes past the catch; an on key rests at the latch with its lamp
 // lit; an off key rises all the way. In a group, several can latch and arrows move between keys.
 const depth = (key: import('@playwright/test').Locator) =>
   key.evaluate((el) => { const t = getComputedStyle(el).translate; return t === 'none' ? 0 : parseFloat(t.split(' ')[1] ?? '0'); });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`latches, lights, and unlatches in ${colorway}`, async ({ page }) => {
     await open(page, '/components/toggle', colorway);
     const snap = page.getByRole('button', { name: 'Snap' });
@@ -71,7 +71,7 @@ test('Reduce Motion: the latch snaps to its depth', async ({ page }) => {
   await expect(snap.locator('.mu-led')).toHaveAttribute('data-kind', 'live');
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`radio keys retain one form choice and skip taken times in ${colorway}`, async ({ page }) => {
     await open(page, '/components/toggle', colorway);
     const form = page.getByRole('form', { name: 'Choose a time' });

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 /* The icon button x-ray is handled, not slid: every card holds the real IconButton, and
  * handling it changes the specimen and the model on the bench together. */
@@ -31,7 +31,7 @@ async function open(page: Page, colorway: string) {
 
 const CALLOUTS = ['Press', 'Latch', 'Shape', 'Kinds', 'Light', 'Layers'];
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`each icon button card holds one real icon button and no dials in ${colorway}`, async ({ page }) => {
     const xray = await open(page, colorway), card = xray.locator('.xr-card');
     for (const name of CALLOUTS) {

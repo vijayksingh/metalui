@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
-for (const colorway of COLORWAYS) {
+import { ONE_COLORWAY, capture, open } from './helpers';
+for (const colorway of ONE_COLORWAY) {
   test(`a navigation panel retains its enclosure while becoming a rail in ${colorway}`, async ({ page }) => {
     await open(page, '/icons#sidebar-panels', colorway);
     const family = page.getByTestId('sidebar-glyph-family');

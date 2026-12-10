@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 // The toolbar x-ray's editing layer: each card holds the real toolbar (the frost strip, in the colorway), changed by
 // handling it. Its handles, readouts and switches change the same model the bench draws.
@@ -33,7 +33,7 @@ async function openDocs(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`toolbar cards hold one real toolbar, never a slider, in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 // The slider x-ray's editing layer: every card holds the real slider (a specimen) to change by
 // handling it: its knob, its rims, the groove's bottom edge, a sun, switches. No control panel.
@@ -36,7 +36,7 @@ const benchGroove = (xray: Locator) => xray.locator('.xr-scene .xr-segface.is-we
 const benchKnob = (xray: Locator) => xray.locator('.xr-thumb').last();
 const benchKnobFace = (xray: Locator) => xray.locator('.xr-scene .xr-segface.is-top .mu-slider-knob-face');
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`every slider card holds one real specimen and no control panel, in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 import { ICON_NAMES } from '../packages/metalui/src/icons/catalog.generated';
 
 // Every product glyph is on the Icons page and plays its act (docs/ICON-MOTION.md) from its key,
@@ -9,7 +9,7 @@ const catalog = (page: import('@playwright/test').Page) =>
 const keys = (page: import('@playwright/test').Page) =>
   catalog(page).locator('button.mu-icon-trigger', { has: page.locator('svg.mu-icon') });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`every glyph plays its act from its key in ${colorway}`, async ({ page }) => {
     await open(page, '/icons/guide', colorway);
     const all = keys(page);

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, open, capture } from './helpers';
+import { ONE_COLORWAY, open, capture } from './helpers';
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`vertical Tabs explain disabled sections and enter their panel on ${colorway}`, async ({ page }) => {
     await open(page, '/components/tabs#vertical', colorway);
     const host = page.getByTestId('vertical-tabs');

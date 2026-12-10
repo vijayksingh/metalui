@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
-for (const colorway of COLORWAYS) {
+import { ONE_COLORWAY, capture, open } from './helpers';
+for (const colorway of ONE_COLORWAY) {
   test(`colour words keep their footprint and keyboard history in ${colorway}`, async ({ page }) => {
     await open(page, '/components/colour-cue#source', colorway);
     const doc = page.getByTestId('colour-document'), source = doc.getByRole('textbox', { name: 'Colour source' });

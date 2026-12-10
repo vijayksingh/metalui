@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, open, withoutPointerLock } from './helpers';
+import { ONE_COLORWAY, open, withoutPointerLock } from './helpers';
 
 test.beforeEach(({ page }) => withoutPointerLock(page));
 
 const original = 'Send #poster tomorrow 4pm, slept 6h in #done by #coffee\nPaint #FF6B3D with Sam; open https://metalui.dev.';
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   for (const [label, before, after] of [['Task state', '#done', '#dropped'], ['Project tag', '#poster', '#studio']]) {
     test(`focus transfers from numeric typing to ${label} pointer source edit in ${colorway}`, async ({ page }) => {
       await open(page, '/components/provenance-tooltip#source-document', colorway);

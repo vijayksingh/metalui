@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Checkbox group: rows tick by label; the parent goes mixed for some, ticks all in a cascade from the
 // top, and clears all at once.
 const group = (page: import('@playwright/test').Page) => page.getByRole('group', { name: 'Export contents', exact: true });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`ticks by label, goes mixed, ticks and clears all in ${colorway}`, async ({ page }) => {
     await open(page, '/components/checkbox-group', colorway);
     const g = group(page);

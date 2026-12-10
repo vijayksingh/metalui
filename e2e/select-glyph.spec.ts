@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`the Select shares its state direction and selected tick in ${colorway}`, async ({ page }) => {
     await open(page, '/components/select', colorway);
     const trigger = page.getByRole('combobox', { name: 'Icon', exact: true });

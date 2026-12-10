@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 // The landing page is an image of a table of objects; the page still has to be a page for people who do not
 // see it: one main landmark, one top-level heading that says what this is, and a way into the docs by keyboard.
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`the landing page has a main landmark and one h1, in ${colorway}`, async ({ page }) => {
     await page.addInitScript((c) => localStorage.setItem('metalui:colorway', c), colorway);
     await page.goto('/');

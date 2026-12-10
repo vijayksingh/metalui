@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // Task inbox block: search filters and the count follows; ticking a task settles it into Done;
 // selecting raises the tool strip with a count; bulk actions say so with an Undo that really undoes;
@@ -200,7 +200,7 @@ test('with reduced motion, rows go and the strip comes at once', async ({ page }
   await expect(strip(page)).toHaveCount(0);
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`at 375 px nothing scrolls sideways, in ${colorway}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 1400 });
     await open(page, '/blocks/task-inbox', colorway);

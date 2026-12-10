@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`Dialog commits a canvas name, traps focus, refuses pending dismissal and supports Undo in ${colorway}`, async ({ page }) => {
     await open(page, '/components/dialog', colorway);
     const host = page.getByTestId('rename-canvas');

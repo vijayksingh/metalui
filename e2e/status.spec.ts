@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // LEDs, status badges and keycaps: the state is in words for assistive tech, and a key speaks its name.
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`status and keys read as words in ${colorway}`, async ({ page }) => {
     await open(page, '/components/status', colorway);
     const badges = page.getByRole('status');

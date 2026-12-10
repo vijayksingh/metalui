@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Skeleton: shapes wait a beat before they show, carry one sheen while waiting, and hand over to the
 // content in the same place; the region says it is busy until then.
 const section = (page: import('@playwright/test').Page) => page.locator('section', { hasText: 'Playground' }).first();
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`shows the shape of what is coming, then the content, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/skeleton', colorway);
     const busy = section(page).getByRole('status', { name: 'Loading notes' });

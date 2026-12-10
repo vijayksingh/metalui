@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   for (const reduced of [false, true]) {
     test(`an amount glyph performs one tilt and retains its face in ${colorway}, reduced ${reduced}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });

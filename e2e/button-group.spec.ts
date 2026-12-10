@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // Button group: keys in one tray press on their own; the split button's chevron opens the other
 // ways, turning over while open, and a choice runs.
@@ -11,7 +11,7 @@ const direction = (el: import('@playwright/test').Locator) => el.locator('.mu-mo
   return corner.y < end.y ? 'up' : 'down';
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`keys press alone; the split chevron opens the other ways, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/button-group', colorway);
     const history = play(page).getByRole('group', { name: 'History', exact: true });

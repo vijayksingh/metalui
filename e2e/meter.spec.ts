@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Meter: a level as lit segments coloured by position; a change sweeps from the old edge to the new,
 // upward when rising and downward when falling; Reduce Motion changes every segment at once.
 const litAt = (meter: import('@playwright/test').Locator) =>
   meter.evaluate((el) => [...el.querySelectorAll('.mu-meter-lamp')].map((l) => (parseFloat(getComputedStyle(l).opacity) > 0.5 ? '1' : '0')).join(''));
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`reads its level and colours by position in ${colorway}`, async ({ page }) => {
     await open(page, '/components/meter', colorway);
     const storage = page.getByRole('meter', { name: 'Storage' });

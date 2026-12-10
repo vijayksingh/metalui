@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, open } from './helpers';
+import { ONE_COLORWAY, open } from './helpers';
 
 // Checkbox press: the press points at the result. Unticked, the well takes the dark on look while held;
 // ticked, the key stays dark so the pen can draw the tick back on it after release, and only then goes
@@ -7,7 +7,7 @@ import { COLORWAYS, open } from './helpers';
 // the same from anywhere on the row.
 const wellBg = (el: import('@playwright/test').Locator) => el.evaluate((e) => getComputedStyle(e).backgroundImage);
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`press previews, release commits, drag-off cancels, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/checkbox-group', colorway);
     const group = page.getByRole('group', { name: 'Export contents', exact: true });

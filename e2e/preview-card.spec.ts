@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Preview card: a steady hover (not a pass) opens the card beside the link; it lingers so the pointer
 // can reach it; keyboard focus opens it too.
 const sentence = (page: import('@playwright/test').Page) => page.getByLabel('Example sentence');
 const card = (page: import('@playwright/test').Page) => page.locator('.mu-preview-card');
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`waits for a steady hover, then shows what is behind the link, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/preview-card', colorway);
     const link = sentence(page).getByRole('link', { name: /Base UI/ });

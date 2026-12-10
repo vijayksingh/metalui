@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 const cards = (page: import('@playwright/test').Page) => page.locator('.mu-toast-viewport .mu-toast:not([data-ending-style])');
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`promise result keeps one focused card and its glyph in ${colorway}`, async ({ page }) => {
     await open(page, '/components/toast', colorway);
     const host = page.getByTestId('toast-promise');

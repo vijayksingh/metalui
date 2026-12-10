@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 const CALLOUTS = ['Rows', 'Heading', 'Line', 'Glass', 'Shape', 'Layers'];
 const part = (xray: Locator, name: string) => xray.locator(`.xr-callout[aria-label^="${name}"]`).click();
@@ -27,7 +27,7 @@ async function openDocs(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`menu cards hold one real plate and no sliders in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');
@@ -143,7 +143,7 @@ test('heading, line and layer switches change the specimen and the bench', async
   expect(await style(card.locator('.ed-specimen .mu-menu'), 'box-shadow')).not.toBe(shadow);
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`at 375 px wide in ${colorway}, no menu card scrolls sideways`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     const xray = await openDocs(page, colorway);

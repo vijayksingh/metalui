@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open, withoutPointerLock } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open, withoutPointerLock } from './helpers';
 
 test.beforeEach(({ page }) => withoutPointerLock(page));
 const original = 'Send #poster tomorrow 4pm, slept 6h in #done by #coffee\nPaint #FF6B3D with Sam; open https://metalui.dev.';
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`pointer scrub after another focused cue keeps clock face and source together in ${colorway}`, async ({ page }) => {
     await open(page, '/components/provenance-tooltip#source-document', colorway);
     const doc = page.getByTestId('provenance-document'), source = doc.locator('textarea[aria-label="Provenance document source"]');
@@ -36,7 +36,7 @@ for (const colorway of COLORWAYS) {
     await expect(doc.getByRole('button', { name: 'Undo source edit', exact: true })).toBeDisabled();
   });
 }
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`one provenance source retains UTF16 history through clock, quantity and state in ${colorway}`, async ({ page }) => {
     await open(page, '/components/provenance-tooltip#source-document', colorway);
     const doc = page.getByTestId('provenance-document');
@@ -97,7 +97,7 @@ for (const colorway of COLORWAYS) {
   });
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`source provenance stays operable through a person picker and captured hash in ${colorway}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/components/provenance-tooltip#source-document', colorway);
@@ -121,7 +121,7 @@ for (const colorway of COLORWAYS) {
   });
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`the real link edits exact source and its adjacent punctuation follows the host in ${colorway}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/components/provenance-tooltip#source-document', colorway);
@@ -142,7 +142,7 @@ for (const colorway of COLORWAYS) {
   });
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`authored Unicode spellings retain exact source, selection and history in ${colorway}`, async ({ page }) => {
     await open(page, '/components/provenance-tooltip#source-document', colorway);
     const doc = page.getByTestId('provenance-document'), source = doc.locator('textarea[aria-label="Provenance document source"]');
@@ -164,7 +164,7 @@ for (const colorway of COLORWAYS) {
   });
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`the declared source host accepts exact minute quantities and leaves sub-minute words authored in ${colorway}`, async ({ page }) => {
     await open(page, '/components/provenance-tooltip#source-document', colorway);
     const doc = page.getByTestId('provenance-document'), source = doc.locator('textarea[aria-label="Provenance document source"]');

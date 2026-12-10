@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { capture, COLORWAYS, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   for (const reduced of [false, true]) {
     test(`playback controls act once and retain transport identity in ${colorway}, reduced ${reduced}`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });

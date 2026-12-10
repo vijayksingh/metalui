@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS, open } from './helpers';
+import { ONE_COLORWAY, open } from './helpers';
 
 // Icon motion starts on hover only where a fine pointer can hover (docs/CSS_HABITS.md); keyboard focus
 // starts it on every device. On a touch screen a tap leaves :hover stuck on, so a tapped glyph must stay at
@@ -22,7 +22,7 @@ async function tabToMorning(page: Page) {
   expect(await tile(page).evaluate((el) => el.matches(':focus-visible'))).toBe(true);
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`a glyph turns under a mouse and rests when it leaves in ${colorway}`, async ({ page }) => {
     await open(page, MORNING, colorway);
     expect(await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)).toBe(true);
@@ -62,7 +62,7 @@ test('a standalone product act plays under a mouse', async ({ page }) => {
 test.describe('on a touch phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  for (const colorway of COLORWAYS) {
+  for (const colorway of ONE_COLORWAY) {
     test(`a tapped glyph stays at rest in ${colorway}`, async ({ page }) => {
       await open(page, MORNING, colorway);
       expect(await page.evaluate(() => matchMedia('(hover: none) and (pointer: coarse)').matches)).toBe(true);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // Menu and the correction popover: right-click a cue, the heading says where it came from, a correction
 // lets the cue go with Undo in a toast; a trigger menu works by keyboard and closes back to its trigger.
@@ -37,7 +37,7 @@ for (const colorway of COLORWAYS) {
   });
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`menu settings share the pen, mixed state and keyboard in ${colorway}`, async ({ page }) => {
     await open(page, '/components/menu#check-items', colorway);
     const trigger = page.getByRole('button', { name: 'View settings' });

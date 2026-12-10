@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // Settings block: edits in any section raise a save bar that counts them; a bad email is refused on
 // blur and on save (focus goes to it); Save waits in its key, says Saved and the bar leaves; Discard
@@ -212,7 +212,7 @@ test('the bar rises on a spring; with reduced motion, at once', async ({ page })
   await expect(bar(page)).toHaveCount(0);
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`at 375 px the nav is a Select and nothing scrolls sideways, in ${colorway}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 1100 });
     await open(page, '/blocks/settings', colorway);

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 const recipe = JSON.parse(readFileSync(new URL('../tokens/tokens.json', import.meta.url), 'utf8')).recipes.checkbox;
 const sizes = [recipe.props.row.size, recipe.props.self.size];
@@ -27,7 +27,7 @@ async function drag(page: Page, target: Locator, dx: number, dy: number) {
   await page.mouse.up();
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`every checkbox card holds the real component without old controls in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');

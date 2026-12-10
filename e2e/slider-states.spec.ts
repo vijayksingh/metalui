@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS, capture, emulateMedia, open } from './helpers';
+import { ONE_COLORWAY, capture, emulateMedia, open } from './helpers';
 
 // Slider states: rest, hover (the knob lifts), pressed and dragging (the knob presses; the fill
 // follows the pointer 1:1 with no spring), keyboard focus (the ring), disabled (40 %, no input),
@@ -109,7 +109,7 @@ async function push(slider: Locator, key: string) {
   }, key);
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`a key pushing past an end is refused with a small nudge in ${colorway}`, async ({ page }) => {
     await open(page, '/components/slider', colorway);
     const slider = section(page, 'states').locator('.mu-slider').first();

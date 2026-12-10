@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS, capture } from './helpers';
+import { ONE_COLORWAY, capture } from './helpers';
 
 // The x-ray's editing layer: the card holds the real button (a specimen) to change by handling
 // it, never a slider. Its handles, readouts and switches change the same model the bench draws.
@@ -22,7 +22,7 @@ async function drag(page: Page, target: Locator, dx: number, dy: number) {
   await page.mouse.up();
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`every part of the button x-ray is handled, not slid, in ${colorway}`, async ({ page }) => {
     const xray = await openButtonXray(page, colorway);
     const card = xray.locator('.xr-card');

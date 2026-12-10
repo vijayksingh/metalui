@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
-for (const colorway of COLORWAYS) {
+import { ONE_COLORWAY, capture, open } from './helpers';
+for (const colorway of ONE_COLORWAY) {
   test(`Link follows, edits exact words, reserves source footprint and records one Undo in ${colorway}`, async ({ page }) => {
     await page.context().route('https://metalui.dev/**', route => route.fulfill({ contentType: 'text/html', body: '<title>Destination receipt</title>Destination' }));
     await open(page, '/components/link-cue', colorway);

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Avatar: named by the person (and presence); a broken photo leaves the initials; a group counts the
 // rest and spreads apart when hovered.
 const play = (page: import('@playwright/test').Page) => page.locator('section', { hasText: 'Playground' }).first();
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`names people, keeps initials, counts the rest, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/avatar', colorway);
     await expect(play(page).getByRole('img', { name: 'Ana Rocha, here' }).first()).toBeVisible();

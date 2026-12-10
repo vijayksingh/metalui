@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 // The toast x-ray is handled, not slid: each card holds the toast standing still (the live card part
 // for part), and every handle changes both the specimen and the model on the bench, whose pill and
@@ -38,7 +38,7 @@ async function openDocs(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`toast cards hold one real specimen and no sliders in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');

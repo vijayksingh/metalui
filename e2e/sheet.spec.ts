@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Sheet: slides in from its edge without overshoot, above the page chrome; Esc sends it back and
 // returns focus; a long drag dismisses it and a short one lets it settle home.
 const section = (page: import('@playwright/test').Page) => page.locator('section', { hasText: 'Playground' }).first();
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`opens from the right above the page, and closes on Esc in ${colorway}`, async ({ page }) => {
     await open(page, '/components/sheet', colorway);
     const trigger = section(page).getByRole('button', { name: 'Open inspector' });

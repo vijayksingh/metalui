@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Navigation menu: a key opens its panel; moving to the next key slides and resizes the same plate
 // (through sizes in between) and the content comes in from the way you went; Esc closes it.
 const nav = (page: import('@playwright/test').Page) => page.getByRole('navigation', { name: 'Site', exact: true });
 const plate = (page: import('@playwright/test').Page) => page.locator('.mu-navigation-positioner .navigation-menu-popup');
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`opens a panel, moves to the next, closes on Esc, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/navigation-menu', colorway);
     await nav(page).getByRole('button', { name: 'Foundations' }).hover();

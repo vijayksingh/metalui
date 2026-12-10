@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 /* The snap guides x-ray, handled: each card holds a small canvas with the real SnapGuides,
  * and every handle on it changes that canvas and the model on the bench. */
@@ -32,7 +32,7 @@ async function openXray(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`snap guides cards hold the real guides, never sliders, in ${colorway}`, async ({ page }) => {
     const xray = await openXray(page, colorway);
     const card = xray.locator('.xr-card');

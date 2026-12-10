@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Sidebar: one highlight sits under the current place and glides to a new one; collapsing to a rail
 // keeps every item named and shows it as a tooltip; expanding brings the words back.
@@ -10,7 +10,7 @@ const glideOff = (page: import('@playwright/test').Page) => nav(page).evaluate((
   return Math.abs(hl.top - cur.top);
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`moves between places and folds to a rail, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/sidebar', colorway);
     await expect(nav(page).getByRole('link', { name: 'Notes' })).toHaveAttribute('aria-current', 'page');
@@ -55,7 +55,7 @@ test('collapsing, the words leave before the width moves', async ({ page }) => {
   expect(r.widthHalf).toBeGreaterThan(r.wordsHalf);
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`one Tab stop per sidebar action in ${colorway}`, async ({ page }) => {
     await open(page, '/components/sidebar', colorway);
     const rail = nav(page);
@@ -73,7 +73,7 @@ for (const colorway of COLORWAYS) {
   });
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`the collapse key morphs its panel and keeps the spoken state in ${colorway}`, async ({ page }) => {
     await open(page, '/components/sidebar', colorway);
     const rail = nav(page);

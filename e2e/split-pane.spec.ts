@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Split pane: dragging follows the hand; letting go near the default snaps to it; dragging past half
 // the minimum collapses; keys step, Home collapses, Enter restores.
 const divider = (page: import('@playwright/test').Page) => page.getByRole('separator', { name: 'Resize the notes', exact: true });
 const value = (page: import('@playwright/test').Page) => divider(page).evaluate((el) => Number(el.getAttribute('aria-valuenow')));
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`drags, snaps to the default, collapses and restores, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/split-pane', colorway);
     expect(await value(page)).toBe(32);

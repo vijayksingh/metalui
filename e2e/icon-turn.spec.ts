@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // One chevron, four directions (docs/MORPH.md, Icons rule I11): `turn` points the one glyph down,
 // left, up or right, act and all; when the direction is a control's state, MorphIcon morphs to the
@@ -14,7 +14,7 @@ const ink = (glyph: Locator) =>
     return { w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
   });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`a chevron points four ways and plays its act the way it points in ${colorway}`, async ({ page }) => {
     await open(page, '/icons/guide', colorway);
     const turns = page.getByTestId('chevron-turns');

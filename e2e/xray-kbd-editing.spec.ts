@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 const part = (xray: Locator, name: string) => xray.locator(`.xr-callout[aria-label^="${name}"]`).click();
 const value = (card: Locator, label: string) => card.locator('.ed-readout').filter({ hasText: label }).locator('.ed-roll > span:not(.is-out)');
@@ -22,7 +22,7 @@ const inline = (target: Locator, property: string) => target.evaluate((el, key) 
 const modelKey = (xray: Locator) => xray.locator('.xr-segface.is-top .mu-kbd');
 const modelFace = (xray: Locator) => xray.locator('.xr-segface.is-top');
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`each Kbd card holds real key and no dials in ${colorway}`, async ({ page }) => {
     const xray = await open(page, colorway), card = xray.locator('.xr-card');
     for (const name of ['Shape', 'Type', 'Surface', 'Light', 'Shadow', 'Layers']) {

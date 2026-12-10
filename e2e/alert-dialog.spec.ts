@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // Alert dialog: a question that must be answered. Focus starts on Cancel; a click outside is refused
 // with one shake on the refusal spring; Esc cancels; the confirm button does the thing.
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`starts on Cancel, refuses a click outside, cancels on Esc, confirms in ${colorway}`, async ({ page }) => {
     await open(page, '/components/alert-dialog', colorway);
     const trigger = page.getByRole('button', { name: 'Delete 3 regions…' });
@@ -68,7 +68,7 @@ test('Reduce Motion: a click outside does not shake', async ({ page }) => {
   await expect(dialog).toBeVisible();
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`irreversible hold cancels early and confirms exactly once in ${colorway}`, async ({ page }) => {
     await open(page, '/components/alert-dialog', colorway);
     await page.getByRole('button', { name: 'Delete forever…', exact: true }).click();

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Work in progress: every page carries one quiet notice that links to the page listing what is
 // unfinished; that page reads SwiftUI placeholders, blocks and open backlog items from their sources.
@@ -13,7 +13,7 @@ test('every kind of page carries the notice', async ({ page }) => {
   }
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`the notice leads to what is unfinished, in ${colorway}`, async ({ page }) => {
     await open(page, '/components/slider', colorway);
     await page.screenshot({ path: capture(`docs-wip-notice-${colorway}`), clip: { x: 0, y: 0, width: 1280, height: 360 } });

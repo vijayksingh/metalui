@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 // The folder x-ray: every callout holds the real folder, handled, and the bench model (planes of the real folder) follows.
 const SPOTS = ['Drop in', 'Paper', 'Fan', 'Flap', 'Glass', 'Layers'];
@@ -26,7 +26,7 @@ async function openDocs(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`each folder callout holds the real folder and no sliders in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');
@@ -142,7 +142,7 @@ test('the folder on the home page opens its x-ray', async ({ page }) => {
   await expect(page.locator('.xr-overlay .xr-card')).toContainText('Drop in');
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`375 px ${colorway}: every folder card fits without sideways scroll`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     const xray = await openDocs(page, colorway);

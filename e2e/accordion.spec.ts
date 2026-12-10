@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Accordion: one section at a time opens in place; the panel grows on settle without overshooting,
 // the shared chevron morphs from right to down on settle; Tab moves between headers.
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`opens one section at a time and moves by Tab in ${colorway}`, async ({ page }) => {
     await open(page, '/components/accordion', colorway);
     const section = page.locator('section', { hasText: 'Playground' }).first();

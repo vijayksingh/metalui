@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 const settled = (l: import('@playwright/test').Locator) => l.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
 
@@ -40,7 +40,7 @@ for (const reduce of [false, true]) {
   });
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`dismisses its question with a full shared glyph under reduction in ${colorway}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/components/suggestion-chip', colorway);

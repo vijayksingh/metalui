@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, COLORWAYS, capture, open } from './helpers';
 
 // Share panel block: files upload with progress (a failed one tries again), people are invited with a
 // permission and removed, the link is copied, the keyboard reaches everything, ⎋ closes, and the
@@ -155,7 +155,7 @@ test('a removed person leaves on a spring; with reduced motion, at once', async 
   expect(await lena.evaluate((el) => el.getAnimations().length)).toBe(0);
 });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`at 375 px the invite row wraps, in ${colorway}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 1600 });
     await open(page, '/blocks/share-panel', colorway);

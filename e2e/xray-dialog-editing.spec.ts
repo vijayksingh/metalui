@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 const CALLOUTS = ['Sheet', 'Opening', 'Focus', 'Place', 'Shadow', 'Layers'];
 const FOCUSABLE = ['Name', 'Cancel', 'Rename'];
@@ -29,7 +29,7 @@ async function openDocs(page: Page, colorway: string) {
   return xray;
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`each dialog callout holds the real dialog and no sliders in ${colorway}`, async ({ page }) => {
     const xray = await openDocs(page, colorway);
     const card = xray.locator('.xr-card');

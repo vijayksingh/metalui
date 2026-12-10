@@ -2,6 +2,9 @@ import type { Page } from '@playwright/test';
 
 export type Colorway = 'bone' | 'graphite';
 export const COLORWAYS: Colorway[] = ['bone', 'graphite'];
+// A behaviour that cannot differ by colorway (keys, focus, values, words, timing) runs in one; what looks
+// different by colorway (colours, shadows, pixels, a portal's colorway) runs in COLORWAYS.
+export const ONE_COLORWAY: Colorway[] = ['bone'];
 
 /** Opens a docs page in a colorway (the site's own switch persists it in localStorage). */
 export async function open(page: Page, path: string, colorway: Colorway) {

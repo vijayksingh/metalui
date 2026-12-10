@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Popover: comes out of its trigger (rises one nest from the trigger's side on the surface spring),
 // takes focus, and fades where it stands on close, returning focus to the trigger.
 const trigger = (page: import('@playwright/test').Page) => page.getByRole('button', { name: 'Rename…' }).first();
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`opens from its trigger, takes focus, and closes on Esc in ${colorway}`, async ({ page }) => {
     await open(page, '/components/popover', colorway);
     await trigger(page).click();

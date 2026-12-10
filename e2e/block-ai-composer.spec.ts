@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // AI composer block: Send waits for something to send, ↩ sends and ⇧↩ does not, the reply waits in its
 // own header and then streams in, Stop (or ⎋) ends it where it is, Copy says Copied, files come and go,
@@ -10,7 +10,7 @@ const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 // Fast thinks 700 ms, then writes 26 words a second; Thorough thinks 1200 ms at 16.
 const THINK_FAST = 700;
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`writes, sends and streams a reply, in ${colorway}`, async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await open(page, '/blocks/ai-composer', colorway);

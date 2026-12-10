@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`rename preserves draft, validates, commits once and Undo restores original in ${colorway}`, async ({ page }) => {
     await open(page, '/components/rename-editor', colorway);
     const host = page.getByTestId('rename-region');

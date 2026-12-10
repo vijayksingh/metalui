@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS, open } from './helpers';
+import { ONE_COLORWAY, open } from './helpers';
 
 // Hover only where a fine pointer can hover (docs/CSS_HABITS.md). On a touch screen a tap leaves :hover
 // stuck on the key it touched, so the hover look must not apply there at all. Each control is rested on
@@ -28,7 +28,7 @@ const rested = async (page: Page, slice: (typeof slices)[number]) => {
   return { rest, look };
 };
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   for (const slice of slices) {
     test(`${slice.name} under a mouse in ${colorway}`, async ({ page }) => {
       await open(page, slice.path, colorway);
@@ -41,7 +41,7 @@ for (const colorway of COLORWAYS) {
 
 test.describe('on a touch phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-  for (const colorway of COLORWAYS) {
+  for (const colorway of ONE_COLORWAY) {
     for (const slice of slices) {
       test(`${slice.name.replace(/ (brightens|lights)/, ' never $1')} in ${colorway}`, async ({ page }) => {
         await open(page, slice.path, colorway);

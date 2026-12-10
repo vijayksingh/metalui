@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
 // Studio week block: a readout puts its measure on the matrix, ‹ › step weeks, every hour reads from
 // the keyboard, change is said in words against the same point last week, and the matrix redraws as
 // a scan (at once under reduced motion).
 const block = (page: Page) => page.getByRole('region', { name: /^Lisbon Studio,/ });
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`reads the week by measure and by hour, in ${colorway}`, async ({ page }) => {
     await open(page, '/blocks/studio-week', colorway);
     const b = block(page);

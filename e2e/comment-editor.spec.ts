@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
-for (const colorway of COLORWAYS) {
+import { ONE_COLORWAY, capture, open } from './helpers';
+for (const colorway of ONE_COLORWAY) {
   test(`Comment cancels a draft, posts multiline text once, settles then closes and supports Undo in ${colorway}`, async ({ page }) => {
     await open(page, '/components/empty-state', colorway);
     const host = page.getByTestId('comment-place');

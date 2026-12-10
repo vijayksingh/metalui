@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COLORWAYS } from './helpers';
+import { ONE_COLORWAY } from './helpers';
 
 // The status badge x-ray's editing layer: every card holds the real StatusBadge (a specimen),
 // changed by handling it, never a slider. Its handles, readouts and switches change the same
@@ -33,7 +33,7 @@ async function drag(page: Page, target: Locator, dx: number, dy: number) {
   await page.mouse.up();
 }
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`every part of the status x-ray is handled, not slid, in ${colorway}`, async ({ page }) => {
     const xray = await openXray(page, colorway);
     const card = xray.locator('.xr-card');

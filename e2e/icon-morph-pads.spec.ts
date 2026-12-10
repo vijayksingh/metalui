@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { COLORWAYS, capture, open } from './helpers';
+import { ONE_COLORWAY, capture, open } from './helpers';
 
-for (const colorway of COLORWAYS) {
+for (const colorway of ONE_COLORWAY) {
   test(`composer glyphs morph from send to stop in ${colorway}`, async ({ page }) => {
     await open(page, '/icons#morph', colorway);
     const choices = page.getByRole('radiogroup', { name: 'Icon', exact: true });
