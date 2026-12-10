@@ -23,7 +23,8 @@ async function githubStars(): Promise<number | null> {
 }
 
 export default defineConfig(async () => ({
-  plugins: [plumb(), react(), tailwindcss()],
+  // React Plumber on the dev server (Alt+B); the browser tests run without it (playwright.config.ts)
+  plugins: [...(process.env.METALUI_E2E ? [] : [plumb()]), react(), tailwindcss()],
   define: { __GITHUB_STARS__: JSON.stringify(await githubStars()) },
   // The library's generated registry, icons and agent docs are served as the site's static files.
   publicDir: pkg('public'),
