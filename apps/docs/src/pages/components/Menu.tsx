@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useDialKit } from 'dialkit';
-import { Button, ContextMenu, Cue, IconButton, Menu, MenuItem, MenuCheckboxItem, MenuSeparator, ToastProvider, useToast } from '@unlocalhosted/metalui';
+import { Button, ContextMenu, Cue, IconButton, Menu, MenuItem, MenuCheckboxItem, MenuSeparator, ToastProvider, useToast, Surface } from '@unlocalhosted/metalui';
 import { DuplicateIcon, MoreIcon, PinIcon, LayoutIcon, ShareIcon, TrashIcon } from '@unlocalhosted/metalui/icons';
 import reactSource from '../../../../../packages/metalui/src/components/menu/menu.tsx?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
@@ -45,12 +45,12 @@ function ScopedMenus() {
   const [colorway, setColorway] = React.useState<'bone' | 'graphite'>('graphite');
   const [result, setResult] = React.useState('No action yet');
   const items = <MenuItem icon={<DuplicateIcon size={14} />} onSelect={() => setResult('Duplicated')}>Duplicate scoped note</MenuItem>;
-  return <div data-testid="scoped-menu" data-mu-colorway={colorway} className="mu-stack gap-mu-related p-mu-space-4 rounded-mu-space-3 recipe-surface overflow-hidden">
+  return <Surface material="plate" radius="plate" data-testid="scoped-menu" data-mu-colorway={colorway} className="mu-stack gap-mu-related p-mu-space-16 overflow-hidden">
     <Menu trigger={<Button cap="standard">Scoped actions</Button>}>{items}</Menu>
     <ContextMenu menu={items}><button type="button" className="type-ui text-ink" aria-label="Scoped context target">Right-click this note</button></ContextMenu>
     <Button cap="link" onClick={() => setColorway(colorway === 'graphite' ? 'bone' : 'graphite')}>Change host colorway</Button>
-    <span className="meta" role="status">{result}</span>
-  </div>;
+    <span className="type-meta text-ink2" role="status">{result}</span>
+  </Surface>;
 }
 
 function SettingsMenu() {
@@ -62,7 +62,7 @@ function SettingsMenu() {
       <MenuCheckboxItem checked={selection === 'all'} indeterminate={selection === 'mixed'} onCheckedChange={(on) => setSelection(on ? 'all' : 'none')}>Select all layers</MenuCheckboxItem>
       <MenuCheckboxItem checked disabled>Keep proportions</MenuCheckboxItem>
     </Menu>
-    <span role="status" className="meta">{guides ? 'Guides visible' : 'Guides hidden'} · {selection === 'mixed' ? 'Some layers' : selection === 'all' ? 'All layers' : 'No layers'}</span>
+    <span role="status" className="type-meta text-ink2">{guides ? 'Guides visible' : 'Guides hidden'} · {selection === 'mixed' ? 'Some layers' : selection === 'all' ? 'All layers' : 'No layers'}</span>
   </div>;
 }
 

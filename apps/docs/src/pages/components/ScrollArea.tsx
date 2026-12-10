@@ -66,7 +66,7 @@ function ScrollControls() {
           const node = viewport.current;
           if (node) node.scrollTo({ top: node.scrollHeight });
         }}>Last note</Button>
-        <output className="type-ui text-ink-dim" aria-label="Scroll offset">{offset} px</output>
+        <output className="type-ui text-ink2" aria-label="Scroll offset">{offset} px</output>
       </div>
     </div>
   );

@@ -23,7 +23,7 @@ function Export() {
   const active = state === 'running';
   const action = active ? 'Cancel' : state === 'paused' ? 'Resume' : state === 'failed' ? 'Try again' : 'Run export';
   const label = state === 'failed' ? 'Export failed' : state === 'paused' ? 'Export paused' : state === 'cancelled' ? 'Export cancelled' : 'Exporting 12 photos';
-  return <div className="mu-stack gap-mu-group w-full max-w-mu-measure" aria-label="Export progress" data-testid="export-progress">
+  return <div className="mu-stack gap-mu-group w-full max-w-measure" aria-label="Export progress" data-testid="export-progress">
     <Progress value={value} state={state} label={label} completeLabel="Exported" showValue detail={`${Math.round(value * 12 / 100)} of 12 · ${state === 'running' ? 'about 3 s' : state}`} />
     <div className="mu-cluster gap-mu-related">
       <Button aria-label={action} icon={<MorphIcon name={active ? 'close' : state === 'paused' ? 'play' : state === 'failed' ? 'sync-error' : 'share'} />} onClick={active ? () => { setState('cancelled'); setValue(0); } : state === 'paused' ? () => setState('running') : run}><span aria-hidden><SwapText value={action} /></span></Button>

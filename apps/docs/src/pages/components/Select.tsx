@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Select, Toolbar, ToolButton, ToolbarSeparator } from '@unlocalhosted/metalui';
+import { Button, Select, Toolbar, ToolButton, ToolbarSeparator, Surface } from '@unlocalhosted/metalui';
 import { CheckIcon, DuplicateIcon, SendAwayIcon, ShareIcon, SelectIcon } from '@unlocalhosted/metalui/icons';
 import reactSource from '../../../../../packages/metalui/src/components/select/select.tsx?raw';
 import agentSource from '../../../../../packages/metalui/src/components/select/select.agent.md?raw';
@@ -57,11 +57,11 @@ function Play() {
 function ScopedSelect() {
   const [colorway, setColorway] = React.useState<'bone' | 'graphite'>('graphite');
   const [value, setValue] = React.useState('share');
-  return <div data-testid="scoped-select" data-mu-colorway={colorway} className="mu-stack gap-mu-related p-mu-space-4 rounded-mu-space-3 recipe-surface overflow-hidden">
-    <span className="meta">A clipped host with its own colorway</span>
+  return <Surface material="plate" radius="plate" data-testid="scoped-select" data-mu-colorway={colorway} className="mu-stack gap-mu-related p-mu-space-16 overflow-hidden">
+    <span className="type-meta text-ink2">A clipped host with its own colorway</span>
     <Select aria-label="Scoped icon" options={ICONS} value={value} onValueChange={setValue} />
     <Button cap="link" onClick={() => setColorway(colorway === 'graphite' ? 'bone' : 'graphite')}>Change host colorway</Button>
-  </div>;
+  </Surface>;
 }
 
 export default function SelectPage() {

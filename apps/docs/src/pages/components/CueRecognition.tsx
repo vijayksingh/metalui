@@ -43,7 +43,7 @@ export function CueRecognition({ motion = true, formatAmounts = true }: { motion
   return <div className="mu-stack gap-mu-group w-full" data-testid="recognition-demo" data-mu-motion={motion ? undefined : "reduce"}>
     <label className="mu-stack gap-mu-related type-label text-ink2">Your source text
       <textarea aria-label="Cue source text" data-testid="cue-source" value={source}
-        className="type-content material-well rounded-field p-mu-space-12 w-full text-ink min-h-80"
+        className="type-content material-well rounded-field-regular-radius p-mu-space-12 w-full text-ink min-h-80"
         onChange={event => { setSource(event.target.value); setSelection(event.target.selectionStart); }}
         onSelect={event => setSelection(event.currentTarget.selectionStart)}
         onKeyUp={event => setSelection(event.currentTarget.selectionStart)}

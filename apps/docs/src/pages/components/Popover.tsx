@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useDialKit } from 'dialkit';
-import { Button, Field, Popover } from '@unlocalhosted/metalui';
+import { Button, Field, Popover, Surface } from '@unlocalhosted/metalui';
 import { type SpringName } from '../../../../../packages/metalui/src/motion/springs.generated';
 import { SPRING_NAMES, springVars } from '../../ui/springTuning';
 import reactSource from '../../../../../packages/metalui/src/components/popover/popover.tsx?raw';
@@ -45,7 +45,7 @@ function RiseTuner() {
 
 function ScopedPopover() {
   const [colorway, setColorway] = React.useState<'bone' | 'graphite'>('graphite');
-  return <div data-testid="scoped-popover" data-mu-colorway={colorway} className="mu-stack gap-mu-related p-mu-space-4 rounded-mu-space-3 recipe-surface overflow-hidden">
+  return <Surface material="plate" radius="plate" data-testid="scoped-popover" data-mu-colorway={colorway} className="mu-stack gap-mu-related p-mu-space-16 overflow-hidden">
     <Popover>
       <Popover.Trigger><Button>Scoped panel</Button></Popover.Trigger>
       <div data-mu-colorway="bone"><Popover.Trigger><Button>Nested bone panel</Button></Popover.Trigger></div>
@@ -57,7 +57,7 @@ function ScopedPopover() {
         </Popover.Body>
       </Popover.Content>
     </Popover>
-  </div>;
+  </Surface>;
 }
 
 function InputAnchor() {

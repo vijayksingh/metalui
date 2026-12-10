@@ -24,7 +24,7 @@ export function TagCueDocument() {
   };
   return <div data-testid="tag-document" className="mu-stack gap-mu-group w-full">
     <label className="mu-stack gap-mu-related type-label text-ink2">Editable source · type # for recent tags
-      <input ref={editor} aria-label="Tag source" className="material-well type-content text-ink rounded-field p-mu-space-12 w-full" value={doc.source} readOnly={d.readOnly} disabled={d.disabled}
+      <input ref={editor} aria-label="Tag source" className="material-well type-content text-ink rounded-field-regular-radius p-mu-space-12 w-full" value={doc.source} readOnly={d.readOnly} disabled={d.disabled}
         onChange={event => {
           const input = event.currentTarget, caret = input.selectionStart ?? input.value.length;
           doc.setSource(input.value, { start: caret, end: input.selectionEnd ?? caret });

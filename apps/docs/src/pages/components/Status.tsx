@@ -45,7 +45,7 @@ function SurfaceProof() {
     <div className="mu-stack gap-mu-group" data-testid="status-proof" data-vision={vision} style={{ filter: vision === 'normal' ? undefined : `url(#${filter})` }}>
       <div className="mu-cluster gap-mu-related p-mu-space-20" data-testid="status-ground">
         <StatusBadge led={kind} tone={d.tone as StatusTone} surface={d.surface as StatusSurface} solid={d.solid} hint={kind === 'failed' ? 'Check the connection, then retry sync.' : undefined}>{WORDS[kind]}</StatusBadge>
-        <span className="type-doc-body text-ink2">Controlled ground · choose tone and surface in DialKit.</span>
+        <span className="type-doc-caption text-ink2">Controlled ground · choose tone and surface in DialKit.</span>
       </div>
       <div className="relative isolate overflow-hidden rounded-xl p-mu-space-32" data-testid="status-image">
         <img src={IMAGE} alt="Authored landscape with bright and dark image regions" className="absolute inset-0 -z-10 size-full object-cover" />
@@ -67,7 +67,7 @@ function SurfaceProof() {
         {KINDS.map(k => <StatusBadge key={k} led={k} surface="frosted">{WORDS[k]}</StatusBadge>)}
       </div>
     </div>
-    <p className="type-doc-body text-ink2">The preview applies Machado full-severity linear RGB matrices. It helps compare inks; it cannot represent every person's vision. Words stay explicit, even with motion reduced. Quiet badges belong on a controlled ground.</p>
+    <p className="type-doc-prose text-ink2">The preview applies Machado full-severity linear RGB matrices. It helps compare inks; it cannot represent every person's vision. Words stay explicit, even with motion reduced. Quiet badges belong on a controlled ground.</p>
   </div>;
 }
 
@@ -86,7 +86,7 @@ function Connectivity() {
       <Button size="compact" icon={<Icon name="sync-error" />} onClick={() => setState('sync-error')}>Fail sync</Button>
       <Button size="compact" icon={<Icon name="synced" />} onClick={() => setState('synced')}>Retry sync</Button>
     </div>
-    <p className="type-doc-body text-ink2">This connectivity fixture changes one retained badge. Offline changes remain local; failure exposes a separate retry command. DialKit reduces motion and chooses its existing plate tone.</p>
+    <p className="type-doc-prose text-ink2">This connectivity fixture changes one retained badge. Offline changes remain local; failure exposes a separate retry command. DialKit reduces motion and chooses its existing plate tone.</p>
   </div>;
 }
 
@@ -96,7 +96,7 @@ export default function StatusPage() {
     <Section title="LEDs and badges" lede="The same five states and words on web and Swift. The socket stays opaque while the inner lens dims.">
       <Bench caption="8px lens · 1px socket · readable shared sans words">
         <div className="mu-stack items-center gap-mu-group" data-testid="status-states">
-          <div className="mu-cluster gap-mu-group justify-center">{KINDS.map(k => <figure key={k} className="mu-stack items-center gap-mu-related"><Led kind={k} /><figcaption className="type-doc-body text-ink2">{WORDS[k]}</figcaption></figure>)}</div>
+          <div className="mu-cluster gap-mu-group justify-center">{KINDS.map(k => <figure key={k} className="mu-stack items-center gap-mu-related"><Led kind={k} /><figcaption className="type-doc-caption text-ink2">{WORDS[k]}</figcaption></figure>)}</div>
           <div className="mu-cluster gap-mu-related justify-center">{KINDS.map(k => <StatusBadge key={k} led={k}>{WORDS[k]}</StatusBadge>)}</div>
         </div>
       </Bench>

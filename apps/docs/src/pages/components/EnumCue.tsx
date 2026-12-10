@@ -29,7 +29,7 @@ export function EnumCueDocument({ provenance = false }: { provenance?: boolean }
   return <div className="mu-stack gap-mu-related w-full" data-testid="enum-document" data-editing={doc.editing || undefined}>
     <MarkLine data-testid="enum-line"><span>{before}</span>{cue ? provenance ? <ProvenanceTooltip source="You" detail={['Declared task states']}>{cue}</ProvenanceTooltip> : cue : match?.[0]}<span data-enum-tail>{after}</span></MarkLine>
     <label className="mu-stack gap-mu-related type-label text-ink2">Editable document source
-      <textarea ref={editor} aria-label="Enum document source" className="type-content material-well rounded-field p-mu-space-12 w-full text-ink" value={doc.source}
+      <textarea ref={editor} aria-label="Enum document source" className="type-content material-well rounded-field-regular-radius p-mu-space-12 w-full text-ink" value={doc.source}
         onChange={event => doc.setSource(event.target.value, { start: event.target.selectionStart, end: event.target.selectionEnd, direction: event.target.selectionDirection })}
         onSelect={retain} onKeyUp={retain} onPointerUp={retain}
         onKeyDown={event => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); if (event.shiftKey) doc.redo(); else doc.undo(); } }} />

@@ -11,7 +11,7 @@ import { SwiftCapture } from '../../ui/SwiftCapture';
 import { HintLayer, Readout, useHandle, snapTo, clamp } from '../../ui/edit';
 
 function Paragraph({ label }: { label: string }) {
-  return <p className="m-0 max-w-mu-measure type-lead text-ink" aria-label={label}>Export the region as a PDF, then read <Link href="#export">the export guide</Link> for paper sizes, or see how <Link href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color" external>links stay visible without colour</Link>.</p>;
+  return <p className="m-0 max-w-measure type-lead text-ink" aria-label={label}>Export the region as a PDF, then read <Link href="#export">the export guide</Link> for paper sizes, or see how <Link href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color" external>links stay visible without colour</Link>.</p>;
 }
 function States() {
   const [loading, setLoading] = React.useState(false);

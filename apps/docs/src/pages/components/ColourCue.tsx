@@ -19,7 +19,7 @@ export function ColourCueDocument() {
   const begin = () => { const current = /#[0-9a-f]{6}\b/i.exec(doc.source); return current ? doc.begin({ start: current.index, end: current.index + current[0].length }) : false; };
   return <div data-testid="colour-document" className="mu-stack gap-mu-group w-full">
     <label className="mu-stack gap-mu-related type-label text-ink2">Source text
-      <textarea ref={editor} aria-label="Colour source" className="material-well type-content text-ink rounded-field p-mu-space-12 w-full" value={doc.source}
+      <textarea ref={editor} aria-label="Colour source" className="material-well type-content text-ink rounded-field-regular-radius p-mu-space-12 w-full" value={doc.source}
         onChange={event => doc.setSource(event.target.value, { start: event.target.selectionStart, end: event.target.selectionEnd })}
         onSelect={event => doc.setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd })} onBlur={doc.commit} />
     </label>

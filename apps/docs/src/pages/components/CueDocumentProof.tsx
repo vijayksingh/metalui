@@ -21,7 +21,7 @@ export function CueDocumentProof() {
       if (event.key === 'Escape' && doc.editing) { event.preventDefault(); doc.cancel(); }
     }}>
     <label className="mu-stack gap-mu-related type-label text-ink2">Document source
-      <textarea ref={editor} aria-label="Document source" className="type-content material-well rounded-field p-mu-space-12 w-full text-ink"
+      <textarea ref={editor} aria-label="Document source" className="type-content material-well rounded-field-regular-radius p-mu-space-12 w-full text-ink"
         value={doc.source} onChange={event => doc.setSource(event.target.value, { start: event.target.selectionStart, end: event.target.selectionEnd, direction: event.target.selectionDirection })}
         onKeyUp={event => doc.setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd, direction: event.currentTarget.selectionDirection })}
         onPointerUp={event => doc.setSelection({ start: event.currentTarget.selectionStart, end: event.currentTarget.selectionEnd, direction: event.currentTarget.selectionDirection })}

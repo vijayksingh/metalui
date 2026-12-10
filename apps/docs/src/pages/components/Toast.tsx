@@ -125,7 +125,7 @@ function PromiseResult() {
       <Button size="compact" icon={<Icon name="sync-error" />} onClick={() => sync('sync-error')}>Failed result</Button>
     </div>
     <output className="type-meta text-ink2">{stored} · {log}</output>
-    <p className="type-doc-body text-ink2">The host waits for an actual async export fixture. The loading card becomes its result in place, preserves focus and exposes Undo after success. Dismissal wins over a late promise; the draft remains operable. The separate sync fixture updates one retained result id.</p>
+    <p className="type-doc-prose text-ink2">The host waits for an actual async export fixture. The loading card becomes its result in place, preserves focus and exposes Undo after success. Dismissal wins over a late promise; the draft remains operable. The separate sync fixture updates one retained result id.</p>
   </div>;
 }
 

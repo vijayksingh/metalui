@@ -306,7 +306,7 @@ function Readouts({ week, last, measure, onMeasureChange, versus }: { week: Week
             <span className="flex items-center justify-between gap-8">
               <span className="type-meta text-ink2 truncate">{m.label}</span>
               <span className="grid size-6 place-items-center" aria-hidden>
-                <span className="size-6 rounded-round recipe-status-led-off group-data-checked:recipe-status-led-live" />
+                <Led kind={measure === m.id ? 'live' : 'off'} size="small" />
               </span>
             </span>
             <span className="type-pixel-small text-ink"><SwapText value={figure(m.id, week.totals[m.id])} /></span>
