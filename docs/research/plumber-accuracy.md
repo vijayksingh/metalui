@@ -20,32 +20,32 @@ headed "Generated … Do not edit". The entries below are as they stood under 0.
 | Entry | Under 0.11 | How we know |
 |---|---|---|
 | 2 `@utility` nesting, 4 object keys | fixed | second project: `cue-md`, `right` and `bottom` no longer reported; MetalUI: none left |
-| 3, C part and hook names | fixed by setup | fresh `init` on the library writes `markers: ['mu-*']` ("368 of the 369 class names nothing styles start with mu-"); with it, the library's dead classes fall from 905 to 1. The one left, `date-cue`, is selected only by a test in `e2e/` outside the package, and `classList.contains('js-open')` is still missed. A test in the project's own `e2e/` is seen |
+| 3, C part and hook names | fixed by setup, in part | fresh `init` on the library writes `markers: ['mu-*']` ("368 of the 369 class names nothing styles start with mu-"); with it, the library's dead classes fall from 905 to 1. The one left, `date-cue`, is selected only by a test in `e2e/` outside the package, and `classList.contains('js-open')` is still missed. A test in the project's own `e2e/` is seen. The prefix is proposed only when 20 or more unstyled classes share it, so the second project's `ui-badge` and `ui-panel` stay reported |
 | 9 `--debt --agent`, 20 `fix` and debt | fixed | `check --debt --agent` lists 580 debt groups on the site; `fix <key> --debt --token=<name>` wrote `280ms` → `var(--mu-spring-chrome-d)` in `catalog-transition.css` (reverted after) |
 | 10, D two ledgers | fixed | the site counts "3,414 places judged by another package's config" apart; no site finding sits in a library file |
-| 11 "0 components" | fixed | fresh `init`: "Components: 375 found in src/ui, src/app, src/blocks, 262 more from @unlocalhosted/metalui". In the second project, 2 components in `src/ui` used from 3 files were not found |
+| 11 "0 components" | fixed, in part | fresh `init`: "Components: 375 found in src/ui, src/app, src/blocks, 262 more from @unlocalhosted/metalui". `src/app` is the app's shell and router, not components. In the second project, 2 components in `src/ui` used from 3 files were not found: a folder needs 3 components |
 | 12 tokens used by sizing utilities | fixed | second project: `--color-zring`, `--color-zshadow` and the sizing tokens count as used; library: `--spacing-accordion-trigger-height` no longer dead |
 | 12a runtime values | fixed | "Not judged: 242 values computed at runtime (242 of them recorded in the ledger)", on its own line |
 | 13 local aliases | fixed, 2 left | site shadow findings 612 → 54; 2 still name `var(--raise)` or `var(--btn-sh)` (`kds.css:102`, `button-workbench.css:76`); second project: none |
 | 15 font token | fixed | no "Tailwind's default font" finding; the 5 left are `font-semibold` and similar, where the site's theme sets no weights |
-| 16 group titles | fixed | titles now list each property ("padding, padding-inline, border, …") |
-| 17 `var(--c)` | fixed | counted as "a variable with no value in your CSS" |
+| 16 group titles | fixed, in part | titles now list each property ("padding, padding-inline, border, …"); a literal that equals a token is still titled with the token's name (14) |
+| 17 `var(--c)` | fixed, in part | counted as "a variable with no value in your CSS"; `var(--c-g, var(--c))` (`kds.css:515`), set from code, is still reported as never defined |
 | 22 `why` keys, 23 `--token --x` | fixed | `why <hash>` answers; `--token --spacing-pad2` is accepted; hints print `--token=<…>` |
 | 24 rings | fixed | own rule, one line per ring: "a ring; rings use 11 widths (.5px, .6px, .75px, .8px, .9px, …)"; a hand-made shadow is no longer counted again as a colour |
 | 27 silent value change | fixed | `fix` refuses without `--token` and says "13px → --spacing-qgap, which is 8px"; with `--token` it prints old and new |
-| 28 ring on a parent | fixed | `card.tsx` and the second project's `.card2` no longer flagged |
+| 28 ring on a parent | fixed, in part | `card.tsx` and the second project's `.card2` no longer flagged; `check --page` now presses Tab. The code check still misses a ring drawn by `:focus-within` in another component, and its outline count rose (library 32 → 48 at `init`) because it reads more class strings |
 | E consumer overrides | fixed, with new wrong ones | the site now gets 72 override places; the second project's npm `Button` gets 4. The 8 on the landing page's call to action, which set the Button's private `--mu-r-button-*` tokens, are the case E asked for. 29 more give a part (Surface, Well, Row, MarkLine, Skeleton text) the text colour or type of the place it sits in, which is how MetalUI's parts are meant to be used (entry E's convention, now in the consumer too); 3 apply the Button's own pressed recipe on its docs page. Not judged one by one |
 | Proposal 8, written rules | done | fresh `init` turns on 11 habits, each with the line that says it (`../../docs/CSS_HABITS.md:42 says it: Safe-area insets have a fallback`). The second project's `AGENTS.md` turned on 2 of its 3 rules; the safe-area line was not matched |
 | 1, A generated files | in part | the library is told "2,564 places with findings are in 4 generated files … Fix them in what generates the file", and `check --agent` asks it as a question; the findings are still counted. `init` still registers no `--mu-r-*` spacing or colour |
 | 26 exact match | in part | `check --agent` prints `Apply: npx plumber fix … (keeps every value as it is)`, and `plumber fix` then refuses the same key: "Not written: each of these changes the page or needs a choice … #2564eb → --color-badge-ink (the same value)". All 5 such offers on the site behave this way |
 | B published tokens | in part | a setting exists (`decisions.<family>.exported: true`); nothing infers it from the package's exports |
 | 5, 19 renames | open without `markers` | `mu-chip` → `mark-chip`, `mu-dialog-title` → `m-dialog-width` still offered |
-| 8 `--family` JSON | open | `check --debt --family color --json` returns 8 families |
+| 8 `--family` JSON | fixed, then undone by the cache | the first run returns only colour debt (3); the same command again returns 8 families and 22 findings, served from the cache without its filters (neon found it in `cli.js`) |
 | 14 motion tier | open | the same 5 sites: `--mu-spring-release-d` "is a raw motion token", `.4s` titled `--mu-waiting-show-delay` |
 | 18 type scale | open | fresh `init` still takes type from `--font-*` and `--tracking-*` only |
 | 21 suggestions | open | `border-radius: fh / 2` → the checkbox's 3px radius; `1px` → a 0.8px dot radius. Of the 5 value-keeping offers on the site, 4 tie a line to another component's private token: the copy button's background to the tool strip's hover, the hover card's ink to the past banner's, page transitions to the "perfect" mark's hold time, the x-ray overlay's z-index to the tooltip's |
-| 25 scale | open | fresh `init`: spacing is all 873 `--spacing-*` tokens; `.row { padding: 15px }` still passes because one private token is 15px |
-| 6 overlay roles, 7 warm-up | not retested | `role="toolbar"` and `role="status"` are still in 0.11's overlay code |
+| 25 scale | in part | fresh `init`: spacing is all 873 `--spacing-*` tokens; `.row { padding: 15px }` still passes because one private token is 15px. A token read in one component file no longer counts outside it, which is why `72px`, `1px` and `21px` are new on the site; a private token read from CSS, or not read at all, still counts |
+| 6 overlay roles, 7 warm-up | 6 in part, 7 not retested | `PLUMBER=off` keeps the overlay out of a dev server (`dist/hosts/vite.js:24`), undocumented in the README; the dock still has `role="toolbar"` and is hidden at rest only by opacity, so it stays in the accessibility tree |
 
 ### New in 0.11
 
@@ -76,6 +76,20 @@ plain install may not show it.
 moved them out. `--migrate` also carried no renamed finding across (N1): the new count was unchanged by it.
 *Should:* `--record` should leave out what `--migrate` moves out; `--migrate` should be the step that carries renamed
 keys, as its name suggests.
+
+**N5. Filters are ignored on a cached `--json` run.** See 8: `--family`, `--debt` and the other filters apply on the
+first run and are skipped when the report comes from the cache.
+
+**N6. An installed package's components lose their variants.** For the npm `Button`, Plumber reads a compiled chunk
+(`dist/chunk-OQAFUMSD.js`) and finds no type file beside it, so `variants` is empty and the finding says "Button has no
+variant for this". The Button has `cap`, `size` and `state`, and the site lists them because it reads the source. Seen with a linked
+install; neon traced it to looking for a `.d.ts` with the chunk's own name.
+
+**N7. Setup applies a repository's written rules to every app in it.** `init` for the docs site read
+`docs/CSS_HABITS.md` and `AGENTS.md` at the repository root and turned on 12 habits. That guide says its habits are
+checked against "the package CSS exactly as it ships", the library's, not the docs site. MetalUI is the only evidence;
+any monorepo with one rules file at its root would see the same. The second project's `AGENTS.md` also lost its
+safe-area rule because the match expects a comma inside `env(…)`.
 
 ## How sure, and how far each entry reaches
 
@@ -623,7 +637,7 @@ scope.
 ## Second opinion
 
 This note went to neon (Gemini 4 Neon, read-only, given the evidence and Plumber's code but not my proposals) for its
-own list. Its full answer is in [plumber-neon-review.md](plumber-neon-review.md). Where it changed this note: entry 15
+own list. Its full answer is in [plumber-neon-review.md](plumber-neon-review.md). For 0.11, its second answer ([plumber-neon-review-0.11.md](plumber-neon-review-0.11.md)) found N5, N6 and N7 and the partial verdicts on 3, 6, 8, 11, 16, 17, 25 and 28, each checked and folded in above. Where I differ: it lists 20, 22, 23 and 27 as resting on source alone, but each was run here; and it counts F as left, where F was never a Plumber fault. For 0.10, where it changed this note: entry 15
 was wrong (the site does set `--font-sans`), and 6, 11, 12a, 18, E, F and proposal 10 were overstated or tied to
 MetalUI's names; each is corrected above. It found the two-tier inversion (proposal 4) and the fixed habit defaults
 in Plumber's code; both are checked there. Where I differ: its sample `init` questions quote counts nobody measured,
