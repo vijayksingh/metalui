@@ -77,7 +77,7 @@ function TextBlock({ radius, handles, entrance }: { radius: number; handles: 'ob
           if (e.key === 'Escape') { setEditing(false); setSel(editing ? 'quiet' : 'none'); host.current?.focus(); }
           if ((e.metaKey || e.ctrlKey) && e.key === 'c' && !editing && sel !== 'none') setCopied((c) => (c ? `${c} ` : 'PNG'));
         }}
-        className="relative rounded-plate px-14 py-10 text-left outline-none"
+        className="relative rounded-plate px-14 py-10 text-left outline-none focus-visible:focus-ring"
         style={{ width: width ?? 'max-content', maxWidth: 480, borderRadius: radius }}
       >
         <div
