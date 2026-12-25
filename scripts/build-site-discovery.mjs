@@ -68,6 +68,35 @@ const descriptions = {
   '/components/memory-scrubber': 'A slider that takes a canvas back into its past, with a button that brings it back to now.',
 };
 
+// What a page is called in a list of search results, where its name in the menu ("Color & ink") doesn't say its subject.
+const searchTitles = {
+  '/blocks': 'Complete UI blocks for React and SwiftUI',
+  '/blocks/ai-composer': 'Streaming AI chat composer UI block',
+  '/blocks/studio-week': 'Weekly canvas schedule UI block',
+  '/components': 'React and SwiftUI components',
+  '/foundations': 'Design system foundations: materials, color, and motion',
+  '/foundations/color': 'Bone and graphite color palette and ink tokens',
+  '/foundations/elevation': 'Surface elevation levels and material shadows',
+  '/foundations/materials': 'CSS and SwiftUI material recipes for glass and metal',
+  '/foundations/motion': 'Spring motion and reduced motion rules',
+  '/foundations/principles': 'Soft hardware design system principles',
+  '/foundations/radius': 'Border radius scale and nested corners',
+  '/foundations/sizing': 'Control height and icon sizing scale',
+  '/foundations/sound': 'Tactile UI sound gestures paired with motion',
+  '/foundations/spacing': 'Four point spacing scale for UI layouts',
+  '/foundations/transitions': 'UI state transitions for press, selection, and panels',
+  '/foundations/typography': 'Type scale, font roles, and line spacing',
+  '/icons': 'Animated React, SwiftUI, and SVG icons',
+  '/instruments': 'Canvas selection, drawing, and toolbar components',
+  '/layers': 'Component architecture: parts, controls, and canvas',
+  '/objects': 'Canvas folder, card, and connector components',
+  '/overview': 'React and SwiftUI component library, an overview',
+  '/parts': 'UI primitives: surfaces, labels, LEDs, and keycaps',
+  '/performance': 'What MetalUI costs: idle CPU, wake-ups and bundle size',
+  '/places': 'Canvas region, filter lens, and history components',
+  '/wip': 'What isn\'t finished: SwiftUI gaps and open items',
+};
+
 // A nav item can point at a section of a page (a path ending in #section); the page is the route.
 const pageOf = (to) => to.split('#')[0];
 const labelOf = (path) => path === '/' ? 'MetalUI' : NAV.find(group => group.to === path)?.label ?? NAV.flatMap((group) => group.items).find((item) => pageOf(item.to) === path)?.label ?? ICON_PAGES.find(icon => icon.to === path)?.label;
@@ -113,7 +142,7 @@ function pageFor(path) {
   if (!description) throw new Error(`Missing search description for ${path}`);
   return {
     // A block shares its name with a component (Settings), and two pages must not share a title.
-    title: path === '/' ? 'MetalUI: React and SwiftUI components that look like hardware' : `${label}${path.startsWith('/blocks/') ? ' block for React' : component ? ' component for React' : ICON_PAGES.some(icon => icon.to === path) ? ` ${ICON_PAGES.find(icon => icon.to === path).kind} icon` : ''} | MetalUI`,
+    title: path === '/' ? 'MetalUI: React and SwiftUI components that look like hardware' : searchTitles[path] ? `${searchTitles[path]} | MetalUI` : `${label}${path.startsWith('/blocks/') ? ' block for React' : component ? ' component for React' : ICON_PAGES.some(icon => icon.to === path) ? ` ${ICON_PAGES.find(icon => icon.to === path).kind} icon` : ''} | MetalUI`,
     description: fit(description),
     canonical: `${origin}${path}`,
     agent: component ? `${origin}/r/${component.name}.md` : `${origin}/AI.md`,
