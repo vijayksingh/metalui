@@ -62,6 +62,7 @@ const descriptions = {
   '/icons': 'Browse MetalUI Soft Hardware icons: animated monoline and duotone glyphs for React, SwiftUI, and SVG.',
   '/icons/morph': 'MetalUI icon morph: any wire glyph becomes any other when a control changes state, with live controls, filmstrips, strain and rules.',
   '/icons/life': 'Browse MetalUI life icons for meals, feelings, people, places, weather, and everyday moments.',
+  '/icons/life/guide': 'How to use the MetalUI life icons on a line of text: the whole set, how a feeling is drawn, which words find each icon, and the rules for tint and motion.',
   '/components/swatch': 'A glossy color chip with a readable color code; click it to choose a new color.',
   '/components/cue': 'Cues mark recognized dates, amounts, tags, and other meaning in text without shifting the letters.',
   '/components/lens-bar': 'A frosted bar that names a question, counts matches, shows provenance, and changes the view of a live lens.',
@@ -109,7 +110,7 @@ function pageFor(path) {
   const component = path.startsWith('/components/') ? components.get(name) : undefined;
   const label = labelOf(path);
   if (!label) throw new Error(`Missing navigation label for ${path}`);
-  const description = component?.description ?? partDescriptions.get(path) ?? NAV.find(group => group.to === path)?.description ?? iconDescription(ICON_PAGES.find(icon => icon.to === path)) ?? descriptions[path === '/foundations/principles' ? '/foundations' : path === '/icons/guide' ? '/icons' : path === '/icons/life/guide' ? '/icons/life' : path];
+  const description = component?.description ?? partDescriptions.get(path) ?? NAV.find(group => group.to === path)?.description ?? iconDescription(ICON_PAGES.find(icon => icon.to === path)) ?? descriptions[path === '/foundations/principles' ? '/foundations' : path === '/icons/guide' ? '/icons' : path];
   if (!description) throw new Error(`Missing search description for ${path}`);
   return {
     // A block shares its name with a component (Settings), and two pages must not share a title.
