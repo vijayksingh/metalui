@@ -1,4 +1,5 @@
 // Publish one crawlable HTML document per docs route, plus discovery files.
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -114,6 +115,28 @@ function pageFor(path) {
   };
 }
 
+/**
+ * The day each page's own words last changed, for the sitemap. A date is never made up: search engines
+ * stop reading them when it is. The site publishes a fingerprint and a date for every page
+ * (/site-dates.json), and the next build compares with it: the same words keep their date, other words
+ * get today's. When the live file can't be read, the sitemap goes out without dates.
+ * scripts/site-dates.first.json holds the dates for the first time, from each page's last commit.
+ */
+async function datesFor(words) {
+  const first = JSON.parse(readFileSync(resolve(root, 'scripts/site-dates.first.json'), 'utf8'));
+  const before = await fetch(`${origin}/site-dates.json`, { signal: AbortSignal.timeout(8000) })
+    .then(async (response) => (response.status === 404 ? {} : response.ok ? response.json() : null)).catch(() => null);
+  if (!before) return {};
+  const today = new Date().toISOString().slice(0, 10);
+  // The first time, a page whose date nobody knows gets none. Later, a page the live site lacks is new today.
+  const begun = Object.keys(before).length > 0;
+  return Object.fromEntries(Object.entries(words).map(([path, text]) => {
+    const print = createHash('sha256').update(text).digest('hex').slice(0, 16);
+    const was = before[path];
+    return [path, { words: print, changed: was ? (was.words === print ? was.changed : today) : begun ? today : first[path] }];
+  }));
+}
+
 function staticContent(path, page) {
   const groups = NAV.map((group) => `<section><h2>${group.to ? `<a href="${escapeHtml(group.to)}">${escapeHtml(group.label)}</a>` : escapeHtml(group.label)}</h2><ul>${[...group.items, ...(group.to === '/icons' ? ICON_PAGES : [])].map((item) => `<li><a href="${escapeHtml(item.to)}">${escapeHtml(item.label)}</a></li>`).join('')}</ul></section>`).join('');
   const guide = page.component ? `<p><a href="${escapeHtml(page.agent)}">Read the ${escapeHtml(page.label)} agent guide</a> · <a href="${origin}/r/${escapeHtml(page.component.name)}.json">Copy registry source</a></p>` : '';
@@ -174,6 +197,11 @@ writeFileSync(resolve(dist, 'site-meta.json'), JSON.stringify(Object.fromEntries
 // The social card, captured from the landing page by scripts/build-og.mjs.
 copyFileSync(resolve(root, 'apps/docs/og.png'), resolve(dist, 'og.png'));
 writeFileSync(resolve(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
-writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join('\n')}\n</urlset>\n`);
+// The links around a page are the same everywhere, so they don't count as its words.
+const dates = await datesFor(Object.fromEntries(Object.entries(pages).map(([path, page]) => [path, `${page.title}\n${staticContent(path, page).split('<nav ')[0]}`])));
+if (Object.keys(dates).length > 0) writeFileSync(resolve(dist, 'site-dates.json'), `${JSON.stringify(dates)}\n`);
+// The public file that lets Footfall tell Bing when a page changes (IndexNow).
+writeFileSync(resolve(dist, '25f667b5ce12d5dd299749ff2e8131c5.txt'), '25f667b5ce12d5dd299749ff2e8131c5');
+writeFileSync(resolve(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((path) => `  <url><loc>${origin}${path}</loc>${dates[path]?.changed ? `<lastmod>${dates[path].changed}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(resolve(dist, '404.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page not found — MetalUI</title></head><body><main><h1>Page not found</h1><p><a href="/">Go to MetalUI</a></p></main></body></html>\n');
 console.log(`site discovery: ${paths.length} pages, sitemap, robots.txt, and 404`);
