@@ -3,7 +3,7 @@
   "name": "icon-button",
   "type": "registry:ui",
   "title": "Icon button",
-  "description": "A pressable cap with only a glyph: tool (a graphite cap that latches with a green LED), ghost (flat, round) and mini (inside a chip).",
+  "description": "A button with only an icon: a dark tool key that stays pressed with a green light, a flat round one, or a tiny one for chips.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

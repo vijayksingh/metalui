@@ -3,7 +3,7 @@
   "name": "colour-cue",
   "type": "registry:ui",
   "title": "Colour cue",
-  "description": "A fixed-footprint six-digit colour word opens the shared hue well and rewrites source through one gesture transaction.",
+  "description": "A hex colour inside a sentence that you can click to open a colour picker. The line of text doesn't shift.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

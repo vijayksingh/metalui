@@ -3,7 +3,7 @@
   "title": "Glyph",
   "status": "alpha",
   "layer": "part",
-  "description": "A static icon at a size (10, 14, 16) in an ink (ink, ink2, ink3, inherit); decorative.",
+  "description": "Icons at three fixed sizes, coloured to match the text beside them.",
   "base": "none",
   "react": {
     "export": "Glyph",

@@ -3,7 +3,7 @@
   "title": "Row",
   "status": "alpha",
   "layer": "part",
-  "description": "A list, panel or option row; selection raises its plate, opened detail marks its rail, and completion strikes its text.",
+  "description": "A row for lists, panels and menus. It lifts when selected and strikes its text when done.",
   "base": "none",
   "react": {
     "export": "Row",

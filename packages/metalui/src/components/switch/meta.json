@@ -2,7 +2,7 @@
   "name": "switch",
   "title": "Switch",
   "status": "alpha",
-  "description": "A setting that is on or off and takes effect at once: a sunk pill track with a raised thumb that slides on the part spring; on, the track fills soft green.",
+  "description": "An on/off switch for settings that apply right away. The knob slides across and the track fills green.",
   "base": "@base-ui/react/switch",
   "react": {
     "export": "Switch",

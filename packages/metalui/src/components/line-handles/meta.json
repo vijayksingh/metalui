@@ -2,7 +2,7 @@
   "name": "line-handles",
   "title": "Line handles",
   "status": "alpha",
-  "description": "The presence of a drawn line or arrow: a green halo and end dots on hover, two end handles when selected; the connector's selection language.",
+  "description": "The two handles on a line or arrow. They show on hover, and you can drag them when the line is selected.",
   "base": "none (world overlay)",
   "react": {
     "export": "LineHandles",

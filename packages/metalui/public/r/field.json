@@ -3,7 +3,7 @@
   "name": "field",
   "type": "registry:ui",
   "title": "Field",
-  "description": "Text input in a well with a leading glyph and trailing keycaps; SearchField, a button in a well that opens search.",
+  "description": "A text input with room for an icon in front and shortcut keys behind. SearchField is the version that opens search.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/kbd.json",

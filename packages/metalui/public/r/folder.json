@@ -3,7 +3,7 @@
   "name": "folder",
   "type": "registry:ui",
   "title": "Folder",
-  "description": "A folder on the canvas that holds blocks: a back panel with a tab, up to three blocks peeking up as cards, a frosted flap with its name and count; fans on hover, opens wide when a block is dragged over, swings shut when one lands; six paper colours.",
+  "description": "A folder on the canvas that holds other blocks. A few peek out of the top, and they fan out when you hover.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/label.json",

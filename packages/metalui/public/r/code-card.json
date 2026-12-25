@@ -3,7 +3,7 @@
   "name": "code-card",
   "type": "registry:ui",
   "title": "Code card",
-  "description": "Code as a glass object: numbered, tinted lines (at most 18) on a dark screen under a CODE · LANG · N LINES tag.",
+  "description": "Code on a canvas, in a dark glass card with line numbers and a header that names the language and the number of lines.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/chip.json",

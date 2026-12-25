@@ -21,7 +21,7 @@ export default function DrawToolsPage() {
   return (
     <ComponentPage
       title="Draw tools"
-      lede="The drawing part of the toolbar: eight tools, five inks and three widths in one strip."
+      lede="Pen, pencil, marker, shapes and eraser in a single strip. The tool in use stays latched, and the five inks and three widths sit right beside it."
       play={{ lede: 'Pick a tool, an ink and a width. Hover the tools to see what each one does. Pick the eraser: inks and widths fade, since it has neither.', node: <Play /> }}
       sources={[
         { id: 'react', label: 'React', code: reactSource },

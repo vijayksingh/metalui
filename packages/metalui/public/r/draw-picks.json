@@ -3,7 +3,7 @@
   "name": "draw-picks",
   "type": "registry:ui",
   "title": "Draw picks",
-  "description": "The ink and width choices in the drawing group: five glossy ink beads and three width dots in the current ink; the chosen one sits in a sunk well like a latched tool.",
+  "description": "Five ink colours and three line widths to pick from. The one in use sits recessed.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

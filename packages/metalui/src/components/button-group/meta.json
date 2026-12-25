@@ -3,7 +3,7 @@
   "title": "Button group",
   "status": "alpha",
   "layer": "component",
-  "description": "Related action segments cut from one raised bar with engraved seams, independent presses and noninteractive readout windows. SplitButton shares one cap material with a held menu segment.",
+  "description": "Related buttons, or a split button, cut from one raised bar. Each one presses separately.",
   "base": "div role=group; @base-ui/react/menu",
   "react": {
     "export": "ButtonGroup, ButtonGroupReadout, SplitButton",

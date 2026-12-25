@@ -46,7 +46,7 @@ export default function PreviewCardPage() {
   return (
     <ComponentPage
       title="Preview card"
-      lede="What is behind a link, seen by resting on it. It waits for a steady hover so passing over never flashes it, then rises out of the link like a popover, and lingers long enough to move onto it."
+      lede="Rest your pointer on a link to see its picture, title, description and site. It waits for a steady hover, and stays open long enough for you to move onto it."
       play={{ lede: 'Rest the pointer on a link, or Tab to it.', caption: 'two external links', node: <div className="flex min-h-[220px] items-start justify-center pt-8"><Sentence label="Example sentence" /></div> }}
       more={[{ id: 'hover', title: 'Tune the hover', lede: 'The Preview hover panel sets the steady hover before the card shows and how long it lingers.', node: <HoverTuner /> }]}
       usage={`<PreviewCard preview={{ title: 'Base UI', description: 'Unstyled, accessible parts.', host: 'base-ui.com' }}>

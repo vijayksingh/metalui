@@ -98,7 +98,7 @@ export default function AlertDialogPage() {
   return (
     <ComponentPage
       title="Alert dialog"
-      lede="A question that must be answered. It rises like a dialog, starts on Cancel, and refuses a click outside: the plate shakes once instead of closing, because it needs an answer."
+      lede="Use it when someone has to choose before they go on. It opens like a dialog with focus on Cancel, and a click outside shakes it once instead of closing it."
       play={{ lede: 'Open it, then try clicking outside. Esc cancels.', caption: deleted ? 'deleted · the regions are in the past' : 'question · consequence · cancel · confirm', node: (
         <div className="flex min-h-[120px] items-center justify-center">
           <Button cap="destructive" icon={<TrashIcon />} onClick={() => { setDeleted(false); setOpen(true); }}>Delete 3 regions…</Button>

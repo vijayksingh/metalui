@@ -3,7 +3,7 @@
   "name": "avatar",
   "type": "registry:ui",
   "title": "Avatar",
-  "description": "A person as a small raised disc: initials, or a photo that fades in once loaded; presence as the LED; a group overlaps and spreads apart on the object spring when hovered.",
+  "description": "A person as a small raised disc, with initials until the photo loads and a light for their status. A group spreads apart on hover.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

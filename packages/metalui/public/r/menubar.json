@@ -3,7 +3,7 @@
   "name": "menubar",
   "type": "registry:ui",
   "title": "Menubar",
-  "description": "An app's commands under a few words across the top: quiet keys that open the menu's plates; while one is open, a highlight glides between the keys on the settle spring and the next menu opens at once.",
+  "description": "An app's menus across the top of the window. Open one, then move across to open the next.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

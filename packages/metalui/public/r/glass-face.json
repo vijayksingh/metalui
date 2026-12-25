@@ -3,7 +3,7 @@
   "name": "glass-face",
   "type": "registry:ui",
   "title": "Glass face",
-  "description": "A dark glass object: a bezel around a screen with a glare, a shaded rim and an inner shadow.",
+  "description": "A dark glass bezel with a little glare, for anything that should look like a small screen.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Names the lines in this commit that read as if AI wrote them. It stops nothing. The checker lives in Footfall (docs/tells.md).
+T="$HOME/unlocalhosted/footfall/scripts/tells.js"; [ ! -f "$T" ] || node "$T" --commit HEAD || true

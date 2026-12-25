@@ -3,7 +3,7 @@
   "title": "Popover",
   "status": "alpha",
   "layer": "component",
-  "description": "A small panel that comes out of its trigger: the menu's frosted plate rising one nest from the trigger's side on the surface spring, fading out on release without travelling back.",
+  "description": "A small panel that opens from a button and fades out where it is when you close it.",
   "base": "@base-ui/react/popover",
   "react": {
     "export": "Popover",

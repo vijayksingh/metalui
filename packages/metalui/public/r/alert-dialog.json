@@ -3,7 +3,7 @@
   "name": "alert-dialog",
   "type": "registry:ui",
   "title": "Alert dialog",
-  "description": "A question that must be answered: the dialog's plate and motion; a click outside shakes it once on the refusal spring instead of closing it, and focus starts on Cancel.",
+  "description": "A dialog for a question that needs an answer, such as deleting something. Focus starts on Cancel, and a click outside only shakes it.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

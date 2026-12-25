@@ -2,7 +2,7 @@
   "name": "perfect-preview",
   "title": "Perfect preview",
   "status": "alpha",
-  "description": "Hold to perfect: while the pen is held still after a rough stroke, the fitted clean shape draws itself round as a faint green outline over 450 ms; when it closes the host morphs the stroke into the shape.",
+  "description": "Draw a rough shape and hold the pen still. The clean shape appears as a faint outline, then replaces your stroke.",
   "base": "none (world overlay)",
   "react": {
     "export": "PerfectPreview",

@@ -3,7 +3,7 @@
   "title": "Menubar",
   "status": "alpha",
   "layer": "component",
-  "description": "An app's commands under a few words across the top: quiet keys that open the menu's plates; while one is open, a highlight glides between the keys on the settle spring and the next menu opens at once.",
+  "description": "An app's menus across the top of the window. Open one, then move across to open the next.",
   "base": "@base-ui/react/menubar",
   "react": {
     "export": "Menubar",

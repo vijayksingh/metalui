@@ -2,7 +2,7 @@
   "name": "spatial-field",
   "title": "Spatial field",
   "status": "alpha",
-  "description": "One quiet, content-aware dot field for a Place. It yields to object footprints and reinforces the host-selected Region while the host retains placement authority.",
+  "description": "The dot grid behind a canvas. It clears around objects and gets stronger in the selected area.",
   "base": "none (decorative Canvas2D output)",
   "react": {
     "export": "SpatialFieldCanvas",

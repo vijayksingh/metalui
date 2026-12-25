@@ -3,7 +3,7 @@
   "name": "link",
   "type": "registry:ui",
   "title": "Link",
-  "description": "An inline destination with a persistent engraved underline, directional hover emphasis, press travel, current/unavailable/visited/loading states, and external/download glyphs.",
+  "description": "A text link whose underline grows from where your pointer enters. It has visited, loading and unavailable states.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

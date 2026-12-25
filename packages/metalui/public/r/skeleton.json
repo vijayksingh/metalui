@@ -3,7 +3,7 @@
   "name": "skeleton",
   "type": "registry:ui",
   "title": "Skeleton",
-  "description": "Where content will be before it arrives: blocks, lines and circles in the well's sunk look, shown after a beat with a soft sheen, swapped for the content on the settle spring.",
+  "description": "Keeps a place for content that's still loading. It appears after a short wait, to keep quick loads from flashing.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

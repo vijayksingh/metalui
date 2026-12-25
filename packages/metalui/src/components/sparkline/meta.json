@@ -3,7 +3,7 @@
   "title": "Sparkline",
   "status": "alpha",
   "layer": "part",
-  "description": "A small series plot: a line with gaps, dots, the last point emphasised, a dashed baseline at the average.",
+  "description": "A tiny line chart for a card or a row of text. It copes with gaps, marks the latest point and can show the average.",
   "base": "none",
   "react": {
     "export": "Sparkline",

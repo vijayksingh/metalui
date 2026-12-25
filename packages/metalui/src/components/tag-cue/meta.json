@@ -1,6 +1,6 @@
 {
   "name": "tag-cue", "title": "Tag cue", "status": "alpha", "layer": "component",
-  "description": "Recent source tags cycle with canonical identity colour; a shared autocomplete chooses tags for a captured unfinished hash range.",
+  "description": "A tag inside a sentence. Click through the recent ones, or type # to search for another.",
   "base": "@base-ui/react/button + combobox",
   "react": { "export": "TagCue", "files": ["tag-cue.tsx"] },
   "swift": { "symbol": "MetalTagCue, MetalTagCuePicker", "file": "swift/Sources/MetalUI/Components/MetalTagCue.swift" },

@@ -11,7 +11,7 @@ import { RenameDemo } from '../../ui/rename/RenameDemo';
 export default function RenameEditorPage() {
   const d = useDialKit('Rename request', { latency: [900, 0, 3000], fail: false });
   return <ComponentPage title="Rename editor"
-    lede="A name field and one confirm operation. It selects the existing name, validates before committing, keeps a failed edit open, and shows the result before its host closes."
+    lede="Renames something in one step. It selects the name for you, checks it before saving, keeps a wrong one editable, and gives you an undo."
     play={{ lede: 'Rename the region. Try Taken, an empty name, or a name over40characters.', caption: 'selected name · host validation · request lock · result · captured-original Undo', node: <RenameDemo latency={d.latency} fail={d.fail} /> }}
     more={[
       { id: 'file', title: 'Keep the extension', lede: 'Only the final, nonempty extension is excluded. A leading dot alone belongs to the name.', node: <div className="mu-auto-grid gap-mu-group"><RenameDemo file initial="report.final.txt" label="File name" testId="rename-file" latency={d.latency} fail={d.fail} /><RenameDemo file initial=".env" label="Dotfile name" testId="rename-dotfile" latency={d.latency} fail={d.fail} /></div> },

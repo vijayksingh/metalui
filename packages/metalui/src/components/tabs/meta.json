@@ -2,7 +2,7 @@
   "name": "tabs",
   "title": "Tabs",
   "status": "alpha",
-  "description": "Switches which panel is shown: the switcher track and gliding thumb as the tab list, and panels that drift in from the side the thumb went.",
+  "description": "Tabs that switch between panels. The new panel slides in from the side you moved to.",
   "base": "@base-ui/react/tabs",
   "react": {
     "export": "Tabs",

@@ -3,7 +3,7 @@
   "name": "snap-guides",
   "type": "registry:ui",
   "title": "Snap guides",
-  "description": "The lines that explain a snap while a person moves or resizes on the canvas: 1 pt intent green, solid for aligned edges, dashed for aligned centres, spanning the aligned objects plus 8 pt, the same on screen at every zoom.",
+  "description": "The green lines that show when something you drag lines up with its neighbours: solid for edges, dashed for centres.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/motion.json",

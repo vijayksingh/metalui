@@ -2,7 +2,7 @@
   "name": "lasso",
   "title": "Lasso",
   "status": "alpha",
-  "description": "The box a drag on empty canvas draws: a 1 pt intent-green hairline over a faint fill, and a graphite readout under it counting what it will select (● 3 blocks). The same on screen at every zoom.",
+  "description": "The box you draw on an empty canvas to select things, with a count of what it touches.",
   "base": "none (decorative; aria-hidden: the selection it makes is announced)",
   "react": {
     "export": "Lasso",

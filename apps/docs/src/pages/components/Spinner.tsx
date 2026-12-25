@@ -145,7 +145,7 @@ function Placements() {
   </div>;
 }
 export default function SpinnerPage() {
-  return <ComponentPage title="Spinner" lede="Waiting belongs to the thing doing the work. Small slots use their own ink; large things keep their shape; background work leaves you free."
+  return <ComponentPage title="Spinner" lede="Shows a wait inside the icon or button that's doing the work, in its text colour. Quick tasks finish before it appears. For bigger areas use Skeleton, and Progress when you know how far along it is."
     play={{ wide: true, lede: 'Try each placement. DialKit controls simulated response latency, presentation timing and failure; preview/view progress counts four completed response batches.', caption: 'One timing policy · six real hosts', node: <Placements /> }}
     more={[{ id: 'waiting-policy', title: 'One waiting policy', lede: '400ms before showing work, at least 300ms once shown. Fast requests go straight to the result. At 10s explain what remains once.', node: <p className="type-body text-ink2">Known amounts use Progress. Mark actual work busy immediately and announce start and outcome once. Large shapes stop their sheen under Reduce Motion; arcs stand still and pulse. Offscreen or hidden work stops its visual clock. Search editing cancels stale replies.</p> }]}
     usage={`const ref = useRef<HTMLDivElement>(null);

@@ -3,7 +3,7 @@
   "title": "Progress",
   "status": "alpha",
   "layer": "component",
-  "description": "Task amount and explicit idle, running, paused, failed, cancelled and complete states. Bars, slim bars, rings, segmented steps and buffered tracks share one contract; Reset drains on release and values turn on the drum.",
+  "description": "How far a task has come, as a bar, a ring, steps or a buffered track. It covers paused, failed and finished too.",
   "base": "@base-ui/react/progress",
   "react": {
     "export": "Progress",

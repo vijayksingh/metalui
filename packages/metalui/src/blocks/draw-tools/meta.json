@@ -8,7 +8,7 @@
     "toolbar",
     "draw-picks"
   ],
-  "description": "The drawing group of the toolbar: eight tool caps (pen, pencil, marker, line, arrow, rectangle, ellipse, eraser) with one latched, then the five inks and three widths.",
+  "description": "The drawing tools of a canvas toolbar: pen, pencil, marker, shapes and eraser, with five inks and three widths.",
   "base": "@base-ui/react/toolbar",
   "react": {
     "export": "DrawTools",

@@ -3,7 +3,7 @@
   "title": "Textarea",
   "status": "alpha",
   "layer": "component",
-  "description": "Several lines of text in the field well that grows with what is written on the settle spring; with a limit, a counter fades in near it and shakes on the refusal spring when writing goes past it.",
+  "description": "A text box that grows as you write. Near the limit a counter fades in, and it shakes when you go over.",
   "base": "textarea",
   "react": {
     "export": "Textarea",

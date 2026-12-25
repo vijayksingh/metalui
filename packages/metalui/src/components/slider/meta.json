@@ -3,7 +3,7 @@
   "title": "Slider",
   "status": "alpha",
   "layer": "component",
-  "description": "Scalar or range amounts on a clamped track: horizontal/vertical, centred or neutral fill, named independent knobs, step detents, transient value bubble, drum readout and volume/brightness glyphs. Base UI preserves keyboard and form behavior.",
+  "description": "A metal knob on a groove, for one value or a range. It can snap to steps, show the value in a bubble, and stand upright.",
   "base": "@base-ui/react/slider",
   "react": {
     "export": "Slider",
