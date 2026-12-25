@@ -97,12 +97,19 @@ function fit(text) {
   return `${clean.slice(0, MAX_DESCRIPTION - 1).replace(/\s+\S*$/, '').replace(/[.,;:]$/, '')}…`;
 }
 
+/** An icon's own line says only how it moves ("the sun moves on"). In a list of results that needs the rest: what it is, and what for. */
+function iconDescription(icon) {
+  if (!icon) return undefined;
+  const act = icon.description.trim().replace(/\.$/, '');
+  return `${icon.label} icon for React and SwiftUI, from MetalUI's ${icon.kind} set (${icon.category.toLowerCase()}). On hover, ${act[0].toLowerCase()}${act.slice(1)}. Copy the code or download the SVG.`;
+}
+
 function pageFor(path) {
   const name = path.split('/').at(-1);
   const component = path.startsWith('/components/') ? components.get(name) : undefined;
   const label = labelOf(path);
   if (!label) throw new Error(`Missing navigation label for ${path}`);
-  const description = component?.description ?? partDescriptions.get(path) ?? NAV.find(group => group.to === path)?.description ?? ICON_PAGES.find(icon => icon.to === path)?.description ?? descriptions[path === '/foundations/principles' ? '/foundations' : path === '/icons/guide' ? '/icons' : path === '/icons/life/guide' ? '/icons/life' : path];
+  const description = component?.description ?? partDescriptions.get(path) ?? NAV.find(group => group.to === path)?.description ?? iconDescription(ICON_PAGES.find(icon => icon.to === path)) ?? descriptions[path === '/foundations/principles' ? '/foundations' : path === '/icons/guide' ? '/icons' : path === '/icons/life/guide' ? '/icons/life' : path];
   if (!description) throw new Error(`Missing search description for ${path}`);
   return {
     // A block shares its name with a component (Settings), and two pages must not share a title.
