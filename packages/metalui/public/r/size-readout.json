@@ -3,7 +3,7 @@
   "name": "size-readout",
   "type": "registry:ui",
   "title": "Size readout",
-  "description": "A pill in the colorway that reads a measured value: an object's size, a multi-selection's count, a copy, a zoom level. Surface(chrome) with a live Led and the value in Label(readout).",
+  "description": "A small pill that shows a measurement on the canvas: an object's size, how many are selected, or the zoom.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/label.json",

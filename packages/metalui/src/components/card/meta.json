@@ -5,7 +5,7 @@
   "layer": "object",
   "kind": "composed",
   "uses": ["surface"],
-  "description": "A person's thing on a raised plate: media, title, a line, actions. A card with a link lifts one grid step on the settle spring as its shadow grows; a card that goes nowhere is still.",
+  "description": "A raised card for a picture, a title, some text and actions. When the whole card is a link, it lifts on hover.",
   "base": "article; useRender",
   "react": {
     "export": "Card",

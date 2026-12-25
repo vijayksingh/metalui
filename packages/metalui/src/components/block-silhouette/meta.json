@@ -2,7 +2,7 @@
   "name": "block-silhouette",
   "title": "Block silhouette",
   "status": "alpha",
-  "description": "A block seen from far away: below the far-zoom threshold the canvas draws one flat, cheap shape per block that still says its kind (text bars, a dark code card, a link's tinted glass, a colour, a light file plate, a region's tray and name).",
+  "description": "What a canvas block turns into when you zoom far out: one flat shape that still says its kind and is cheap to draw by the thousand.",
   "base": "none (decorative; aria-hidden: the canvas announces the blocks, not their silhouettes)",
   "react": {
     "export": "BlockSilhouette",

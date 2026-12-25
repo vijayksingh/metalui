@@ -3,7 +3,7 @@
   "name": "toggle",
   "type": "registry:ui",
   "title": "Toggle",
-  "description": "A latching push button: the button cap with a lamp; pressing sinks it past the catch, releasing into on settles it at the latch on the part spring with the lamp lit. Toggle group puts the keys in a row.",
+  "description": "A button that stays pressed until you press it again. A small lamp on it lights while it's on.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

@@ -3,7 +3,7 @@
   "title": "Sheet",
   "status": "alpha",
   "layer": "component",
-  "description": "A panel that slides in from an edge (right or bottom) on the surface spring, follows a drag one to one, and leaves on release, sooner for a harder flick.",
+  "description": "A panel that slides in from the side or the bottom. It follows your finger when you drag it and leaves when you flick it.",
   "base": "@base-ui/react/drawer",
   "react": {
     "export": "Sheet",

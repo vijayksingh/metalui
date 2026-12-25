@@ -47,7 +47,7 @@ export default function CheckboxGroupPage() {
   return (
     <ComponentPage
       title="Checkbox group"
-      lede="Several independent choices in a form. Tick the parent and its rows tick in a cascade from the top; clear it and they clear together, because letting go is quicker than taking."
+      lede="Several independent choices in a form. Tick the parent and its rows tick one after another from the top. Clear it and they all clear together."
       play={{ lede: 'Tick Everything, clear it, or tick a few and watch the parent go half.', caption: 'a parent and five items', node: (
         <div className="flex justify-center" style={{ zoom: 1.3 }}>
           <Include label="Export contents" />

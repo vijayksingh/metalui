@@ -3,7 +3,7 @@
   "name": "fan",
   "type": "registry:ui",
   "title": "Fan",
-  "description": "A compact canvas control bar: grouped tools unfold in a three-column grid, contextual glyph actions expand in a tray, and named ink and stroke keys latch the current settings. One cell opens at a time.",
+  "description": "A small canvas toolbar that shows the current choices and unfolds the rest when you open one.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/draw-picks.json",

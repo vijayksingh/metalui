@@ -3,7 +3,7 @@
   "name": "filter-bar",
   "type": "registry:ui",
   "title": "Filter bar",
-  "description": "Names the question a filter asks and switches how the answer is shown: Surface(frost) with a Glyph, the query in Label(query), the count and source engraved, a compact Switcher of views, and IconButton(ghost) pin and close. Formerly LensBar.",
+  "description": "Shows which filter is on: the query, how many blocks match, and buttons to change the view, pin it or close it.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

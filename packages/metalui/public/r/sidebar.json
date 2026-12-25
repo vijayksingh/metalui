@@ -3,7 +3,7 @@
   "name": "sidebar",
   "type": "registry:ui",
   "title": "Sidebar",
-  "description": "An app's side place for moving between places: sections of items with one highlight that glides to the current place; it collapses to a rail (words first, then width) with tooltips.",
+  "description": "An app's side navigation, with a highlight that glides to the current place. It folds down to a strip of icons.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/morph-icons.json",

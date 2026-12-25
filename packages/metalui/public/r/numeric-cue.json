@@ -3,7 +3,7 @@
   "name": "numeric-cue",
   "type": "registry:ui",
   "title": "Numeric cue",
-  "description": "A bounded canonical quantity operated inline: vertical detent scrub, typed spinbutton and horizontal unit conversion. Explicit font footprint and one source transaction per gesture.",
+  "description": "An amount inside a sentence. Drag up or down to change it, sideways to convert the unit, or type it.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

@@ -3,7 +3,7 @@
   "name": "checkbox",
   "type": "registry:ui",
   "title": "Checkbox",
-  "description": "The dimple checkbox: a recessed well that turns into a dark pressed key with a drawn tick; doing (half green) and ghost (an inferred task's hollow ring) states.",
+  "description": "A checkbox that turns from a recessed well into a dark pressed key with a drawn tick. It also has an in-progress state.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

@@ -3,7 +3,7 @@
   "name": "brush-cursor",
   "type": "registry:ui",
   "title": "Brush cursor",
-  "description": "The pointer while drawing or erasing: a disc in the ink colour at the stroke width times the zoom, or a dashed ring the size of what the eraser removes; it follows the pointer in the same frame.",
+  "description": "The pointer while you draw or erase: a dot as wide as the stroke, or a dashed ring the size of what the eraser removes.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

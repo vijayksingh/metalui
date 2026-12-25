@@ -2,7 +2,7 @@
   "name": "selection-frame",
   "title": "Selection frame",
   "status": "alpha",
-  "description": "The one selection for every kind of object: a 1.25 green ring with a flat collar at offset 6, eight handles on the ring line, and a graphite readout of the measured frame. Hover shows only faint corner dots and an edge light.",
+  "description": "The green frame around whatever you've selected on the canvas, with eight resize handles and a readout of the size.",
   "base": "none (an object; the host carries aria-selected)",
   "react": {
     "export": "SelectionFrame",

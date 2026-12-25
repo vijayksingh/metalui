@@ -3,7 +3,7 @@
   "name": "empty-state",
   "type": "registry:ui",
   "title": "Empty state",
-  "description": "A place with nothing in it yet: an engraved glyph in a well, what would be here, how to start, one action; it rises in on the settle spring when the place empties.",
+  "description": "What to show when there's nothing yet: an icon, a line about what belongs here, and a button to start.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

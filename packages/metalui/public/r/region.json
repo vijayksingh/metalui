@@ -3,7 +3,7 @@
   "name": "region",
   "type": "registry:ui",
   "title": "Region",
-  "description": "A drawn rectangle with a name that carries a rule: Well(region) with a head (Label name, Label rule, Label count) that lights as a drop target, dims, hides in the past and renames in place; a pinned lens is Surface(lens) with Row(list) rows.",
+  "description": "A named area you draw on the canvas. It can carry a grouping rule, and it lights up when you drag something over it.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/label.json",

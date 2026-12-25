@@ -3,7 +3,7 @@
   "name": "date-cue",
   "type": "registry:ui",
   "title": "Date cue",
-  "description": "An inline civil date: day/week detents, nearby relative source words, a resolved date and a Calendar opened by hold or keyboard. Explicit today, bounds and footprint keep date/source semantics stable.",
+  "description": "A date inside a sentence that you can step by day or week, or hold to open a calendar.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

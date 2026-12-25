@@ -2,7 +2,7 @@
   "name": "command-palette",
   "title": "Command palette",
   "status": "alpha",
-  "description": "⌘K: a 560 frost plate with a 44 field well, sections of 36 rows with matches marked, a raised selected row with a green bar, destructive rows in red, and a footer of keycaps. Hover moves the selection; ↩ runs, ⇧↩ pins. Built on Base UI Dialog and an inline Combobox.",
+  "description": "A ⌘K menu with sections, marked search matches, keyboard shortcuts, pinned commands, and dangerous ones in red.",
   "base": "@base-ui/react/combobox",
   "react": {
     "export": "CommandPalette",

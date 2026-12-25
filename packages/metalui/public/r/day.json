@@ -3,7 +3,7 @@
   "name": "day",
   "type": "registry:ui",
   "title": "Day",
-  "description": "The day as an object: a tear-off page with the date in dots, the month, weekday and clock in the pixel face, the minute filling along its foot; the year so far one dot a day, the days left and the moon; one line for the day. Tap the page to tear it off. And a small tile of the date.",
+  "description": "Today as a tear-off calendar page, with the date in dots, a pixel clock and the year's progress. There is a small date tile too.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/motion.json",

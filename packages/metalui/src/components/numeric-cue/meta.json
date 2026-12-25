@@ -3,7 +3,7 @@
   "title": "Numeric cue",
   "status": "alpha",
   "layer": "component",
-  "description": "A bounded canonical quantity operated inline: vertical detent scrub, typed spinbutton and horizontal unit conversion. Explicit font footprint and one source transaction per gesture.",
+  "description": "An amount inside a sentence. Drag up or down to change it, sideways to convert the unit, or type it.",
   "base": "@base-ui/react/number-field",
   "react": { "export": "NumericCue", "files": ["numeric-cue.tsx", "numeric-cue.css"] },
   "swift": { "symbol": "MetalNumericCue", "file": "swift/Sources/MetalUI/Components/MetalNumericCue.swift", "status": "alpha" },

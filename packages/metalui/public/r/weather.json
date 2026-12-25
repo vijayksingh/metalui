@@ -3,7 +3,7 @@
   "name": "weather",
   "type": "registry:ui",
   "title": "Weather",
-  "description": "Weather as an object: a slab with a dot-matrix sky sunk into it that follows the time of day, the temperature in the pixel face on its ground, the next hours and the week as dot ranges on one scale; and a small tile of one sky.",
+  "description": "The weather as a small object: a dot-matrix sky that follows the time of day, the temperature, and the next hours and week.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/led.json",

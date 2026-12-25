@@ -1,6 +1,6 @@
 {
   "name": "person-cue", "title": "Person cue", "status": "alpha", "layer": "component",
-  "description": "An exact source name opens a host-provided avatar/name picker with a fixed footprint and one confirmed document transaction.",
+  "description": "A person's name in a text that opens a picker with faces. The full name stays in the document.",
   "base": "@base-ui/react/select",
   "react": { "export": "PersonCue", "files": ["person-cue.tsx", "person-cue.css"] },
   "swift": { "symbol": "MetalPersonCue, MetalPersonCueChoice", "file": "swift/Sources/MetalUI/Components/MetalPersonCue.swift" },

@@ -3,7 +3,7 @@
   "name": "toolbar",
   "type": "registry:ui",
   "title": "Toolbar and tool button",
-  "description": "A frosted capsule strip of circular 36 tool caps (frost in the colorway, or graphite), latched tools pressed with a green LED, engraved separators, a search well, and tooltips with the key. Built on Base UI Toolbar, Toggle and Tooltip.",
+  "description": "A floating strip of round tool buttons, with separators, a search field, and tooltips that show shortcuts.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

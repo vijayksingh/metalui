@@ -2,7 +2,7 @@
   "name": "connector",
   "title": "Connector",
   "status": "alpha",
-  "description": "The look around ink that joins two blocks: a green halo and end dots on hover (solid attached, hollow free), end handles when selected, and a label chip at the middle; same size on screen at every zoom.",
+  "description": "A line or arrow between two canvas blocks. It has a label in the middle, dots on hover, and handles when you select it.",
   "base": "none (world overlay)",
   "react": {
     "export": "Connector",

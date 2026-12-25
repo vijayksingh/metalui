@@ -3,7 +3,7 @@
   "name": "enum-cue",
   "type": "registry:ui",
   "title": "Enum cue",
-  "description": "A finite host-declared source state: cycle, keyboard step, focused wheel or held vertical drag with one source/history transaction and a fixed footprint.",
+  "description": "A value in a sentence that has a fixed set of options. Click, scroll, drag or use the arrow keys to change it.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

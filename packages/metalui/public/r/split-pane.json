@@ -3,7 +3,7 @@
   "name": "split-pane",
   "type": "registry:ui",
   "title": "Split pane",
-  "description": "Two places with a divider you can move: dragged one to one, it snaps to the default size or shut on the part spring; keys step it on settle.",
+  "description": "Two panes with a divider you can drag. It snaps to its default size, or shut, and works with the keyboard.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

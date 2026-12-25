@@ -3,7 +3,7 @@
   "name": "scroll-area",
   "type": "registry:ui",
   "title": "Scroll area",
-  "description": "A region that scrolls with the system's own scrollbar: a slim thumb that fades in while scrolling and widens when reached for, and edge fades that show there is more.",
+  "description": "Scrolls the way your system does, with a thin bar that widens when you reach for it and edges that fade.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

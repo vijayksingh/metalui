@@ -3,7 +3,7 @@
   "name": "breadcrumbs",
   "type": "registry:ui",
   "title": "Breadcrumbs",
-  "description": "Where you are, as a path you can climb: levels above in ink2, the current in ink, engraved chevrons between; a new level arrives from the right on the settle spring; long paths fold the middle into a menu.",
+  "description": "Shows where you are in a nested structure and lets you jump back up. Long paths fold their middle levels into a menu.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/icons.json",

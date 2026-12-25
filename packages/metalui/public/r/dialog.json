@@ -3,7 +3,7 @@
   "name": "dialog",
   "type": "registry:ui",
   "title": "Dialog",
-  "description": "A modal layer: a scrim behind a surface; focus stays inside, Escape and a click outside close it.",
+  "description": "A modal dialog over a dimmed page. Focus stays inside, and Escape or a click outside closes it.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

@@ -2,7 +2,7 @@
   "name": "mark",
   "title": "Mark",
   "status": "alpha",
-  "description": "Inline, metric-neutral text marks: dated and quiet underlines, a tag pill, a derived-tag ring, a hex underline with its swatch, a URL host pill, an inferred pill, the urgency LED and a trailing glyph.",
+  "description": "Marks words in a sentence with an underline, a tag, a colour swatch, a URL chip or an urgency dot. The line spacing stays the same.",
   "base": "none",
   "react": {
     "export": "Mark, MarkLine, tagIdentity, tagColor, MarkUrl, MarkInferred, MarkUrgency, MarkLife (Cue*)",

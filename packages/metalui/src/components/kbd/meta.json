@@ -2,7 +2,7 @@
   "name": "kbd",
   "title": "Keycap",
   "status": "alpha",
-  "description": "A key's glyph on a small raised cap, in the readout role: 20 tall (16 in a footer), on a light surface, a graphite strip, or sunk into a toast's Undo.",
+  "description": "A keyboard key drawn as a small raised cap, for shortcuts in menus, toolbars and toasts.",
   "base": "none (a kbd element)",
   "react": {
     "export": "Kbd",

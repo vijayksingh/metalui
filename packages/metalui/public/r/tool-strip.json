@@ -3,7 +3,7 @@
   "name": "tool-strip",
   "type": "registry:ui",
   "title": "Tool strip",
-  "description": "Selection-aware graphite action strip: stable verb intersections, glyph keys and count, anchored collision placement, More overflow, disabled reasons, waiting feedback and held irreversible actions.",
+  "description": "The bar of actions that appears next to what you've selected. It shows the actions that all of it shares.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

@@ -78,7 +78,7 @@ function Examples() {
   </div>;
 }
 export default function NumericCuePage() {
-  return <ComponentPage title="Numeric cue" lede="A quantity operated inside a sentence. Scrub vertically, convert horizontally, or type it. The host keeps source text, formats, factors and one gesture of history."
+  return <ComponentPage title="Numeric cue" lede="An amount and its unit, changed right inside the sentence. Drag up or down for the amount, sideways for the unit, or type it. Each change is a single undo."
     play={{ lede: 'Drag Sleep up or down. Shift steps an hour; Alt steps a minute. Drag horizontally to convert. Tab and type, or use Alt+Left/Right. Escape cancels. Undo restores the whole gesture.', caption: 'source text · one gesture · one undo', node: <DocumentHost /> }}
     more={[{ id: 'native', title: 'SwiftUI', lede: 'The native control shares quantity, source transaction, footprint, motion and haptic contracts.', node: <SwiftCapture name="numeric-cue" maxWidth={600} /> }, { id: 'quantities', title: 'Amounts, duration, time and measurement', lede: 'The same canonical contract; hosts supply steps, source spellings and every conversion factor.', node: <Examples /> },
       { id: 'source-contract', title: 'A source host', lede: 'Ranges and selection use UTF16 offsets. External replacement invalidates a stale gesture.', node: <Code label="Source history" code={`<NumericCue value={quantity} onValueChange={setQuantity}\n  units={units} min={0} max={1440} footprint={allFaces} label="Sleep"\n  onBegin={() => document.begin(range)}\n  onSourceChange={document.replace}\n  onCommit={document.commit}\n  onCancel={reason => reason === 'external' ? document.commit() : document.cancel()} />`} /> }]}

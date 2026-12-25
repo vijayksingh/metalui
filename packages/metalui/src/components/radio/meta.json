@@ -3,7 +3,7 @@
   "title": "Radio group",
   "status": "alpha",
   "layer": "component",
-  "description": "One choice from a short list: round wells beside their labels; pressing darkens the well, releasing latches a pip in on the part spring while the old choice's pip drops out (the preset-button interlock).",
+  "description": "Pick one option from a short list. The old choice pops out as the new one latches in, like the buttons on an old radio.",
   "base": "@base-ui/react/radio-group",
   "react": {
     "export": "RadioGroup, Radio",

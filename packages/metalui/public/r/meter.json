@@ -3,7 +3,7 @@
   "name": "meter",
   "type": "registry:ui",
   "title": "Meter",
-  "description": "A level in a range as a row of LED segments coloured by position (green, amber, red); a change sweeps segment by segment from the old edge to the new.",
+  "description": "A level in a range, shown as a row of green, amber and red lamps that light up in sequence when it changes.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

@@ -3,7 +3,7 @@
   "title": "Calendar",
   "status": "alpha",
   "layer": "component",
-  "description": "A calendar for single dates, inclusive ranges and independent dates. Localized segmented date entry, eligibility and form validation share the same selection; date and time can be displayed in an IANA time zone.",
+  "description": "A calendar for picking one day, a range, or several separate days, with typed input and time zones.",
   "base": "table role=grid (the ARIA date grid pattern); Popover",
   "react": {
     "export": "Calendar, DatePicker",

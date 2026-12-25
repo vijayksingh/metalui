@@ -113,7 +113,7 @@ export default function CalendarPage() {
   return (
     <ComponentPage
       title="Calendar"
-      lede="Choose a day, a range or independent dates. The chosen day lands into a raised thumb; turning the month, the title turns on the drum and the days come in from the side you head to. The date picker opens it from a form field."
+      lede="Pick one day, a range, or several separate days. Chosen dates sit on a raised thumb, and the month's name rolls as you step through the year."
       play={{ lede: 'Choose days, turn the month, or Tab in and use the arrow keys and Page Up / Down.', caption: 'September 2026 · weeks start on Monday (en-GB)', node: (
         <div className="flex flex-wrap items-start justify-center gap-40">
           <Month label="Trip day" />

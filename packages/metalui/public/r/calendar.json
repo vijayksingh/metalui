@@ -3,7 +3,7 @@
   "name": "calendar",
   "type": "registry:ui",
   "title": "Calendar",
-  "description": "A calendar for single dates, inclusive ranges and independent dates. Localized segmented date entry, eligibility and form validation share the same selection; date and time can be displayed in an IANA time zone.",
+  "description": "A calendar for picking one day, a range, or several separate days, with typed input and time zones.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/button.json",

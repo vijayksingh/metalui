@@ -5,7 +5,7 @@
   "layer": "object",
   "kind": "composed",
   "uses": ["label", "rule", "checkbox"],
-  "description": "Rows of things, read across and compared down: engraved labels and hairlines; sorting turns the column's arrow and every row travels to its new place on the settle spring; rows select with the checkbox.",
+  "description": "A table with sorting and checkboxes. When you sort a column, each row travels to its new place.",
   "base": "table",
   "react": {
     "export": "Table",

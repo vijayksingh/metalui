@@ -81,7 +81,7 @@ export default function PopoverPage() {
   return (
     <ComponentPage
       title="Popover"
-      lede="A small panel that comes out of its trigger. It rises one nest from the trigger's side on the surface spring and fades in; closing, it fades where it is and does not travel back."
+      lede="A small frosted panel that opens from its button and fades out in place when you close it."
       play={{ lede: 'Open it, rename, or press Esc. Try Taken to see validation.', caption: 'selected name · pen confirm · waiting · check result · Undo', node: (
         <div className="flex min-h-[240px] items-start justify-center pt-24">
           <RenameDemo />

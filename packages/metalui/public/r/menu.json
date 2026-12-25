@@ -3,7 +3,7 @@
   "name": "menu",
   "type": "registry:ui",
   "title": "Menu and correction popover",
-  "description": "A frosted plate of 30 rows (frost-strong at .92, radius 18, padding 6, at least 200 wide) from a trigger or at the pointer: an engraved heading says what it acts on, pointer and keyboard share one highlight, keys at the right, destructive rows red, engraved separators; fades on settle. The correction popover is its right-click form. Built on Base UI Menu and Context Menu.",
+  "description": "A dropdown or right-click menu with headings, shortcuts, and red items for dangerous actions.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

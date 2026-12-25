@@ -2,7 +2,7 @@
   "name": "led",
   "title": "LED",
   "status": "alpha",
-  "description": "An 8pt lens in an opaque 1pt socket, beside words. Five shared inks; waiting breathes, failure blinks twice once, off stays dark. Reduced motion holds steady.",
+  "description": "A small status light to put beside words. It pulses while waiting, blinks twice on a failure, and holds steady with reduced motion.",
   "base": "none (decorative)",
   "react": {
     "export": "Led",

@@ -3,7 +3,7 @@
   "name": "person-cue",
   "type": "registry:ui",
   "title": "Person cue",
-  "description": "An exact source name opens a host-provided avatar/name picker with a fixed footprint and one confirmed document transaction.",
+  "description": "A person's name in a text that opens a picker with faces. The full name stays in the document.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

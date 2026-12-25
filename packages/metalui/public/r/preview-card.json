@@ -3,7 +3,7 @@
   "name": "preview-card",
   "type": "registry:ui",
   "title": "Preview card",
-  "description": "What is behind a link, seen by resting on it: after a steady hover the popover's plate rises out of the link with an image, title, description and host; it lingers so you can move onto it.",
+  "description": "Shows the picture, title and description behind a link after you rest your pointer on it.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

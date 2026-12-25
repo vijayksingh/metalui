@@ -3,7 +3,7 @@
   "name": "label",
   "type": "registry:ui",
   "title": "Label",
-  "description": "Text in a set role: engraved, small, title, heading, query, count, cell, value, display, readout, on-graphite and dark; as=\"input\" edits in place.",
+  "description": "The library's text styles: headings, readouts, counts and small engraved captions. A label can also be edited in place.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

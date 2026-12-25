@@ -3,7 +3,7 @@
   "title": "Well",
   "status": "alpha",
   "layer": "part",
-  "description": "A sunk field or track: field, track, region (with a drop-target state) and graphite.",
+  "description": "The recessed shape behind inputs, slider tracks, dark strips and drop areas.",
   "base": "none",
   "react": {
     "export": "Well",

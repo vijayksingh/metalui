@@ -2,7 +2,7 @@
   "name": "dot-display",
   "title": "Dot display",
   "status": "alpha",
-  "description": "Square dots on one pitch, printed into a well: each dot one px colour or unlit. A slow display that steps six times a second and never tweens. The picture (a sky, a sticker) is the caller's.",
+  "description": "A small screen of square dots for drawing your own graphics. It changes in steps, like an old display, with no fading in between.",
   "base": "none (decorative)",
   "react": {
     "export": "DotDisplay",

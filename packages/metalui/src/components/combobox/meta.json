@@ -3,7 +3,7 @@
   "title": "Combobox",
   "status": "alpha",
   "layer": "component",
-  "description": "Type to find one of many: a field well that opens the menu's frosted plate; rows filter at once while the plate's height settles to the new count, and the highlight glides row to row.",
+  "description": "Type to find one option in a long list. The menu resizes as the rows filter, and the highlight glides between them.",
   "base": "@base-ui/react/combobox",
   "react": {
     "export": "Combobox",

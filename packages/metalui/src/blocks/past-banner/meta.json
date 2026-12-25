@@ -10,7 +10,7 @@
     "button",
     "kbd"
   ],
-  "description": "The only chrome that changes while the canvas is scrubbed into the past: Surface(graphite-plain) with the MEMORY engraving, the moment viewed, and a Back to Now cap with its key.",
+  "description": "The banner a canvas shows while you look at its past, with the moment you're seeing and a button back to now.",
   "base": "none",
   "react": {
     "export": "PastBanner",
