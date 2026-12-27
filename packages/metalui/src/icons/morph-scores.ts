@@ -277,7 +277,7 @@ export const tick: Make = (a, b) => {
 };
 
 /** The pairs with a story of their own. Each plays backwards for the other direction. */
-export const SCORES: Readonly<Record<string, Make>> = {
+export const SCORES: Readonly<Record<string, Make | undefined>> = {
   'eye>eye-off': eye,
   'sun>moon': sun,
   'more>close': dots,
