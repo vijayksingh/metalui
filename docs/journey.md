@@ -167,8 +167,16 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **The system behind it:** both engines tried to be general. What lies between two different drawings is not a drawing, so a rule that blends them makes a mess of most pairs.
 - **What we chose:** the pairs people press most have their own choreography, drawn shape by shape. The eye shuts and its lashes swing out. The night crosses the sun. The three dots swing round each other, near and far, and open into a cross. The satellite goes once round its core. The i turns over and is the exclamation mark. Anything becomes a tick by turning to its edge, and the edge leans over. Every other pair turns like a card, and neither icon changes shape. The moon is one crescent and the hidden eye is a shut eye.
 - **What the look caught:** the satellite brushed the ring, so it got a track of its own inside it. The plus passed through a tangled X, so its two strokes now stay square to each other. A sweep of all pairs counted no choreographed ones at all, because a finished turn was overwriting the resting icon's record; without that count it would have shipped with the choreography lost after the first change.
-- **Proof:** about 45 pairs were looked at frame by frame at 92 px, 11 of them at 20 px, and seven interrupted half way. All 6,006 ordered pairs draw without a broken shape, stay inside the icon's box and end on the resting icon. The live page was looked at in light and dark. SwiftUI runs the same planner and hasn't been compiled or seen yet.
+- **Proof:** about 45 pairs were looked at frame by frame at 92 px, 11 of them at 20 px, and seven interrupted half way. All 6,006 ordered pairs draw without a broken shape, stay inside the icon's box and end on the resting icon. The live page was looked at in light and dark. SwiftUI runs the same planner. It compiles on this Mac and on GitHub's, for macOS and the iOS simulator, but nobody has watched it move yet.
 - **Media hooks:** the before and after film, at real speed and four times slower; the page's trays at quarter speed; the old and new moon side by side.
+
+### Releasing 0.6.0 (27 December)
+
+- **The itch:** the owner asked for the release "once the build is clean", and the first build was clean for the web only. Compiling the SwiftUI library took the job past the laptop's 7 GB memory cap, so it was stopped before it finished.
+- **What we did:** compiled Swift by itself two hours later, two compilers at a time. It passed in under three minutes.
+- **Why main went first and the tag second:** a release tag here can't be moved or deleted, and 0.5.0 never reached npm because its tag failed a type check on GitHub. A push to main runs the same steps as the publish. We tagged the commit only after GitHub had passed its web and Swift jobs.
+- **What the last look caught:** on the morphing page the frame-by-frame strips overlapped on a desktop and were cut off on a phone, because their labels had grown. Long captions under the cards ran off both sides of a phone, on every page that had one. Both were fixed before the build.
+- **Proof:** 0.6.0 is npm's latest version, signed by the GitHub workflow that built it. npm took about three minutes to serve it after accepting it. The downloaded copy matches its checksum and holds the frosted icons and the new moon. The live front page, overview, frosted gallery, morphing page and changelog were opened with no errors.
 
 ## Open gaps
 
@@ -178,7 +186,7 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
 - The idle-performance budgets have no entry yet for the frosted gallery and its 100 icon pages, so that check will report them as new.
 - The feature test for the plus morph measures its upright sinking into the bar. The plus makes a quarter turn now, so it needs rewriting. The filmstrip labels it reads have changed too.
-- The SwiftUI side of the new morphs hasn't been compiled. The first try, on 27 December, was stopped at the laptop's 7 GB memory cap with no errors up to that point; the next one runs fewer compilers at once.
+- The SwiftUI morphs compile but haven't been seen running: no one has opened them in an app or the simulator since they were redrawn.
 - None of the feature tests have been run since the morphs, the sidebar or the front pages changed.
 - One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
 - The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.
@@ -239,8 +247,8 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 
 ## Shipped · 2026-W52
 
-- (in 0.6.0, being released) 100 frosted glass icons for React, each with its own page, 13 colours and an act that plays when you click it. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
-- Morphing icons are choreographed: an eye shuts, the night crosses the sun, a sheet turns to its edge and becomes a tick. They have their own page, with pairs to press at full or quarter speed. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- (0.6.0) 100 frosted glass icons for React, each with its own page, 13 colours and an act that plays when you click it. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- (0.6.0) Morphing icons are choreographed: an eye shuts, the night crosses the sun, a sheet turns to its edge and becomes a tick. They have their own page, with pairs to press at full or quarter speed. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - Frosted and morphing icons are on both front pages, and every icon set has its own row in the docs sidebar. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - 91 of the 92 open security alerts are fixed; the last has no fix published yet. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - metalui.dev has a favicon: a chrome M on the logo's red and graphite enamel. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
