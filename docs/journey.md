@@ -178,6 +178,18 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **What the last look caught:** on the morphing page the frame-by-frame strips overlapped on a desktop and were cut off on a phone, because their labels had grown. Long captions under the cards ran off both sides of a phone, on every page that had one. Both were fixed before the build.
 - **Proof:** 0.6.0 is npm's latest version, signed by the GitHub workflow that built it. npm took about three minutes to serve it after accepting it. The downloaded copy matches its checksum and holds the frosted icons and the new moon. The live front page, overview, frosted gallery, morphing page and changelog were opened with no errors.
 
+### A second pair of eyes on the morphs (27 December)
+
+- **The itch:** the choreographed icons shipped without the outside review every design here gets, because the reviewer's daily quota had run out.
+- **How we found it:** we gave Gemini the frame-by-frame strips and the code, and asked for its own list before showing it ours. We had written ours first. Both lists had the three dots that shrink to a speck, the zoom mark that starts as a speck, and the sync ring that flips when it is interrupted. Gemini alone saw that most changes finished at 0.43 seconds and went on redrawing the same picture until 0.8, and that a chevron clicked twice quickly turned over a second time, slowly.
+- **The system behind it:** we had judged every pair from start to finish, played once. What was left was in the time after a change looks finished, and in changes that begin before the last one ends.
+- **What we changed:** a change ends when it looks finished. The outer dots go round the middle one and land on the tips of the cross. The zoom mark is pulled out of the lens's rim. A chevron goes back the way it came, and a sync icon sent on half way keeps its ring still.
+- **Found while looking:** a chevron turning a quarter, as in a disclosure row, had always slid into a T shape half way. It pivots now.
+- **Dead ends:** one version of the dots looked like a hockey stick half way. Of the zoom mark, one was a minus with a smudge on it and one looked exactly like a clock.
+- **Where we disagreed:** Gemini wanted the whole change faster, about 0.22 seconds. We kept the pace, because the depth is what the owner asked to see, and a turn that quick can't be followed.
+- **Proof:** the changed pairs were looked at frame by frame, large and at 16 px, and 12 interrupted half way. On the running page all 18 pairs stop drawing between 0.43 and 0.47 seconds after the press; part way through, they were looked at in both colourways. The SwiftUI half has not been seen running.
+- **Media hooks:** the dots at quarter speed, before and after; a disclosure chevron, T and pivot side by side.
+
 ## Open gaps
 
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
@@ -186,7 +198,8 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed again on 27 December, for the reasons below.
 - The idle-performance check needs its budgets reviewed. The frosted gallery and its 100 icon pages have none yet. The two front pages each run three more floating animations than their budget allows: the two frosted icons and the morphing key added on 27 December. Their layout and style work stayed inside the budget. Either three older floating objects come off or the budget goes up.
 - Three feature tests no longer match the morphing page. Two look for the icon's name on the big icon in Try it, which the page stopped writing when it got its own player. One presses the only More button, and there are two now.
-- The SwiftUI morphs compile but haven't been seen running: no one has opened them in an app or the simulator since they were redrawn.
+- The SwiftUI morphs haven't been seen running: no one has opened them in an app or the simulator since they were redrawn.
+- In SwiftUI at 16 points, a few icons (pause, group, tidy, send away) have a drawing of their own for that size. A morph draws the large version and swaps when it lands, so pause widens by about a third of a point and the other three change shape. Read from the code, not seen running.
 - Four more feature tests failed on GitHub for 0.6.0 (949 of 959 passed, three more on a second try): the hold-to-delete lid, the AI composer under reduced motion, the off-screen spinner and the icon detail pages. The lid, the spinner and the composer were each tried on the live site and work. The detail pages ran out of time taking screenshots. GitHub's slow machine is the likely cause of all four.
 - One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
 - The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.

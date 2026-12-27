@@ -39,23 +39,23 @@ enum MetalMorphCatalog {
 // Native executes this same planner once per state change. No Swift algorithm fork.
 const native = await build({
   stdin: { contents: `
-    import { morphFromSeed, morphParts, morphSeed, planMorph, morphAt, morphPath, morphOutline, springAt } from './packages/metalui/src/icons/morph.ts';
+    import { morphFromSeed, morphParts, morphSeconds, morphSeed, planMorph, morphAt, morphPath, morphOutline, springAt } from './packages/metalui/src/icons/morph.ts';
     import { SPRINGS } from './packages/metalui/src/motion/springs.generated.ts';
     export function plan(from, to, weight, turn, seed) {
       const start = seed ? morphFromSeed(seed) : morphParts(from.name, from.weight, from.turn);
       const rest = morphParts(to, weight, turn);
       const plan = planMorph(start, to, weight, turn);
-      const spring = SPRINGS[plan.spring];
-      const count = Math.ceil(spring.duration * 90);
+      const spring = SPRINGS[plan.spring], duration = morphSeconds(plan, spring);
+      const count = Math.ceil(duration * 90);
       const frames = Array.from({ length: count + 1 }, (_, i) => {
-        const frame = i === count ? rest : morphAt(plan, springAt(spring.stiffness, spring.damping, i / count * spring.duration));
+        const frame = i === count ? rest : morphAt(plan, springAt(spring.stiffness, spring.damping, i / count * duration));
         return { source: morphSeed(frame), parts: frame.map(part => ({
           path: morphPath(part), outline: morphOutline(part), weight: part.weight,
           tint: part.tint, solid: part.solid, opacity: part.opacity, body: part.body,
           holes: part.holes.length > 0, behind: part.behind, inside: part.inside
         })) };
       });
-      return JSON.stringify({ duration: spring.duration, frames });
+      return JSON.stringify({ duration, frames });
     }
   `, resolveDir: process.cwd(), loader: 'ts' },
   bundle: true, write: false, format: 'iife', globalName: 'MetalMorph', target: 'es2018', minify: true,

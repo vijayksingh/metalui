@@ -40,8 +40,6 @@ const curve = (a: Point, k: Point, b: Point, n = 24): Point[] =>
   Array.from({ length: n + 1 }, (_, i) => { const t = i / n, s = 1 - t; return [s * s * a[0] + 2 * s * t * k[0] + t * t * b[0], s * s * a[1] + 2 * s * t * k[1] + t * t * b[1]]; });
 /** A point on a swing through the air: a cubic curve. */
 const swing = (a: Point, b: Point, c: Point, d: Point, t: number): Point => { const s = 1 - t, k = (i: 0 | 1) => s * s * s * a[i] + 3 * s * s * t * b[i] + 3 * s * t * t * c[i] + t * t * t * d[i]; return [k(0), k(1)]; };
-/** Keeps a near part apart from what it passes over. */
-const over = (index: number, near: MorphPart, gap: number) => ({ part: index, r: near.weight / 2 + gap, line: true });
 
 // ---------- eye → shut eye ----------
 
@@ -82,7 +80,7 @@ function bitten(c: Point, R: number, d: Point, r: number): Point[] {
 const sun: Make = (a) => {
   const w = wire(a);
   return (u) => {
-    const grow = during(u, 0.1, 0.72), R = mix(3.8, 8, grow), cover = during(u, 0.32, 1);
+    const grow = during(u, 0.1, 0.72), R = mix(3.8, 8, grow), cover = during(u, 0.1, 1);
     // The bite follows an arc: it comes from above and settles at the top right.
     const night = polar(mix(8 + 5.657 + 1.4, 5.657, cover), mix(-96, -45, cover));
     const frame: MorphFrame = [part(bitten([C, C], R, night, 5.657), w, { closed: true, body: true, tint: a[0].tint })];
@@ -99,25 +97,21 @@ const sun: Make = (a) => {
 
 // ---------- three dots → a cross ----------
 
-/* The outer dots swing in round the middle one, one in front and one behind. Where they meet, the
- * cross opens. */
+/* The outer dots go round the middle one, one in front and one behind, on an orbit that comes round to
+ * face you. The arms of the cross grow out of the middle dot, turning with them, and meet each dot
+ * where it lands: it is that arm's tip. The icon keeps its width all the way. */
 const dots: Make = (a, b) => {
   const w = wire(b), d = a[0].weight, half = 4.8 * Math.SQRT2;
   return (u) => {
-    const s = during(u, 0, 0.56), open = during(u, 0.44, 1), deep = Math.sin(Math.PI * s);
-    if (open <= 0 || s < 1) {
-      const near = dot([mix(5.6, C, s), C + 3 * deep], d * (1 + 0.34 * deep)), far = dot([mix(18.4, C, s), C - 3 * deep], d * (1 - 0.34 * deep), { opacity: 1 - 0.35 * deep });
-      const middle = dot([C, C], mix(d, w, open));
-      // The gap closes as they meet, so nothing is sliced where the three become one.
-      const gap = 0.8 * deep * clamp((Math.hypot(near.points[0][0] - C, near.points[0][1] - C) - 2.4) / 1.6);
-      return [{ ...far, behind: gap > 0.05 ? [over(1, middle, gap)] : [] }, { ...middle, behind: gap > 0.05 ? [over(2, near, gap)] : [] }, near, ...cross(open)];
-    }
-    return cross(open);
-    function cross(k: number): MorphFrame {
-      if (k <= 0) return [];
-      const L = half * k, turn = 45 * (1 - k), size = mix(d, w, clamp(k * 1.6));
-      return [45, 135].map((deg) => line(polar(-L, deg - turn), polar(L, deg - turn), size));
-    }
+    const s = during(u, 0, 1), deep = Math.sin(Math.PI * during(u, 0, 0.8)), reach = (late: number) => during(u, 0.26 + late, 0.8 + late);
+    const R = mix(6.4, half, s), face = mix(0.5, 1, during(u, 0.1, 0.9)), deg = mix(180, 45, s);
+    // A place on the orbit, seen as far round to face you as it has come.
+    const on = (r: number, turn: number): Point => [C + r * Math.cos((deg + turn) * RAD), C + r * face * Math.sin((deg + turn) * RAD)];
+    const size = mix(d, w, during(u, 0.3, 0.78));
+    const near = dot(on(R, 0), size * (1 + 0.26 * deep)), far = dot(on(R, 180), size * (1 - 0.3 * deep), { opacity: 1 - 0.35 * deep });
+    // The arm the dots will land on opens first, then the one across it.
+    const arms = [0, 90].flatMap((turn) => { const r = R * reach(turn / 900); return r > 0 ? [line(on(-r, turn), on(r, turn), w)] : []; });
+    return [far, ...arms, dot([C, C], mix(d, w, during(u, 0.4, 0.75))), near];
   };
 };
 
@@ -141,9 +135,12 @@ const orbit: Make = (a, b) => {
     ];
   };
 };
-/* The satellite swings in and becomes the mark's stem, while the core drops to become its point. */
+/** How far a ring is open each side of its dock, read from where its wire starts. */
+const gapOf = (p: MorphPart) => Math.atan2(p.points[0][1] - C, p.points[0][0] - C) / RAD + 45;
+/* The satellite swings in and becomes the mark's stem, while the core drops to become its point. It starts
+ * from wherever the satellite is, so it also takes over from an orbit cut short. */
 const fault: Make = (a, b) => {
-  const w = wire(a), core = a[0], sat = a[2], from = sat.points[0], gap = from[0] > 18 ? 42 : 27, point = b.find((p) => p.bead)!;
+  const w = wire(a), core = a[0], sat = a[2], from = sat.points[0], gap = gapOf(a[1]), point = b.find((p) => p.bead)!;
   return (u) => {
     const fall = during(u, 0, 0.5), fly = during(u, 0.06, 0.66), draw = during(u, 0.58, 1), deep = Math.sin(Math.PI * fly);
     // In through the ring's gap, round to the left, and back to the middle.
@@ -152,7 +149,7 @@ const fault: Make = (a, b) => {
     return [
       ring(mix(gap, 27, during(u, 0.2, 0.9)), w),
       dot([C, mix(C, 15.7, fall)], mix(core.weight, point.weight, fall), { opacity: mix(core.opacity, 1, fall) }),
-      line([at[0], at[1] - 2.1 * draw], [at[0], at[1] + 2.1 * draw + 0.001], thick),
+      line([at[0], at[1] - 2.1 * draw], [at[0], at[1] + 2.1 * draw + 0.001], thick, { opacity: mix(sat.opacity, 1, during(u, 0, 0.3)) }),
     ];
   };
 };
@@ -180,7 +177,7 @@ const invert: Make = (a, b) => {
   return (u) => {
     const body = during(u, 0, 0.9), s = during(u, 0.04, 1), pull = 1 - during(u, 0, 0.45);
     // A little smaller while it is across, so it clears the triangle's sides.
-    const k = 1 - 0.2 * Math.sin(Math.PI * s);
+    const k = 1 - 0.12 * Math.sin(Math.PI * s);
     const over = (p: Point): Point => { const co = Math.cos(Math.PI * s), si = Math.sin(Math.PI * s), x = (p[0] - C) * k, y = (p[1] - m) * k; return [C + x * co - y * si, m + x * si + y * co]; };
     // Where each end of the stem has to be before the turn, so that it lands on the new mark.
     const T: Point = [C, mix(top[1], 2 * m - b[1].points[1][1], s)], F: Point = [C, mix(foot[1], 2 * m - b[1].points[0][1], s)];
@@ -209,12 +206,15 @@ const quarter: Make = (a, b) => {
     return [...body, ...(left > 0.05 ? [spoke(bar, 90 * s, left)] : []), spoke(upright, -90 + 90 * s, half(upright))];
   };
 };
-/** The lens stands still while its mark opens from the middle. */
+/** The lens stands still. The bar is drawn out of its rim and across to the middle, and as it crosses the
+ *  middle the plus's upright grows out of it both ways. */
 const lens: Make = (a, b) => {
-  const marks = b.filter((p) => !a.some((q) => q.path === p.path));
+  const marks = b.filter((p) => !a.some((q) => q.path === p.path)), bar = marks.find((p) => !isUpright(p))!, upright = marks.find(isUpright);
+  const [first, last] = [bar.points[0][0], bar.points[1][0]].sort((p, q) => p - q), y = bar.points[0][1], rim = Math.min(...a[0].points.map((p) => p[0]));
   return (u) => {
-    const s = during(u, 0.12, 1);
-    return s <= 0 ? a : [...a, ...marks.map((m) => spoke(m, isUpright(m) ? 90 : 0, half(m) * s, m.weight * Math.min(1, s * 4)))];
+    if (u <= 0) return a;
+    const grow = during(u, 0.37, 0.92);
+    return [...a, line([mix(rim, first, during(u, 0.1, 0.8)), y], [mix(rim, last, during(u, 0, 0.56)), y], bar.weight), ...(upright && grow > 0 ? [spoke(upright, 90, half(upright) * grow)] : [])];
   };
 };
 
@@ -250,19 +250,29 @@ export const flip = (level = false): Make => (a, b) => {
   const at: Point = [(A[0] + A[2] + B[0] + B[2]) / 4, (A[1] + A[3] + B[1] + B[3]) / 4], long = level ? (A[2] - A[0] + B[2] - B[0]) / 2 : (A[3] - A[1] + B[3] - B[1]) / 2;
   return (u) => (u < 0.5 ? turned(a, { turn: u * 2, near: 1, at, long, level }) : turned(b, { turn: (1 - u) * 2, near: -1, at, long, level }));
 };
+/** The same glyph pointing another way: it turns in place, rigid, by the shorter way round. */
+export const pivot = (degrees: number): Make => (a, b) => {
+  const by = ((((degrees + 180) % 360) + 360) % 360) - 180;
+  return (u) => {
+    if (u <= 0 || u >= 1) return u <= 0 ? a : b;
+    const co = Math.cos(by * u * RAD), si = Math.sin(by * u * RAD), at = ([x, y]: Point): Point => [C + (x - C) * co - (y - C) * si, C + (x - C) * si + (y - C) * co];
+    return a.map((p) => ({ ...p, points: p.points.map(at), holes: p.holes.map((h) => h.map(at)), path: undefined }));
+  };
+};
 /** Anything → a tick. The glyph turns until only its edge is left, and the edge leans over into the tick. */
 export const tick: Make = (a, b) => {
   const [short, foot, tip] = [b[0].points[0], b[0].points[1], b[0].points[2]], w = b[0].weight;
   const reach = Math.hypot(tip[0] - foot[0], tip[1] - foot[1]), lean = Math.atan2(tip[1] - foot[1], tip[0] - foot[0]) / RAD;
   const small = Math.hypot(short[0] - foot[0], short[1] - foot[1]), open = Math.atan2(short[1] - foot[1], short[0] - foot[0]) / RAD;
-  const at: Point = [C, C];
+  const at: Point = [C, C], EDGE = 0.42;
   return (u) => {
-    const turn = clamp(u / 0.46);
+    const turn = clamp(u / EDGE);
     if (turn < 1) return turned(a, { turn, near: 1, at, long: reach, level: false });
-    const s = during(u, 0.46, 0.94), k = during(u, 0.56, 1);
+    // The short leg opens as soon as the edge leans, so it is a tick from the start and never a slash.
+    const s = during(u, EDGE - 0.1, 0.9), k = during(u, EDGE - 0.08, 0.86);
     // It leans a touch too far and comes back: the tick lands.
-    const f: Point = mixPt([C, C + reach / 2], foot, s), t = polar(reach, mix(-90, lean, s) + 4 * Math.sin(Math.PI * clamp((u - 0.7) / 0.3)) ** 2, f), e = polar(small * k, mix(-90, open, k), f);
-    return [part(k > 0 ? [e, f, t] : [f, t], w * mix(0.72, 1, during(u, 0.46, 0.7)))];
+    const f: Point = mixPt([C, C + reach / 2], foot, s), t = polar(reach, mix(-90, lean, s) + 4 * Math.sin(Math.PI * clamp((u - 0.7) / 0.3)) ** 2, f), e = polar(small * k, mix(-50, open, k), f);
+    return [part(k > 0 ? [e, f, t] : [f, t], w * mix(0.72, 1, during(u, EDGE, 0.64)))];
   };
 };
 

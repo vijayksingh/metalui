@@ -44,7 +44,7 @@
   --mu-spring-hinge-d: 0.94s;
   --mu-spring-hinge-half: 126ms;
   --mu-spring-hinge-near: 244ms;
-  /* turn: k=90 c=15 ζ=0.79 · an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other, with a small rock as it lands */
+  /* turn: k=90 c=15 ζ=0.79 · an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other */
   --mu-spring-turn: linear(0, 0.0115, 0.0423, 0.0874, 0.1427, 0.2046, 0.2704, 0.3378, 0.4049, 0.4703, 0.5329, 0.592, 0.647, 0.6976, 0.7437, 0.7853, 0.8224, 0.8552, 0.884, 0.9089, 0.9304, 0.9486, 0.964, 0.9767, 0.9871, 0.9956, 1.0022, 1.0073, 1.0112, 1.0139, 1.0157, 1.0168, 1.0173, 1.0173, 1.0169, 1.0162, 1.0153, 1.0143, 1.0132, 1.012, 1.0108, 1.0097, 1.0086, 1.0075, 1.0065, 1.0056, 1.0048, 1.004, 1);
   --mu-spring-turn-d: 0.8s;
   --mu-spring-turn-half: 158ms;

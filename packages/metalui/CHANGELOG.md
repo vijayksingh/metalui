@@ -4,6 +4,23 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ## Unreleased
 
+### Added
+
+- `morphSeconds` from `@unlocalhosted/metalui/icons`: how long a morph plan takes on its spring, for drawing a morph yourself.
+
+### Changed
+
+- [Morphing icons](https://metalui.dev/icons/morph): the three dots go round the middle one and land on the tips of the cross, so the icon keeps its size on the way. The plus or minus of a zoom icon is drawn out of the lens's rim. A tick reads as a tick about 30 ms sooner, and the night reaches the sun sooner.
+- SwiftUI `MetalMorphIcon` performs the new icon's act as soon as the change is over, about 0.4 s after it starts instead of 0.8 s.
+
+### Fixed
+
+- A morphing icon stops drawing when its change is over. Most changes were finished after 0.43 s and went on redrawing the same picture until 0.8 s.
+- A chevron turned by a quarter turn pivots. Half way round it used to look like a T.
+- Changing a chevron's direction again while it is still turning takes it back the way it came, at its usual speed. It used to turn over once more, slowly.
+- Interrupting synced, offline or sync-error with another of the three keeps the ring still. It used to flip the whole icon.
+- SwiftUI `MetalMorphIcon`: interrupting a change no longer jumps back a few frames.
+
 ## 0.6.0 - 2026-12-27
 
 ### Added

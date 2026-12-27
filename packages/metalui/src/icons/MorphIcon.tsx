@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { motionReduced, useReducedMotion } from '../motion/reduced';
 import { SPRINGS } from '../motion/springs.generated';
-import { morphAt, morphOutline, morphParts, morphPath, planMorph, springAt, type MorphFrame, type MorphPart, type MorphTurn } from './morph';
+import { morphAt, morphOutline, morphParts, morphPath, morphSeconds, planMorph, springAt, type MorphFrame, type MorphPart, type MorphTurn } from './morph';
 import type { MorphIconName } from './morph.generated';
 
 /* ─────────────────────────────────────────────────────────
@@ -22,8 +22,8 @@ import type { MorphIconName } from './morph.generated';
  *
  *      0ms   the change starts at once         (turn k90 c15, one spring for all)
  *    ~160ms  half way: a turn is edge-on, a lid is down
- *    ~350ms  reads as done
- *    ~800ms  at rest: the authored icon, exactly
+ *    ~280ms  reads as done
+ *    ~430ms  at rest: the authored icon, exactly, and nothing is drawn after it
  * A change of turn (a chevron opening) rides the quicker settle spring (k380 c36), so it keeps
  * pace with the panel it opens.
  * Interrupted: back the way it came through the same shapes, or on from the frame on screen.
@@ -121,7 +121,7 @@ export const MorphIcon = React.forwardRef<SVGSVGElement, MorphIconProps>(functio
     shown.current.turn = turn;
     shown.current.strokeWidth = strokeWidth;
     const plan = planMorph(shown.current.frame, name, strokeWidth, turn);
-    const { stiffness, damping, duration } = SPRINGS[plan.spring];
+    const spring = SPRINGS[plan.spring], { stiffness, damping } = spring, duration = morphSeconds(plan, spring);
     const start = performance.now();
     const tick = (now: number) => {
       const t = (now - start) / 1000;

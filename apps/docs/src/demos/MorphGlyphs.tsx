@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Icon, ICON_CATALOG, MORPH_NAMES, MorphGlyph, morphAt, morphParts, planMorph, springAt, type MorphFrame, type MorphIconName } from '@unlocalhosted/metalui/icons';
+import { Icon, ICON_CATALOG, MORPH_NAMES, MorphGlyph, morphAt, morphParts, morphSeconds, planMorph, springAt, type MorphFrame, type MorphIconName } from '@unlocalhosted/metalui/icons';
 import { SPRINGS } from '../../../../packages/metalui/src/motion/springs.generated';
 import { useReducedMotion } from '@unlocalhosted/metalui';
 
@@ -86,7 +86,7 @@ export function MorphPlayer({ name, size = 40, speed = 1 }: { name: MorphIconNam
     if (shown.current.name === name) return;
     shown.current.name = name;
     if (reduced) return show(morphParts(name));
-    const plan = planMorph(shown.current.frame, name), { stiffness, damping, duration } = SPRINGS[plan.spring];
+    const plan = planMorph(shown.current.frame, name), spring = SPRINGS[plan.spring], { stiffness, damping } = spring, duration = morphSeconds(plan, spring);
     let raf = 0, at = 0, last = performance.now();
     const tick = (now: number) => {
       at += ((now - last) / 1000) * clock.current;

@@ -65,7 +65,8 @@ public struct MetalMorphIcon: View {
             flight = nil; landed = next; return
         }
         guard next != landed || flight != nil else { return }
-        let seed = flight?.displayedFrame.source
+        // The next change starts from this frame, so it stays on screen until that change is planned.
+        let seed = flight?.hold().source
         let from = landed
         // A change while planning cancels this task; the planner actor serializes its single context.
         let planned = try? await MetalMorphPlanner.shared.plan(from: from, to: next, seed: seed)
@@ -84,7 +85,7 @@ public struct MetalMorphIcon: View {
 struct MetalMorphTarget: Hashable, Sendable { let name: String; let turn: Int; let line: Double }
 private struct MetalMorphRequest: Hashable { let target: MetalMorphTarget; let still: Bool }
 
-private final class MetalMorphDisplay { var index = 0 }
+private final class MetalMorphDisplay { var index = 0; var held = false }
 
 private struct MetalMorphFlight {
     private let display = MetalMorphDisplay()
@@ -95,11 +96,13 @@ private struct MetalMorphFlight {
         self.start = start; self.duration = duration; self.frames = frames
     }
     func frame(at date: Date) -> MetalMorphFrame {
+        if display.held { return frames[display.index] }
         let p = min(max(date.timeIntervalSince(start) / duration, 0), 1)
         display.index = min(Int(p * Double(frames.count - 1)), frames.count - 1)
         return frames[display.index]
     }
-    var displayedFrame: MetalMorphFrame { frames[display.index] }
+    /// Stops on the frame on screen and returns it.
+    func hold() -> MetalMorphFrame { display.held = true; return frames[display.index] }
 }
 
 struct MetalMorphFrames { let duration: Double; let frames: [MetalMorphFrame] }

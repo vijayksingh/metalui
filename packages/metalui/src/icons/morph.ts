@@ -33,7 +33,7 @@
 //       glyph is on its back. Anything becomes a tick by turning to its edge and leaning over.
 
 import { MORPH_PARTS, type MorphIconName, type MorphPartSource } from './morph.generated';
-import { SCORES, flip, tick, type MorphScore } from './morph-scores';
+import { SCORES, flip, pivot, tick, type MorphScore } from './morph-scores';
 
 export type Point = [number, number];
 
@@ -466,6 +466,8 @@ export interface MorphPlan {
   kind: MorphKind;
   /** The spring this change rides (tokens.json). */
   spring: 'settle' | 'turn';
+  /** The glyph is turning to point another way, and stays itself. */
+  spin?: { of: MorphIconName; from: MorphTurn; to: MorphTurn; weight: number };
   strain: MorphStrain;
   /** The pairing's cost matrix (from × to, then the lone costs), for reading why parts paired as they did. */
   costs: number[][];
@@ -532,8 +534,8 @@ const TUCK_MIN = 0.5, TUCK_R = 1, TUCK_MARGIN = 0.2, TUCK_BOXY = 0.6;
  *  a trait unit, every pair of paths crossing, a turn. */
 const STRAIN = { travel: 1 / 4, lone: 2, topology: 0.5, traits: 0.25, crossing: 0.5, turn: 0.5 };
 
-/** Where a frame came from: a glyph at rest, or a place on the way through a score. */
-interface Origin { name?: MorphIconName; turn: MorphTurn; weight: number; score?: { a: MorphIconName; b: MorphIconName; u: number } }
+/** Where a frame came from: a glyph at rest, a place on the way through a score, or a glyph on its way round. */
+interface Origin { name?: MorphIconName; turn: MorphTurn; weight: number; score?: { a: MorphIconName; b: MorphIconName; u: number }; spin?: { of: MorphIconName; from: MorphTurn; to: MorphTurn; u: number } }
 const ORIGIN = new WeakMap<MorphFrame, Origin>();
 const SCORE_WEIGHT = new WeakMap<MorphScore, number>();
 
@@ -547,10 +549,15 @@ function scoreOf(a: MorphIconName, b: MorphIconName, weight: number, strain: num
   return strain >= FAR ? { draw: flip()(A, B), kind: 'turn' } : undefined;
 }
 
+/** This close to either end a score looks like the glyph there, and is taken for it. */
+const NEARLY = 0.04;
+/** Two glyphs with a score between them, whichever way round it was written. */
+const kin = (a: MorphIconName, b: MorphIconName) => !!(SCORES[`${a}>${b}`] || SCORES[`${b}>${a}`]);
+
 /** Plans the morph from what is on screen now to a glyph of the set. */
 export function planMorph(from: MorphFrame, to: MorphIconName, weight = 1.7, turn: MorphTurn = 0): MorphPlan {
   const rest = morphParts(to, weight, turn), flat = planFrames(from, rest), was = ORIGIN.get(from);
-  const spring = was?.name === to ? 'settle' as const : 'turn' as const;
+  const spring = was?.name === to || was?.spin?.of === to ? 'settle' as const : 'turn' as const;
   const plan = { ...flat, to, spring };
   /** From a frame that is no glyph's own: part by part when it is close, or else it turns from where it is. */
   const onward = (): MorphPlan => {
@@ -558,7 +565,8 @@ export function planMorph(from: MorphFrame, to: MorphIconName, weight = 1.7, tur
     const draw = (to === 'check' && turn === 0 ? tick : flip())(from, rest);
     return { ...plan, kind: to === 'check' ? 'tick' : 'turn', score: { key: '', draw, from: 0, to: 1 } };
   };
-  if (!was || was.weight !== weight) return onward();
+  // SwiftUI draws each small glyph at its own optical weight; a hair's difference is still the same line.
+  if (!was || Math.abs(was.weight - weight) > 0.1) return onward();
   const scored = (a: MorphIconName, b: MorphIconName, u: number, end: number, strain = flat.strain.total) => {
     const score = scoreOf(a, b, weight, strain);
     if (score) SCORE_WEIGHT.set(score.draw, weight);
@@ -566,16 +574,32 @@ export function planMorph(from: MorphFrame, to: MorphIconName, weight = 1.7, tur
   };
   // Back to where it came from, or on again: the same score, from where it is.
   if (was.score && turn === 0 && (to === was.score.a || to === was.score.b)) return scored(was.score.a, was.score.b, was.score.u, to === was.score.b ? 1 : 0, Infinity) ?? onward();
-  if (!was.name) return onward();
-  if (was.name === to) {
-    // The same glyph pointing the other way turns over on its axis; a quarter turn is rigid (E2).
-    const axis = turnAxis(from, rest);
-    return axis === undefined ? plan : { ...plan, kind: 'turn', score: { key: `${to}@${was.turn}>${turn}`, draw: flip(axis === 1)(from, rest), from: 0, to: 1 } };
+  // The same glyph pointing the other way turns over on its axis, and by a quarter turn it pivots, rigid.
+  // Sent back half way, it goes back round the way it came.
+  const spun = (a: MorphTurn, b: MorphTurn, u: number, end: number): MorphPlan => {
+    if (a === b) return plan;
+    const A = morphParts(to, weight, a), B = morphParts(to, weight, b), axis = turnAxis(A, B);
+    return { ...plan, spin: { of: to, from: a, to: b, weight }, kind: 'turn', score: { key: '', draw: (axis === undefined ? pivot(b - a) : flip(axis === 1))(A, B), from: u, to: end } };
+  };
+  if (was.spin?.of === to) {
+    const { from: a, to: b, u } = was.spin;
+    return turn === a || turn === b ? spun(a, b, u, turn === b ? 1 : 0) : plan;
   }
+  const { score } = was, name = was.name ?? (score && (score.u < NEARLY ? score.a : score.u > 1 - NEARLY ? score.b : undefined));
+  if (name === to) return spun(was.turn, turn, 0, 1);
   if (was.turn !== 0 || turn !== 0) return onward();
+  // Sent on half way to another glyph of the same family (synced, offline, sync-error), what they share
+  // stands still and the parts go on from where they are.
+  if (!name) {
+    if (!score || !(kin(score.a, to) || kin(score.b, to))) return onward();
+    const make = SCORES[`${score.a}>${to}`], A = morphParts(score.a, weight);
+    // While it still has the first glyph's parts, that glyph's own score can take over from here.
+    return make && A.length === from.length && A.every((p, i) => p.bead === from[i].bead && p.closed === from[i].closed)
+      ? { ...plan, kind: 'score', score: { key: '', draw: make(from, rest), from: 0, to: 1 } } : plan;
+  }
   // A score is written once, for one direction, and played backwards for the other.
-  if (SCORES[`${to}>${was.name}`] || was.name === 'check') return scored(to, was.name, 1, 0) ?? plan;
-  return scored(was.name, to, 0, 1) ?? plan;
+  if (SCORES[`${to}>${name}`] || name === 'check') return scored(to, name, 1, 0) ?? plan;
+  return scored(name, to, 0, 1) ?? plan;
 }
 
 /** A frame as text, with where it came from, so a morph interrupted across a boundary (SwiftUI) can carry on. */
@@ -822,9 +846,10 @@ export function morphAt(plan: MorphPlan, p: number): MorphFrame {
   if (plan.score) {
     const { key, draw, from, to } = plan.score, u = clamp01(mix(from, to, p)), frame = draw(u);
     const [a, b] = key.split('>');
-    // A glyph turning over on itself (a chevron) has no pair to go back through.
     // At either end a score may hand back the glyph itself, which already knows what it is.
-    if (b && !a.includes('@') && !ORIGIN.get(frame)?.name) ORIGIN.set(frame, { turn: 0, weight: SCORE_WEIGHT.get(draw) ?? 1.7, score: { a: a as MorphIconName, b: b as MorphIconName, u } });
+    if (ORIGIN.get(frame)?.name) return frame;
+    if (plan.spin) ORIGIN.set(frame, { turn: 0, weight: plan.spin.weight, spin: { ...plan.spin, u } });
+    else if (b) ORIGIN.set(frame, { turn: 0, weight: SCORE_WEIGHT.get(draw) ?? 1.7, score: { a: a as MorphIconName, b: b as MorphIconName, u } });
     return frame;
   }
   const parts: MorphPart[] = [];
@@ -914,4 +939,13 @@ export function springAt(k: number, c: number, t: number) {
   if (z >= 1) return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
   const wd = w0 * Math.sqrt(1 - z * z);
   return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + ((z * w0) / wd) * Math.sin(wd * t));
+}
+
+/** Seconds until a change is over. A drawn change (a score, a turn, a tick) is complete the moment its spring
+ *  first reaches the end, so it stops there; parts that ride the spring keep its small overshoot. */
+export function morphSeconds(plan: MorphPlan, spring: { stiffness: number; damping: number; duration: number }): number {
+  const w0 = Math.sqrt(spring.stiffness), z = spring.damping / (2 * w0);
+  if (!plan.score || z >= 1) return spring.duration;
+  const wd = w0 * Math.sqrt(1 - z * z);
+  return Math.min(spring.duration, (Math.PI - Math.atan2(wd, z * w0)) / wd);
 }

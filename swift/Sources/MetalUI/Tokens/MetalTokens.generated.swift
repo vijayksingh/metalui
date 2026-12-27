@@ -481,7 +481,7 @@ public enum MetalSprings {
     public static let object = MetalSpring(stiffness: 120.0, damping: 13.0, duration: 0.92, native: .bouncy)
     /// anything on a hinge: flaps, lids, drawers that tilt
     public static let hinge = MetalSpring(stiffness: 120.0, damping: 14.0, duration: 0.94, native: .bouncy)
-    /// an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other, with a small rock as it lands
+    /// an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other
     public static let turn = MetalSpring(stiffness: 90.0, damping: 15.0, duration: 0.8, native: .smooth)
     /// floating surfaces (menus, palettes, toasts, dialogs) rising and settling; no stop, so no overshoot
     public static let surface = MetalSpring(stiffness: 220.0, damping: 28.0, duration: 0.5, native: .smooth)
@@ -534,7 +534,7 @@ public enum MetalSpringClass: String, CaseIterable, Sendable {
     case object
     /// anything on a hinge: flaps, lids, drawers that tilt
     case hinge
-    /// an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other, with a small rock as it lands
+    /// an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other
     case turn
     /// floating surfaces (menus, palettes, toasts, dialogs) rising and settling; no stop, so no overshoot
     case surface
