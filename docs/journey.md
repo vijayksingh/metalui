@@ -144,6 +144,14 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 **Media hooks.** The gallery with every icon clicked at once. The tone switch across the whole page. The pencil flipping over to rub out its mistake. The dark tray before and after (concrete, then glass).
 
+### Ninety-two security alerts, one update (27 December)
+
+- **The itch:** GitHub listed 92 open security alerts, 8 of them critical, and Dependabot had opened 18 pull requests that nobody was reading. The owner had them closed and then asked for the alerts to be fixed in one update.
+- **What the alerts were:** 44 were Pillow, which only the film's music tools use. Another 22 were for packages that the unpushed work on main had already dropped. None were in Base UI, the one package that MetalUI itself depends on.
+- **The system behind it:** the film's tools live in the same repository, so their old versions count against the library. Remotion also pins exact versions of ws, zod and semver, so those could only move when Remotion did.
+- **What we did:** Vite 8.4.5, React Router 8.5.5, Remotion 4.0.551, Pillow 13, and the smaller packages under them. We took nothing published in the last five days. tsup still asks for an old esbuild, so an override gives it the fixed one. Pillow 13 needs Python 3.11, so the music tools now do too.
+- **Proof:** each alert's version range was compared with the new lockfiles: 91 of 92 no longer match. The docs site was opened on the new versions (front page, overview, Button, the frosted gallery, one icon page and the morph page).
+
 ## Open gaps
 
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
@@ -151,7 +159,8 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
 - The idle-performance budgets have no entry yet for the frosted gallery and its 100 icon pages, so that check will report them as new.
-- Dependabot's 18 pull requests were closed on 27 December at the owner's request. The security alerts behind some of them are still open and need one update by hand.
+- One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
+- The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.
 - The frosted icons are React only. SwiftUI has no version, and they aren't in the shadcn registry.
 - `@unlocalhosted/metalui-icons` needs its first version published by hand, with an npm sign-in, before releases can publish it.
 - The Island has no docs page, though every component should have one. Most of November's SwiftUI additions (menu sections, tooltip edges, palette keys, keyboard stops) have no React twin yet.
@@ -210,4 +219,5 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 ## Shipped · 2026-W52
 
 - (in 0.6.0, being released) 100 frosted glass icons for React, each with its own page, 13 colours and an act that plays when you click it. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- 91 of the 92 open security alerts are fixed; the last has no fix published yet. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - metalui.dev has a favicon: a chrome M on the logo's red and graphite enamel. [Ch. 9](#9-the-frosted-icons-come-over-27-december)

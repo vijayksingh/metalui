@@ -23,7 +23,7 @@
     "motion": "^13.4.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router": "^8.4.0",
+    "react-router": "^8.5.1",
     "surface-field": "git+https://github.com/angelolibero/surface-field.git#89fbf61440a03f057652383bd78aa597d9b41e25"
   },
   "devDependencies": {
@@ -34,6 +34,6 @@
     "agentation": "^3.1.2",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.8.0",
-    "vite": "^8.0.0"
+    "vite": "^8.3.7"
   }
 }

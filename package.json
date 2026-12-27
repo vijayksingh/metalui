@@ -46,7 +46,12 @@
   "devDependencies": {
     "@playwright/test": "^1.60.0",
     "@unlocalhosted/react-plumber": "^0.11.0",
-    "esbuild": "^0.27.7",
+    "esbuild": "^0.28.1",
     "postcss": "^8.5.28"
+  },
+  "overrides": {
+    "tsup": {
+      "esbuild": "$esbuild"
+    }
   }
 }
