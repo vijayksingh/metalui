@@ -33,6 +33,10 @@
 .icon-category h2:focus { outline: none; }
 .icon-category h2:focus-visible { outline: var(--mu-focus-width, 2px) solid var(--green-deep); outline-offset: var(--mu-space-4); border-radius: var(--mu-radius-key); }
 
+/* Install: reading width, and it lands clear of the toolbar that follows. */
+.icon-install { max-width: 760px; }
+.icon-install .sec { scroll-margin-top: calc(2 * var(--mu-space-80) + var(--mu-space-24)); }
+
 @media (prefers-reduced-motion: reduce) { .icon-index button::before { transition: none; } }
 .rm .icon-index button::before { transition: none; }
 

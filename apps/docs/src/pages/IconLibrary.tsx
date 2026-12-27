@@ -6,6 +6,7 @@ import { ICON_PAGES } from '../app/icon-pages';
 import { IconTray } from '../ui/IconCell';
 import { IconPlate } from '../ui/IconPlate';
 import { IconFamilies } from '../ui/IconShowcase';
+import { Code, Section } from '../ui/doc';
 import './library.css';
 import './icon-library.css';
 
@@ -18,6 +19,7 @@ import './icon-library.css';
  *           glyphs that morph; life glyphs never do) · size · the category index,
  *           which lights the category in view and jumps to it
  * trays     one sunk tray of glyph cells per category (ui/IconCell: rest, hover, focus, pressed)
+ * install   the icons-only package and the first line of code, for the set on show
  * The set is the address: All /icons, Product /icons?set=product, Life /icons/life.
  * Reduced motion: no acts, no sink, no smooth scroll.
  * ───────────────────────────────────────────────────────── */
@@ -31,6 +33,18 @@ const FEATURED: Record<'all' | 'life', string[]> = {
   life: ['/icons/life/breakfast', '/icons/life/tea', '/icons/life/sunny', '/icons/life/reading', '/icons/life/cycle', '/icons/life/happy', '/icons/life/gym', '/icons/life/flight'],
 };
 const MORPHS = new Set<string>(MORPH_NAMES);
+const INSTALL = 'npm install @unlocalhosted/metalui-icons';
+const USE: Record<'product' | 'life', string> = {
+  product: `import '@unlocalhosted/metalui-icons/styles.css';
+import { CopyIcon } from '@unlocalhosted/metalui-icons';
+
+// mu-icon-trigger makes the whole button the thing you hover.
+<button className="mu-icon-trigger"><CopyIcon size={16} /> Copy</button>`,
+  life: `import '@unlocalhosted/metalui-icons/life.css';
+import { LifeCoffeeIcon } from '@unlocalhosted/metalui-icons/life';
+
+<LifeCoffeeIcon size={16} />`,
+};
 const count = (set: Set) => ICON_PAGES.filter(icon => set === 'all' || icon.kind === set).length;
 const slug = (category: string) => `icons-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 const reduced = () => document.documentElement.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,13 +129,14 @@ export default function IconLibrary() {
   }
   // Existing guide links with section anchors continue to reach their original content.
   if (hash === '#morph') return <Navigate to="/icons/morph" replace />;
-  if (hash) return <Navigate to={`${life ? '/icons/life/guide' : '/icons/guide'}${hash}`} replace />;
+  if (hash && hash !== '#install') return <Navigate to={`${life ? '/icons/life/guide' : '/icons/guide'}${hash}`} replace />;
   return <div className="library icon-library mu-stack gap-mu-section">
     <header className="icon-header">
       <div className="library-heading mu-stack gap-mu-related">
         <h1>{set === 'life' ? 'Life icons' : 'Icons'}</h1>
         <p>{set === 'life' ? 'What a day is made of: meals, feelings, people, places and moments. Each glyph moves in its own way.' : 'Glyphs for product controls and everyday life. Each one has its own motion.'}</p>
-        <nav className="library-related icon-guides mu-cluster gap-mu-related" aria-label="Icon guides">
+        <nav className="library-related icon-guides mu-cluster gap-mu-related" aria-label="Install and guides">
+          <a href="#install">Install</a>
           <span className="type-readout text-ink3">Guides</span>
           <Link to="/icons/guide">Product</Link>
           <Link to="/icons/life/guide">Life</Link>
@@ -145,5 +160,14 @@ export default function IconLibrary() {
       <IconTray icons={found.filter(icon => icon.category === category)} size={size} state={{ iconSearch: params.toString(), iconIndex: pathname }} />
     </section>)}
     {!found.length && <div className="library-empty mu-stack gap-mu-related"><h2>No icons found</h2><p>Try a different name or purpose, or search across both sets.</p><div className="mu-cluster gap-mu-related"><button type="button" className="type-ui text-ink" onClick={() => update('q', '')}>Clear search</button>{set !== 'all' && <button type="button" className="type-ui text-ink" onClick={() => chooseSet('all')}>Search all icons</button>}</div></div>}
+    <div className="icon-install">
+      <Section id="install" title="Install" lede={<>The icons come in a package of their own, without the components: every icon here and the <Link to="/icons/frosted">frosted set</Link>, each also a plain SVG file. If you already use MetalUI, you have them. Import them from <code>@unlocalhosted/metalui/icons</code>.</>}>
+        <div className="mu-stack gap-mu-related">
+          <Code label="Terminal" code={INSTALL} />
+          {set !== 'life' && <Code label="Product" lang="tsx" code={USE.product} />}
+          {set !== 'product' && <Code label="Life" lang="tsx" code={USE.life} />}
+        </div>
+      </Section>
+    </div>
   </div>;
 }

@@ -108,7 +108,7 @@ export default function FrostedIcons() {
     {!found.length && <div className="library-empty mu-stack gap-mu-related"><h2>No icons found</h2><p>Try what it looks like or what it does: clock, bell, undo.</p><div className="mu-cluster gap-mu-related"><button type="button" className="type-ui text-ink" onClick={() => update('q', '')}>Clear search</button></div></div>}
 
     <div className="frosted-guide">
-      <Section id="use" title="Use one" lede="They are a separate import, so an app that doesn't use them pays nothing. A named icon ships only itself. Their motion runs on Motion, which you install beside MetalUI. There is no stylesheet to add.">
+      <Section id="use" title="Use one" lede={<>They are a separate import, so an app that doesn't use them pays nothing. A named icon ships only itself. Their motion runs on Motion, which you install beside MetalUI. There is no stylesheet to add. For the icons without the components, install <code>@unlocalhosted/metalui-icons</code> instead and import from its <code>/frosted</code>.</>}>
         <div className="mu-stack gap-mu-related">
           <Code label="Terminal" code={INSTALL} />
           <Code label="React" code={USE} />
