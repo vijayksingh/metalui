@@ -144,13 +144,20 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 **Media hooks.** The gallery with every icon clicked at once. The tone switch across the whole page. The pencil flipping over to rub out its mistake. The dark tray before and after (concrete, then glass).
 
-### Ninety-two security alerts, one update (27 December)
+### The open security alerts (27 December)
 
 - **The itch:** GitHub listed 92 open security alerts, 8 of them critical, and Dependabot had opened 18 pull requests that nobody was reading. The owner had them closed and then asked for the alerts to be fixed in one update.
 - **What the alerts were:** 44 were Pillow, which only the film's music tools use. Another 22 were for packages that the unpushed work on main had already dropped. None were in Base UI, the one package that MetalUI itself depends on.
 - **The system behind it:** the film's tools live in the same repository, so their old versions count against the library. Remotion also pins exact versions of ws, zod and semver, so those could only move when Remotion did.
 - **What we did:** Vite 8.4.5, React Router 8.5.5, Remotion 4.0.551, Pillow 13, and the smaller packages under them. We took nothing published in the last five days. tsup still asks for an old esbuild, so an override gives it the fixed one. Pillow 13 needs Python 3.11, so the music tools now do too.
 - **Proof:** each alert's version range was compared with the new lockfiles: 91 of 92 no longer match. The docs site was opened on the new versions (front page, overview, Button, the frosted gallery, one icon page and the morph page).
+
+### Icons people can find (27 December)
+
+- **The itch:** "surface the icons well they are kind of buried too deep in the docs". The owner also wanted the frosted and morphing icons on the homepage.
+- **The system behind it:** the sidebar only lists a group's own page. Icons was one word, fourth from the top, and the frosted, life and morphing pages under it never appeared at all. The front pages showed 20 components and no icon set.
+- **What we did:** Icons sits right under Components in the sidebar, with a row each for frosted, morphing and life icons. The landing page has a glass snow globe, a glass record player and a morphing key among its floating objects, plus a Browse Icons button. The overview has a section with six of each to press. The icon library opens with a wide link to each of the two sets.
+- **Media hooks:** the landing page, and the overview's two trays being pressed one after another.
 
 ## Open gaps
 
@@ -219,5 +226,6 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 ## Shipped · 2026-W52
 
 - (in 0.6.0, being released) 100 frosted glass icons for React, each with its own page, 13 colours and an act that plays when you click it. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- Frosted and morphing icons are on both front pages, and every icon set has its own row in the docs sidebar. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - 91 of the 92 open security alerts are fixed; the last has no fix published yet. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - metalui.dev has a favicon: a chrome M on the logo's red and graphite enamel. [Ch. 9](#9-the-frosted-icons-come-over-27-december)

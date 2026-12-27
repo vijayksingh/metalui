@@ -227,7 +227,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .side a:is([aria-current="page"], [aria-current="location"]) { color: var(--ink); background: linear-gradient(var(--well-top), var(--well-bot)); box-shadow: var(--well); }
 .side a:is([aria-current="page"], [aria-current="location"])::before { content: ""; position: absolute; left: -2px; top: 11px; bottom: 11px; width: 2.5px; border-radius: 2px; background: var(--green-deep); }
 .side a .readout-t { color: var(--ink3); }
-.side .sub a { height: 28px; padding-left: 20px; font-size: 12px; }
+.side a.sub { padding-left: 22px; }
 
 main { min-width: 0; padding-top: 40px; }
 .docs-breadcrumbs { margin-bottom: var(--mu-space-24); }

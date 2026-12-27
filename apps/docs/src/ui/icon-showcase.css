@@ -1,0 +1,38 @@
+@reference "../styles.css";
+/* The two icon sets that move the most, shown live on the overview, the landing page and the icon library.
+ *   rest      flat in the tray: the icon, its word under it
+ *   hover     a raised key surface comes up under it (opacity); a frosted icon previews its act
+ *   pressed   the key sinks by the material's press travel (transform)
+ *   focus     the ring on the key
+ * Reduced motion: every icon shows its next state at once and nothing sinks. */
+.showcase { display: flex; flex-direction: column; }
+.showcase h3 { margin: var(--mu-space-6) 0 var(--mu-space-4); }
+.showcase > p { margin: 0; }
+.showcase-tray { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mu-space-2); margin: var(--mu-space-16) 0; padding: var(--mu-space-6); border-radius: var(--mu-radius-plate); background: var(--well-top); box-shadow: var(--well); }
+.showcase-key { position: relative; isolation: isolate; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; gap: var(--mu-space-8); min-width: 0; min-height: calc(var(--mu-space-80) + var(--mu-space-40)); padding: var(--mu-space-16) var(--mu-space-4) var(--mu-space-12);
+  border-radius: var(--mu-radius-row); color: var(--ink2); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 120ms var(--mu-ease-press); @apply type-doc-caption; }
+.showcase-key::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--btn-bg); box-shadow: var(--btn-sh); opacity: 0; transition: opacity 160ms var(--mu-ease-press); }
+.showcase-key-glyph { display: grid; place-items: center; color: var(--icon); }
+.showcase-key:active { transform: translateY(var(--mu-motion-press)); }
+.showcase-key:focus-visible { outline: var(--mu-focus-width, 2px) solid var(--green-deep); outline-offset: calc(-1 * var(--mu-space-2)); }
+@media (hover: hover) and (pointer: fine) {
+  .showcase-key:hover { color: var(--ink); }
+  .showcase-key:hover::before { opacity: 1; }
+  .showcase-key:hover .showcase-key-glyph { color: var(--ink); }
+}
+
+.icon-families { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mu-space-16); }
+.icon-family { display: flex; align-items: center; justify-content: space-between; gap: var(--mu-space-24); min-width: 0; padding: var(--mu-space-16) var(--mu-space-20); border-radius: var(--mu-radius-card); text-decoration: none; }
+.icon-family-words { display: grid; gap: var(--mu-space-4); min-width: 0; color: var(--ink2); font: 400 13px/20px var(--sans); }
+.icon-family-words b { font: 600 15px/20px var(--sans); letter-spacing: -.015em; color: var(--ink); }
+.icon-family-specimens { display: flex; flex: none; align-items: center; gap: var(--mu-space-12); min-height: var(--mu-space-64); color: var(--icon); }
+
+.float-icon { display: grid; place-items: center; border-radius: var(--mu-radius-card); color: var(--icon); text-decoration: none; }
+.float-icon:focus-visible { outline: var(--mu-focus-width, 2px) solid var(--green-deep); outline-offset: var(--mu-space-4); }
+.float-morph { width: 72px; height: 72px; background: var(--btn-bg); box-shadow: var(--btn-sh); }
+
+@media (max-width: 1100px) { .icon-family-specimens > :nth-child(3) { display: none; } }
+@media (max-width: 900px) { .icon-families { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .showcase-key, .showcase-key::before { transition: none; } .showcase-key:active { transform: none; } }
+.rm .showcase-key, .rm .showcase-key::before { transition: none; }
+.rm .showcase-key:active { transform: none; }

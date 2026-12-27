@@ -17,12 +17,12 @@ const framesOf = (glyph: Locator) => glyph.evaluate(async el => {
 test('morph has its own page, and old links to the guide section reach it', async ({ page }) => {
   await page.goto('/icons#morph');
   await expect(page).toHaveURL('/icons/morph');
-  await expect(page.getByRole('heading', { name: 'Morph', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Morphing icons', level: 1 })).toBeVisible();
   const nav = page.getByRole('complementary', { name: 'Documentation' });
-  await expect(nav.getByRole('link', { name: 'Icons', exact: true })).toHaveAttribute('aria-current', 'location');
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('li')).toHaveText(['MetalUI', 'Icons', 'Morph']);
+  await expect(nav.getByRole('link', { name: 'Morphing icons', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' }).locator('li')).toHaveText(['MetalUI', 'Icons', 'Morphing icons']);
   await page.goto('/icons');
-  await page.getByRole('navigation', { name: 'Icon guides' }).getByRole('link', { name: 'Morph' }).click();
+  await page.getByRole('navigation', { name: 'More icon sets' }).getByRole('link', { name: /Morphing icons/ }).click();
   await expect(page).toHaveURL('/icons/morph');
   await page.goto('/icons/guide');
   await page.locator('#morph').getByRole('link', { name: 'their own page' }).click();

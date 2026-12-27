@@ -42,6 +42,7 @@ export default function Landing() {
         <p className="landing-line">UI components that feel like real objects. <span>For React and SwiftUI.</span></p>
         <div className="landing-actions">
           <Button cap="primary" className="landing-cta" onClick={enter}><span className="cta-rim" aria-hidden><span /></span><span className="cta-rim cta-rim-glow" aria-hidden><span /></span>Browse Components</Button>
+          <Button onClick={() => navigate('/icons', { viewTransition: true })}>Browse Icons</Button>
           <Button icon={<Icon name="external" />} nativeButton={false} role="link" render={<a href="https://www.npmjs.com/package/@unlocalhosted/metalui" target="_blank" rel="noopener noreferrer" />}>View on npm</Button>
         </div>
         <span className="eng">⏎ browse components · click a part to see inside it · <Kbd size="small">esc</Kbd> back</span>

@@ -5,6 +5,8 @@ export interface NavItem {
   label: string;
   /** Short readout shown on the right of the row, e.g. a count. */
   meta?: string;
+  /** Listed under its group's heading in the sidebar. Without it, only the group's own page links here. */
+  sidebar?: boolean;
 }
 
 export interface NavGroup {
@@ -15,9 +17,9 @@ export interface NavGroup {
 }
 
 /* The part pages, grouped by layer from each part's meta.json (app/parts.ts); nothing is filed by hand.
- * The nav reads from what people reach for to what it is made of: the controls and their icons first, then the blocks
- * built from them, then objects, what the hand and the canvas use, and the parts everything is cut
- * from. The build order (LAYERS, docs/COMPOSITION.md) is unchanged; this is only reading order. */
+ * The nav reads from what people reach for to what it is made of: the controls, then the icons with each set
+ * named, then the foundations and the blocks, then objects, what the hand and the canvas use, and the parts
+ * everything is cut from. The build order (LAYERS, docs/COMPOSITION.md) is unchanged; this is only reading order. */
 const READING_ORDER = ['component', 'object', 'instrument', 'place', 'part'] as const;
 const LAYER_INDEXES = {
   component: { to: '/components', description: 'Buttons, fields, menus and the other controls. Try each one on the page, then open it for the code.' },
@@ -45,6 +47,19 @@ export const NAV: NavGroup[] = [
       { to: '/performance', label: 'Performance' },
     ],
   },
+  LAYER_GROUPS[0],
+  {
+    label: 'Icons',
+    to: '/icons',
+    description: 'Browse MetalUI product, life, frosted and morphing icons, then open one for its motion, code and SVG downloads.',
+    items: [
+      { to: '/icons/frosted', label: 'Frosted icons', sidebar: true },
+      { to: '/icons/morph', label: 'Morphing icons', sidebar: true },
+      { to: '/icons/life', label: 'Life icons', sidebar: true },
+      { to: '/icons/guide', label: 'Product icon guide' },
+      { to: '/icons/life/guide', label: 'Life icon guide' },
+    ],
+  },
   {
     label: 'Foundations',
     to: '/foundations',
@@ -61,19 +76,6 @@ export const NAV: NavGroup[] = [
       { to: '/foundations/sound', label: 'Sound' },
       { to: '/foundations/motion', label: 'Motion' },
       { to: '/foundations/transitions', label: 'Transitions' },
-    ],
-  },
-  LAYER_GROUPS[0],
-  {
-    label: 'Icons',
-    to: '/icons',
-    description: 'Browse MetalUI product, life and frosted icons, then open one for its motion, code and SVG downloads.',
-    items: [
-      { to: '/icons/life', label: 'Life icons' },
-      { to: '/icons/frosted', label: 'Frosted icons' },
-      { to: '/icons/morph', label: 'Morph' },
-      { to: '/icons/guide', label: 'Product icon guide' },
-      { to: '/icons/life/guide', label: 'Life icon guide' },
     ],
   },
   {

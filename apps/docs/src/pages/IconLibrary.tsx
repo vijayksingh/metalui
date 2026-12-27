@@ -5,6 +5,7 @@ import { Icon, MORPH_NAMES } from '@unlocalhosted/metalui/icons';
 import { ICON_PAGES } from '../app/icon-pages';
 import { IconTray } from '../ui/IconCell';
 import { IconPlate } from '../ui/IconPlate';
+import { IconFamilies } from '../ui/IconShowcase';
 import './library.css';
 import './icon-library.css';
 
@@ -12,6 +13,7 @@ import './icon-library.css';
  * ICON LIBRARY
  *
  * header    title, one line, the guides; beside it a plate of keys that play once on arrival (ui/IconPlate)
+ * families  the two sets with galleries of their own, frosted and morphing, as wide links (ui/IconShowcase)
  * toolbar   search (the count lives in it) · set switcher with counts · Morphs (a latching filter to the
  *           glyphs that morph; life glyphs never do) · size · the category index,
  *           which lights the category in view and jumps to it
@@ -123,13 +125,11 @@ export default function IconLibrary() {
           <span className="type-readout text-ink3">Guides</span>
           <Link to="/icons/guide">Product</Link>
           <Link to="/icons/life/guide">Life</Link>
-          <Link to="/icons/morph">Morph</Link>
-          <span className="type-readout text-ink3">Also</span>
-          <Link to="/icons/frosted">Frosted icons</Link>
         </nav>
       </div>
       <IconPlate icons={featured} />
     </header>
+    <IconFamilies />
     <div ref={toolbar} className="icon-toolbar mu-stack gap-mu-related">
       <div className="icon-toolbar-row">
         <Field className="library-search icon-search"><Icon name="search" size={16} /><Field.Input aria-label="Search icons" placeholder={`Search ${total} icons…`} value={query} onChange={event => update('q', event.target.value)} />{query && <span className="icon-search-count" aria-hidden="true">{found.length} of {total}</span>}</Field>

@@ -117,6 +117,8 @@ export function Shell() {
     ...(pathname.startsWith('/icons/life/') ? [{ id: '/icons/life', label: 'Life icons', href: iconDestination('/icons/life') }] : []),
     ...(pathname.startsWith('/icons/frosted/') ? [{ id: '/icons/frosted', label: 'Frosted icons', href: iconDestination('/icons/frosted') }] : []),
     { id: pageKey, label: pageLabel ?? 'Documentation' }];
+  // A page of a set that has its own row (a frosted icon, say) lights that row and not the group's heading.
+  const within = (item: { to: string; sidebar?: boolean }) => !!item.sidebar && (pathname === item.to || pathname.startsWith(`${item.to}/`));
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [hovered, setHovered] = React.useState<string | null>(null);
   React.useEffect(() => setMenuOpen(false), [pathname]);
@@ -158,9 +160,9 @@ export function Shell() {
           <SlidingIndicator activeSelector="[data-hovered]" watch={['data-hovered']} spring="settle" className="side-glide" />
           {NAV.map((group) => (
             <div className="grp" key={group.label}>
-              {group.to ? <Link to={group.to === '/components' ? libraryDestination : group.to} aria-current={pathname === group.to ? 'page' : section === group ? 'location' : undefined} onClick={() => setMenuOpen(false)} data-hovered={hovered === group.to || undefined} onPointerEnter={() => setHovered(group.to!)}>{group.label}</Link> : <span className="eng">{group.label}</span>}
-              {!group.to && group.items.map((item) => (
-                <NavLink key={item.to} to={item.to} end aria-current={pathname === item.to ? 'page' : 'location'} onClick={() => setMenuOpen(false)} data-hovered={hovered === item.to || undefined} onPointerEnter={() => setHovered(item.to)}>
+              {group.to ? <Link to={group.to === '/components' ? libraryDestination : group.to} aria-current={pathname === group.to ? 'page' : section === group && !group.items.some(within) ? 'location' : undefined} onClick={() => setMenuOpen(false)} data-hovered={hovered === group.to || undefined} onPointerEnter={() => setHovered(group.to!)}>{group.label}</Link> : <span className="eng">{group.label}</span>}
+              {group.items.filter((item) => !group.to || item.sidebar).map((item) => (
+                <NavLink key={item.to} to={item.to} end={!item.sidebar} className={item.sidebar ? 'sub' : undefined} aria-current={pathname === item.to ? 'page' : 'location'} onClick={() => setMenuOpen(false)} data-hovered={hovered === item.to || undefined} onPointerEnter={() => setHovered(item.to)}>
                   <span>{item.label}</span>
                   {item.meta && <span className="readout-t">{item.meta}</span>}
                 </NavLink>

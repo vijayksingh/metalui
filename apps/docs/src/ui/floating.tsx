@@ -22,6 +22,7 @@ import { DialogFace, INITIAL as DIALOG, useDialogLook, type DialogConfig } from 
 import { INITIAL as PALETTE, PaletteFor, usePaletteLook, type PaletteConfig } from './xray/PaletteXray';
 import { INITIAL as FOLDER, FolderFace, useFolderLook, type FolderConfig } from './xray/FolderXray';
 import { INITIAL as WORDMARK, WordmarkObject } from './xray/WordmarkXray';
+import { FloatFrosted, FloatMorph } from './IconShowcase';
 
 export type { XrayKind };
 
@@ -311,6 +312,10 @@ const ITEMS: Item[] = [
       </Link>
     ),
   },
+  // three icons with no x-ray: pointing at one plays it, and a click opens the set it comes from
+  { id: 'glass-globe', table: ['73%', '19%'], space: ['88%', '36%', -60, -12], dur: '27s', drift: ['-20px', '16px'], node: () => <FloatFrosted of="snow-globe" size={104} /> },
+  { id: 'glass-music', table: ['77%', '68%'], space: ['36%', '21%', -120, 10], dur: '24s', drift: ['18px', '-16px'], node: () => <FloatFrosted of="music" size={88} /> },
+  { id: 'morph-key', table: ['31.5%', '22%'], space: ['61%', '22%', -40, -8], dur: '29s', drift: ['-16px', '18px'], node: () => <FloatMorph /> },
   {
     // the folder, set to its config; a click opens the x-ray, which lands on the same folder
     id: 'folder', table: ['39.3%', '65.7%'], space: ['31%', '53%', -200, 8], dur: '37s', drift: ['14px', '-12px'], live: true,

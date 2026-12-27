@@ -3,10 +3,12 @@ import { Link } from 'react-router';
 import { Icon } from '@unlocalhosted/metalui/icons';
 import { XrayOverlay } from '../ui/xray';
 import { FloatingTable, useXrayFlight } from '../ui/floating';
+import { IconShowcase } from '../ui/IconShowcase';
 
 /* The overview, laid out like the reference design-language site's home:
  *   hero        engraved kicker · two-tone title · lede
  *   hero-table  real objects on the table: written lines with marks, a link card, a swatch, a selection, the toolbar
+ *   icons       a tray of frosted icons and a tray of morphing ones, both live
  *   two halves  the material and the mechanics
  *   explore     cards into the system */
 
@@ -35,6 +37,12 @@ export default function Home() {
 
         <FloatingTable mode="table" lifted={away} seeds={seeds} onSeed={reseed} onXray={fly} />
         {xray && <XrayOverlay {...xray} onSeed={reseed} onClose={close} />}
+      </section>
+
+      <section className="sec" id="icons">
+        <h2>Icons that move</h2>
+        <p className="sec-sub">Every MetalUI icon has its own motion. These two sets do the most with it. <Link to="/icons">Browse all the icons</Link>, or try a few here.</p>
+        <IconShowcase />
       </section>
 
       <section className="sec" id="two-halves">
@@ -71,7 +79,7 @@ export default function Home() {
             { to: '/foundations', icon: 'layout', title: 'Foundations', body: 'Colours, text, spacing, corners, materials, shadows and motion.', eng: 'Tokens · live' },
             { to: '/components', icon: 'board', title: 'Components', body: 'Find a control by purpose, try its material and motion, then open its guide.', eng: 'React · SwiftUI' },
             { to: '/blocks', icon: 'text', title: 'Blocks', body: 'Complete interfaces built from MetalUI: sharing, settings, tasks and more.', eng: 'Compositions' },
-            { to: '/icons', icon: 'seed', title: 'Icons', body: 'Product, life and frosted glass icons, each with its own motion. Open one for sizes, code and SVG.', eng: 'Product · Life · Frosted' },
+            { to: '/icons', icon: 'seed', title: 'Icons', body: 'Product, life, frosted glass and morphing icons, each with its own motion. Open one for sizes, code and SVG.', eng: 'Product · Life · Frosted · Morphing' },
           ].map((c) => (
             <Link key={c.title} className="card raised obj" to={c.to}>
               <span className="ico"><Icon name={c.icon as never} size={20} /></span>
