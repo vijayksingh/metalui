@@ -3,7 +3,7 @@
   "name": "toast",
   "type": "registry:ui",
   "title": "Toast",
-  "description": "A short message about the result of something a person just did, with Undo; several stack as a deck.",
+  "description": "A short message at the bottom after you do something, with Undo. Several stack up, fan out on hover and swipe away.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

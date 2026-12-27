@@ -3,7 +3,7 @@
   "name": "perfect-preview",
   "type": "registry:ui",
   "title": "Perfect preview",
-  "description": "While the pen rests after a rough stroke, a faint outline previews the clean shape it will become.",
+  "description": "Draw a rough shape and hold the pen still. The clean shape appears as a faint outline, then replaces your stroke.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

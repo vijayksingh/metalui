@@ -3,7 +3,7 @@
   "name": "dial",
   "type": "registry:ui",
   "title": "Dial",
-  "description": "A slider wound into a ring, for setting a value where a straight track would take too much room.",
+  "description": "A slider rolled up into a round knob. Turn it by dragging, scrolling or using the keyboard.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/motion.json",

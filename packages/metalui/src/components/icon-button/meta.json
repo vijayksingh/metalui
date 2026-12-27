@@ -3,7 +3,7 @@
   "title": "Icon button",
   "status": "alpha",
   "layer": "component",
-  "description": "A button that shows only a glyph, such as a tool in a tool bar or a small action inside a chip.",
+  "description": "A button with only an icon: a dark tool key that stays pressed with a green light, a flat round one, or a tiny one for chips.",
   "base": "none",
   "react": {
     "export": "IconButton",

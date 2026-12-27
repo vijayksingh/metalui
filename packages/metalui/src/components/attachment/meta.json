@@ -5,7 +5,7 @@
   "layer": "object",
   "kind": "composed",
   "uses": ["surface", "well", "icon-button", "button"],
-  "description": "A file someone attached, with its name and size, upload progress, and whether it arrived.",
+  "description": "A small raised card for an attached file. It fills while uploading, offers a retry when that fails, and shows a check once it's confirmed.",
   "base": "div role=group; @base-ui/react/progress",
   "react": {
     "export": "Attachment",

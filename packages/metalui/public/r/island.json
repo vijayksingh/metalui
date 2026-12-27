@@ -3,7 +3,7 @@
   "name": "island",
   "type": "registry:ui",
   "title": "Island",
-  "description": "A capsule at the top of a place that says where you are and opens into the place's menu.",
+  "description": "A status capsule at the top of the window with a light, the workspace's name and a menu. Short messages roll through it.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/button.json",

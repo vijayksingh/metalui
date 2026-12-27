@@ -2,7 +2,7 @@
   "name": "toast",
   "title": "Toast",
   "status": "alpha",
-  "description": "A short message about the result of something a person just did, with Undo; several stack as a deck.",
+  "description": "A short message at the bottom after you do something, with Undo. Several stack up, fan out on hover and swipe away.",
   "base": "@base-ui/react/toast",
   "react": {
     "export": "ToastProvider, useToast",

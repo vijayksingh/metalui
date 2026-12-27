@@ -3,7 +3,7 @@
   "name": "glyph",
   "type": "registry:ui",
   "title": "Glyph",
-  "description": "A static icon at a set size and ink, for decoration beside words.",
+  "description": "Icons at three fixed sizes, coloured to match the text beside them.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

@@ -3,7 +3,7 @@
   "name": "link",
   "type": "registry:ui",
   "title": "Link",
-  "description": "A link in running text, with states for current, visited, unavailable, loading, external and download.",
+  "description": "A text link whose underline grows from where your pointer enters. It has visited, loading and unavailable states.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

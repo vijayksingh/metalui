@@ -3,7 +3,7 @@
   "name": "draw-picks",
   "type": "registry:ui",
   "title": "Draw picks",
-  "description": "The ink colour and stroke width choices in a drawing tool bar.",
+  "description": "Five ink colours and three line widths to pick from. The one in use sits recessed.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

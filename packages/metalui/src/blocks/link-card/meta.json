@@ -9,7 +9,7 @@
     "glass-face",
     "chip"
   ],
-  "description": "A link as a glass object: the host and path on a screen tinted by the host, a LINK tag and one OPEN action.",
+  "description": "A link as a dark glass card tinted by its site, with the address and an Open button.",
   "base": "none (a group; OPEN is the only link)",
   "react": {
     "export": "LinkCard, linkHueDegrees",

@@ -2,7 +2,7 @@
   "name": "connector",
   "title": "Connector",
   "status": "alpha",
-  "description": "A line that joins two blocks on a canvas, with handles to move its ends and an optional label.",
+  "description": "A line or arrow between two canvas blocks. It has a label in the middle, dots on hover, and handles when you select it.",
   "base": "none (world overlay)",
   "react": {
     "export": "Connector",

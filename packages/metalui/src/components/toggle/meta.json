@@ -3,7 +3,7 @@
   "title": "Toggle",
   "status": "alpha",
   "layer": "component",
-  "description": "A button that stays pressed in while it is on, with a light; Toggle group sets several in a row.",
+  "description": "A button that stays pressed until you press it again. A small lamp on it lights while it's on.",
   "base": "@base-ui/react/toggle",
   "react": {
     "export": "Toggle, ToggleGroup, RadioKeys",

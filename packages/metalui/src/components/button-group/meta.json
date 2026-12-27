@@ -3,7 +3,7 @@
   "title": "Button group",
   "status": "alpha",
   "layer": "component",
-  "description": "Related buttons joined into one bar; SplitButton pairs an action with a menu of its variants.",
+  "description": "Related buttons, or a split button, cut from one raised bar. Each one presses separately.",
   "base": "div role=group; @base-ui/react/menu",
   "react": {
     "export": "ButtonGroup, ButtonGroupReadout, SplitButton",

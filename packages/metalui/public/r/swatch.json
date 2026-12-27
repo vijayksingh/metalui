@@ -3,7 +3,7 @@
   "name": "swatch",
   "type": "registry:ui",
   "title": "Swatch",
-  "description": "A colour as a glossy chip with its hex value, which hands the colour to a picker when clicked.",
+  "description": "A colour as a glossy chip with its hex code on it. Click it to open a picker.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

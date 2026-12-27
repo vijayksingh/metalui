@@ -2,7 +2,7 @@
   "name": "tabs",
   "title": "Tabs",
   "status": "alpha",
-  "description": "Tabs that switch which of several panels is shown.",
+  "description": "Tabs that switch between panels. The new panel slides in from the side you moved to.",
   "base": "@base-ui/react/tabs",
   "react": {
     "export": "Tabs",

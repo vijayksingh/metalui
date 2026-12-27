@@ -4,7 +4,7 @@
   "status": "alpha",
   "layer": "component",
   "kind": "custom",
-  "description": "A slider wound into a ring, for setting a value where a straight track would take too much room.",
+  "description": "A slider rolled up into a round knob. Turn it by dragging, scrolling or using the keyboard.",
   "base": "none (a div with a role=slider knob)",
   "react": {
     "export": "Dial",

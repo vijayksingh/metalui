@@ -3,7 +3,7 @@
   "name": "menu",
   "type": "registry:ui",
   "title": "Menu and correction popover",
-  "description": "A list of actions that opens from a button or at the pointer, with each action's shortcut.",
+  "description": "A dropdown or right-click menu with headings, shortcuts, and red items for dangerous actions.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

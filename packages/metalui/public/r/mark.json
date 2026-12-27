@@ -3,7 +3,7 @@
   "name": "mark",
   "type": "registry:ui",
   "title": "Mark",
-  "description": "Marks on words in running text, such as a date underline, a tag, a colour swatch or a link's host.",
+  "description": "Marks words in a sentence with an underline, a tag, a colour swatch, a URL chip or an urgency dot. The line spacing stays the same.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/icons.json",

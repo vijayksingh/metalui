@@ -5,7 +5,7 @@
   "layer": "object",
   "kind": "composed",
   "uses": ["label", "rule", "checkbox"],
-  "description": "Rows of data with sortable columns and selectable rows.",
+  "description": "A table with sorting and checkboxes. When you sort a column, each row travels to its new place.",
   "base": "table",
   "react": {
     "export": "Table",

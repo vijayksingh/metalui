@@ -3,7 +3,7 @@
   "name": "drop-zone",
   "type": "registry:ui",
   "title": "Drop zone",
-  "description": "A place that accepts files, dropped on it or picked, and says clearly when it refuses one.",
+  "description": "A tray that takes files by drop or by click. It lights up while you drag over the window, and shakes at a file it can't take.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/morph-icons.json",

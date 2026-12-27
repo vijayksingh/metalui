@@ -52,7 +52,7 @@ function States() {
   </div>;
 }
 export default function DateCuePage() {
-  return <ComponentPage title="Date cue" lede="A day operated inside a sentence. Nearby relative words become resolved dates, while the host owns civil dates, source spelling and history."
+  return <ComponentPage title="Date cue" lede="A date that you can change where it stands in the sentence. Step it by day or week, or open a calendar. Each change is a single undo."
     play={{ node: <Host />, caption: 'civil day · day/week detents · one undo', lede: 'Scrub vertically, or use arrows. Shift steps a week. Hold without moving, Alt+Down, Space or Enter opens Calendar. Escape cancels a scrub.' }}
     more={[{ id: 'native', title: 'SwiftUI', lede: 'The same civil-string, detent and source history contract. The shared native Popover currently uses the system panel.', node: <SwiftCapture name="date-cue" maxWidth={600} /> },
       { id: 'states', title: 'Bounds and inactive states', lede: 'Read only and disabled dates keep their words and produce no source or haptic effects.', node: <States /> },

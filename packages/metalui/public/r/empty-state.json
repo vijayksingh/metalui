@@ -3,7 +3,7 @@
   "name": "empty-state",
   "type": "registry:ui",
   "title": "Empty state",
-  "description": "What a place shows before it holds anything: what will be here, and how to add the first thing.",
+  "description": "What to show when there's nothing yet: an icon, a line about what belongs here, and a button to start.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

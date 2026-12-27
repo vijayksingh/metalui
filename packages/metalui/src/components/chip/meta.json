@@ -3,7 +3,7 @@
   "title": "Chip",
   "status": "alpha",
   "layer": "part",
-  "description": "A small pill for a suggestion or a tag, with an optional light or glyph and its own actions.",
+  "description": "Small labels for tags, suggestions and glass surfaces, with an optional status light, icon or trailing button.",
   "base": "none",
   "react": {
     "export": "Chip",

@@ -2,7 +2,7 @@
   "name": "draw-picks",
   "title": "Draw picks",
   "status": "alpha",
-  "description": "The ink colour and stroke width choices in a drawing tool bar.",
+  "description": "Five ink colours and three line widths to pick from. The one in use sits recessed.",
   "base": "@base-ui/react/toolbar + @base-ui/react/toggle",
   "react": {
     "export": "InkPicks",

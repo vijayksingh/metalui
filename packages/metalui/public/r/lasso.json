@@ -3,7 +3,7 @@
   "name": "lasso",
   "type": "registry:ui",
   "title": "Lasso",
-  "description": "The box drawn by dragging on an empty canvas, with a count of how many things it will select.",
+  "description": "The box you draw on an empty canvas to select things, with a count of what it touches.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/motion.json",

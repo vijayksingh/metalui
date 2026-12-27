@@ -3,7 +3,7 @@
   "name": "toolbar",
   "type": "registry:ui",
   "title": "Toolbar and tool button",
-  "description": "A strip of tool buttons for a canvas or editor, with the current tool latched.",
+  "description": "A floating strip of round tool buttons, with separators, a search field, and tooltips that show shortcuts.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

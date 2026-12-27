@@ -69,7 +69,7 @@ export default function SkeletonPage() {
   return (
     <ComponentPage
       title="Skeleton"
-      lede="Where content will be, before it arrives. It waits a beat so fast loads never flash it, then shows the shape of what is coming with a soft sheen; the content lands in the same place."
+      lede="Keeps the layout steady while content loads. It appears after a short wait, to keep quick loads from flashing, and the real content then takes the same spot."
       play={{ lede: 'Load the notes again and watch the shapes hand over to the content.', caption: 'a circle · a name · two lines', node: <div className="flex w-full justify-center"><Notes ms={2400} label="Loading notes" /></div> }}
       more={[{ id: 'sheen', title: 'Tune the sheen', lede: 'The Skeleton sheen panel sets the beat before the shapes show, one pass of the light, and how long the load takes.', node: <SheenTuner /> }]}
       usage={`<Skeleton.Swap loading={loading} label="Loading notes" fallback={

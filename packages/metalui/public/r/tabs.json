@@ -3,7 +3,7 @@
   "name": "tabs",
   "type": "registry:ui",
   "title": "Tabs",
-  "description": "Tabs that switch which of several panels is shown.",
+  "description": "Tabs that switch between panels. The new panel slides in from the side you moved to.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

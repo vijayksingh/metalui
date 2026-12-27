@@ -70,7 +70,7 @@ export default function SidebarPage() {
   return (
     <ComponentPage
       title="Sidebar"
-      lede="An app's side place for moving between places. One highlight glides to the place you choose; collapse it and the words fade first, then it settles to a rail of glyphs that keep their names as tooltips."
+      lede="An app's sections down the side, with a highlight that glides to where you are. Collapsed, it's a strip of icons with the full names in tooltips."
       play={{ lede: 'Choose places, then collapse it with the button at the bottom.', caption: 'two sections · a header and a footer', wide: true, node: <div className="flex w-full justify-center"><App label="Spaces" /></div> }}
       more={[{ id: 'collapse', title: 'Tune the collapse', lede: 'The Sidebar collapse panel swaps the spring the width and highlight settle on, stretches time, and folds it.', node: <CollapseTuner /> }]}
       usage={`<Sidebar aria-label="Spaces" collapsed={collapsed}>

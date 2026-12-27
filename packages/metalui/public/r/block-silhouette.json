@@ -3,7 +3,7 @@
   "name": "block-silhouette",
   "type": "registry:ui",
   "title": "Block silhouette",
-  "description": "How a canvas draws blocks when zoomed far out: one cheap shape that still shows each kind.",
+  "description": "What a canvas block turns into when you zoom far out: one flat shape that still says its kind and is cheap to draw by the thousand.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

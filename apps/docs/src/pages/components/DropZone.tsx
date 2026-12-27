@@ -67,7 +67,7 @@ export default function DropZonePage() {
   return (
     <ComponentPage
       title="Drop zone"
-      lede="A place that receives files. Drag files into the window and its edge lights so you can find it; over it, the tray gives a little and says to let go. It refuses a file it won't take, and a click or Space opens the picker, so dragging is never the only way in."
+      lede="Drop files here, or click to choose them. The tray lights up while you drag a file over the window, sinks a little under it, and shakes if it can't take it."
       play={{ lede: 'Drag a PDF or an image from your desktop onto the tray, or click it to choose. Try a file it doesn’t take.', caption: 'a region that takes files · a composer row · disabled', node: (
         <div className="grid w-full justify-items-center gap-32">
           <Region label="Region files" />

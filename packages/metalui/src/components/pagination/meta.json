@@ -3,7 +3,7 @@
   "title": "Pagination",
   "status": "alpha",
   "layer": "component",
-  "description": "Controls for moving through pages of results, with the current page marked.",
+  "description": "Page numbers with previous and next. A raised marker glides to the page you pick, and long ranges fold.",
   "base": "nav; the switcher's track and sliding thumb",
   "react": {
     "export": "Pagination",

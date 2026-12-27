@@ -3,7 +3,7 @@
   "name": "tooltip",
   "type": "registry:ui",
   "title": "Tooltip",
-  "description": "A short label that names an icon-only control and its keyboard shortcut when you point at or focus it.",
+  "description": "Names an icon button and its shortcut. Move along a row of buttons and the next one shows right away.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

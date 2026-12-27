@@ -2,7 +2,7 @@
   "name": "toolbar",
   "title": "Toolbar and tool button",
   "status": "alpha",
-  "description": "A strip of tool buttons for a canvas or editor, with the current tool latched.",
+  "description": "A floating strip of round tool buttons, with separators, a search field, and tooltips that show shortcuts.",
   "base": "@base-ui/react/toolbar",
   "react": {
     "export": "Toolbar, ToolButton, ToolbarSeparator, ToolbarSearch",

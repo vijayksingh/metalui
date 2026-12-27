@@ -3,7 +3,7 @@
   "name": "suggestion-chip",
   "type": "registry:ui",
   "title": "Suggestion chip",
-  "description": "One question the recognizer asks at middle confidence, beside its block: Chip(suggestion) with the question, its confidence as a small engraving, and mini accept and dismiss buttons. Faint until the block is hovered.",
+  "description": "Asks about something the app isn't sure it recognised, beside the block in question. You accept it or dismiss it.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/chip.json",

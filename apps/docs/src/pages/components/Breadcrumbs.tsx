@@ -51,7 +51,7 @@ export default function BreadcrumbsPage() {
   return (
     <ComponentPage
       title="Breadcrumbs"
-      lede="Where you are, as a path you can climb. Open a level and it arrives from the right; click a level above and the path shortens. A long path folds its middle into a menu."
+      lede="Shows where you are in a nested structure. A deeper level slides in from the right, clicking a level above trims the trail, and long paths fold their middle into a menu."
       play={{ lede: 'Open deeper levels, then climb back up, or open the folded middle.', caption: 'a path seven levels deep', node: <Path max={4} label="Trip path" /> }}
       more={[{ id: 'arrival', title: 'Tune the arrival', lede: 'The Crumb arrival panel sets the spring a new level arrives on, how far it comes from, and when the middle folds.', node: <ArrivalTuner /> }]}
       usage={`<Breadcrumbs

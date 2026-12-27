@@ -2,7 +2,7 @@
   "name": "perfect-preview",
   "title": "Perfect preview",
   "status": "alpha",
-  "description": "While the pen rests after a rough stroke, a faint outline previews the clean shape it will become.",
+  "description": "Draw a rough shape and hold the pen still. The clean shape appears as a faint outline, then replaces your stroke.",
   "base": "none (world overlay)",
   "react": {
     "export": "PerfectPreview",

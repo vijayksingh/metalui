@@ -3,7 +3,7 @@
   "name": "connector",
   "type": "registry:ui",
   "title": "Connector",
-  "description": "A line that joins two blocks on a canvas, with handles to move its ends and an optional label.",
+  "description": "A line or arrow between two canvas blocks. It has a label in the middle, dots on hover, and handles when you select it.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

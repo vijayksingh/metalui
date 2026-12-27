@@ -3,7 +3,7 @@
   "name": "surface",
   "type": "registry:ui",
   "title": "Surface",
-  "description": "A raised plate or panel in one of MetalUI's materials, the base other components sit on.",
+  "description": "The materials every piece is made of, as a container you can put anything in: raised plastic, frosted glass and dark chrome.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

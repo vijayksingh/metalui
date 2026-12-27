@@ -3,7 +3,7 @@
   "title": "Slider",
   "status": "alpha",
   "layer": "component",
-  "description": "A control for choosing a number or a range by dragging along a track, horizontal or vertical.",
+  "description": "A metal knob on a groove, for one value or a range. It can snap to steps, show the value in a bubble, and stand upright.",
   "base": "@base-ui/react/slider",
   "react": {
     "export": "Slider",

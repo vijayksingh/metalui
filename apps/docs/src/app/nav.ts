@@ -20,11 +20,11 @@ export interface NavGroup {
  * from. The build order (LAYERS, docs/COMPOSITION.md) is unchanged; this is only reading order. */
 const READING_ORDER = ['component', 'object', 'instrument', 'place', 'part'] as const;
 const LAYER_INDEXES = {
-  component: { to: '/components', description: 'Controls you operate: choose by purpose, try a specimen, then open its guide.' },
-  object: { to: '/objects', description: 'Things with a body that stand for your stuff: folders, cards, and connectors.' },
-  instrument: { to: '/instruments', description: 'What your hand and the canvas use while you work: selection, drawing, and context.' },
-  place: { to: '/places', description: 'Where things live: regions, lenses, and the past.' },
-  part: { to: '/parts', description: 'The pieces everything is made of: labels, glyphs, LEDs, keycaps, and surfaces.' },
+  component: { to: '/components', description: 'Buttons, fields, menus and the other controls. Try each one on the page, then open it for the code.' },
+  object: { to: '/objects', description: 'Things on a canvas that stand for something of yours, such as folders, cards and connectors.' },
+  instrument: { to: '/instruments', description: 'What appears while you work on a canvas: selection frames, drawing tools and guides.' },
+  place: { to: '/places', description: 'Areas of a canvas: named regions, filtered views, and what it looked like before.' },
+  part: { to: '/parts', description: 'The small pieces that the rest is built from: labels, icons, status lights, keycaps and surfaces.' },
 };
 const LAYER_GROUPS: NavGroup[] = [...LAYERS].sort((a, b) => READING_ORDER.indexOf(a.layer) - READING_ORDER.indexOf(b.layer)).map(({ layer, label }) => ({
   label,

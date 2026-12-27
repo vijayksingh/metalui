@@ -3,7 +3,7 @@
   "title": "Textarea",
   "status": "alpha",
   "layer": "component",
-  "description": "A text field for several lines that grows as you write, with an optional character limit.",
+  "description": "A text box that grows as you write. Near the limit a counter fades in, and it shakes when you go over.",
   "base": "textarea",
   "react": {
     "export": "Textarea",

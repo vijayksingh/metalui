@@ -3,7 +3,7 @@
   "name": "tag-cue",
   "type": "registry:ui",
   "title": "Tag cue",
-  "description": "A tag written in text, such as #poster, that you change in place from your recent tags.",
+  "description": "A tag inside a sentence. Click through the recent ones, or type # to search for another.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

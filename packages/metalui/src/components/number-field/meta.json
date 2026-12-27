@@ -3,7 +3,7 @@
   "title": "Number field",
   "status": "alpha",
   "layer": "component",
-  "description": "A field for a number that you step with buttons, scrub by dragging or type.",
+  "description": "A number you can type, step with plus and minus, or drag. The digits roll, and they shake at the limit.",
   "base": "@base-ui/react/number-field",
   "react": {
     "export": "NumberField",

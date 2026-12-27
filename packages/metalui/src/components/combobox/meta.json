@@ -3,7 +3,7 @@
   "title": "Combobox",
   "status": "alpha",
   "layer": "component",
-  "description": "A field you type into to find and pick one option from a long list.",
+  "description": "Type to find one option in a long list. The menu resizes as the rows filter, and the highlight glides between them.",
   "base": "@base-ui/react/combobox",
   "react": {
     "export": "Combobox",

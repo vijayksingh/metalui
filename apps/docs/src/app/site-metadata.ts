@@ -30,7 +30,7 @@ export async function syncSiteMetadata(pathname: string) {
       url: 'https://metalui.dev', codeRepository: 'https://github.com/vijayksingh/metalui',
       programmingLanguage: ['TypeScript', 'Swift'], license: 'https://opensource.org/license/mit',
     } : {
-      '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title.replace(/ — MetalUI$/, ''),
+      '@context': 'https://schema.org', '@type': 'TechArticle', headline: page.title.replace(/ \| MetalUI$/, ''),
       description: page.description, url: page.canonical,
       isPartOf: { '@type': 'WebSite', name: 'MetalUI', url: 'https://metalui.dev' },
     };

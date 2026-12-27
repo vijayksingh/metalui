@@ -3,7 +3,7 @@
   "title": "Link",
   "status": "alpha",
   "layer": "component",
-  "description": "A link in running text, with states for current, visited, unavailable, loading, external and download.",
+  "description": "A text link whose underline grows from where your pointer enters. It has visited, loading and unavailable states.",
   "base": "@base-ui/react/use-render",
   "react": {
     "export": "Link",

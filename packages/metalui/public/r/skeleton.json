@@ -3,7 +3,7 @@
   "name": "skeleton",
   "type": "registry:ui",
   "title": "Skeleton",
-  "description": "Placeholder shapes that hold the layout while content loads, then give way to it.",
+  "description": "Keeps a place for content that's still loading. It appears after a short wait, to keep quick loads from flashing.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

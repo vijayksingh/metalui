@@ -3,7 +3,7 @@
   "name": "button",
   "type": "registry:ui",
   "title": "Button",
-  "description": "A button that presses in, with waiting and result states and an optional hold to confirm.",
+  "description": "A pill button that presses in when you click it. It can wait for async work, show how it went, and ask you to hold to confirm.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

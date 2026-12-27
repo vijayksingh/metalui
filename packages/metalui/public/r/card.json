@@ -3,7 +3,7 @@
   "name": "card",
   "type": "registry:ui",
   "title": "Card",
-  "description": "Something that belongs to a person, such as a document, on a raised plate with its actions.",
+  "description": "A raised card for a picture, a title, some text and actions. When the whole card is a link, it lifts on hover.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

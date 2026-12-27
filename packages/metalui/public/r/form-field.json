@@ -3,7 +3,7 @@
   "name": "form-field",
   "type": "registry:ui",
   "title": "Form field",
-  "description": "A control with its label, description and error tied to it; Fieldset groups fields.",
+  "description": "Puts a label, a hint and an error message around any input. The error slides out from under the control.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

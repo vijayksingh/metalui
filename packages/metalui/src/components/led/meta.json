@@ -2,7 +2,7 @@
   "name": "led",
   "title": "LED",
   "status": "alpha",
-  "description": "A small status light beside words that shows a state at a glance: on, off, waiting or failed.",
+  "description": "A small status light to put beside words. It pulses while waiting, blinks twice on a failure, and holds steady with reduced motion.",
   "base": "none (decorative)",
   "react": {
     "export": "Led",

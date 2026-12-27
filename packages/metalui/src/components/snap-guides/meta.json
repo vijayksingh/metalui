@@ -2,7 +2,7 @@
   "name": "snap-guides",
   "title": "Snap guides",
   "status": "alpha",
-  "description": "The lines that show what an object has snapped to while it is moved or resized on a canvas.",
+  "description": "The green lines that show when something you drag lines up with its neighbours: solid for edges, dashed for centres.",
   "base": "none (decorative; aria-hidden: the snap itself is the fact)",
   "react": {
     "export": "SnapGuides",

@@ -3,7 +3,7 @@
   "title": "Progress",
   "status": "alpha",
   "layer": "component",
-  "description": "How far a task has got, or whether it is running, paused, failed or done, as a bar, a ring or steps.",
+  "description": "How far a task has come, as a bar, a ring, steps or a buffered track. It covers paused, failed and finished too.",
   "base": "@base-ui/react/progress",
   "react": {
     "export": "Progress",

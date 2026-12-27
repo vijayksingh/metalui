@@ -5,7 +5,7 @@
   "layer": "place",
   "kind": "composed",
   "uses": ["well", "surface"],
-  "description": "A place that accepts files, dropped on it or picked, and says clearly when it refuses one.",
+  "description": "A tray that takes files by drop or by click. It lights up while you drag over the window, and shakes at a file it can't take.",
   "base": "label + input type=file",
   "react": {
     "export": "DropZone",

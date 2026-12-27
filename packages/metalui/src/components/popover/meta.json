@@ -3,7 +3,7 @@
   "title": "Popover",
   "status": "alpha",
   "layer": "component",
-  "description": "A small panel that opens from its trigger to show detail or a short form without leaving the page.",
+  "description": "A small panel that opens from a button and fades out where it is when you close it.",
   "base": "@base-ui/react/popover",
   "react": {
     "export": "Popover",

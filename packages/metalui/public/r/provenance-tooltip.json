@@ -3,7 +3,7 @@
   "name": "provenance-tooltip",
   "type": "registry:ui",
   "title": "Provenance tooltip",
-  "description": "One hover away from every cue: a wrapped Tooltip that says where the cue came from (Rule · date parser, Recognizer · 0.82, You), the detail in Tooltip.Dim, with the number whenever the app guessed.",
+  "description": "Tells you where a marked word in the text came from: a rule, a guess with its confidence, or you.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

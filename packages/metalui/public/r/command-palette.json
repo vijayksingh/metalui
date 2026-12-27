@@ -3,7 +3,7 @@
   "name": "command-palette",
   "type": "registry:ui",
   "title": "Command palette",
-  "description": "A searchable list of commands, opened with ⌘K: type to find an action and press Return to run it.",
+  "description": "A ⌘K menu with sections, marked search matches, keyboard shortcuts, pinned commands, and dangerous ones in red.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

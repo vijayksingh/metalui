@@ -2,7 +2,7 @@
   "name": "selection-frame",
   "title": "Selection frame",
   "status": "alpha",
-  "description": "The frame around whatever is selected on a canvas, with handles to resize it and a readout of its size.",
+  "description": "The green frame around whatever you've selected on the canvas, with eight resize handles and a readout of the size.",
   "base": "none (an object; the host carries aria-selected)",
   "react": {
     "export": "SelectionFrame",

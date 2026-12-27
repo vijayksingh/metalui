@@ -1,6 +1,6 @@
 {
   "name": "link-cue", "title": "Link cue", "status": "alpha", "layer": "component",
-  "description": "A web address written in text, shown as a link you can follow, with its source editable in place.",
+  "description": "A web address inside editable text. It still works as a link, and a separate field lets you edit the full URL.",
   "base": "@base-ui/react/button + popover + field",
   "react": { "export": "LinkCue", "files": ["link-cue.tsx", "link-cue.css"] },
   "swift": { "symbol": "MetalLinkCue", "file": "swift/Sources/MetalUI/Components/MetalLinkCue.swift" },

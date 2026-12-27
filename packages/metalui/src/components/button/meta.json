@@ -2,7 +2,7 @@
   "name": "button",
   "title": "Button",
   "status": "alpha",
-  "description": "A button that presses in, with waiting and result states and an optional hold to confirm.",
+  "description": "A pill button that presses in when you click it. It can wait for async work, show how it went, and ask you to hold to confirm.",
   "base": "@base-ui/react/button",
   "react": {
     "export": "Button",

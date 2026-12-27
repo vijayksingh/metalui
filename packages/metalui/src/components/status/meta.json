@@ -2,7 +2,7 @@
   "name": "status",
   "title": "Status badge",
   "status": "alpha",
-  "description": "A short status message with a light or glyph, such as Synced or Offline, readable at a glance.",
+  "description": "A small badge with a status word and a light or an icon, in quiet, tinted, frosted and solid versions.",
   "base": "@base-ui/react/tooltip (the badge's hint)",
   "react": {
     "export": "StatusBadge",

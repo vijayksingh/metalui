@@ -3,7 +3,7 @@
   "name": "status",
   "type": "registry:ui",
   "title": "Status badge",
-  "description": "A short status message with a light or glyph, such as Synced or Offline, readable at a glance.",
+  "description": "A small badge with a status word and a light or an icon, in quiet, tinted, frosted and solid versions.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

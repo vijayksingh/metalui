@@ -41,7 +41,7 @@ export default function PaginationPage() {
   return (
     <ComponentPage
       title="Pagination"
-      lede="Moving through pages of results. The current page is the switcher's raised thumb, and it glides to the page you choose; a long run keeps the ends and the neighbours and folds the rest into quiet gaps."
+      lede="Previous, next and page numbers on a recessed track. The raised marker glides to the page you pick, and long ranges fold the pages you're far from."
       play={{ lede: 'Choose pages, or step with the arrows.', caption: 'twelve pages', node: <Results count={12} siblings={1} label="Pagination" /> }}
       more={[{ id: 'glide', title: 'Tune the glide', lede: 'The Page glide panel swaps the thumb\'s spring, sets how many pages there are and how many neighbours show, and stretches time.', node: <GlideTuner /> }]}
       usage={`const [page, setPage] = React.useState(1);

@@ -3,7 +3,7 @@
   "name": "size-readout",
   "type": "registry:ui",
   "title": "Size readout",
-  "description": "A small readout of a measured value, such as an object's size, a selection count or the zoom level.",
+  "description": "A small pill that shows a measurement on the canvas: an object's size, how many are selected, or the zoom.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/label.json",

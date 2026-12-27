@@ -5,7 +5,7 @@
   "layer": "place",
   "kind": "composed",
   "uses": ["rule", "switch"],
-  "description": "Two areas side by side with a divider you drag to resize them.",
+  "description": "Two panes with a divider you can drag. It snaps to its default size, or shut, and works with the keyboard.",
   "base": "div role=separator (the ARIA window splitter pattern)",
   "react": {
     "export": "SplitPane",

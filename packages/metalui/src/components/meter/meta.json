@@ -3,7 +3,7 @@
   "title": "Meter",
   "status": "alpha",
   "layer": "component",
-  "description": "A level within a range, such as battery or storage, shown as a row of lit segments.",
+  "description": "A level in a range, shown as a row of green, amber and red lamps that light up in sequence when it changes.",
   "base": "@base-ui/react/meter",
   "react": {
     "export": "Meter",

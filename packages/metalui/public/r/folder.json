@@ -3,7 +3,7 @@
   "name": "folder",
   "type": "registry:ui",
   "title": "Folder",
-  "description": "A folder on a canvas that holds blocks and opens when a block is dragged over it.",
+  "description": "A folder on the canvas that holds other blocks. A few peek out of the top, and they fan out when you hover.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/label.json",

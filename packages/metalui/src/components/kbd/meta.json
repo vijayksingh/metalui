@@ -2,7 +2,7 @@
   "name": "kbd",
   "title": "Keycap",
   "status": "alpha",
-  "description": "A keyboard key drawn as a small raised cap, for naming shortcuts in text, menus and tooltips.",
+  "description": "A keyboard key drawn as a small raised cap, for shortcuts in menus, toolbars and toasts.",
   "base": "none (a kbd element)",
   "react": {
     "export": "Kbd",

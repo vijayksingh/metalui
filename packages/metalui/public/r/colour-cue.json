@@ -3,7 +3,7 @@
   "name": "colour-cue",
   "type": "registry:ui",
   "title": "Colour cue",
-  "description": "A colour written in text, such as #FF6B3D, that you change in place with a hue picker.",
+  "description": "A hex colour inside a sentence that you can click to open a colour picker. The line of text doesn't shift.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

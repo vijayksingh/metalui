@@ -3,7 +3,7 @@
   "title": "Navigation menu",
   "status": "alpha",
   "layer": "component",
-  "description": "A site's main sections across the top, each opening a panel of links.",
+  "description": "A site's main navigation with panels of links. The panel slides and resizes as you move between sections.",
   "base": "@base-ui/react/navigation-menu",
   "react": {
     "export": "NavigationMenu",

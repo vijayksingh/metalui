@@ -3,7 +3,7 @@
   "title": "Rule",
   "status": "alpha",
   "layer": "part",
-  "description": "An engraved groove between groups; graphite on dark chrome.",
+  "description": "A thin engraved line between two parts of an interface, for light surfaces and dark toolbars.",
   "base": "none",
   "react": {
     "export": "Rule",

@@ -3,7 +3,7 @@
   "name": "slider",
   "type": "registry:ui",
   "title": "Slider",
-  "description": "A control for choosing a number or a range by dragging along a track, horizontal or vertical.",
+  "description": "A metal knob on a groove, for one value or a range. It can snap to steps, show the value in a bubble, and stand upright.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

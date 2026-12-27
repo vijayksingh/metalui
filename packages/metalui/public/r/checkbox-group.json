@@ -3,7 +3,7 @@
   "name": "checkbox-group",
   "type": "registry:ui",
   "title": "Checkbox group",
-  "description": "Several choices that can each be on or off, with an optional parent that ticks or clears them all.",
+  "description": "Several checkboxes with an optional parent. Ticking the parent ticks the rows one after another from the top.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

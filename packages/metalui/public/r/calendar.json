@@ -3,7 +3,7 @@
   "name": "calendar",
   "type": "registry:ui",
   "title": "Calendar",
-  "description": "A month of days for picking one date, a range or several dates.",
+  "description": "A calendar for picking one day, a range, or several separate days, with typed input and time zones.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/button.json",

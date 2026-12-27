@@ -3,7 +3,7 @@
   "title": "Field",
   "status": "alpha",
   "layer": "component",
-  "description": "A text input with an optional leading glyph and trailing keys; SearchField opens search.",
+  "description": "A text input with room for an icon in front and shortcut keys behind. SearchField is the version that opens search.",
   "base": "none",
   "react": {
     "export": "Field, SearchField",

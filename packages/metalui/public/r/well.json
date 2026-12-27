@@ -3,7 +3,7 @@
   "name": "well",
   "type": "registry:ui",
   "title": "Well",
-  "description": "A sunk field or track: field, track, region (with a drop-target state) and graphite.",
+  "description": "The recessed shape behind inputs, slider tracks, dark strips and drop areas.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

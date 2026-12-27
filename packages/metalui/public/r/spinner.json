@@ -3,7 +3,7 @@
   "name": "spinner",
   "type": "registry:ui",
   "title": "Spinner",
-  "description": "A sign that work of unknown length is under way; use Progress when the amount is known.",
+  "description": "For a wait of unknown length, inside an icon or a button. It appears after a moment, to spare quick tasks the flicker.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/motion.json",

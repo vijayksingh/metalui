@@ -9,7 +9,7 @@
     "glass-face",
     "chip"
   ],
-  "description": "Code as a glass object: numbered, tinted lines (at most 18) on a dark screen under a CODE · LANG · N LINES tag.",
+  "description": "Code on a canvas, in a dark glass card with line numbers and a header that names the language and the number of lines.",
   "base": "none",
   "react": {
     "export": "CodeCard, tintCode",

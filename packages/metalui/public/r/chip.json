@@ -3,7 +3,7 @@
   "name": "chip",
   "type": "registry:ui",
   "title": "Chip",
-  "description": "A small pill for a suggestion or a tag, with an optional light or glyph and its own actions.",
+  "description": "Small labels for tags, suggestions and glass surfaces, with an optional status light, icon or trailing button.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

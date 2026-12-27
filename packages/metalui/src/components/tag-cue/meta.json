@@ -1,6 +1,6 @@
 {
   "name": "tag-cue", "title": "Tag cue", "status": "alpha", "layer": "component",
-  "description": "A tag written in text, such as #poster, that you change in place from your recent tags.",
+  "description": "A tag inside a sentence. Click through the recent ones, or type # to search for another.",
   "base": "@base-ui/react/button + combobox",
   "react": { "export": "TagCue", "files": ["tag-cue.tsx"] },
   "swift": { "symbol": "MetalTagCue, MetalTagCuePicker", "file": "swift/Sources/MetalUI/Components/MetalTagCue.swift" },

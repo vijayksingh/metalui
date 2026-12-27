@@ -3,7 +3,7 @@
   "name": "time-scrubber",
   "type": "registry:ui",
   "title": "Time scrubber",
-  "description": "Time as a dimension of the surface: a Slider (track, moment marks, day ticks, knurled knob) under an engraved readout with NOW as Button(link) while in the past. Formerly MemoryScrubber.",
+  "description": "A timeline for going back through a canvas's history, with marks for days and moments and a link back to now.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

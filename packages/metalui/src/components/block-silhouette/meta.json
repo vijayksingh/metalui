@@ -2,7 +2,7 @@
   "name": "block-silhouette",
   "title": "Block silhouette",
   "status": "alpha",
-  "description": "How a canvas draws blocks when zoomed far out: one cheap shape that still shows each kind.",
+  "description": "What a canvas block turns into when you zoom far out: one flat shape that still says its kind and is cheap to draw by the thousand.",
   "base": "none (decorative; aria-hidden: the canvas announces the blocks, not their silhouettes)",
   "react": {
     "export": "BlockSilhouette",

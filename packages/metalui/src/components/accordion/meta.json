@@ -3,7 +3,7 @@
   "title": "Accordion",
   "status": "alpha",
   "layer": "component",
-  "description": "Sections of a page that open in place, so a reader expands only the parts they need.",
+  "description": "Sections that open and close in place. The panel grows to fit its content and the chevron turns to point down.",
   "base": "@base-ui/react/accordion",
   "react": {
     "export": "Accordion",

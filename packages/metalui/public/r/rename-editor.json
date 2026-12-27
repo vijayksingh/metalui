@@ -3,7 +3,7 @@
   "name": "rename-editor",
   "type": "registry:ui",
   "title": "Rename editor",
-  "description": "A name field with a confirm button for renaming a file or item, with validation and Undo.",
+  "description": "Rename a file or an object in place. It selects the name for you, checks it before saving, and lets you undo.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

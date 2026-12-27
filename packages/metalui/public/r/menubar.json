@@ -3,7 +3,7 @@
   "name": "menubar",
   "type": "registry:ui",
   "title": "Menubar",
-  "description": "An app's menus in a row across the top; while one is open, moving along the bar opens the next at once.",
+  "description": "An app's menus across the top of the window. Open one, then move across to open the next.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

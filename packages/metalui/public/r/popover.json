@@ -3,7 +3,7 @@
   "name": "popover",
   "type": "registry:ui",
   "title": "Popover",
-  "description": "A small panel that opens from its trigger to show detail or a short form without leaving the page.",
+  "description": "A small panel that opens from a button and fades out where it is when you close it.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

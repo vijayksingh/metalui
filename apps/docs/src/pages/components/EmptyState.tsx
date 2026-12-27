@@ -53,7 +53,7 @@ export default function EmptyStatePage() {
   return (
     <ComponentPage
       title="Empty state"
-      lede="A place with nothing in it yet. It says what would be here and how to start, with the one action that starts it, and it rises in when the last thing leaves rather than snapping."
+      lede="An icon, a line about what belongs here and a button to start. When you delete the last item it rises into place."
       play={{ lede: 'Remove the files one by one and watch the empty state arrive; attach them again. Comment opens an editor: Enter adds a line; Command/Control + Enter posts. Escape cancels an unlocked draft. Failure keeps its text; a landed result closes the editor and offers Undo.', caption: 'a region of files · and a compact one', node: (
         <div className="grid w-full justify-items-center gap-32">
           <Place label="Region files" />

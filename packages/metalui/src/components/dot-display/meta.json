@@ -2,7 +2,7 @@
   "name": "dot-display",
   "title": "Dot display",
   "status": "alpha",
-  "description": "A small screen of square dots for a slow picture, such as a weather sky or a sticker.",
+  "description": "A small screen of square dots for drawing your own graphics. It changes in steps, like an old display, with no fading in between.",
   "base": "none (decorative)",
   "react": {
     "export": "DotDisplay",

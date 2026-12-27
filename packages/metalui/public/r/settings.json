@@ -3,7 +3,7 @@
   "name": "settings",
   "type": "registry:ui",
   "title": "Settings",
-  "description": "An app's settings as sections of rows: an engraved heading over a raised card; each row a name, an optional detail and one control on the right; engraved rules between rows; shortcut rows with keycaps.",
+  "description": "A settings page as sections of rows. Each row has a name, a line of detail and a control on the right.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/kbd.json",

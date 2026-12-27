@@ -49,7 +49,7 @@ export default function NumberFieldPage() {
   return (
     <ComponentPage
       title="Number field"
-      lede="A number you step, scrub or type. Each step turns the value one drum step: plus rolls up, minus rolls down. Drag the label to scrub; press an arrow past the limit and only the digits shake."
+      lede="Type a number, step it with plus and minus, or drag its label. The digits roll up or down, and at the limit only the digits shake."
       play={{ lede: 'Press the keycaps, hold them, use ↑ ↓, or drag the label sideways.', caption: 'copies 1–20 · columns 1–12 · disabled · invalid', node: (
         <div className="flex flex-wrap items-end justify-center gap-32" style={{ zoom: 1.3 }}>
           <NumberField label="Copies" value={copies} onValueChange={setCopies} min={1} max={20} />

@@ -2,7 +2,7 @@
   "name": "menu",
   "title": "Menu and correction popover",
   "status": "alpha",
-  "description": "A list of actions that opens from a button or at the pointer, with each action's shortcut.",
+  "description": "A dropdown or right-click menu with headings, shortcuts, and red items for dangerous actions.",
   "base": "@base-ui/react/menu",
   "react": {
     "export": "Menu, ContextMenu, MenuItem, MenuCheckboxItem, MenuSeparator",

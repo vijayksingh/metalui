@@ -3,7 +3,7 @@
   "name": "navigation-menu",
   "type": "registry:ui",
   "title": "Navigation menu",
-  "description": "A site's main sections across the top, each opening a panel of links.",
+  "description": "A site's main navigation with panels of links. The panel slides and resizes as you move between sections.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

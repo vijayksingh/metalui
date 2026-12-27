@@ -3,7 +3,7 @@
   "name": "meter",
   "type": "registry:ui",
   "title": "Meter",
-  "description": "A level within a range, such as battery or storage, shown as a row of lit segments.",
+  "description": "A level in a range, shown as a row of green, amber and red lamps that light up in sequence when it changes.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

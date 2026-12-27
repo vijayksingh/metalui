@@ -3,7 +3,7 @@
   "name": "switcher",
   "type": "registry:ui",
   "title": "Switcher",
-  "description": "A row of options where exactly one is chosen, like a segmented control.",
+  "description": "A segmented control for choosing between a few options. The raised thumb glides to the one you pick.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

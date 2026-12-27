@@ -2,7 +2,7 @@
   "name": "spatial-field",
   "title": "Spatial field",
   "status": "alpha",
-  "description": "A quiet dot pattern behind an area of a canvas that moves aside for the objects on it.",
+  "description": "The dot grid behind a canvas. It clears around objects and gets stronger in the selected area.",
   "base": "none (decorative Canvas2D output)",
   "react": {
     "export": "SpatialFieldCanvas",

@@ -3,7 +3,7 @@
   "title": "Scroll area",
   "status": "alpha",
   "layer": "component",
-  "description": "A region that scrolls with the system's own scrollbar and fades at an edge where there is more.",
+  "description": "Scrolls the way your system does, with a thin bar that widens when you reach for it and edges that fade.",
   "base": "@base-ui/react/scroll-area",
   "react": {
     "export": "ScrollArea",

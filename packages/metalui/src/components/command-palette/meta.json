@@ -2,7 +2,7 @@
   "name": "command-palette",
   "title": "Command palette",
   "status": "alpha",
-  "description": "A searchable list of commands, opened with ⌘K: type to find an action and press Return to run it.",
+  "description": "A ⌘K menu with sections, marked search matches, keyboard shortcuts, pinned commands, and dangerous ones in red.",
   "base": "@base-ui/react/combobox",
   "react": {
     "export": "CommandPalette",

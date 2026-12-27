@@ -3,7 +3,7 @@
   "name": "select",
   "type": "registry:ui",
   "title": "Select",
-  "description": "A button that opens a list of named options and shows the one chosen.",
+  "description": "Pick one option from a list. It opens right over the button, with the current choice marked by a green light.",
   "dependencies": [
     "@base-ui/react@^1.8.0"
   ],

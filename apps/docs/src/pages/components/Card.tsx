@@ -63,7 +63,7 @@ export default function CardPage() {
   return (
     <ComponentPage
       title="Card"
-      lede="A person's thing, held on a raised plate. A card that goes somewhere lifts one step under the pointer as its shadow grows; its title is the one link, and its actions stay buttons of their own. A card that goes nowhere stays still."
+      lede="A picture, a title, some text and actions on one raised plate. A card that is a link lifts a little under your pointer."
       play={{ lede: 'Hover the cards, open one, or use its buttons.', caption: did ?? 'two linked cards (one chosen) · one that goes nowhere', wide: true, node: <Cards onDid={setDid} /> }}
       more={[{ id: 'lift', title: 'Tune the lift', lede: 'The Card lift panel swaps the lift\'s spring, sets how far it lifts, and stretches time.', node: <LiftTuner /> }]}
       usage={`<Card>

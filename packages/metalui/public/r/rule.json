@@ -3,7 +3,7 @@
   "name": "rule",
   "type": "registry:ui",
   "title": "Rule",
-  "description": "An engraved groove between groups; graphite on dark chrome.",
+  "description": "A thin engraved line between two parts of an interface, for light surfaces and dark toolbars.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

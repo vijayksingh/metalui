@@ -3,7 +3,7 @@
   "name": "label",
   "type": "registry:ui",
   "title": "Label",
-  "description": "Text in one of MetalUI's type roles, such as an engraved label, a heading or a value.",
+  "description": "The library's text styles: headings, readouts, counts and small engraved captions. A label can also be edited in place.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

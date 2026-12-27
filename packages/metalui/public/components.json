@@ -5,7 +5,7 @@
       "name": "accordion",
       "title": "Accordion",
       "status": "alpha",
-      "description": "Sections of a page that open in place, so a reader expands only the parts they need.",
+      "description": "Sections that open and close in place. The panel grows to fit its content and the chevron turns to point down.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Accordion",
@@ -22,7 +22,7 @@
       "name": "alert-dialog",
       "title": "Alert dialog",
       "status": "alpha",
-      "description": "A question that must be answered before going on, such as confirming a delete.",
+      "description": "A dialog for a question that needs an answer, such as deleting something. Focus starts on Cancel, and a click outside only shakes it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "AlertDialog",
@@ -39,7 +39,7 @@
       "name": "attachment",
       "title": "Attachment",
       "status": "alpha",
-      "description": "A file someone attached, with its name and size, upload progress, and whether it arrived.",
+      "description": "A small raised card for an attached file. It fills while uploading, offers a retry when that fails, and shows a check once it's confirmed.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Attachment",
@@ -56,7 +56,7 @@
       "name": "avatar",
       "title": "Avatar",
       "status": "alpha",
-      "description": "A person shown as initials or a photo, with an optional presence light; groups overlap.",
+      "description": "A person as a small raised disc, with initials until the photo loads and a light for their status. A group spreads apart on hover.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Avatar, AvatarGroup",
@@ -73,7 +73,7 @@
       "name": "block-silhouette",
       "title": "Block silhouette",
       "status": "alpha",
-      "description": "How a canvas draws blocks when zoomed far out: one cheap shape that still shows each kind.",
+      "description": "What a canvas block turns into when you zoom far out: one flat shape that still says its kind and is cheap to draw by the thousand.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "BlockSilhouette",
@@ -90,7 +90,7 @@
       "name": "breadcrumbs",
       "title": "Breadcrumbs",
       "status": "alpha",
-      "description": "The path from the top of a site to the current page, so a reader can climb back up.",
+      "description": "Shows where you are in a nested structure and lets you jump back up. Long paths fold their middle levels into a menu.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Breadcrumbs",
@@ -107,7 +107,7 @@
       "name": "brush-cursor",
       "title": "Brush cursor",
       "status": "alpha",
-      "description": "The pointer while drawing or erasing; it shows the size of the stroke, or of what the eraser will remove.",
+      "description": "The pointer while you draw or erase: a dot as wide as the stroke, or a dashed ring the size of what the eraser removes.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "BrushCursor",
@@ -124,7 +124,7 @@
       "name": "button",
       "title": "Button",
       "status": "alpha",
-      "description": "A button that presses in, with waiting and result states and an optional hold to confirm.",
+      "description": "A pill button that presses in when you click it. It can wait for async work, show how it went, and ask you to hold to confirm.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Button",
@@ -141,7 +141,7 @@
       "name": "button-group",
       "title": "Button group",
       "status": "alpha",
-      "description": "Related buttons joined into one bar; SplitButton pairs an action with a menu of its variants.",
+      "description": "Related buttons, or a split button, cut from one raised bar. Each one presses separately.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "ButtonGroup, ButtonGroupReadout, SplitButton",
@@ -158,7 +158,7 @@
       "name": "calendar",
       "title": "Calendar",
       "status": "alpha",
-      "description": "A month of days for picking one date, a range or several dates.",
+      "description": "A calendar for picking one day, a range, or several separate days, with typed input and time zones.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Calendar, DatePicker",
@@ -175,7 +175,7 @@
       "name": "card",
       "title": "Card",
       "status": "alpha",
-      "description": "Something that belongs to a person, such as a document, on a raised plate with its actions.",
+      "description": "A raised card for a picture, a title, some text and actions. When the whole card is a link, it lifts on hover.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Card",
@@ -192,7 +192,7 @@
       "name": "checkbox",
       "title": "Checkbox",
       "status": "alpha",
-      "description": "A box that is ticked or not, for a single choice that can be on or off.",
+      "description": "A checkbox that turns from a recessed well into a dark pressed key with a drawn tick. It also has an in-progress state.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Checkbox (Dimple)",
@@ -209,7 +209,7 @@
       "name": "checkbox-group",
       "title": "Checkbox group",
       "status": "alpha",
-      "description": "Several choices that can each be on or off, with an optional parent that ticks or clears them all.",
+      "description": "Several checkboxes with an optional parent. Ticking the parent ticks the rows one after another from the top.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "CheckboxGroup",
@@ -226,7 +226,7 @@
       "name": "chip",
       "title": "Chip",
       "status": "alpha",
-      "description": "A small pill for a suggestion or a tag, with an optional light or glyph and its own actions.",
+      "description": "Small labels for tags, suggestions and glass surfaces, with an optional status light, icon or trailing button.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Chip",
@@ -243,7 +243,7 @@
       "name": "code-card",
       "title": "Code card",
       "status": "alpha",
-      "description": "Code as a glass object: numbered, tinted lines (at most 18) on a dark screen under a CODE · LANG · N LINES tag.",
+      "description": "Code on a canvas, in a dark glass card with line numbers and a header that names the language and the number of lines.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "CodeCard, tintCode",
@@ -260,7 +260,7 @@
       "name": "colour-cue",
       "title": "Colour cue",
       "status": "alpha",
-      "description": "A colour written in text, such as #FF6B3D, that you change in place with a hue picker.",
+      "description": "A hex colour inside a sentence that you can click to open a colour picker. The line of text doesn't shift.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "ColourCue",
@@ -277,7 +277,7 @@
       "name": "combobox",
       "title": "Combobox",
       "status": "alpha",
-      "description": "A field you type into to find and pick one option from a long list.",
+      "description": "Type to find one option in a long list. The menu resizes as the rows filter, and the highlight glides between them.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Combobox",
@@ -294,7 +294,7 @@
       "name": "command-palette",
       "title": "Command palette",
       "status": "alpha",
-      "description": "A searchable list of commands, opened with ⌘K: type to find an action and press Return to run it.",
+      "description": "A ⌘K menu with sections, marked search matches, keyboard shortcuts, pinned commands, and dangerous ones in red.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "CommandPalette",
@@ -311,7 +311,7 @@
       "name": "connector",
       "title": "Connector",
       "status": "alpha",
-      "description": "A line that joins two blocks on a canvas, with handles to move its ends and an optional label.",
+      "description": "A line or arrow between two canvas blocks. It has a label in the middle, dots on hover, and handles when you select it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Connector",
@@ -328,7 +328,7 @@
       "name": "date-cue",
       "title": "Date cue",
       "status": "alpha",
-      "description": "A date written in text that you change in place by dragging, with the keyboard or from a calendar.",
+      "description": "A date inside a sentence that you can step by day or week, or hold to open a calendar.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "DateCue",
@@ -345,7 +345,7 @@
       "name": "day",
       "title": "Day",
       "status": "alpha",
-      "description": "The day as an object: a tear-off page with the date in dots, the month, weekday and clock in the pixel face, the minute filling along its foot; the year so far one dot a day, the days left and the moon; one line for the day. Tap the page to tear it off. And a small tile of the date.",
+      "description": "Today as a tear-off calendar page, with the date in dots, a pixel clock and the year's progress. There is a small date tile too.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Day, DayTile, DAY_LINES",
@@ -362,7 +362,7 @@
       "name": "dial",
       "title": "Dial",
       "status": "alpha",
-      "description": "A slider wound into a ring, for setting a value where a straight track would take too much room.",
+      "description": "A slider rolled up into a round knob. Turn it by dragging, scrolling or using the keyboard.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Dial",
@@ -379,7 +379,7 @@
       "name": "dialog",
       "title": "Dialog",
       "status": "alpha",
-      "description": "A modal layer: a scrim behind a surface; focus stays inside, Escape and a click outside close it.",
+      "description": "A modal dialog over a dimmed page. Focus stays inside, and Escape or a click outside closes it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Dialog",
@@ -396,7 +396,7 @@
       "name": "dot-display",
       "title": "Dot display",
       "status": "alpha",
-      "description": "A small screen of square dots for a slow picture, such as a weather sky or a sticker.",
+      "description": "A small screen of square dots for drawing your own graphics. It changes in steps, like an old display, with no fading in between.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "DotDisplay",
@@ -413,7 +413,7 @@
       "name": "draw-picks",
       "title": "Draw picks",
       "status": "alpha",
-      "description": "The ink colour and stroke width choices in a drawing tool bar.",
+      "description": "Five ink colours and three line widths to pick from. The one in use sits recessed.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "InkPicks",
@@ -430,7 +430,7 @@
       "name": "draw-tools",
       "title": "Draw tools",
       "status": "alpha",
-      "description": "The drawing group of the toolbar: eight tool caps (pen, pencil, marker, line, arrow, rectangle, ellipse, eraser) with one latched, then the five inks and three widths.",
+      "description": "The drawing tools of a canvas toolbar: pen, pencil, marker, shapes and eraser, with five inks and three widths.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "DrawTools",
@@ -447,7 +447,7 @@
       "name": "drop-zone",
       "title": "Drop zone",
       "status": "alpha",
-      "description": "A place that accepts files, dropped on it or picked, and says clearly when it refuses one.",
+      "description": "A tray that takes files by drop or by click. It lights up while you drag over the window, and shakes at a file it can't take.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "DropZone",
@@ -464,7 +464,7 @@
       "name": "empty-state",
       "title": "Empty state",
       "status": "alpha",
-      "description": "What a place shows before it holds anything: what will be here, and how to add the first thing.",
+      "description": "What to show when there's nothing yet: an icon, a line about what belongs here, and a button to start.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "EmptyState",
@@ -481,7 +481,7 @@
       "name": "enum-cue",
       "title": "Enum cue",
       "status": "alpha",
-      "description": "A word in text that stands for one of a few states, such as #todo or #done, that you change in place.",
+      "description": "A value in a sentence that has a fixed set of options. Click, scroll, drag or use the arrow keys to change it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "EnumCue",
@@ -498,7 +498,7 @@
       "name": "fan",
       "title": "Fan",
       "status": "alpha",
-      "description": "A compact canvas tool bar that unfolds its tools in a grid and keeps the current ink and width.",
+      "description": "A small canvas toolbar that shows the current choices and unfolds the rest when you open one.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Fan"
@@ -514,7 +514,7 @@
       "name": "field",
       "title": "Field",
       "status": "alpha",
-      "description": "A text input with an optional leading glyph and trailing keys; SearchField opens search.",
+      "description": "A text input with room for an icon in front and shortcut keys behind. SearchField is the version that opens search.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Field, SearchField",
@@ -531,7 +531,7 @@
       "name": "filter-bar",
       "title": "Filter bar",
       "status": "alpha",
-      "description": "Names the question a filter asks and switches how the answer is shown: Surface(frost) with a Glyph, the query in Label(query), the count and source engraved, a compact Switcher of views, and IconButton(ghost) pin and close. Formerly LensBar.",
+      "description": "Shows which filter is on: the query, how many blocks match, and buttons to change the view, pin it or close it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "FilterBar, LensBar",
@@ -548,7 +548,7 @@
       "name": "folder",
       "title": "Folder",
       "status": "alpha",
-      "description": "A folder on a canvas that holds blocks and opens when a block is dragged over it.",
+      "description": "A folder on the canvas that holds other blocks. A few peek out of the top, and they fan out when you hover.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Folder",
@@ -565,7 +565,7 @@
       "name": "form-field",
       "title": "Form field",
       "status": "alpha",
-      "description": "A control with its label, description and error tied to it; Fieldset groups fields.",
+      "description": "Puts a label, a hint and an error message around any input. The error slides out from under the control.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "FormField, Fieldset, Form",
@@ -582,7 +582,7 @@
       "name": "glass-face",
       "title": "Glass face",
       "status": "alpha",
-      "description": "A dark glass screen in a bezel, for showing an image or a preview as a physical object.",
+      "description": "A dark glass bezel with a little glare, for anything that should look like a small screen.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "GlassFace",
@@ -599,7 +599,7 @@
       "name": "glyph",
       "title": "Glyph",
       "status": "alpha",
-      "description": "A static icon at a set size and ink, for decoration beside words.",
+      "description": "Icons at three fixed sizes, coloured to match the text beside them.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Glyph",
@@ -616,7 +616,7 @@
       "name": "hover-engraving",
       "title": "Hover engraving",
       "status": "alpha",
-      "description": "A block's identity on a 420 ms dwell: Surface(tip) beside its first line with the kind and details in Label(engraved), derived tags as Chip(tag) and the recognizer's status with a Led.",
+      "description": "Rest your pointer on a canvas block and its type and tags appear beside its first line.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "HoverEngraving",
@@ -633,7 +633,7 @@
       "name": "icon-button",
       "title": "Icon button",
       "status": "alpha",
-      "description": "A button that shows only a glyph, such as a tool in a tool bar or a small action inside a chip.",
+      "description": "A button with only an icon: a dark tool key that stays pressed with a green light, a flat round one, or a tiny one for chips.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "IconButton",
@@ -650,7 +650,7 @@
       "name": "island",
       "title": "Island",
       "status": "alpha",
-      "description": "A capsule at the top of a place that says where you are and opens into the place's menu.",
+      "description": "A status capsule at the top of the window with a light, the workspace's name and a menu. Short messages roll through it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Island",
@@ -667,7 +667,7 @@
       "name": "kbd",
       "title": "Keycap",
       "status": "alpha",
-      "description": "A keyboard key drawn as a small raised cap, for naming shortcuts in text, menus and tooltips.",
+      "description": "A keyboard key drawn as a small raised cap, for shortcuts in menus, toolbars and toasts.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Kbd",
@@ -684,7 +684,7 @@
       "name": "label",
       "title": "Label",
       "status": "alpha",
-      "description": "Text in one of MetalUI's type roles, such as an engraved label, a heading or a value.",
+      "description": "The library's text styles: headings, readouts, counts and small engraved captions. A label can also be edited in place.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Label",
@@ -701,7 +701,7 @@
       "name": "lasso",
       "title": "Lasso",
       "status": "alpha",
-      "description": "The box drawn by dragging on an empty canvas, with a count of how many things it will select.",
+      "description": "The box you draw on an empty canvas to select things, with a count of what it touches.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Lasso",
@@ -718,7 +718,7 @@
       "name": "led",
       "title": "LED",
       "status": "alpha",
-      "description": "A small status light beside words that shows a state at a glance: on, off, waiting or failed.",
+      "description": "A small status light to put beside words. It pulses while waiting, blinks twice on a failure, and holds steady with reduced motion.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Led",
@@ -735,7 +735,7 @@
       "name": "line-handles",
       "title": "Line handles",
       "status": "alpha",
-      "description": "The hover and selection marks of a drawn line or arrow on a canvas, with a handle at each end.",
+      "description": "The two handles on a line or arrow. They show on hover, and you can drag them when the line is selected.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "LineHandles",
@@ -752,7 +752,7 @@
       "name": "link",
       "title": "Link",
       "status": "alpha",
-      "description": "A link in running text, with states for current, visited, unavailable, loading, external and download.",
+      "description": "A text link whose underline grows from where your pointer enters. It has visited, loading and unavailable states.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Link",
@@ -769,7 +769,7 @@
       "name": "link-card",
       "title": "Link card",
       "status": "alpha",
-      "description": "A link as a glass object: the host and path on a screen tinted by the host, a LINK tag and one OPEN action.",
+      "description": "A link as a dark glass card tinted by its site, with the address and an Open button.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "LinkCard, linkHueDegrees",
@@ -786,7 +786,7 @@
       "name": "link-cue",
       "title": "Link cue",
       "status": "alpha",
-      "description": "A web address written in text, shown as a link you can follow, with its source editable in place.",
+      "description": "A web address inside editable text. It still works as a link, and a separate field lets you edit the full URL.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "LinkCue",
@@ -803,7 +803,7 @@
       "name": "mark",
       "title": "Mark",
       "status": "alpha",
-      "description": "Marks on words in running text, such as a date underline, a tag, a colour swatch or a link's host.",
+      "description": "Marks words in a sentence with an underline, a tag, a colour swatch, a URL chip or an urgency dot. The line spacing stays the same.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Mark, MarkLine, tagIdentity, tagColor, MarkUrl, MarkInferred, MarkUrgency, MarkLife (Cue*)",
@@ -820,7 +820,7 @@
       "name": "menu",
       "title": "Menu and correction popover",
       "status": "alpha",
-      "description": "A list of actions that opens from a button or at the pointer, with each action's shortcut.",
+      "description": "A dropdown or right-click menu with headings, shortcuts, and red items for dangerous actions.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Menu, ContextMenu, MenuItem, MenuCheckboxItem, MenuSeparator",
@@ -837,7 +837,7 @@
       "name": "menubar",
       "title": "Menubar",
       "status": "alpha",
-      "description": "An app's menus in a row across the top; while one is open, moving along the bar opens the next at once.",
+      "description": "An app's menus across the top of the window. Open one, then move across to open the next.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Menubar",
@@ -854,7 +854,7 @@
       "name": "meter",
       "title": "Meter",
       "status": "alpha",
-      "description": "A level within a range, such as battery or storage, shown as a row of lit segments.",
+      "description": "A level in a range, shown as a row of green, amber and red lamps that light up in sequence when it changes.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Meter",
@@ -871,7 +871,7 @@
       "name": "navigation-menu",
       "title": "Navigation menu",
       "status": "alpha",
-      "description": "A site's main sections across the top, each opening a panel of links.",
+      "description": "A site's main navigation with panels of links. The panel slides and resizes as you move between sections.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "NavigationMenu",
@@ -888,7 +888,7 @@
       "name": "number-field",
       "title": "Number field",
       "status": "alpha",
-      "description": "A field for a number that you step with buttons, scrub by dragging or type.",
+      "description": "A number you can type, step with plus and minus, or drag. The digits roll, and they shake at the limit.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "NumberField",
@@ -905,7 +905,7 @@
       "name": "numeric-cue",
       "title": "Numeric cue",
       "status": "alpha",
-      "description": "A quantity written in text, such as 6 h, that you change in place by dragging, typing or switching units.",
+      "description": "An amount inside a sentence. Drag up or down to change it, sideways to convert the unit, or type it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "NumericCue",
@@ -922,7 +922,7 @@
       "name": "pagination",
       "title": "Pagination",
       "status": "alpha",
-      "description": "Controls for moving through pages of results, with the current page marked.",
+      "description": "Page numbers with previous and next. A raised marker glides to the page you pick, and long ranges fold.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Pagination",
@@ -939,7 +939,7 @@
       "name": "past-banner",
       "title": "Past banner",
       "status": "alpha",
-      "description": "The only chrome that changes while the canvas is scrubbed into the past: Surface(graphite-plain) with the MEMORY engraving, the moment viewed, and a Back to Now cap with its key.",
+      "description": "The banner a canvas shows while you look at its past, with the moment you're seeing and a button back to now.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "PastBanner",
@@ -956,7 +956,7 @@
       "name": "perfect-preview",
       "title": "Perfect preview",
       "status": "alpha",
-      "description": "While the pen rests after a rough stroke, a faint outline previews the clean shape it will become.",
+      "description": "Draw a rough shape and hold the pen still. The clean shape appears as a faint outline, then replaces your stroke.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "PerfectPreview",
@@ -973,7 +973,7 @@
       "name": "person-cue",
       "title": "Person cue",
       "status": "alpha",
-      "description": "A person's name written in text that you change in place by picking from the people the app knows.",
+      "description": "A person's name in a text that opens a picker with faces. The full name stays in the document.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "PersonCue",
@@ -990,7 +990,7 @@
       "name": "popover",
       "title": "Popover",
       "status": "alpha",
-      "description": "A small panel that opens from its trigger to show detail or a short form without leaving the page.",
+      "description": "A small panel that opens from a button and fades out where it is when you close it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Popover",
@@ -1007,7 +1007,7 @@
       "name": "preview-card",
       "title": "Preview card",
       "status": "alpha",
-      "description": "A glance at what is behind a link, shown when you rest the pointer on it.",
+      "description": "Shows the picture, title and description behind a link after you rest your pointer on it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "PreviewCard",
@@ -1024,7 +1024,7 @@
       "name": "progress",
       "title": "Progress",
       "status": "alpha",
-      "description": "How far a task has got, or whether it is running, paused, failed or done, as a bar, a ring or steps.",
+      "description": "How far a task has come, as a bar, a ring, steps or a buffered track. It covers paused, failed and finished too.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Progress",
@@ -1041,7 +1041,7 @@
       "name": "provenance-tooltip",
       "title": "Provenance tooltip",
       "status": "alpha",
-      "description": "One hover away from every cue: a wrapped Tooltip that says where the cue came from (Rule · date parser, Recognizer · 0.82, You), the detail in Tooltip.Dim, with the number whenever the app guessed.",
+      "description": "Tells you where a marked word in the text came from: a rule, a guess with its confidence, or you.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "ProvenanceTooltip, ProvenanceProvider",
@@ -1058,7 +1058,7 @@
       "name": "radio",
       "title": "Radio group",
       "status": "alpha",
-      "description": "One choice from a short list of options shown side by side.",
+      "description": "Pick one option from a short list. The old choice pops out as the new one latches in, like the buttons on an old radio.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "RadioGroup, Radio",
@@ -1075,7 +1075,7 @@
       "name": "region",
       "title": "Region",
       "status": "alpha",
-      "description": "A drawn rectangle with a name that carries a rule: Well(region) with a head (Label name, Label rule, Label count) that lights as a drop target, dims, hides in the past and renames in place; a pinned lens is Surface(lens) with Row(list) rows.",
+      "description": "A named area you draw on the canvas. It can carry a grouping rule, and it lights up when you drag something over it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Region, RegionRow",
@@ -1092,7 +1092,7 @@
       "name": "rename-editor",
       "title": "Rename editor",
       "status": "alpha",
-      "description": "A name field with a confirm button for renaming a file or item, with validation and Undo.",
+      "description": "Rename a file or an object in place. It selects the name for you, checks it before saving, and lets you undo.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "RenameEditor",
@@ -1109,7 +1109,7 @@
       "name": "row",
       "title": "Row",
       "status": "alpha",
-      "description": "A row in a list, panel or menu that can be selected, opened or marked done.",
+      "description": "A row for lists, panels and menus. It lifts when selected and strikes its text when done.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Row",
@@ -1126,7 +1126,7 @@
       "name": "rule",
       "title": "Rule",
       "status": "alpha",
-      "description": "An engraved groove between groups; graphite on dark chrome.",
+      "description": "A thin engraved line between two parts of an interface, for light surfaces and dark toolbars.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Rule",
@@ -1143,7 +1143,7 @@
       "name": "scroll-area",
       "title": "Scroll area",
       "status": "alpha",
-      "description": "A region that scrolls with the system's own scrollbar and fades at an edge where there is more.",
+      "description": "Scrolls the way your system does, with a thin bar that widens when you reach for it and edges that fade.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "ScrollArea",
@@ -1160,7 +1160,7 @@
       "name": "select",
       "title": "Select",
       "status": "alpha",
-      "description": "A button that opens a list of named options and shows the one chosen.",
+      "description": "Pick one option from a list. It opens right over the button, with the current choice marked by a green light.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Select",
@@ -1177,7 +1177,7 @@
       "name": "selection-frame",
       "title": "Selection frame",
       "status": "alpha",
-      "description": "The frame around whatever is selected on a canvas, with handles to resize it and a readout of its size.",
+      "description": "The green frame around whatever you've selected on the canvas, with eight resize handles and a readout of the size.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "SelectionFrame",
@@ -1194,7 +1194,7 @@
       "name": "settings",
       "title": "Settings",
       "status": "alpha",
-      "description": "An app's settings as sections of rows: an engraved heading over a raised card; each row a name, an optional detail and one control on the right; engraved rules between rows; shortcut rows with keycaps.",
+      "description": "A settings page as sections of rows. Each row has a name, a line of detail and a control on the right.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Settings",
@@ -1211,7 +1211,7 @@
       "name": "sheet",
       "title": "Sheet",
       "status": "alpha",
-      "description": "A panel that slides in from the right or bottom edge and follows a drag to dismiss it.",
+      "description": "A panel that slides in from the side or the bottom. It follows your finger when you drag it and leaves when you flick it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Sheet",
@@ -1228,7 +1228,7 @@
       "name": "sidebar",
       "title": "Sidebar",
       "status": "alpha",
-      "description": "An app's side navigation with the current place marked; it can fold to a narrow rail.",
+      "description": "An app's side navigation, with a highlight that glides to the current place. It folds down to a strip of icons.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Sidebar",
@@ -1245,7 +1245,7 @@
       "name": "size-readout",
       "title": "Size readout",
       "status": "alpha",
-      "description": "A small readout of a measured value, such as an object's size, a selection count or the zoom level.",
+      "description": "A small pill that shows a measurement on the canvas: an object's size, how many are selected, or the zoom.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "SizeReadout",
@@ -1262,7 +1262,7 @@
       "name": "skeleton",
       "title": "Skeleton",
       "status": "alpha",
-      "description": "Placeholder shapes that hold the layout while content loads, then give way to it.",
+      "description": "Keeps a place for content that's still loading. It appears after a short wait, to keep quick loads from flashing.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Skeleton",
@@ -1279,7 +1279,7 @@
       "name": "slider",
       "title": "Slider",
       "status": "alpha",
-      "description": "A control for choosing a number or a range by dragging along a track, horizontal or vertical.",
+      "description": "A metal knob on a groove, for one value or a range. It can snap to steps, show the value in a bubble, and stand upright.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Slider",
@@ -1296,7 +1296,7 @@
       "name": "snap-guides",
       "title": "Snap guides",
       "status": "alpha",
-      "description": "The lines that show what an object has snapped to while it is moved or resized on a canvas.",
+      "description": "The green lines that show when something you drag lines up with its neighbours: solid for edges, dashed for centres.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "SnapGuides",
@@ -1313,7 +1313,7 @@
       "name": "sparkline",
       "title": "Sparkline",
       "status": "alpha",
-      "description": "A small series plot: a line with gaps, dots, the last point emphasised, a dashed baseline at the average.",
+      "description": "A tiny line chart for a card or a row of text. It copes with gaps, marks the latest point and can show the average.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Sparkline",
@@ -1330,7 +1330,7 @@
       "name": "spatial-field",
       "title": "Spatial field",
       "status": "alpha",
-      "description": "A quiet dot pattern behind an area of a canvas that moves aside for the objects on it.",
+      "description": "The dot grid behind a canvas. It clears around objects and gets stronger in the selected area.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "SpatialFieldCanvas",
@@ -1347,7 +1347,7 @@
       "name": "spinner",
       "title": "Spinner",
       "status": "alpha",
-      "description": "A sign that work of unknown length is under way; use Progress when the amount is known.",
+      "description": "For a wait of unknown length, inside an icon or a button. It appears after a moment, to spare quick tasks the flicker.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Spinner",
@@ -1364,7 +1364,7 @@
       "name": "split-pane",
       "title": "Split pane",
       "status": "alpha",
-      "description": "Two areas side by side with a divider you drag to resize them.",
+      "description": "Two panes with a divider you can drag. It snaps to its default size, or shut, and works with the keyboard.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "SplitPane",
@@ -1381,7 +1381,7 @@
       "name": "status",
       "title": "Status badge",
       "status": "alpha",
-      "description": "A short status message with a light or glyph, such as Synced or Offline, readable at a glance.",
+      "description": "A small badge with a status word and a light or an icon, in quiet, tinted, frosted and solid versions.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "StatusBadge",
@@ -1398,7 +1398,7 @@
       "name": "suggestion-chip",
       "title": "Suggestion chip",
       "status": "alpha",
-      "description": "One question the recognizer asks at middle confidence, beside its block: Chip(suggestion) with the question, its confidence as a small engraving, and mini accept and dismiss buttons. Faint until the block is hovered.",
+      "description": "Asks about something the app isn't sure it recognised, beside the block in question. You accept it or dismiss it.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "SuggestionChip",
@@ -1415,7 +1415,7 @@
       "name": "surface",
       "title": "Surface",
       "status": "alpha",
-      "description": "A raised plate or panel in one of MetalUI's materials, the base other components sit on.",
+      "description": "The materials every piece is made of, as a container you can put anything in: raised plastic, frosted glass and dark chrome.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Surface",
@@ -1432,7 +1432,7 @@
       "name": "swatch",
       "title": "Swatch",
       "status": "alpha",
-      "description": "A colour as a glossy chip with its hex value, which hands the colour to a picker when clicked.",
+      "description": "A colour as a glossy chip with its hex code on it. Click it to open a picker.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Swatch",
@@ -1449,7 +1449,7 @@
       "name": "switch",
       "title": "Switch",
       "status": "alpha",
-      "description": "A setting that is on or off and takes effect at once.",
+      "description": "An on/off switch for settings that apply right away. The knob slides across and the track fills green.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Switch",
@@ -1466,7 +1466,7 @@
       "name": "switcher",
       "title": "Switcher",
       "status": "alpha",
-      "description": "A row of options where exactly one is chosen, like a segmented control.",
+      "description": "A segmented control for choosing between a few options. The raised thumb glides to the one you pick.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Switcher",
@@ -1483,7 +1483,7 @@
       "name": "table",
       "title": "Table",
       "status": "alpha",
-      "description": "Rows of data with sortable columns and selectable rows.",
+      "description": "A table with sorting and checkboxes. When you sort a column, each row travels to its new place.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Table",
@@ -1500,7 +1500,7 @@
       "name": "tabs",
       "title": "Tabs",
       "status": "alpha",
-      "description": "Tabs that switch which of several panels is shown.",
+      "description": "Tabs that switch between panels. The new panel slides in from the side you moved to.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Tabs",
@@ -1517,7 +1517,7 @@
       "name": "tag-cue",
       "title": "Tag cue",
       "status": "alpha",
-      "description": "A tag written in text, such as #poster, that you change in place from your recent tags.",
+      "description": "A tag inside a sentence. Click through the recent ones, or type # to search for another.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "TagCue",
@@ -1534,7 +1534,7 @@
       "name": "textarea",
       "title": "Textarea",
       "status": "alpha",
-      "description": "A text field for several lines that grows as you write, with an optional character limit.",
+      "description": "A text box that grows as you write. Near the limit a counter fades in, and it shakes when you go over.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Textarea",
@@ -1551,7 +1551,7 @@
       "name": "time-scrubber",
       "title": "Time scrubber",
       "status": "alpha",
-      "description": "Time as a dimension of the surface: a Slider (track, moment marks, day ticks, knurled knob) under an engraved readout with NOW as Button(link) while in the past. Formerly MemoryScrubber.",
+      "description": "A timeline for going back through a canvas's history, with marks for days and moments and a link back to now.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "TimeScrubber, MemoryScrubber",
@@ -1568,7 +1568,7 @@
       "name": "toast",
       "title": "Toast",
       "status": "alpha",
-      "description": "A short message about the result of something a person just did, with Undo; several stack as a deck.",
+      "description": "A short message at the bottom after you do something, with Undo. Several stack up, fan out on hover and swipe away.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "ToastProvider, useToast",
@@ -1585,7 +1585,7 @@
       "name": "toggle",
       "title": "Toggle",
       "status": "alpha",
-      "description": "A button that stays pressed in while it is on, with a light; Toggle group sets several in a row.",
+      "description": "A button that stays pressed until you press it again. A small lamp on it lights while it's on.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Toggle, ToggleGroup, RadioKeys",
@@ -1602,7 +1602,7 @@
       "name": "tool-strip",
       "title": "Tool strip",
       "status": "alpha",
-      "description": "Selection-aware graphite action strip: stable verb intersections, glyph keys and count, anchored collision placement, More overflow, disabled reasons, waiting feedback and held irreversible actions.",
+      "description": "The bar of actions that appears next to what you've selected. It shows the actions that all of it shares.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "ToolStrip",
@@ -1619,7 +1619,7 @@
       "name": "toolbar",
       "title": "Toolbar and tool button",
       "status": "alpha",
-      "description": "A strip of tool buttons for a canvas or editor, with the current tool latched.",
+      "description": "A floating strip of round tool buttons, with separators, a search field, and tooltips that show shortcuts.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Toolbar, ToolButton, ToolbarSeparator, ToolbarSearch",
@@ -1636,7 +1636,7 @@
       "name": "tooltip",
       "title": "Tooltip",
       "status": "alpha",
-      "description": "A short label that names an icon-only control and its keyboard shortcut when you point at or focus it.",
+      "description": "Names an icon button and its shortcut. Move along a row of buttons and the next one shows right away.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Tooltip, TooltipProvider",
@@ -1653,7 +1653,7 @@
       "name": "weather",
       "title": "Weather",
       "status": "alpha",
-      "description": "Weather as an object: a slab with a dot-matrix sky sunk into it that follows the time of day, the temperature in the pixel face on its ground, the next hours and the week as dot ranges on one scale; and a small tile of one sky.",
+      "description": "The weather as a small object: a dot-matrix sky that follows the time of day, the temperature, and the next hours and week.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Weather, WeatherTile, WeatherGlyph, WEATHER_SKIES, weatherScene, moonAge, moonPhaseName",
@@ -1670,7 +1670,7 @@
       "name": "well",
       "title": "Well",
       "status": "alpha",
-      "description": "A sunk field or track: field, track, region (with a drop-target state) and graphite.",
+      "description": "The recessed shape behind inputs, slider tracks, dark strips and drop areas.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "Well",

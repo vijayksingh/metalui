@@ -5,7 +5,7 @@
   "layer": "place",
   "kind": "composed",
   "uses": ["row", "label", "tooltip"],
-  "description": "An app's side navigation with the current place marked; it can fold to a narrow rail.",
+  "description": "An app's side navigation, with a highlight that glides to the current place. It folds down to a strip of icons.",
   "base": "nav; useRender",
   "react": {
     "export": "Sidebar",

@@ -30,7 +30,7 @@ export default function DayPage() {
   return (
     <ComponentPage
       title="Day"
-      lede="The day as an object: a tear-off page with the date in dots, the clock down its side and the minute filling along its foot; the year so far, one dot a day; and one line for the day."
+      lede="Shows today as a tear-off page, with the date in dots, a pixel clock down the side and the minute filling along the bottom. The year so far is a dot for each day, beside the moon. Tap the page to tear it off."
       play={{ lede: 'Tap the page to tear it off. The Day panel turns the weekend inks, the clock, the seconds and the motion on and off.', node: <Playground /> }}
       sources={[
         { id: 'react', label: 'React', code: reactSource },

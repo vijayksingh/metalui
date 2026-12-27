@@ -3,7 +3,7 @@
   "name": "row",
   "type": "registry:ui",
   "title": "Row",
-  "description": "A row in a list, panel or menu that can be selected, opened or marked done.",
+  "description": "A row for lists, panels and menus. It lifts when selected and strikes its text when done.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/tokens.json"

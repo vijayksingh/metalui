@@ -16,102 +16,102 @@
 
 ## Components
 
-- [Accordion](https://metalui.dev/r/accordion.md): Sections of a page that open in place, so a reader expands only the parts they need.
-- [Alert dialog](https://metalui.dev/r/alert-dialog.md): A question that must be answered before going on, such as confirming a delete.
-- [Attachment](https://metalui.dev/r/attachment.md): A file someone attached, with its name and size, upload progress, and whether it arrived.
-- [Avatar](https://metalui.dev/r/avatar.md): A person shown as initials or a photo, with an optional presence light; groups overlap.
-- [Block silhouette](https://metalui.dev/r/block-silhouette.md): How a canvas draws blocks when zoomed far out: one cheap shape that still shows each kind.
-- [Breadcrumbs](https://metalui.dev/r/breadcrumbs.md): The path from the top of a site to the current page, so a reader can climb back up.
-- [Brush cursor](https://metalui.dev/r/brush-cursor.md): The pointer while drawing or erasing; it shows the size of the stroke, or of what the eraser will remove.
-- [Button](https://metalui.dev/r/button.md): A button that presses in, with waiting and result states and an optional hold to confirm.
-- [Button group](https://metalui.dev/r/button-group.md): Related buttons joined into one bar; SplitButton pairs an action with a menu of its variants.
-- [Calendar](https://metalui.dev/r/calendar.md): A month of days for picking one date, a range or several dates.
-- [Card](https://metalui.dev/r/card.md): Something that belongs to a person, such as a document, on a raised plate with its actions.
-- [Checkbox](https://metalui.dev/r/checkbox.md): A box that is ticked or not, for a single choice that can be on or off.
-- [Checkbox group](https://metalui.dev/r/checkbox-group.md): Several choices that can each be on or off, with an optional parent that ticks or clears them all.
-- [Chip](https://metalui.dev/r/chip.md): A small pill for a suggestion or a tag, with an optional light or glyph and its own actions.
-- [Code card](https://metalui.dev/r/code-card.md): Code as a glass object: numbered, tinted lines (at most 18) on a dark screen under a CODE · LANG · N LINES tag.
-- [Colour cue](https://metalui.dev/r/colour-cue.md): A colour written in text, such as #FF6B3D, that you change in place with a hue picker.
-- [Combobox](https://metalui.dev/r/combobox.md): A field you type into to find and pick one option from a long list.
-- [Command palette](https://metalui.dev/r/command-palette.md): A searchable list of commands, opened with ⌘K: type to find an action and press Return to run it.
-- [Connector](https://metalui.dev/r/connector.md): A line that joins two blocks on a canvas, with handles to move its ends and an optional label.
-- [Date cue](https://metalui.dev/r/date-cue.md): A date written in text that you change in place by dragging, with the keyboard or from a calendar.
-- [Day](https://metalui.dev/r/day.md): The day as an object: a tear-off page with the date in dots, the month, weekday and clock in the pixel face, the minute filling along its foot; the year so far one dot a day, the days left and the moon; one line for the day. Tap the page to tear it off. And a small tile of the date.
-- [Dial](https://metalui.dev/r/dial.md): A slider wound into a ring, for setting a value where a straight track would take too much room.
-- [Dialog](https://metalui.dev/r/dialog.md): A modal layer: a scrim behind a surface; focus stays inside, Escape and a click outside close it.
-- [Dot display](https://metalui.dev/r/dot-display.md): A small screen of square dots for a slow picture, such as a weather sky or a sticker.
-- [Draw picks](https://metalui.dev/r/draw-picks.md): The ink colour and stroke width choices in a drawing tool bar.
-- [Draw tools](https://metalui.dev/r/draw-tools.md): The drawing group of the toolbar: eight tool caps (pen, pencil, marker, line, arrow, rectangle, ellipse, eraser) with one latched, then the five inks and three widths.
-- [Drop zone](https://metalui.dev/r/drop-zone.md): A place that accepts files, dropped on it or picked, and says clearly when it refuses one.
-- [Empty state](https://metalui.dev/r/empty-state.md): What a place shows before it holds anything: what will be here, and how to add the first thing.
-- [Enum cue](https://metalui.dev/r/enum-cue.md): A word in text that stands for one of a few states, such as #todo or #done, that you change in place.
-- [Fan](https://metalui.dev/r/fan.md): A compact canvas tool bar that unfolds its tools in a grid and keeps the current ink and width.
-- [Field](https://metalui.dev/r/field.md): A text input with an optional leading glyph and trailing keys; SearchField opens search.
-- [Filter bar](https://metalui.dev/r/filter-bar.md): Names the question a filter asks and switches how the answer is shown: Surface(frost) with a Glyph, the query in Label(query), the count and source engraved, a compact Switcher of views, and IconButton(ghost) pin and close. Formerly LensBar.
-- [Folder](https://metalui.dev/r/folder.md): A folder on a canvas that holds blocks and opens when a block is dragged over it.
-- [Form field](https://metalui.dev/r/form-field.md): A control with its label, description and error tied to it; Fieldset groups fields.
-- [Glass face](https://metalui.dev/r/glass-face.md): A dark glass screen in a bezel, for showing an image or a preview as a physical object.
-- [Glyph](https://metalui.dev/r/glyph.md): A static icon at a set size and ink, for decoration beside words.
-- [Hover engraving](https://metalui.dev/r/hover-engraving.md): A block's identity on a 420 ms dwell: Surface(tip) beside its first line with the kind and details in Label(engraved), derived tags as Chip(tag) and the recognizer's status with a Led.
-- [Icon button](https://metalui.dev/r/icon-button.md): A button that shows only a glyph, such as a tool in a tool bar or a small action inside a chip.
-- [Island](https://metalui.dev/r/island.md): A capsule at the top of a place that says where you are and opens into the place's menu.
-- [Keycap](https://metalui.dev/r/kbd.md): A keyboard key drawn as a small raised cap, for naming shortcuts in text, menus and tooltips.
-- [Label](https://metalui.dev/r/label.md): Text in one of MetalUI's type roles, such as an engraved label, a heading or a value.
-- [Lasso](https://metalui.dev/r/lasso.md): The box drawn by dragging on an empty canvas, with a count of how many things it will select.
-- [LED](https://metalui.dev/r/led.md): A small status light beside words that shows a state at a glance: on, off, waiting or failed.
-- [Line handles](https://metalui.dev/r/line-handles.md): The hover and selection marks of a drawn line or arrow on a canvas, with a handle at each end.
-- [Link](https://metalui.dev/r/link.md): A link in running text, with states for current, visited, unavailable, loading, external and download.
-- [Link card](https://metalui.dev/r/link-card.md): A link as a glass object: the host and path on a screen tinted by the host, a LINK tag and one OPEN action.
-- [Link cue](https://metalui.dev/r/link-cue.md): A web address written in text, shown as a link you can follow, with its source editable in place.
-- [Mark](https://metalui.dev/r/mark.md): Marks on words in running text, such as a date underline, a tag, a colour swatch or a link's host.
-- [Menu and correction popover](https://metalui.dev/r/menu.md): A list of actions that opens from a button or at the pointer, with each action's shortcut.
-- [Menubar](https://metalui.dev/r/menubar.md): An app's menus in a row across the top; while one is open, moving along the bar opens the next at once.
-- [Meter](https://metalui.dev/r/meter.md): A level within a range, such as battery or storage, shown as a row of lit segments.
-- [Navigation menu](https://metalui.dev/r/navigation-menu.md): A site's main sections across the top, each opening a panel of links.
-- [Number field](https://metalui.dev/r/number-field.md): A field for a number that you step with buttons, scrub by dragging or type.
-- [Numeric cue](https://metalui.dev/r/numeric-cue.md): A quantity written in text, such as 6 h, that you change in place by dragging, typing or switching units.
-- [Pagination](https://metalui.dev/r/pagination.md): Controls for moving through pages of results, with the current page marked.
-- [Past banner](https://metalui.dev/r/past-banner.md): The only chrome that changes while the canvas is scrubbed into the past: Surface(graphite-plain) with the MEMORY engraving, the moment viewed, and a Back to Now cap with its key.
-- [Perfect preview](https://metalui.dev/r/perfect-preview.md): While the pen rests after a rough stroke, a faint outline previews the clean shape it will become.
-- [Person cue](https://metalui.dev/r/person-cue.md): A person's name written in text that you change in place by picking from the people the app knows.
-- [Popover](https://metalui.dev/r/popover.md): A small panel that opens from its trigger to show detail or a short form without leaving the page.
-- [Preview card](https://metalui.dev/r/preview-card.md): A glance at what is behind a link, shown when you rest the pointer on it.
-- [Progress](https://metalui.dev/r/progress.md): How far a task has got, or whether it is running, paused, failed or done, as a bar, a ring or steps.
-- [Provenance tooltip](https://metalui.dev/r/provenance-tooltip.md): One hover away from every cue: a wrapped Tooltip that says where the cue came from (Rule · date parser, Recognizer · 0.82, You), the detail in Tooltip.Dim, with the number whenever the app guessed.
-- [Radio group](https://metalui.dev/r/radio.md): One choice from a short list of options shown side by side.
-- [Region](https://metalui.dev/r/region.md): A drawn rectangle with a name that carries a rule: Well(region) with a head (Label name, Label rule, Label count) that lights as a drop target, dims, hides in the past and renames in place; a pinned lens is Surface(lens) with Row(list) rows.
-- [Rename editor](https://metalui.dev/r/rename-editor.md): A name field with a confirm button for renaming a file or item, with validation and Undo.
-- [Row](https://metalui.dev/r/row.md): A row in a list, panel or menu that can be selected, opened or marked done.
-- [Rule](https://metalui.dev/r/rule.md): An engraved groove between groups; graphite on dark chrome.
-- [Scroll area](https://metalui.dev/r/scroll-area.md): A region that scrolls with the system's own scrollbar and fades at an edge where there is more.
-- [Select](https://metalui.dev/r/select.md): A button that opens a list of named options and shows the one chosen.
-- [Selection frame](https://metalui.dev/r/selection-frame.md): The frame around whatever is selected on a canvas, with handles to resize it and a readout of its size.
-- [Settings](https://metalui.dev/r/settings.md): An app's settings as sections of rows: an engraved heading over a raised card; each row a name, an optional detail and one control on the right; engraved rules between rows; shortcut rows with keycaps.
-- [Sheet](https://metalui.dev/r/sheet.md): A panel that slides in from the right or bottom edge and follows a drag to dismiss it.
-- [Sidebar](https://metalui.dev/r/sidebar.md): An app's side navigation with the current place marked; it can fold to a narrow rail.
-- [Size readout](https://metalui.dev/r/size-readout.md): A small readout of a measured value, such as an object's size, a selection count or the zoom level.
-- [Skeleton](https://metalui.dev/r/skeleton.md): Placeholder shapes that hold the layout while content loads, then give way to it.
-- [Slider](https://metalui.dev/r/slider.md): A control for choosing a number or a range by dragging along a track, horizontal or vertical.
-- [Snap guides](https://metalui.dev/r/snap-guides.md): The lines that show what an object has snapped to while it is moved or resized on a canvas.
-- [Sparkline](https://metalui.dev/r/sparkline.md): A small series plot: a line with gaps, dots, the last point emphasised, a dashed baseline at the average.
-- [Spatial field](https://metalui.dev/r/spatial-field.md): A quiet dot pattern behind an area of a canvas that moves aside for the objects on it.
-- [Spinner](https://metalui.dev/r/spinner.md): A sign that work of unknown length is under way; use Progress when the amount is known.
-- [Split pane](https://metalui.dev/r/split-pane.md): Two areas side by side with a divider you drag to resize them.
-- [Status badge](https://metalui.dev/r/status.md): A short status message with a light or glyph, such as Synced or Offline, readable at a glance.
-- [Suggestion chip](https://metalui.dev/r/suggestion-chip.md): One question the recognizer asks at middle confidence, beside its block: Chip(suggestion) with the question, its confidence as a small engraving, and mini accept and dismiss buttons. Faint until the block is hovered.
-- [Surface](https://metalui.dev/r/surface.md): A raised plate or panel in one of MetalUI's materials, the base other components sit on.
-- [Swatch](https://metalui.dev/r/swatch.md): A colour as a glossy chip with its hex value, which hands the colour to a picker when clicked.
-- [Switch](https://metalui.dev/r/switch.md): A setting that is on or off and takes effect at once.
-- [Switcher](https://metalui.dev/r/switcher.md): A row of options where exactly one is chosen, like a segmented control.
-- [Table](https://metalui.dev/r/table.md): Rows of data with sortable columns and selectable rows.
-- [Tabs](https://metalui.dev/r/tabs.md): Tabs that switch which of several panels is shown.
-- [Tag cue](https://metalui.dev/r/tag-cue.md): A tag written in text, such as #poster, that you change in place from your recent tags.
-- [Textarea](https://metalui.dev/r/textarea.md): A text field for several lines that grows as you write, with an optional character limit.
-- [Time scrubber](https://metalui.dev/r/time-scrubber.md): Time as a dimension of the surface: a Slider (track, moment marks, day ticks, knurled knob) under an engraved readout with NOW as Button(link) while in the past. Formerly MemoryScrubber.
-- [Toast](https://metalui.dev/r/toast.md): A short message about the result of something a person just did, with Undo; several stack as a deck.
-- [Toggle](https://metalui.dev/r/toggle.md): A button that stays pressed in while it is on, with a light; Toggle group sets several in a row.
-- [Tool strip](https://metalui.dev/r/tool-strip.md): Selection-aware graphite action strip: stable verb intersections, glyph keys and count, anchored collision placement, More overflow, disabled reasons, waiting feedback and held irreversible actions.
-- [Toolbar and tool button](https://metalui.dev/r/toolbar.md): A strip of tool buttons for a canvas or editor, with the current tool latched.
-- [Tooltip](https://metalui.dev/r/tooltip.md): A short label that names an icon-only control and its keyboard shortcut when you point at or focus it.
-- [Weather](https://metalui.dev/r/weather.md): Weather as an object: a slab with a dot-matrix sky sunk into it that follows the time of day, the temperature in the pixel face on its ground, the next hours and the week as dot ranges on one scale; and a small tile of one sky.
-- [Well](https://metalui.dev/r/well.md): A sunk field or track: field, track, region (with a drop-target state) and graphite.
+- [Accordion](https://metalui.dev/r/accordion.md): Sections that open and close in place. The panel grows to fit its content and the chevron turns to point down.
+- [Alert dialog](https://metalui.dev/r/alert-dialog.md): A dialog for a question that needs an answer, such as deleting something. Focus starts on Cancel, and a click outside only shakes it.
+- [Attachment](https://metalui.dev/r/attachment.md): A small raised card for an attached file. It fills while uploading, offers a retry when that fails, and shows a check once it's confirmed.
+- [Avatar](https://metalui.dev/r/avatar.md): A person as a small raised disc, with initials until the photo loads and a light for their status. A group spreads apart on hover.
+- [Block silhouette](https://metalui.dev/r/block-silhouette.md): What a canvas block turns into when you zoom far out: one flat shape that still says its kind and is cheap to draw by the thousand.
+- [Breadcrumbs](https://metalui.dev/r/breadcrumbs.md): Shows where you are in a nested structure and lets you jump back up. Long paths fold their middle levels into a menu.
+- [Brush cursor](https://metalui.dev/r/brush-cursor.md): The pointer while you draw or erase: a dot as wide as the stroke, or a dashed ring the size of what the eraser removes.
+- [Button](https://metalui.dev/r/button.md): A pill button that presses in when you click it. It can wait for async work, show how it went, and ask you to hold to confirm.
+- [Button group](https://metalui.dev/r/button-group.md): Related buttons, or a split button, cut from one raised bar. Each one presses separately.
+- [Calendar](https://metalui.dev/r/calendar.md): A calendar for picking one day, a range, or several separate days, with typed input and time zones.
+- [Card](https://metalui.dev/r/card.md): A raised card for a picture, a title, some text and actions. When the whole card is a link, it lifts on hover.
+- [Checkbox](https://metalui.dev/r/checkbox.md): A checkbox that turns from a recessed well into a dark pressed key with a drawn tick. It also has an in-progress state.
+- [Checkbox group](https://metalui.dev/r/checkbox-group.md): Several checkboxes with an optional parent. Ticking the parent ticks the rows one after another from the top.
+- [Chip](https://metalui.dev/r/chip.md): Small labels for tags, suggestions and glass surfaces, with an optional status light, icon or trailing button.
+- [Code card](https://metalui.dev/r/code-card.md): Code on a canvas, in a dark glass card with line numbers and a header that names the language and the number of lines.
+- [Colour cue](https://metalui.dev/r/colour-cue.md): A hex colour inside a sentence that you can click to open a colour picker. The line of text doesn't shift.
+- [Combobox](https://metalui.dev/r/combobox.md): Type to find one option in a long list. The menu resizes as the rows filter, and the highlight glides between them.
+- [Command palette](https://metalui.dev/r/command-palette.md): A ⌘K menu with sections, marked search matches, keyboard shortcuts, pinned commands, and dangerous ones in red.
+- [Connector](https://metalui.dev/r/connector.md): A line or arrow between two canvas blocks. It has a label in the middle, dots on hover, and handles when you select it.
+- [Date cue](https://metalui.dev/r/date-cue.md): A date inside a sentence that you can step by day or week, or hold to open a calendar.
+- [Day](https://metalui.dev/r/day.md): Today as a tear-off calendar page, with the date in dots, a pixel clock and the year's progress. There is a small date tile too.
+- [Dial](https://metalui.dev/r/dial.md): A slider rolled up into a round knob. Turn it by dragging, scrolling or using the keyboard.
+- [Dialog](https://metalui.dev/r/dialog.md): A modal dialog over a dimmed page. Focus stays inside, and Escape or a click outside closes it.
+- [Dot display](https://metalui.dev/r/dot-display.md): A small screen of square dots for drawing your own graphics. It changes in steps, like an old display, with no fading in between.
+- [Draw picks](https://metalui.dev/r/draw-picks.md): Five ink colours and three line widths to pick from. The one in use sits recessed.
+- [Draw tools](https://metalui.dev/r/draw-tools.md): The drawing tools of a canvas toolbar: pen, pencil, marker, shapes and eraser, with five inks and three widths.
+- [Drop zone](https://metalui.dev/r/drop-zone.md): A tray that takes files by drop or by click. It lights up while you drag over the window, and shakes at a file it can't take.
+- [Empty state](https://metalui.dev/r/empty-state.md): What to show when there's nothing yet: an icon, a line about what belongs here, and a button to start.
+- [Enum cue](https://metalui.dev/r/enum-cue.md): A value in a sentence that has a fixed set of options. Click, scroll, drag or use the arrow keys to change it.
+- [Fan](https://metalui.dev/r/fan.md): A small canvas toolbar that shows the current choices and unfolds the rest when you open one.
+- [Field](https://metalui.dev/r/field.md): A text input with room for an icon in front and shortcut keys behind. SearchField is the version that opens search.
+- [Filter bar](https://metalui.dev/r/filter-bar.md): Shows which filter is on: the query, how many blocks match, and buttons to change the view, pin it or close it.
+- [Folder](https://metalui.dev/r/folder.md): A folder on the canvas that holds other blocks. A few peek out of the top, and they fan out when you hover.
+- [Form field](https://metalui.dev/r/form-field.md): Puts a label, a hint and an error message around any input. The error slides out from under the control.
+- [Glass face](https://metalui.dev/r/glass-face.md): A dark glass bezel with a little glare, for anything that should look like a small screen.
+- [Glyph](https://metalui.dev/r/glyph.md): Icons at three fixed sizes, coloured to match the text beside them.
+- [Hover engraving](https://metalui.dev/r/hover-engraving.md): Rest your pointer on a canvas block and its type and tags appear beside its first line.
+- [Icon button](https://metalui.dev/r/icon-button.md): A button with only an icon: a dark tool key that stays pressed with a green light, a flat round one, or a tiny one for chips.
+- [Island](https://metalui.dev/r/island.md): A status capsule at the top of the window with a light, the workspace's name and a menu. Short messages roll through it.
+- [Keycap](https://metalui.dev/r/kbd.md): A keyboard key drawn as a small raised cap, for shortcuts in menus, toolbars and toasts.
+- [Label](https://metalui.dev/r/label.md): The library's text styles: headings, readouts, counts and small engraved captions. A label can also be edited in place.
+- [Lasso](https://metalui.dev/r/lasso.md): The box you draw on an empty canvas to select things, with a count of what it touches.
+- [LED](https://metalui.dev/r/led.md): A small status light to put beside words. It pulses while waiting, blinks twice on a failure, and holds steady with reduced motion.
+- [Line handles](https://metalui.dev/r/line-handles.md): The two handles on a line or arrow. They show on hover, and you can drag them when the line is selected.
+- [Link](https://metalui.dev/r/link.md): A text link whose underline grows from where your pointer enters. It has visited, loading and unavailable states.
+- [Link card](https://metalui.dev/r/link-card.md): A link as a dark glass card tinted by its site, with the address and an Open button.
+- [Link cue](https://metalui.dev/r/link-cue.md): A web address inside editable text. It still works as a link, and a separate field lets you edit the full URL.
+- [Mark](https://metalui.dev/r/mark.md): Marks words in a sentence with an underline, a tag, a colour swatch, a URL chip or an urgency dot. The line spacing stays the same.
+- [Menu and correction popover](https://metalui.dev/r/menu.md): A dropdown or right-click menu with headings, shortcuts, and red items for dangerous actions.
+- [Menubar](https://metalui.dev/r/menubar.md): An app's menus across the top of the window. Open one, then move across to open the next.
+- [Meter](https://metalui.dev/r/meter.md): A level in a range, shown as a row of green, amber and red lamps that light up in sequence when it changes.
+- [Navigation menu](https://metalui.dev/r/navigation-menu.md): A site's main navigation with panels of links. The panel slides and resizes as you move between sections.
+- [Number field](https://metalui.dev/r/number-field.md): A number you can type, step with plus and minus, or drag. The digits roll, and they shake at the limit.
+- [Numeric cue](https://metalui.dev/r/numeric-cue.md): An amount inside a sentence. Drag up or down to change it, sideways to convert the unit, or type it.
+- [Pagination](https://metalui.dev/r/pagination.md): Page numbers with previous and next. A raised marker glides to the page you pick, and long ranges fold.
+- [Past banner](https://metalui.dev/r/past-banner.md): The banner a canvas shows while you look at its past, with the moment you're seeing and a button back to now.
+- [Perfect preview](https://metalui.dev/r/perfect-preview.md): Draw a rough shape and hold the pen still. The clean shape appears as a faint outline, then replaces your stroke.
+- [Person cue](https://metalui.dev/r/person-cue.md): A person's name in a text that opens a picker with faces. The full name stays in the document.
+- [Popover](https://metalui.dev/r/popover.md): A small panel that opens from a button and fades out where it is when you close it.
+- [Preview card](https://metalui.dev/r/preview-card.md): Shows the picture, title and description behind a link after you rest your pointer on it.
+- [Progress](https://metalui.dev/r/progress.md): How far a task has come, as a bar, a ring, steps or a buffered track. It covers paused, failed and finished too.
+- [Provenance tooltip](https://metalui.dev/r/provenance-tooltip.md): Tells you where a marked word in the text came from: a rule, a guess with its confidence, or you.
+- [Radio group](https://metalui.dev/r/radio.md): Pick one option from a short list. The old choice pops out as the new one latches in, like the buttons on an old radio.
+- [Region](https://metalui.dev/r/region.md): A named area you draw on the canvas. It can carry a grouping rule, and it lights up when you drag something over it.
+- [Rename editor](https://metalui.dev/r/rename-editor.md): Rename a file or an object in place. It selects the name for you, checks it before saving, and lets you undo.
+- [Row](https://metalui.dev/r/row.md): A row for lists, panels and menus. It lifts when selected and strikes its text when done.
+- [Rule](https://metalui.dev/r/rule.md): A thin engraved line between two parts of an interface, for light surfaces and dark toolbars.
+- [Scroll area](https://metalui.dev/r/scroll-area.md): Scrolls the way your system does, with a thin bar that widens when you reach for it and edges that fade.
+- [Select](https://metalui.dev/r/select.md): Pick one option from a list. It opens right over the button, with the current choice marked by a green light.
+- [Selection frame](https://metalui.dev/r/selection-frame.md): The green frame around whatever you've selected on the canvas, with eight resize handles and a readout of the size.
+- [Settings](https://metalui.dev/r/settings.md): A settings page as sections of rows. Each row has a name, a line of detail and a control on the right.
+- [Sheet](https://metalui.dev/r/sheet.md): A panel that slides in from the side or the bottom. It follows your finger when you drag it and leaves when you flick it.
+- [Sidebar](https://metalui.dev/r/sidebar.md): An app's side navigation, with a highlight that glides to the current place. It folds down to a strip of icons.
+- [Size readout](https://metalui.dev/r/size-readout.md): A small pill that shows a measurement on the canvas: an object's size, how many are selected, or the zoom.
+- [Skeleton](https://metalui.dev/r/skeleton.md): Keeps a place for content that's still loading. It appears after a short wait, to keep quick loads from flashing.
+- [Slider](https://metalui.dev/r/slider.md): A metal knob on a groove, for one value or a range. It can snap to steps, show the value in a bubble, and stand upright.
+- [Snap guides](https://metalui.dev/r/snap-guides.md): The green lines that show when something you drag lines up with its neighbours: solid for edges, dashed for centres.
+- [Sparkline](https://metalui.dev/r/sparkline.md): A tiny line chart for a card or a row of text. It copes with gaps, marks the latest point and can show the average.
+- [Spatial field](https://metalui.dev/r/spatial-field.md): The dot grid behind a canvas. It clears around objects and gets stronger in the selected area.
+- [Spinner](https://metalui.dev/r/spinner.md): For a wait of unknown length, inside an icon or a button. It appears after a moment, to spare quick tasks the flicker.
+- [Split pane](https://metalui.dev/r/split-pane.md): Two panes with a divider you can drag. It snaps to its default size, or shut, and works with the keyboard.
+- [Status badge](https://metalui.dev/r/status.md): A small badge with a status word and a light or an icon, in quiet, tinted, frosted and solid versions.
+- [Suggestion chip](https://metalui.dev/r/suggestion-chip.md): Asks about something the app isn't sure it recognised, beside the block in question. You accept it or dismiss it.
+- [Surface](https://metalui.dev/r/surface.md): The materials every piece is made of, as a container you can put anything in: raised plastic, frosted glass and dark chrome.
+- [Swatch](https://metalui.dev/r/swatch.md): A colour as a glossy chip with its hex code on it. Click it to open a picker.
+- [Switch](https://metalui.dev/r/switch.md): An on/off switch for settings that apply right away. The knob slides across and the track fills green.
+- [Switcher](https://metalui.dev/r/switcher.md): A segmented control for choosing between a few options. The raised thumb glides to the one you pick.
+- [Table](https://metalui.dev/r/table.md): A table with sorting and checkboxes. When you sort a column, each row travels to its new place.
+- [Tabs](https://metalui.dev/r/tabs.md): Tabs that switch between panels. The new panel slides in from the side you moved to.
+- [Tag cue](https://metalui.dev/r/tag-cue.md): A tag inside a sentence. Click through the recent ones, or type # to search for another.
+- [Textarea](https://metalui.dev/r/textarea.md): A text box that grows as you write. Near the limit a counter fades in, and it shakes when you go over.
+- [Time scrubber](https://metalui.dev/r/time-scrubber.md): A timeline for going back through a canvas's history, with marks for days and moments and a link back to now.
+- [Toast](https://metalui.dev/r/toast.md): A short message at the bottom after you do something, with Undo. Several stack up, fan out on hover and swipe away.
+- [Toggle](https://metalui.dev/r/toggle.md): A button that stays pressed until you press it again. A small lamp on it lights while it's on.
+- [Tool strip](https://metalui.dev/r/tool-strip.md): The bar of actions that appears next to what you've selected. It shows the actions that all of it shares.
+- [Toolbar and tool button](https://metalui.dev/r/toolbar.md): A floating strip of round tool buttons, with separators, a search field, and tooltips that show shortcuts.
+- [Tooltip](https://metalui.dev/r/tooltip.md): Names an icon button and its shortcut. Move along a row of buttons and the next one shows right away.
+- [Weather](https://metalui.dev/r/weather.md): The weather as a small object: a dot-matrix sky that follows the time of day, the temperature, and the next hours and week.
+- [Well](https://metalui.dev/r/well.md): The recessed shape behind inputs, slider tracks, dark strips and drop areas.

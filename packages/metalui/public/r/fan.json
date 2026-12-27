@@ -3,7 +3,7 @@
   "name": "fan",
   "type": "registry:ui",
   "title": "Fan",
-  "description": "A compact canvas tool bar that unfolds its tools in a grid and keeps the current ink and width.",
+  "description": "A small canvas toolbar that shows the current choices and unfolds the rest when you open one.",
   "dependencies": [],
   "registryDependencies": [
     "https://metalui.dev/r/draw-picks.json",

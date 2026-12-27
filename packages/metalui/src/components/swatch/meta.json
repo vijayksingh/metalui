@@ -2,7 +2,7 @@
   "name": "swatch",
   "title": "Swatch",
   "status": "alpha",
-  "description": "A colour as a glossy chip with its hex value, which hands the colour to a picker when clicked.",
+  "description": "A colour as a glossy chip with its hex code on it. Click it to open a picker.",
   "base": "none (a div, a button when it has an onClick)",
   "react": {
     "export": "Swatch",

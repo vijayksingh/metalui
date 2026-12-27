@@ -60,7 +60,7 @@ export default function AccordionPage() {
   return (
     <ComponentPage
       title="Accordion"
-      lede="Sections that open in place. The panel grows to its content on the settle spring while the shared chevron becomes a downward direction on settle; closing, the panel leaves on release."
+      lede="Sections that open and close in place. Click a header and its panel grows to fit what's inside while the chevron turns down."
       play={{ lede: 'Open and close sections, or Tab between headers and press Space.', caption: 'one at a time · a disabled section', node: (
         <div className="w-full max-w-[440px]"><Sections /></div>
       ) }}
