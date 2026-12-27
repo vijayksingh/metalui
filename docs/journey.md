@@ -138,6 +138,8 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 **The icons on their own.** The owner then asked for MetalUI's icons in a package of their own. `@unlocalhosted/metalui-icons` publishes all three sets, 287 icons, without the components. It has no source of its own; it builds from the same files, so there is still one drawing of each icon.
 
+**A favicon.** The owner noticed the site had none; browser tabs showed a blank page. The wordmark can't be read at 16 pixels, so the favicon is one letter of it: a chrome M on the same enamel, red meeting graphite at the M's last stem. Three versions were drawn and compared in a light and a dark tab. All red lost the graphite half, and an even split lost the wordmark's proportion.
+
 **Proof so far.** Every icon was opened and clicked in the running site, in light and dark, on a wide screen and a phone: 100 of 100 reached their held result with no page errors. The package build, the types and the size of a single import had not been checked when this was written.
 
 **Media hooks.** The gallery with every icon clicked at once. The tone switch across the whole page. The pencil flipping over to rub out its mistake. The dark tray before and after (concrete, then glass).
@@ -148,6 +150,8 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
+- The idle-performance budgets have no entry yet for the frosted gallery and its 100 icon pages, so that check will report them as new.
+- Dependabot's 18 pull requests were closed on 27 December at the owner's request. The security alerts behind some of them are still open and need one update by hand.
 - The frosted icons are React only. SwiftUI has no version, and they aren't in the shadcn registry.
 - `@unlocalhosted/metalui-icons` needs its first version published by hand, with an npm sign-in, before releases can publish it.
 - The Island has no docs page, though every component should have one. Most of November's SwiftUI additions (menu sections, tooltip edges, palette keys, keyboard stops) have no React twin yet.
@@ -206,3 +210,4 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 ## Shipped · 2026-W52
 
 - (in 0.6.0, being released) 100 frosted glass icons for React, each with its own page, 13 colours and an act that plays when you click it. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- metalui.dev has a favicon: a chrome M on the logo's red and graphite enamel. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
