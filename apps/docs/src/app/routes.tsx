@@ -10,6 +10,10 @@ const iconDetail = async () => {
   const page = await import('../pages/IconDetail');
   return { Component: page.default, loader: page.loader };
 };
+const frostedDetail = async () => {
+  const page = await import('../pages/FrostedIconDetail');
+  return { Component: page.default, loader: page.loader };
+};
 export const routes: RouteObject[] = [
   { path: '/', lazy: lazy(() => import('../pages/Landing')), errorElement: <NotFound /> },
   {
@@ -134,11 +138,13 @@ export const routes: RouteObject[] = [
       { path: 'components/tabs', lazy: lazy(() => import('../pages/components/Tabs')) },
       { path: 'icons', lazy: lazy(() => import('../pages/IconLibrary')) },
       { path: 'icons/life', lazy: lazy(() => import('../pages/IconLibrary')) },
+      { path: 'icons/frosted', lazy: lazy(() => import('../pages/FrostedIcons')) },
       { path: 'icons/guide', lazy: lazy(() => import('../pages/Icons')) },
       { path: 'icons/morph', lazy: lazy(() => import('../pages/IconMorph')) },
       { path: 'icons/life/guide', lazy: lazy(() => import('../pages/IconsLife')) },
       { path: 'icons/:name', lazy: iconDetail },
       { path: 'icons/life/:name', lazy: iconDetail },
+      { path: 'icons/frosted/:name', lazy: frostedDetail },
       { path: '*', Component: NotFound },
     ],
   },

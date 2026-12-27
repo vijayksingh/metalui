@@ -1,0 +1,1540 @@
+{
+  "$description": "MetalUI frosted icons: a dark shape behind a sheet of frosted glass, 24×24 grid. Each previews on hover and plays an act when selected.",
+  "import": "@unlocalhosted/metalui/icons/frosted",
+  "peer": "motion",
+  "count": 100,
+  "categories": {
+    "controls": "Controls",
+    "interface": "Interface",
+    "making": "Making",
+    "motion": "Motion and sound",
+    "story": "Story and data",
+    "things": "Things",
+    "writing": "Writing"
+  },
+  "icons": [
+    {
+      "name": "play",
+      "component": "FrostedPlayIcon",
+      "label": "Play",
+      "category": "controls",
+      "keywords": [
+        "start",
+        "video",
+        "resume",
+        "pause"
+      ],
+      "hover": "The play mark leans in and the glass brightens.",
+      "click": "The mark splits into two pause bars and the film behind steps on.",
+      "svg": "/icons/frosted/svg/play.svg"
+    },
+    {
+      "name": "replay",
+      "component": "FrostedReplayIcon",
+      "label": "Replay",
+      "category": "controls",
+      "keywords": [
+        "again",
+        "restart",
+        "loop",
+        "repeat"
+      ],
+      "hover": "The arrow winds back a little, loading up.",
+      "click": "It is let go for one full turn and drags the disc behind round with it.",
+      "svg": "/icons/frosted/svg/replay.svg"
+    },
+    {
+      "name": "previous",
+      "component": "FrostedPreviousIcon",
+      "label": "Previous",
+      "category": "controls",
+      "keywords": [
+        "back",
+        "left",
+        "earlier",
+        "page"
+      ],
+      "hover": "The glass arrow draws back, winding up.",
+      "click": "It shoves the page away and the previous one slides in behind it.",
+      "svg": "/icons/frosted/svg/previous.svg"
+    },
+    {
+      "name": "next",
+      "component": "FrostedNextIcon",
+      "label": "Next",
+      "category": "controls",
+      "keywords": [
+        "forward",
+        "right",
+        "later",
+        "page"
+      ],
+      "hover": "The glass arrow draws back, winding up.",
+      "click": "It shoves the page away and the next one slides in behind it.",
+      "svg": "/icons/frosted/svg/next.svg"
+    },
+    {
+      "name": "step",
+      "component": "FrostedStepIcon",
+      "label": "Step",
+      "category": "controls",
+      "keywords": [
+        "station",
+        "stop",
+        "stage",
+        "metro",
+        "train"
+      ],
+      "hover": "The train shuts its doors and the next station waits.",
+      "click": "It pulls away, brakes into the next station and opens its doors.",
+      "svg": "/icons/frosted/svg/step.svg"
+    },
+    {
+      "name": "frame-step",
+      "component": "FrostedFrameStepIcon",
+      "label": "Frame step",
+      "category": "controls",
+      "keywords": [
+        "film",
+        "projector",
+        "single",
+        "advance"
+      ],
+      "hover": "The claw drops into a sprocket hole.",
+      "click": "It yanks the strip along exactly one frame and stops dead.",
+      "svg": "/icons/frosted/svg/frame-step.svg"
+    },
+    {
+      "name": "slow",
+      "component": "FrostedSlowIcon",
+      "label": "Slow motion",
+      "category": "controls",
+      "keywords": [
+        "stopwatch",
+        "speed",
+        "half",
+        "timer"
+      ],
+      "hover": "The stopwatch hand ticks twice at normal pace.",
+      "click": "The crown stays down and the next tick stretches into one long sweep.",
+      "svg": "/icons/frosted/svg/slow.svg"
+    },
+    {
+      "name": "timeline",
+      "component": "FrostedTimelineIcon",
+      "label": "Timeline",
+      "category": "controls",
+      "keywords": [
+        "tape",
+        "measure",
+        "length",
+        "duration"
+      ],
+      "hover": "The tape is pulled out a little.",
+      "click": "A hand pulls the tape right out and the lock slides across to hold it.",
+      "svg": "/icons/frosted/svg/timeline.svg"
+    },
+    {
+      "name": "audio",
+      "component": "FrostedAudioIcon",
+      "label": "Audio",
+      "category": "controls",
+      "keywords": [
+        "speaker",
+        "volume",
+        "mute",
+        "unmute"
+      ],
+      "hover": "The speaker cone draws back, as if before a beat.",
+      "click": "It pushes out and two arcs of sound leave its mouth.",
+      "svg": "/icons/frosted/svg/audio.svg"
+    },
+    {
+      "name": "copy",
+      "component": "FrostedCopyIcon",
+      "label": "Copy",
+      "category": "controls",
+      "keywords": [
+        "duplicate",
+        "clipboard"
+      ],
+      "hover": "A glass duplicate peels off the card.",
+      "click": "It lands on the card behind and a check draws itself.",
+      "svg": "/icons/frosted/svg/copy.svg"
+    },
+    {
+      "name": "download",
+      "component": "FrostedDownloadIcon",
+      "label": "Download",
+      "category": "controls",
+      "keywords": [
+        "save",
+        "parcel",
+        "parachute",
+        "receive"
+      ],
+      "hover": "A parcel peeks out under the cloud.",
+      "click": "It drops, its parachute opens and it drifts down into the tray.",
+      "svg": "/icons/frosted/svg/download.svg"
+    },
+    {
+      "name": "external",
+      "component": "FrostedExternalIcon",
+      "label": "Open elsewhere",
+      "category": "controls",
+      "keywords": [
+        "reference",
+        "link",
+        "new",
+        "window",
+        "tab",
+        "arrow"
+      ],
+      "hover": "The arrow leans further out of the box.",
+      "click": "It shoots away and a new window grows open where it went.",
+      "svg": "/icons/frosted/svg/external.svg"
+    },
+    {
+      "name": "open-larger",
+      "component": "FrostedOpenLargerIcon",
+      "label": "Open larger",
+      "category": "controls",
+      "keywords": [
+        "expand",
+        "enlarge",
+        "fullscreen",
+        "zoom"
+      ],
+      "hover": "An expand mark comes out of the corner.",
+      "click": "The corner is pulled out and the card grows to full size, picture and all.",
+      "svg": "/icons/frosted/svg/open-larger.svg"
+    },
+    {
+      "name": "close",
+      "component": "FrostedCloseIcon",
+      "label": "Close",
+      "category": "controls",
+      "keywords": [
+        "shut",
+        "dismiss",
+        "cabinet",
+        "doors"
+      ],
+      "hover": "The two glass doors swing a little toward each other.",
+      "click": "They swing shut and meet in the middle with a knock.",
+      "svg": "/icons/frosted/svg/close.svg"
+    },
+    {
+      "name": "reset",
+      "component": "FrostedResetIcon",
+      "label": "Reset",
+      "category": "controls",
+      "keywords": [
+        "clear",
+        "wipe",
+        "erase",
+        "clean",
+        "slate"
+      ],
+      "hover": "A squeegee settles on the slate’s left side.",
+      "click": "It sweeps across once and wipes the scribble away under its edge.",
+      "svg": "/icons/frosted/svg/reset.svg"
+    },
+    {
+      "name": "search",
+      "component": "FrostedSearchIcon",
+      "label": "Search",
+      "category": "controls",
+      "keywords": [
+        "find",
+        "magnifier",
+        "lens",
+        "look"
+      ],
+      "hover": "The lens drifts along and each word swells under it.",
+      "click": "It settles on one word and a ring draws round it.",
+      "svg": "/icons/frosted/svg/search.svg"
+    },
+    {
+      "name": "compare",
+      "component": "FrostedCompareIcon",
+      "label": "Compare",
+      "category": "controls",
+      "keywords": [
+        "before",
+        "after",
+        "split",
+        "divider"
+      ],
+      "hover": "The divider eases in and the end of the line bends.",
+      "click": "It sweeps across, bends the whole line into an ease and comes back to the middle.",
+      "svg": "/icons/frosted/svg/compare.svg"
+    },
+    {
+      "name": "versions",
+      "component": "FrostedVersionsIcon",
+      "label": "Versions",
+      "category": "controls",
+      "keywords": [
+        "alternatives",
+        "history",
+        "variants",
+        "deck"
+      ],
+      "hover": "The top card lifts at its corner.",
+      "click": "It goes round behind the stack and the next version is on top.",
+      "svg": "/icons/frosted/svg/versions.svg"
+    },
+    {
+      "name": "formatting",
+      "component": "FrostedFormattingIcon",
+      "label": "Formatting",
+      "category": "controls",
+      "keywords": [
+        "align",
+        "tidy",
+        "format",
+        "prettify"
+      ],
+      "hover": "The card’s edge lifts, ready to turn.",
+      "click": "It turns over and the same three bars are lined up.",
+      "svg": "/icons/frosted/svg/formatting.svg"
+    },
+    {
+      "name": "try-it",
+      "component": "FrostedTryItIcon",
+      "label": "Try it",
+      "category": "controls",
+      "keywords": [
+        "write",
+        "draw",
+        "practice",
+        "pen"
+      ],
+      "hover": "The nib touches down and a bead of ink gathers.",
+      "click": "It writes a shaky line that smooths into a clean curve behind the nib.",
+      "svg": "/icons/frosted/svg/try-it.svg"
+    },
+    {
+      "name": "switch",
+      "component": "FrostedSwitchIcon",
+      "label": "Switch",
+      "category": "interface",
+      "keywords": [
+        "patterns",
+        "toggle",
+        "on",
+        "off",
+        "setting"
+      ],
+      "hover": "The knob swells and colour gathers at its edge.",
+      "click": "It runs to the other end and drags the colour along the track behind it.",
+      "svg": "/icons/frosted/svg/switch.svg"
+    },
+    {
+      "name": "selection",
+      "component": "FrostedSelectionIcon",
+      "label": "Selection",
+      "category": "interface",
+      "keywords": [
+        "radio",
+        "option",
+        "choice",
+        "pick"
+      ],
+      "hover": "The dot leans toward the second ring.",
+      "click": "It stretches across, lands in the next ring and squashes round.",
+      "svg": "/icons/frosted/svg/selection.svg"
+    },
+    {
+      "name": "menus",
+      "component": "FrostedMenusIcon",
+      "label": "Menus",
+      "category": "interface",
+      "keywords": [
+        "command",
+        "dropdown",
+        "options",
+        "context"
+      ],
+      "hover": "The highlight slides down to the middle item.",
+      "click": "The item presses in, springs back and gets a check.",
+      "svg": "/icons/frosted/svg/menus.svg"
+    },
+    {
+      "name": "navigation",
+      "component": "FrostedNavigationIcon",
+      "label": "Navigation",
+      "category": "interface",
+      "keywords": [
+        "tabs",
+        "wayfinding",
+        "pages"
+      ],
+      "hover": "The indicator stretches toward the second tab.",
+      "click": "It goes, and the page slides across under it.",
+      "svg": "/icons/frosted/svg/navigation.svg"
+    },
+    {
+      "name": "scrolling",
+      "component": "FrostedScrollingIcon",
+      "label": "Scrolling",
+      "category": "interface",
+      "keywords": [
+        "list",
+        "momentum",
+        "flick",
+        "overscroll"
+      ],
+      "hover": "The list is drawn up a hair.",
+      "click": "It is flicked, coasts to the end, stretches and springs back.",
+      "svg": "/icons/frosted/svg/scrolling.svg"
+    },
+    {
+      "name": "gestures",
+      "component": "FrostedGesturesIcon",
+      "label": "Gestures",
+      "category": "interface",
+      "keywords": [
+        "touch",
+        "drag",
+        "swipe",
+        "finger"
+      ],
+      "hover": "A fingertip touches the glass and a ring spreads under it.",
+      "click": "It drags the card and lets go, and the card flies on and springs back.",
+      "svg": "/icons/frosted/svg/gestures.svg"
+    },
+    {
+      "name": "forms",
+      "component": "FrostedFormsIcon",
+      "label": "Forms",
+      "category": "interface",
+      "keywords": [
+        "validation",
+        "clipboard",
+        "approve",
+        "submit"
+      ],
+      "hover": "A stamp comes over the form.",
+      "click": "It presses down and leaves its mark: a ring with a check.",
+      "svg": "/icons/frosted/svg/forms.svg"
+    },
+    {
+      "name": "filtering",
+      "component": "FrostedFilteringIcon",
+      "label": "Filtering",
+      "category": "interface",
+      "keywords": [
+        "filter",
+        "funnel",
+        "sort",
+        "narrow"
+      ],
+      "hover": "The funnel is shaken.",
+      "click": "The circles run through into the cup and the square jams in the cone.",
+      "svg": "/icons/frosted/svg/filtering.svg"
+    },
+    {
+      "name": "lists",
+      "component": "FrostedListsIcon",
+      "label": "Lists",
+      "category": "interface",
+      "keywords": [
+        "data",
+        "records",
+        "file",
+        "cabinet"
+      ],
+      "hover": "A finger walks along the file’s tabs.",
+      "click": "One record is pulled up out of the file and held.",
+      "svg": "/icons/frosted/svg/lists.svg"
+    },
+    {
+      "name": "feedback",
+      "component": "FrostedFeedbackIcon",
+      "label": "Feedback",
+      "category": "interface",
+      "keywords": [
+        "service",
+        "bell",
+        "status",
+        "respond",
+        "notify"
+      ],
+      "hover": "A finger rests on the bell’s plunger.",
+      "click": "The plunger is struck, and the dome shivers and rings.",
+      "svg": "/icons/frosted/svg/feedback.svg"
+    },
+    {
+      "name": "loading",
+      "component": "FrostedLoadingIcon",
+      "label": "Loading",
+      "category": "interface",
+      "keywords": [
+        "hourglass",
+        "wait",
+        "progress",
+        "time"
+      ],
+      "hover": "The first grains trickle through.",
+      "click": "The sand runs down until it is all in the bottom.",
+      "svg": "/icons/frosted/svg/loading.svg"
+    },
+    {
+      "name": "text-editing",
+      "component": "FrostedTextEditingIcon",
+      "label": "Text editing",
+      "category": "interface",
+      "keywords": [
+        "typewriter",
+        "type",
+        "write",
+        "letters"
+      ],
+      "hover": "A type arm rises, ready.",
+      "click": "Three letters strike, the bell rings and the carriage slides home.",
+      "svg": "/icons/frosted/svg/text-editing.svg"
+    },
+    {
+      "name": "surfaces",
+      "component": "FrostedSurfacesIcon",
+      "label": "Surfaces",
+      "category": "interface",
+      "keywords": [
+        "overlay",
+        "sheet",
+        "blind",
+        "modal",
+        "window"
+      ],
+      "hover": "A hand tugs the cord and the blind dips.",
+      "click": "The frosted blind runs down, bounces at the sill and softens the view.",
+      "svg": "/icons/frosted/svg/surfaces.svg"
+    },
+    {
+      "name": "layout",
+      "component": "FrostedLayoutIcon",
+      "label": "Layout",
+      "category": "interface",
+      "keywords": [
+        "foldable",
+        "columns",
+        "reflow",
+        "phone"
+      ],
+      "hover": "The folding phone opens a crack.",
+      "click": "It opens on its hinge and the text reflows into two columns.",
+      "svg": "/icons/frosted/svg/layout.svg"
+    },
+    {
+      "name": "layout-motion",
+      "component": "FrostedLayoutMotionIcon",
+      "label": "Make room",
+      "category": "interface",
+      "keywords": [
+        "layout",
+        "motion",
+        "insert",
+        "reorder",
+        "cards"
+      ],
+      "hover": "The middle two cards lean apart, looking up.",
+      "click": "They shuffle aside, the glass card drops in and they lean back against it.",
+      "svg": "/icons/frosted/svg/layout-motion.svg"
+    },
+    {
+      "name": "responsive",
+      "component": "FrostedResponsiveIcon",
+      "label": "Responsive",
+      "category": "interface",
+      "keywords": [
+        "volume",
+        "web",
+        "phone",
+        "browser",
+        "adapt",
+        "device"
+      ],
+      "hover": "The component lifts off the browser window.",
+      "click": "It travels to the phone and refits itself to the smaller screen on the way.",
+      "svg": "/icons/frosted/svg/responsive.svg"
+    },
+    {
+      "name": "huge-canvas",
+      "component": "FrostedHugeCanvasIcon",
+      "label": "Huge canvas",
+      "category": "interface",
+      "keywords": [
+        "viewport",
+        "minimap",
+        "pan",
+        "zoom",
+        "map"
+      ],
+      "hover": "The canvas is nudged under the view.",
+      "click": "It travels across while the minimap’s box keeps up with it.",
+      "svg": "/icons/frosted/svg/huge-canvas.svg"
+    },
+    {
+      "name": "design",
+      "component": "FrostedDesignIcon",
+      "label": "Design",
+      "category": "making",
+      "keywords": [
+        "vector",
+        "corner",
+        "radius",
+        "handle"
+      ],
+      "hover": "A curve handle draws out of the card’s corner.",
+      "click": "It is dragged out, and all four corners round to follow it.",
+      "svg": "/icons/frosted/svg/design.svg"
+    },
+    {
+      "name": "type",
+      "component": "FrostedTypeIcon",
+      "label": "Type",
+      "category": "making",
+      "keywords": [
+        "typography",
+        "letters",
+        "font",
+        "aa"
+      ],
+      "hover": "The letters lift off the line and loosen apart.",
+      "click": "The A lands, then the a, and the second knock pulls them into a word.",
+      "svg": "/icons/frosted/svg/type.svg"
+    },
+    {
+      "name": "colour",
+      "component": "FrostedColourIcon",
+      "label": "Colour",
+      "category": "making",
+      "keywords": [
+        "color",
+        "dropper",
+        "beaker",
+        "palette",
+        "light"
+      ],
+      "hover": "A bead swells at the dropper’s tip.",
+      "click": "The drop falls and the colour blooms out through the water.",
+      "svg": "/icons/frosted/svg/colour.svg"
+    },
+    {
+      "name": "spacing",
+      "component": "FrostedSpacingIcon",
+      "label": "Spacing",
+      "category": "making",
+      "keywords": [
+        "rhythm",
+        "accordion",
+        "gap",
+        "even"
+      ],
+      "hover": "The accordion breathes in a little.",
+      "click": "It is pulled open and its bunched folds spread out evenly.",
+      "svg": "/icons/frosted/svg/spacing.svg"
+    },
+    {
+      "name": "alignment",
+      "component": "FrostedAlignmentIcon",
+      "label": "Alignment",
+      "category": "making",
+      "keywords": [
+        "balance",
+        "level",
+        "picture",
+        "straight"
+      ],
+      "hover": "The crooked picture sways toward level.",
+      "click": "It swings level, and a guide draws across both tops.",
+      "svg": "/icons/frosted/svg/alignment.svg"
+    },
+    {
+      "name": "standards",
+      "component": "FrostedStandardsIcon",
+      "label": "Standards",
+      "category": "making",
+      "keywords": [
+        "rules",
+        "ruler",
+        "set",
+        "square",
+        "quality"
+      ],
+      "hover": "The set square slides partway to the next mark.",
+      "click": "It seats on the mark and a check draws on the glass.",
+      "svg": "/icons/frosted/svg/standards.svg"
+    },
+    {
+      "name": "craft",
+      "component": "FrostedCraftIcon",
+      "label": "Craft",
+      "category": "making",
+      "keywords": [
+        "trim",
+        "cut",
+        "knife",
+        "finish",
+        "edge"
+      ],
+      "hover": "The knife comes down onto the grid line.",
+      "click": "It cuts down the line and the ragged edge falls away.",
+      "svg": "/icons/frosted/svg/craft.svg"
+    },
+    {
+      "name": "rendering",
+      "component": "FrostedRenderingIcon",
+      "label": "Rendering",
+      "category": "making",
+      "keywords": [
+        "pixels",
+        "heart",
+        "stitch",
+        "embroidery"
+      ],
+      "hover": "The needle comes down over the gap.",
+      "click": "The last square fills in and the heart, whole, beats once.",
+      "svg": "/icons/frosted/svg/rendering.svg"
+    },
+    {
+      "name": "blocks",
+      "component": "FrostedBlocksIcon",
+      "label": "Building blocks",
+      "category": "making",
+      "keywords": [
+        "primitives",
+        "shapes",
+        "pieces",
+        "house"
+      ],
+      "hover": "A hand picks up the glass block.",
+      "click": "It is set on the dark block, the triangle goes on top, and it is a house.",
+      "svg": "/icons/frosted/svg/blocks.svg"
+    },
+    {
+      "name": "build-up",
+      "component": "FrostedBuildUpIcon",
+      "label": "Build up",
+      "category": "making",
+      "keywords": [
+        "assemble",
+        "wireframe",
+        "plan",
+        "slots"
+      ],
+      "hover": "The image is held up over its slot.",
+      "click": "It drops in, then the title, then the button, each into its place.",
+      "svg": "/icons/frosted/svg/build-up.svg"
+    },
+    {
+      "name": "sketch",
+      "component": "FrostedSketchIcon",
+      "label": "Sketch",
+      "category": "making",
+      "keywords": [
+        "concepts",
+        "icon",
+        "idea",
+        "draft",
+        "pencil"
+      ],
+      "hover": "The wobbly lines ease toward straight.",
+      "click": "Each side pulls true and the outline fills in as a clean icon.",
+      "svg": "/icons/frosted/svg/sketch.svg"
+    },
+    {
+      "name": "trace",
+      "component": "FrostedTraceIcon",
+      "label": "Trace",
+      "category": "making",
+      "keywords": [
+        "copy",
+        "film",
+        "shot",
+        "by",
+        "shot",
+        "study"
+      ],
+      "hover": "The pen lifts, ready.",
+      "click": "It finishes the traced line and the film steps on to the next shot.",
+      "svg": "/icons/frosted/svg/trace.svg"
+    },
+    {
+      "name": "annotation",
+      "component": "FrostedAnnotationIcon",
+      "label": "Annotation",
+      "category": "making",
+      "keywords": [
+        "mark",
+        "label",
+        "callout",
+        "circle",
+        "note"
+      ],
+      "hover": "A dashed ring hovers round the figure.",
+      "click": "A pen circles it, a leader line runs out and a label pops at its end.",
+      "svg": "/icons/frosted/svg/annotation.svg"
+    },
+    {
+      "name": "drafting",
+      "component": "FrostedDraftingIcon",
+      "label": "Drafting",
+      "category": "making",
+      "keywords": [
+        "drawings",
+        "blueprint",
+        "set",
+        "square",
+        "rule"
+      ],
+      "hover": "The set square nudges along the rule.",
+      "click": "It slides along and stops, and a pencil rules a line up its edge.",
+      "svg": "/icons/frosted/svg/drafting.svg"
+    },
+    {
+      "name": "internals",
+      "component": "FrostedInternalsIcon",
+      "label": "Internals",
+      "category": "making",
+      "keywords": [
+        "making",
+        "circuit",
+        "board",
+        "screws",
+        "inside"
+      ],
+      "hover": "The first screw backs out a hair.",
+      "click": "All four turn out, the panel swings off and the board lights up.",
+      "svg": "/icons/frosted/svg/internals.svg"
+    },
+    {
+      "name": "toolbox",
+      "component": "FrostedToolboxIcon",
+      "label": "Toolbox",
+      "category": "making",
+      "keywords": [
+        "tools",
+        "wrench",
+        "screwdriver",
+        "utilities"
+      ],
+      "hover": "The clasps flip up and the wrench nudges loose.",
+      "click": "It rises out, turns once in the air and drops back with a clank.",
+      "svg": "/icons/frosted/svg/toolbox.svg"
+    },
+    {
+      "name": "workshop",
+      "component": "FrostedWorkshopIcon",
+      "label": "Workshop",
+      "category": "making",
+      "keywords": [
+        "desk",
+        "lamp",
+        "light",
+        "studio",
+        "bench"
+      ],
+      "hover": "The lamp’s shade turns toward the board.",
+      "click": "It lights, leans in, and a pool of light opens on the sheet.",
+      "svg": "/icons/frosted/svg/workshop.svg"
+    },
+    {
+      "name": "motion",
+      "component": "FrostedMotionIcon",
+      "label": "Motion",
+      "category": "motion",
+      "keywords": [
+        "animation",
+        "easing",
+        "curve",
+        "ball"
+      ],
+      "hover": "The ball draws back a hair.",
+      "click": "It leaves slowly, overshoots, and draws its own curve behind it.",
+      "svg": "/icons/frosted/svg/motion.svg"
+    },
+    {
+      "name": "transition",
+      "component": "FrostedTransitionIcon",
+      "label": "Transition",
+      "category": "motion",
+      "keywords": [
+        "shared",
+        "element",
+        "morph",
+        "hero"
+      ],
+      "hover": "The thumbnail lifts toward you.",
+      "click": "It grows into the next screen’s hero while the rows make way.",
+      "svg": "/icons/frosted/svg/transition.svg"
+    },
+    {
+      "name": "keyframe",
+      "component": "FrostedKeyframeIcon",
+      "label": "Keyframe",
+      "category": "motion",
+      "keywords": [
+        "volume",
+        "playhead",
+        "diamond",
+        "film"
+      ],
+      "hover": "The playhead scrubs partway through the frame.",
+      "click": "It plays to the end, where the frame beneath turns into a keyframe.",
+      "svg": "/icons/frosted/svg/keyframe.svg"
+    },
+    {
+      "name": "flipbook",
+      "component": "FrostedFlipbookIcon",
+      "label": "Flipbook",
+      "category": "motion",
+      "keywords": [
+        "techniques",
+        "pages",
+        "animation",
+        "frames"
+      ],
+      "hover": "The thumb lifts the pages’ edge further.",
+      "click": "The pages flip one after another and the drawn ball hops across them.",
+      "svg": "/icons/frosted/svg/flipbook.svg"
+    },
+    {
+      "name": "cradle",
+      "component": "FrostedCradleIcon",
+      "label": "Newton’s cradle",
+      "category": "motion",
+      "keywords": [
+        "principles",
+        "physics",
+        "cause",
+        "effect",
+        "momentum"
+      ],
+      "hover": "A hand draws the left ball back.",
+      "click": "It falls, hits the row, and the far ball flies out.",
+      "svg": "/icons/frosted/svg/cradle.svg"
+    },
+    {
+      "name": "feel",
+      "component": "FrostedFeelIcon",
+      "label": "Feel",
+      "category": "motion",
+      "keywords": [
+        "jelly",
+        "squash",
+        "wobble",
+        "interaction"
+      ],
+      "hover": "A fingertip comes down over the jelly.",
+      "click": "It springs up, wobbles and flicks the cherry off its top.",
+      "svg": "/icons/frosted/svg/feel.svg"
+    },
+    {
+      "name": "surprise",
+      "component": "FrostedSurpriseIcon",
+      "label": "Surprise",
+      "category": "motion",
+      "keywords": [
+        "moves",
+        "jack",
+        "in",
+        "the",
+        "box",
+        "pop",
+        "overshoot"
+      ],
+      "hover": "The crank turns and the lid rattles.",
+      "click": "The flaps fly open and the jack pops out too far, then settles.",
+      "svg": "/icons/frosted/svg/surprise.svg"
+    },
+    {
+      "name": "before-after",
+      "component": "FrostedBeforeAfterIcon",
+      "label": "Before and after",
+      "category": "motion",
+      "keywords": [
+        "change",
+        "onion",
+        "skin",
+        "compare"
+      ],
+      "hover": "The after shows as a dashed outline.",
+      "click": "The shape becomes it and leaves a dashed ghost where it was.",
+      "svg": "/icons/frosted/svg/before-after.svg"
+    },
+    {
+      "name": "depth-parallax",
+      "component": "FrostedDepthParallaxIcon",
+      "label": "Depth",
+      "category": "motion",
+      "keywords": [
+        "parallax",
+        "layers",
+        "camera",
+        "landscape"
+      ],
+      "hover": "The camera eases aside and the layers part.",
+      "click": "It pans: the tree slides furthest, the hill less, the mountains least.",
+      "svg": "/icons/frosted/svg/depth-parallax.svg"
+    },
+    {
+      "name": "multiplane",
+      "component": "FrostedMultiplaneIcon",
+      "label": "Multiplane",
+      "category": "motion",
+      "keywords": [
+        "occlusion",
+        "layers",
+        "hide",
+        "reveal"
+      ],
+      "hover": "The near glass leans in.",
+      "click": "It passes in front of the circle, which comes out a star.",
+      "svg": "/icons/frosted/svg/multiplane.svg"
+    },
+    {
+      "name": "cinemagraph",
+      "component": "FrostedCinemagraphIcon",
+      "label": "Cinemagraph",
+      "category": "motion",
+      "keywords": [
+        "photo",
+        "water",
+        "loop",
+        "still"
+      ],
+      "hover": "The water stirs at its left edge.",
+      "click": "A ripple runs across and only the water keeps moving.",
+      "svg": "/icons/frosted/svg/cinemagraph.svg"
+    },
+    {
+      "name": "tile",
+      "component": "FrostedTileIcon",
+      "label": "World tile",
+      "category": "motion",
+      "keywords": [
+        "tile",
+        "kit",
+        "map",
+        "river",
+        "grid"
+      ],
+      "hover": "The tile lowers and turns to fit.",
+      "click": "It drops in, the river runs on across it and a pine pops up.",
+      "svg": "/icons/frosted/svg/tile.svg"
+    },
+    {
+      "name": "sound",
+      "component": "FrostedSoundIcon",
+      "label": "Sound",
+      "category": "motion",
+      "keywords": [
+        "waveform",
+        "hit",
+        "thud",
+        "clip"
+      ],
+      "hover": "The ball winds up above a quiet clip.",
+      "click": "It drops, and the line spikes on the frame it lands.",
+      "svg": "/icons/frosted/svg/sound.svg"
+    },
+    {
+      "name": "music",
+      "component": "FrostedMusicIcon",
+      "label": "Music",
+      "category": "motion",
+      "keywords": [
+        "record",
+        "vinyl",
+        "turntable",
+        "song"
+      ],
+      "hover": "The tonearm lifts, cueing.",
+      "click": "The needle drops into the groove and the record starts to turn.",
+      "svg": "/icons/frosted/svg/music.svg"
+    },
+    {
+      "name": "rhythm",
+      "component": "FrostedRhythmIcon",
+      "label": "Rhythm",
+      "category": "motion",
+      "keywords": [
+        "drum",
+        "sticks",
+        "beat",
+        "tempo"
+      ],
+      "hover": "A stick lifts off the drum.",
+      "click": "The sticks beat long, short, short, long, and a ring leaves with each strike.",
+      "svg": "/icons/frosted/svg/rhythm.svg"
+    },
+    {
+      "name": "storyboard",
+      "component": "FrostedStoryboardIcon",
+      "label": "Storyboard",
+      "category": "story",
+      "keywords": [
+        "board",
+        "panels",
+        "shots",
+        "comic"
+      ],
+      "hover": "The little figure lifts a foot.",
+      "click": "It hops from panel to panel and leaves a pale copy in each.",
+      "svg": "/icons/frosted/svg/storyboard.svg"
+    },
+    {
+      "name": "script",
+      "component": "FrostedScriptIcon",
+      "label": "Script",
+      "category": "story",
+      "keywords": [
+        "megaphone",
+        "page",
+        "words",
+        "narration"
+      ],
+      "hover": "The page starts to curl.",
+      "click": "It rolls itself into a megaphone and sound goes out of its mouth.",
+      "svg": "/icons/frosted/svg/script.svg"
+    },
+    {
+      "name": "scene",
+      "component": "FrostedSceneIcon",
+      "label": "Scene",
+      "category": "story",
+      "keywords": [
+        "moments",
+        "clapperboard",
+        "take",
+        "film"
+      ],
+      "hover": "The clapper lifts open.",
+      "click": "It claps shut and the scene number rolls over to the next.",
+      "svg": "/icons/frosted/svg/scene.svg"
+    },
+    {
+      "name": "crop",
+      "component": "FrostedCropIcon",
+      "label": "Crop",
+      "category": "story",
+      "keywords": [
+        "frame",
+        "composition",
+        "thirds",
+        "picture"
+      ],
+      "hover": "The four corners twitch inward.",
+      "click": "They snap round the figure, and the thirds grid flashes.",
+      "svg": "/icons/frosted/svg/crop.svg"
+    },
+    {
+      "name": "media",
+      "component": "FrostedMediaIcon",
+      "label": "Media",
+      "category": "story",
+      "keywords": [
+        "canvas",
+        "paint",
+        "brush",
+        "fish",
+        "picture"
+      ],
+      "hover": "The brush lifts toward the canvas.",
+      "click": "One stroke closes into a fish, which blinks and swims off.",
+      "svg": "/icons/frosted/svg/media.svg"
+    },
+    {
+      "name": "snow-globe",
+      "component": "FrostedSnowGlobeIcon",
+      "label": "Snow globe",
+      "category": "story",
+      "keywords": [
+        "visual",
+        "language",
+        "world",
+        "winter"
+      ],
+      "hover": "It rocks and two flakes lift.",
+      "click": "It is shaken, and the snow drifts down round the house.",
+      "svg": "/icons/frosted/svg/snow-globe.svg"
+    },
+    {
+      "name": "chart",
+      "component": "FrostedChartIcon",
+      "label": "Chart",
+      "category": "story",
+      "keywords": [
+        "evidence",
+        "bars",
+        "graph",
+        "data",
+        "target"
+      ],
+      "hover": "The bars stir up.",
+      "click": "They grow one by one, and the last breaks through the dashed line.",
+      "svg": "/icons/frosted/svg/chart.svg"
+    },
+    {
+      "name": "scales",
+      "component": "FrostedScalesIcon",
+      "label": "Scales",
+      "category": "story",
+      "keywords": [
+        "argument",
+        "balance",
+        "weigh",
+        "evidence"
+      ],
+      "hover": "A first weight hovers over the empty pan.",
+      "click": "Three drop in, and the third swings the beam over.",
+      "svg": "/icons/frosted/svg/scales.svg"
+    },
+    {
+      "name": "structure",
+      "component": "FrostedStructureIcon",
+      "label": "Structure",
+      "category": "story",
+      "keywords": [
+        "tower",
+        "blocks",
+        "stack",
+        "stable"
+      ],
+      "hover": "The dark block slides out a little.",
+      "click": "It is pulled free; the tower sways and stands.",
+      "svg": "/icons/frosted/svg/structure.svg"
+    },
+    {
+      "name": "home",
+      "component": "FrostedHomeIcon",
+      "label": "Home",
+      "category": "things",
+      "keywords": [
+        "house",
+        "door",
+        "start",
+        "welcome"
+      ],
+      "hover": "The windows light up.",
+      "click": "A cursor knocks twice, the door opens and light spills out.",
+      "svg": "/icons/frosted/svg/home.svg"
+    },
+    {
+      "name": "folder",
+      "component": "FrostedFolderIcon",
+      "label": "Folder",
+      "category": "things",
+      "keywords": [
+        "files",
+        "documents",
+        "directory"
+      ],
+      "hover": "A page rises and tips the front open.",
+      "click": "The page lifts clear, and the front falls shut.",
+      "svg": "/icons/frosted/svg/folder.svg"
+    },
+    {
+      "name": "calendar",
+      "component": "FrostedCalendarIcon",
+      "label": "Calendar",
+      "category": "things",
+      "keywords": [
+        "date",
+        "day",
+        "schedule",
+        "event"
+      ],
+      "hover": "The page lifts toward you.",
+      "click": "It stays lifted.",
+      "svg": "/icons/frosted/svg/calendar.svg"
+    },
+    {
+      "name": "cards",
+      "component": "FrostedCardsIcon",
+      "label": "Cards",
+      "category": "things",
+      "keywords": [
+        "stack",
+        "notes",
+        "documents"
+      ],
+      "hover": "The front card lifts toward you.",
+      "click": "It stays lifted.",
+      "svg": "/icons/frosted/svg/cards.svg"
+    },
+    {
+      "name": "people",
+      "component": "FrostedPeopleIcon",
+      "label": "People",
+      "category": "things",
+      "keywords": [
+        "users",
+        "team",
+        "person",
+        "contacts"
+      ],
+      "hover": "The front person lifts toward you.",
+      "click": "They stay lifted.",
+      "svg": "/icons/frosted/svg/people.svg"
+    },
+    {
+      "name": "launch",
+      "component": "FrostedLaunchIcon",
+      "label": "Launch",
+      "category": "things",
+      "keywords": [
+        "icons",
+        "app",
+        "dock",
+        "bounce",
+        "open"
+      ],
+      "hover": "The app swells, as a dock magnifies it.",
+      "click": "It bounces on the dock and the light under it comes on.",
+      "svg": "/icons/frosted/svg/launch.svg"
+    },
+    {
+      "name": "entries",
+      "component": "FrostedEntriesIcon",
+      "label": "Entries",
+      "category": "things",
+      "keywords": [
+        "register",
+        "index",
+        "log",
+        "contents"
+      ],
+      "hover": "One line starts to slide out of the page.",
+      "click": "It opens into a card, and a ball pops up along its arc.",
+      "svg": "/icons/frosted/svg/entries.svg"
+    },
+    {
+      "name": "vocabulary",
+      "component": "FrostedVocabularyIcon",
+      "label": "Vocabulary",
+      "category": "things",
+      "keywords": [
+        "speech",
+        "bubble",
+        "word",
+        "glossary",
+        "chat"
+      ],
+      "hover": "The bubble’s three dots drift together.",
+      "click": "They bounce in a wave and run together into one word.",
+      "svg": "/icons/frosted/svg/vocabulary.svg"
+    },
+    {
+      "name": "bookshelf",
+      "component": "FrostedBookshelfIcon",
+      "label": "Bookshelf",
+      "category": "things",
+      "keywords": [
+        "skills",
+        "books",
+        "guide",
+        "library",
+        "learn"
+      ],
+      "hover": "The leaning book tips toward upright.",
+      "click": "It is pushed into the row, and each book rocks in turn.",
+      "svg": "/icons/frosted/svg/bookshelf.svg"
+    },
+    {
+      "name": "stickers",
+      "component": "FrostedStickersIcon",
+      "label": "Stickers",
+      "category": "things",
+      "keywords": [
+        "peel",
+        "star",
+        "label",
+        "badge"
+      ],
+      "hover": "One corner lifts, ready to peel.",
+      "click": "It peels off the sheet and lands a little to one side.",
+      "svg": "/icons/frosted/svg/stickers.svg"
+    },
+    {
+      "name": "alarm",
+      "component": "FrostedAlarmIcon",
+      "label": "Alarm",
+      "category": "things",
+      "keywords": [
+        "hook",
+        "clock",
+        "bell",
+        "wake",
+        "reminder"
+      ],
+      "hover": "The hammer leans toward a bell.",
+      "click": "It rattles bell to bell, and the clock hops on its feet.",
+      "svg": "/icons/frosted/svg/alarm.svg"
+    },
+    {
+      "name": "pencil",
+      "component": "FrostedPencilIcon",
+      "label": "Pencil",
+      "category": "writing",
+      "keywords": [
+        "graphite",
+        "draw",
+        "edit",
+        "eraser"
+      ],
+      "hover": "It lifts off the paper.",
+      "click": "It writes again, makes a wrong stroke, flips over and rubs it out.",
+      "svg": "/icons/frosted/svg/pencil.svg"
+    },
+    {
+      "name": "fountain-pen",
+      "component": "FrostedFountainPenIcon",
+      "label": "Fountain pen",
+      "category": "writing",
+      "keywords": [
+        "nib",
+        "ink",
+        "calligraphy",
+        "sign"
+      ],
+      "hover": "It lifts off the paper.",
+      "click": "The nib writes its letter again, thick going down and thin going up.",
+      "svg": "/icons/frosted/svg/fountain-pen.svg"
+    },
+    {
+      "name": "ballpoint",
+      "component": "FrostedBallpointIcon",
+      "label": "Ballpoint",
+      "category": "writing",
+      "keywords": [
+        "biro",
+        "pen",
+        "ink"
+      ],
+      "hover": "It lifts, a bead of ink at the ball.",
+      "click": "It rolls its letter out again in a thin even line.",
+      "svg": "/icons/frosted/svg/ballpoint.svg"
+    },
+    {
+      "name": "brush",
+      "component": "FrostedBrushIcon",
+      "label": "Brush",
+      "category": "writing",
+      "keywords": [
+        "paint",
+        "watercolour",
+        "stroke"
+      ],
+      "hover": "It lifts, a bead of paint at its tip.",
+      "click": "It paints its letter again, pressing on every downstroke.",
+      "svg": "/icons/frosted/svg/brush.svg"
+    },
+    {
+      "name": "neon",
+      "component": "FrostedNeonIcon",
+      "label": "Neon marker",
+      "category": "writing",
+      "keywords": [
+        "felt",
+        "tip",
+        "glow",
+        "bright"
+      ],
+      "hover": "It lifts, a bead of ink at the felt.",
+      "click": "It draws its letter again, then the line flickers on.",
+      "svg": "/icons/frosted/svg/neon.svg"
+    },
+    {
+      "name": "prism",
+      "component": "FrostedPrismIcon",
+      "label": "Rainbow pencil",
+      "category": "writing",
+      "keywords": [
+        "prism",
+        "colours",
+        "stripes"
+      ],
+      "hover": "It lifts, a bead of colour at the point.",
+      "click": "It writes its letter again in all its colours.",
+      "svg": "/icons/frosted/svg/prism.svg"
+    },
+    {
+      "name": "glitter",
+      "component": "FrostedGlitterIcon",
+      "label": "Glitter pen",
+      "category": "writing",
+      "keywords": [
+        "gel",
+        "sparkle",
+        "shine"
+      ],
+      "hover": "It lifts, a bead of ink at the point.",
+      "click": "It writes its letter again, and the ink sparkles.",
+      "svg": "/icons/frosted/svg/glitter.svg"
+    },
+    {
+      "name": "highlighter",
+      "component": "FrostedHighlighterIcon",
+      "label": "Highlighter",
+      "category": "writing",
+      "keywords": [
+        "marker",
+        "emphasis",
+        "band"
+      ],
+      "hover": "It lifts, a bead of ink at the chisel.",
+      "click": "It sweeps its line again, then the next one down.",
+      "svg": "/icons/frosted/svg/highlighter.svg"
+    },
+    {
+      "name": "letter-stack",
+      "component": "FrostedLetterStackIcon",
+      "label": "Stacked letter",
+      "category": "writing",
+      "keywords": [
+        "stack",
+        "sign",
+        "painted",
+        "layers",
+        "extrusion"
+      ],
+      "hover": "The layers behind the letter ease apart.",
+      "click": "They step out deep, one after the other.",
+      "svg": "/icons/frosted/svg/letter-stack.svg"
+    },
+    {
+      "name": "letter-candy",
+      "component": "FrostedLetterCandyIcon",
+      "label": "Candy letter",
+      "category": "writing",
+      "keywords": [
+        "candy",
+        "glossy",
+        "sweet",
+        "puffy"
+      ],
+      "hover": "The letter swells a little.",
+      "click": "It puffs up full while a shine runs round it.",
+      "svg": "/icons/frosted/svg/letter-candy.svg"
+    },
+    {
+      "name": "letter-glass",
+      "component": "FrostedLetterGlassIcon",
+      "label": "Glass letter",
+      "category": "writing",
+      "keywords": [
+        "glass",
+        "tube",
+        "light",
+        "glint"
+      ],
+      "hover": "The lit panel behind it edges over.",
+      "click": "It slides behind the whole letter, and a glint runs along the tube.",
+      "svg": "/icons/frosted/svg/letter-glass.svg"
+    }
+  ]
+}

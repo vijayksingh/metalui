@@ -4,8 +4,11 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-27
+
 ### Added
 
+- [Frosted icons](https://metalui.dev/icons/frosted): 100 animated icons for React, each a dark shape behind a sheet of frosted glass. Hover previews what a click does; `selected` plays it and holds the result. 13 tones, or your own colours. Import them from `@unlocalhosted/metalui/icons/frosted` and install `motion` beside MetalUI (an optional peer, used only by this import). A named icon ships only itself. Still SVGs are on each icon's page.
 - A smallest pointer target, `target.min` (`--mu-target-min`, SwiftUI `MetalTarget.min`): a control drawn smaller than 24 pt keeps its look and takes a 24 pt square hit area. The [Toast](https://metalui.dev/components/toast)'s close key uses it.
 - Appear and vanish timing for a surface summoned over other work (`--mu-motion-appear`, `--mu-motion-vanish`; SwiftUI `MetalMotionTokens.appear` and `.vanish`): a 140 ms fade and settle in, 100 ms out, instant under reduced motion.
 - SwiftUI [Menu](https://metalui.dev/components/menu): `MetalMenuPanel(plated: false)` draws the rows without the plate, for a panel that opens inside a `MetalMorphShape`; `MetalMenuItem.section(_:)` engraves a group's name over its rows; `MetalMenuPanel.height(items:heading:)` gives the panel's height before it is drawn.

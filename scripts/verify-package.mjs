@@ -15,14 +15,14 @@ try {
   const packed = registry ? null : JSON.parse(execFileSync('npm', [
     'pack', '--json', '--workspace', '@unlocalhosted/metalui', '--pack-destination', temp,
   ], { cwd: root, encoding: 'utf8' }))[0];
-  const required = ['LICENSE', 'README.md', 'dist/index.js', 'dist/index.d.ts', 'dist/icons.js', 'dist/icons-life.js', 'dist/sound.js', 'dist/sound.d.ts', 'dist/styles.css', 'dist/styles.unlayered.css', 'dist/icons.css', 'dist/icons-life.css'];
+  const required = ['LICENSE', 'README.md', 'dist/index.js', 'dist/index.d.ts', 'dist/icons.js', 'dist/icons-life.js', 'dist/icons-frosted.js', 'dist/icons-frosted.d.ts', 'dist/sound.js', 'dist/sound.d.ts', 'dist/styles.css', 'dist/styles.unlayered.css', 'dist/icons.css', 'dist/icons-life.css'];
   const names = new Set(packed?.files.map((file) => file.path) ?? []);
   for (const path of required) {
     if (packed && !names.has(path)) throw new Error(`npm tarball missing ${path}`);
   }
   execFileSync('npm', [
     'install', '--prefix', temp, '--ignore-scripts', '--no-audit', '--no-fund', '--no-save',
-    registry ? `${pkg.name}@${pkg.version}` : join(temp, packed.filename), 'react@^19', 'react-dom@^19', '@types/react@^19',
+    registry ? `${pkg.name}@${pkg.version}` : join(temp, packed.filename), 'react@^19', 'react-dom@^19', '@types/react@^19', 'motion@^13',
   ], { cwd: root, stdio: 'pipe' });
   if (registry) for (const path of required) {
     if (!existsSync(join(temp, 'node_modules', '@unlocalhosted', 'metalui', path))) throw new Error(`Registry package missing ${path}`);
@@ -98,6 +98,7 @@ if (!Object.keys(Sound).length) throw new Error('Sound subpath failed');
 const M = await import('@unlocalhosted/metalui');
 const Icons = await import('@unlocalhosted/metalui/icons');
 const Life = await import('@unlocalhosted/metalui/icons/life');
+const Frosted = await import('@unlocalhosted/metalui/icons/frosted');
 const e = createElement;
 const choices = [{ value: 'Day', label: 'Day' }, { value: 'Week', label: 'Week' }];
 const needs = {
@@ -157,11 +158,12 @@ const iconNeeds = {
   MorphIcon: { name: Icons.MORPH_NAMES[0] },
   MorphGlyph: { frame: Icons.partsFrom([]) },
   LifeIcon: { name: Life.LIFE_ICON_NAMES[0] },
+  FrostedIcon: { name: Frosted.FROSTED_ICON_NAMES[0] },
 };
 const classes = new Set(['CueDocument', 'SpatialFieldController']);
 const failures = [];
 let rendered = 0;
-for (const [entry, exports] of [['.', M], ['/icons', Icons], ['/icons/life', Life]]) {
+for (const [entry, exports] of [['.', M], ['/icons', Icons], ['/icons/life', Life], ['/icons/frosted', Frosted]]) {
   for (const [name, value] of Object.entries(exports)) {
     if (!/^[A-Z]/.test(name) || classes.has(name)) continue;
     if (typeof value !== 'function' && !(value && typeof value === 'object' && value.$$typeof)) continue;
@@ -176,7 +178,7 @@ for (const [entry, exports] of [['.', M], ['/icons', Icons], ['/icons/life', Lif
 }
 if (failures.length) throw new Error(\`\${failures.length} exports failed to render:\\n  \${failures.join('\\n  ')}\`);
 if (rendered < 140) throw new Error(\`Only \${rendered} exports rendered; the export scan is broken\`);
-console.log(\`Every export renders: \${rendered} components across ., /icons and /icons/life\`);
+console.log(\`Every export renders: \${rendered} components across ., /icons, /icons/life and /icons/frosted\`);
 const css = readFileSync(new URL('./node_modules/@unlocalhosted/metalui/dist/styles.css', import.meta.url), 'utf8');
 if (!css.includes('.recipe-button-primary') || !css.includes('.recipe-surface-raise') || !css.includes('--mu-page')) throw new Error('Component CSS missing');
 const flat = readFileSync(new URL('./node_modules/@unlocalhosted/metalui/dist/styles.unlayered.css', import.meta.url), 'utf8');
@@ -196,7 +198,7 @@ if (css.includes('button,input,optgroup')) throw new Error('Global reset leaked 
   execFileSync('node', [bundled], { cwd: temp, stdio: 'inherit' });
   // The peer range is react >=18: run the same smoke again on React 18.
   execFileSync('npm', ['install', '--prefix', temp, '--ignore-scripts', '--no-audit', '--no-fund', '--no-save',
-    registry ? `${pkg.name}@${pkg.version}` : join(temp, packed.filename), 'react@^18', 'react-dom@^18'], { cwd: root, stdio: 'pipe' });
+    registry ? `${pkg.name}@${pkg.version}` : join(temp, packed.filename), 'react@^18', 'react-dom@^18', 'motion@^13'], { cwd: root, stdio: 'pipe' });
   const react18 = JSON.parse(readFileSync(join(temp, 'node_modules/react/package.json'), 'utf8')).version;
   if (!react18.startsWith('18.')) throw new Error(`Expected React 18 for the second pass, got ${react18}`);
   execFileSync('node', [script], { cwd: temp, stdio: 'inherit' });

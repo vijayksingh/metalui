@@ -1,0 +1,7 @@
+# References
+
+What MetalUI has been measured against or built from: when it was shared, why, and what it changed. Older ones are in `CREDITS.md` and the journey.
+
+| Date | Reference | Shared by | Why | What it changed |
+|---|---|---|---|---|
+| 2026-12-27 | Crafting UI's frosted icons ([craftingui.com](https://craftingui.com)) | the owner | "take all the frosted icons from crafting ui and package them well in a page and release them on metal ui" | The [frosted set](journey.md#9-the-frosted-icons-come-over-27-december): 100 icons, their gallery and their pages |

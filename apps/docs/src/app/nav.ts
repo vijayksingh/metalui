@@ -67,9 +67,10 @@ export const NAV: NavGroup[] = [
   {
     label: 'Icons',
     to: '/icons',
-    description: 'Browse MetalUI product and life icons, then open a glyph for its motion, React and SwiftUI code, and SVG downloads.',
+    description: 'Browse MetalUI product, life and frosted icons, then open one for its motion, code and SVG downloads.',
     items: [
       { to: '/icons/life', label: 'Life icons' },
+      { to: '/icons/frosted', label: 'Frosted icons' },
       { to: '/icons/morph', label: 'Morph' },
       { to: '/icons/guide', label: 'Product icon guide' },
       { to: '/icons/life/guide', label: 'Life icon guide' },

@@ -14,6 +14,7 @@
       "@unlocalhosted/metalui": ["../../packages/metalui/src/index.ts"],
       "@unlocalhosted/metalui/icons": ["../../packages/metalui/src/icons.ts"],
       "@unlocalhosted/metalui/icons/life": ["../../packages/metalui/src/icons-life.ts"],
+      "@unlocalhosted/metalui/icons/frosted": ["../../packages/metalui/src/icons-frosted.ts"],
       "@unlocalhosted/metalui/sound": ["../../packages/metalui/src/sound.ts"],
     }
   },

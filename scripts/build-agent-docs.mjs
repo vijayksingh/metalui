@@ -6,6 +6,7 @@ import { components } from './lib/components.mjs';
 const ORIGIN = 'https://metalui.dev';
 const list = components();
 const icons = JSON.parse(readFileSync(root('packages/metalui/public/icons.json'), 'utf8'));
+const frosted = JSON.parse(readFileSync(root('packages/metalui/public/icons-frosted.json'), 'utf8'));
 // Repository and public agents read the same CSS contract; do not maintain a second summary.
 const cssSystem = readFileSync(root('docs/CSS_SYSTEM.md'), 'utf8').trim()
   .replace(/\]\((COMPOSITION|PERFORMANCE|CSS_HABITS)\.md\)/g, (_, name) => `](https://github.com/vijayksingh/metalui/blob/main/docs/${name}.md)`);
@@ -83,6 +84,26 @@ import { SendAwayIcon, Icon } from '@unlocalhosted/metalui/icons';
 | Component | Name | Category | Hover | Press |
 |---|---|---|---|---|
 ${icons.icons.map((i) => `| \`${i.component}\` | \`${i.name}\` | ${i.category} | ${i.hover} | ${i.press} |`).join('\n')}
+
+## Frosted icons
+
+\`@unlocalhosted/metalui/icons/frosted\` has ${frosted.count} larger icons: a dark shape behind a sheet of frosted glass. React only. They need \`motion\` (\`npm install motion\`) and no stylesheet.
+
+\`\`\`tsx
+import { FrostedMusicIcon } from '@unlocalhosted/metalui/icons/frosted';
+
+<button className="mu-icon-trigger" aria-pressed={on} onClick={() => setOn(!on)}>
+  <FrostedMusicIcon size={48} tone="cobalt" selected={on} />Music
+</button>
+\`\`\`
+
+- **Use them** at 32 px and up, where a picture helps: a home screen, an empty state, a tool rail, a large tab. For a glyph beside a word, use the icons above.
+- **State:** hover and keyboard focus preview the click. \`selected\` plays the act and holds its result; false plays it back. The icon never selects itself. \`pose\` holds one pose still.
+- **Tone:** \`tone\` is one of graphite, slate, cobalt, iris, rose, ember, moss, spruce, ink, volt, lemon, signal, flamingo, or your own \`{ back, mark }\`. Use one tone for a group.
+- **From data:** \`<FrostedIcon name="music" />\` carries the whole set; a named import ships one icon. \`searchFrostedIcons('bell')\` finds names by meaning.
+- **Reduced motion:** each state shows at once.
+
+${Object.entries(frosted.categories).map(([key, label]) => `- **${label}:** ${frosted.icons.filter((i) => i.category === key).map((i) => `\`${i.component}\``).join(', ')}`).join('\n')}
 `;
 
 const guides = list.map((m) => readFileSync(root('packages/metalui/src', m.dir, m.agent ?? `${m.name}.agent.md`), 'utf8').trim()).join('\n\n---\n\n');
@@ -96,6 +117,7 @@ emit('packages/metalui/public/llms.txt', `# MetalUI
 - [Full agent guide](${ORIGIN}/AI.md)
 - [Component manifest](${ORIGIN}/components.json)
 - [Icon manifest](${ORIGIN}/icons.json)
+- [Frosted icon manifest](${ORIGIN}/icons-frosted.json)
 - [Changelog](${ORIGIN}/changelog)
 - [Spacing and layout foundations](${ORIGIN}/foundations/spacing): shared Tailwind layout rules; full extension contract in the agent guide.
 

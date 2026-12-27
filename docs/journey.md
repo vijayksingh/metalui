@@ -122,19 +122,41 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 
 ---
 
+## 9. The frosted icons come over (27 December)
+
+**The itch.** "Take all the frosted icons from Crafting UI and package them well in a page and release them on MetalUI." Crafting UI, the owner's site about interface craft, had 100 icons nobody else could install: a dark shape behind a sheet of frosted glass, each acting out what a click does. The play mark splits into pause bars. A needle drops and the record starts to turn.
+
+**What stood in the way.** The drawings were ready to use as they were. The package around them had four problems. Importing one icon brought all 100 with it. They needed React 19, and MetalUI supports 18. They answered the pointer only when it was over the icon itself, not over the button around it. A quarter of the names meant something only on Crafting UI ("Volume II", "The builder's drawings"), and the source comments held private working notes.
+
+**What we chose.** The drawings and acts moved over unchanged. Around them:
+- Each icon is its own component and its own file in the package, so an app that imports one should ship one. The motion library they run on is an optional install that only this import needs.
+- They listen to the control they sit in, like MetalUI's other icons, and they follow its motion switch.
+- 26 icons got names that say what is drawn or done: Keyframe, Toolbox, Snow globe, Newton's cradle. The old names still find them in search.
+- One catalog file holds every name, search word and one-line description. The components, the manifest, the site's pages and the still SVGs are generated from it.
+
+**What looking at it changed.** The first version let the glass blur the page behind it. On the dark page that turned the frost the grey of concrete. Three icons in the header still blurred a pale ground by mistake, and they looked right, so the pale ground became the default everywhere. On the light page the tray went a shade deeper, because the pale edges of the glass were getting lost.
+
+**The icons on their own.** The owner then asked for MetalUI's icons in a package of their own. `@unlocalhosted/metalui-icons` publishes all three sets, 287 icons, without the components. It has no source of its own; it builds from the same files, so there is still one drawing of each icon.
+
+**Proof so far.** Every icon was opened and clicked in the running site, in light and dark, on a wide screen and a phone: 100 of 100 reached their held result with no page errors. The package build, the types and the size of a single import had not been checked when this was written.
+
+**Media hooks.** The gallery with every icon clicked at once. The tone switch across the whole page. The pencil flipping over to rub out its mistake. The dark tray before and after (concrete, then glass).
+
 ## Open gaps
 
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
+- The frosted icons are React only. SwiftUI has no version, and they aren't in the shadcn registry.
+- `@unlocalhosted/metalui-icons` needs its first version published by hand, with an npm sign-in, before releases can publish it.
 - The Island has no docs page, though every component should have one. Most of November's SwiftUI additions (menu sections, tooltip edges, palette keys, keyboard stops) have no React twin yet.
 - React Plumber's ledgers hold 3,657 places of known drift in the library and 1,259 in the docs site; 29 are paid down by hand. Since 0.11 (ledgers re-recorded on 2026-12-11: 1,259 in the site, 3,657 in the library) Plumber can fix recorded debt once a person picks the token. The configs don't yet name the site's component folders or the library's `mu-` part names, which 0.11 proposes.
 - Two styles read variables that have no value anywhere, so the browser drops them: the numeric cue's held-value scale sets `z-index: var(--mu-tooltip-z)`, and the person mark sets `font: var(--mu-type-badge)` (both in `tokens/tokens.json`, the `utilities` entries for `numeric-cue` and `mark-person`). On the page both variables read empty (computed style, 2026-12-11). So the scale stacks at its default z-index and the person mark loses its font. Found by React Plumber 0.12.0-rc.6 in a blind first-run review, run on a throwaway copy of the repo.
 - The token generator writes an empty value when a recipe part has a bone layer and no graphite one (`scripts/lib/recipes.mjs`, the per-colorway loop). Today that hits only the file card: in graphite, `--mu-r-file-card-tile-background:` has no value, so the browser takes the next line as its value, and `--mu-r-file-card-tag-ink` is never set. Nothing renders the file-card recipe yet, so it isn't visible. React Plumber's dev build reported it on 2026-12-11; I first took it for a Plumber parse slip.
 - The docs build bakes in the live GitHub star count, so two builds of one commit differ on every page.
 - `AI.md` is 201 kB, about 50,000 tokens for an agent to read.
-The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commits ahead of GitHub), and partly unseen in a running app.
+The November host fixes (chapter 7) are partly unseen in a running app.
 - Every test run rewrites the committed captures byte-differently, which is how the repository got heavy.
 - About 18 sections of component feedback (calendar, checkbox, slider and button group redesigns, spinner, status, toast, cues, lasso demo, snap-guide haptics on the web, SwiftUI on iOS). Which of them are done hasn't been checked against the code.
 - A decision on what the web does in place of a haptic is still open (backlog, "Snap guides").
@@ -180,3 +202,7 @@ The November host fixes (chapter 7) are unreleased, not pushed (main is 34 commi
 - A Tailwind v3 app that imports MetalUI's unlayered stylesheet keeps its own spacing scale and fonts; the full browser suite passes again. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
 - The home page's red button no longer animates while nobody is touching it, and the idle-performance gate passes on all 309 pages. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
 - Styles that never applied now do: the studio-week light, the scoped Menu, Popover and Select hosts, cue field corners, status captions; and the Selection frame's text block shows keyboard focus. Found by React Plumber, each proven on every docs page. [Ch. 8](#8-back-to-the-launch-checklist-10-december)
+
+## Shipped · 2026-W52
+
+- (in 0.6.0, being released) 100 frosted glass icons for React, each with its own page, 13 colours and an act that plays when you click it. [Ch. 9](#9-the-frosted-icons-come-over-27-december)

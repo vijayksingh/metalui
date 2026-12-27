@@ -1,6 +1,6 @@
 {
   "name": "@unlocalhosted/metalui",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Soft Hardware components for React (on Base UI) and SwiftUI, with animated duotone icons and agent guides",
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,7 @@
     "public/components.json",
     "public/icons.json",
     "public/icons-life.json",
+    "public/icons-frosted.json",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -29,6 +30,9 @@
       ],
       "icons/life": [
         "dist/icons-life.d.ts"
+      ],
+      "icons/frosted": [
+        "dist/icons-frosted.d.ts"
       ],
       "sound": [
         "dist/sound.d.ts"
@@ -48,6 +52,10 @@
       "types": "./dist/icons-life.d.ts",
       "import": "./dist/icons-life.js"
     },
+    "./icons/frosted": {
+      "types": "./dist/icons-frosted.d.ts",
+      "import": "./dist/icons-frosted.js"
+    },
     "./sound": {
       "types": "./dist/sound.d.ts",
       "import": "./dist/sound.js"
@@ -60,15 +68,22 @@
     "./theme.css": "./src/components/theme.css",
     "./components.json": "./public/components.json",
     "./icons.json": "./public/icons.json",
-    "./icons-life.json": "./public/icons-life.json"
+    "./icons-life.json": "./public/icons-life.json",
+    "./icons-frosted.json": "./public/icons-frosted.json"
   },
   "scripts": {
-    "build": "tsup && rm -rf dist/components && rm -f dist/index.css && tailwindcss -i styles.input.css -o dist/styles.css --minify && node ../../scripts/build-unlayered.mjs",
+    "build": "tsup && rm -rf dist/components dist/icons && rm -f dist/index.css && tailwindcss -i styles.input.css -o dist/styles.css --minify && node ../../scripts/build-unlayered.mjs",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
+    "motion": ">=13",
     "react": ">=18",
     "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "motion": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0"
@@ -78,6 +93,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "motion": "^13.4.2",
     "postcss": "^8.5.28",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

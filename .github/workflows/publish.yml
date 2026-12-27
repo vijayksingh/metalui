@@ -42,6 +42,21 @@ jobs:
       - name: Publish
         if: steps.registry.outputs.exists == 'false'
         run: npm publish --workspace @unlocalhosted/metalui --access public
+      # The icons on their own, built from the same source. npm needs a first version published by hand before it
+      # trusts this workflow (docs/RELEASING.md), so a package npm has never seen is skipped, not failed.
+      - run: npm run build -w @unlocalhosted/metalui-icons
+      - name: Publish the icons package
+        run: |
+          version=$(node -p "require('./packages/icons/package.json').version")
+          test "$GITHUB_REF_NAME" = "v$version"
+          status() { curl --silent --show-error --output /dev/null --write-out '%{http_code}' "https://registry.npmjs.org/@unlocalhosted%2fmetalui-icons$1"; }
+          if [ "$(status '')" = 404 ]; then
+            echo "::warning::@unlocalhosted/metalui-icons has no first version on npm yet; see docs/RELEASING.md"
+          elif [ "$(status "/$version")" = 200 ]; then
+            echo "Icons $version already published on npm"
+          else
+            npm publish --workspace @unlocalhosted/metalui-icons --access public
+          fi
 
   release:
     needs: publish

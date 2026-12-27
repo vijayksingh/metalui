@@ -5112,3 +5112,29 @@ import { SendAwayIcon, Icon } from '@unlocalhosted/metalui/icons';
 | `ClockIcon` | `clock` | Status | An hour passes: the minute hand sweeps round as the hour hand steps one on, a tick marks the hour, and the hands are set back. | plays the same act |
 | `MeIcon` | `me` | Tools | Today's point runs back along your days and climbs to today again, drawing the trend behind it. | plays the same act |
 | `SeedIcon` | `seed` | Actions | The seed is dropped in and lands on its bottom; the sprout takes the blow, springs up, and its leaf swings. | plays the same act |
+
+## Frosted icons
+
+`@unlocalhosted/metalui/icons/frosted` has 100 larger icons: a dark shape behind a sheet of frosted glass. React only. They need `motion` (`npm install motion`) and no stylesheet.
+
+```tsx
+import { FrostedMusicIcon } from '@unlocalhosted/metalui/icons/frosted';
+
+<button className="mu-icon-trigger" aria-pressed={on} onClick={() => setOn(!on)}>
+  <FrostedMusicIcon size={48} tone="cobalt" selected={on} />Music
+</button>
+```
+
+- **Use them** at 32 px and up, where a picture helps: a home screen, an empty state, a tool rail, a large tab. For a glyph beside a word, use the icons above.
+- **State:** hover and keyboard focus preview the click. `selected` plays the act and holds its result; false plays it back. The icon never selects itself. `pose` holds one pose still.
+- **Tone:** `tone` is one of graphite, slate, cobalt, iris, rose, ember, moss, spruce, ink, volt, lemon, signal, flamingo, or your own `{ back, mark }`. Use one tone for a group.
+- **From data:** `<FrostedIcon name="music" />` carries the whole set; a named import ships one icon. `searchFrostedIcons('bell')` finds names by meaning.
+- **Reduced motion:** each state shows at once.
+
+- **Controls:** `FrostedPlayIcon`, `FrostedReplayIcon`, `FrostedPreviousIcon`, `FrostedNextIcon`, `FrostedStepIcon`, `FrostedFrameStepIcon`, `FrostedSlowIcon`, `FrostedTimelineIcon`, `FrostedAudioIcon`, `FrostedCopyIcon`, `FrostedDownloadIcon`, `FrostedExternalIcon`, `FrostedOpenLargerIcon`, `FrostedCloseIcon`, `FrostedResetIcon`, `FrostedSearchIcon`, `FrostedCompareIcon`, `FrostedVersionsIcon`, `FrostedFormattingIcon`, `FrostedTryItIcon`
+- **Interface:** `FrostedSwitchIcon`, `FrostedSelectionIcon`, `FrostedMenusIcon`, `FrostedNavigationIcon`, `FrostedScrollingIcon`, `FrostedGesturesIcon`, `FrostedFormsIcon`, `FrostedFilteringIcon`, `FrostedListsIcon`, `FrostedFeedbackIcon`, `FrostedLoadingIcon`, `FrostedTextEditingIcon`, `FrostedSurfacesIcon`, `FrostedLayoutIcon`, `FrostedLayoutMotionIcon`, `FrostedResponsiveIcon`, `FrostedHugeCanvasIcon`
+- **Making:** `FrostedDesignIcon`, `FrostedTypeIcon`, `FrostedColourIcon`, `FrostedSpacingIcon`, `FrostedAlignmentIcon`, `FrostedStandardsIcon`, `FrostedCraftIcon`, `FrostedRenderingIcon`, `FrostedBlocksIcon`, `FrostedBuildUpIcon`, `FrostedSketchIcon`, `FrostedTraceIcon`, `FrostedAnnotationIcon`, `FrostedDraftingIcon`, `FrostedInternalsIcon`, `FrostedToolboxIcon`, `FrostedWorkshopIcon`
+- **Motion and sound:** `FrostedMotionIcon`, `FrostedTransitionIcon`, `FrostedKeyframeIcon`, `FrostedFlipbookIcon`, `FrostedCradleIcon`, `FrostedFeelIcon`, `FrostedSurpriseIcon`, `FrostedBeforeAfterIcon`, `FrostedDepthParallaxIcon`, `FrostedMultiplaneIcon`, `FrostedCinemagraphIcon`, `FrostedTileIcon`, `FrostedSoundIcon`, `FrostedMusicIcon`, `FrostedRhythmIcon`
+- **Story and data:** `FrostedStoryboardIcon`, `FrostedScriptIcon`, `FrostedSceneIcon`, `FrostedCropIcon`, `FrostedMediaIcon`, `FrostedSnowGlobeIcon`, `FrostedChartIcon`, `FrostedScalesIcon`, `FrostedStructureIcon`
+- **Things:** `FrostedHomeIcon`, `FrostedFolderIcon`, `FrostedCalendarIcon`, `FrostedCardsIcon`, `FrostedPeopleIcon`, `FrostedLaunchIcon`, `FrostedEntriesIcon`, `FrostedVocabularyIcon`, `FrostedBookshelfIcon`, `FrostedStickersIcon`, `FrostedAlarmIcon`
+- **Writing:** `FrostedPencilIcon`, `FrostedFountainPenIcon`, `FrostedBallpointIcon`, `FrostedBrushIcon`, `FrostedNeonIcon`, `FrostedPrismIcon`, `FrostedGlitterIcon`, `FrostedHighlighterIcon`, `FrostedLetterStackIcon`, `FrostedLetterCandyIcon`, `FrostedLetterGlassIcon`

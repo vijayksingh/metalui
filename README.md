@@ -77,4 +77,4 @@ To contribute, open an issue or pull request against `main`. Run `npm run build`
 
 The docs site (`apps/docs`) is the design system reference: foundations (color, type, radius, spacing, sizing, elevation, motion), components and icons. Every page has a DialKit panel for tuning its values live.
 
-Tokens live in `tokens/tokens.json`, lifted verbatim from the approved Soft Hardware object sheet. Icons live in `packages/metalui/icons/src/icons.mjs`. Everything else is generated from those two files. See [AGENTS.md](AGENTS.md).
+Tokens live in `tokens/tokens.json`, lifted verbatim from the approved Soft Hardware object sheet. Icons live in `packages/metalui/icons/src/icons.mjs`; the frosted set's names are in `frosted.mjs` beside it and its drawings in `packages/metalui/src/icons/frosted/glyphs`. The rest is generated. `packages/icons` publishes the icons on their own, as `@unlocalhosted/metalui-icons`, from the same source. See [AGENTS.md](AGENTS.md).

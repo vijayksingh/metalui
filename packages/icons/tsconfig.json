@@ -1,0 +1,15 @@
+{
+  "extends": "../metalui/tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "../metalui/src/icons.ts",
+    "../metalui/src/icons-life.ts",
+    "../metalui/src/icons-frosted.ts",
+    "../metalui/src/css.d.ts",
+    "tsup.config.ts"
+  ]
+}

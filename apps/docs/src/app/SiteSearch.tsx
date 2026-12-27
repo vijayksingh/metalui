@@ -21,7 +21,7 @@ export const OPEN_SEARCH = 'metalui:search';
 const PALETTE_DEMO = '/components/command-palette';
 const LIMIT = 8;
 
-type Entry = { to: string; label: string; section: string; text: string; glyph?: { kind: 'product' | 'life'; name: string } };
+type Entry = { to: string; label: string; section: string; text: string; glyph?: { kind: 'product' | 'life' | 'frosted'; name: string } };
 
 const PAGES: Entry[] = NAV.flatMap(group => [
   ...(group.to ? [{ to: group.to, label: group.label, section: group.label, text: `${group.label} ${group.description ?? ''}` }] : []),
@@ -39,6 +39,12 @@ function match(entries: Entry[], query: string) {
     .sort((a, b) => a.rank - b.rank)
     .slice(0, LIMIT)
     .map(({ entry }) => entry);
+}
+
+/** A frosted icon shows its still SVG: the live one would bring the whole set to a list of results. */
+function glyphOf({ kind, name }: NonNullable<Entry['glyph']>) {
+  if (kind === 'frosted') return <img src={`/icons/frosted/svg/${name}.svg`} alt="" width={16} height={16} />;
+  return kind === 'life' ? <LifeIcon name={name as never} size={14} animate={false} /> : <Icon name={name as never} size={14} animate={false} />;
 }
 
 export function SiteSearch() {
@@ -63,8 +69,8 @@ export function SiteSearch() {
 
   React.useEffect(() => {
     if (!open || glyphs.length) return;
-    import('./icon-pages').then(({ ICON_PAGES }) => setGlyphs(ICON_PAGES.map(icon => ({
-      to: icon.to, label: icon.label, section: icon.kind === 'life' ? 'Life icons' : 'Icons',
+    import('./icon-pages').then(({ ICON_PAGES, FROSTED_PAGES }) => setGlyphs([...ICON_PAGES, ...FROSTED_PAGES].map(icon => ({
+      to: icon.to, label: icon.label, section: icon.kind === 'life' ? 'Life icons' : icon.kind === 'frosted' ? 'Frosted icons' : 'Icons',
       text: `${icon.label} ${icon.name} ${icon.category} ${icon.description} ${icon.keywords} icon`, glyph: { kind: icon.kind, name: icon.name },
     }))));
   }, [open, glyphs.length]);
@@ -74,7 +80,7 @@ export function SiteSearch() {
   const items: CommandPaletteItem[] = query.trim()
     ? [
         ...match(PAGES, query).map(entry => ({ id: entry.to, section: 'PAGES', label: entry.label, icon: <DocumentIcon size={14} />, hint: <span className="mu-palette-eng mu-type-label">{entry.section}</span> })),
-        ...match(glyphs, query).map(entry => ({ id: entry.to, section: 'ICONS', label: entry.label, icon: entry.glyph!.kind === 'life' ? <LifeIcon name={entry.glyph!.name as never} size={14} animate={false} /> : <Icon name={entry.glyph!.name as never} size={14} animate={false} />, hint: <span className="mu-palette-eng mu-type-label">{entry.section}</span> })),
+        ...match(glyphs, query).map(entry => ({ id: entry.to, section: 'ICONS', label: entry.label, icon: glyphOf(entry.glyph!), hint: <span className="mu-palette-eng mu-type-label">{entry.section}</span> })),
       ]
     : SECTIONS.map(group => ({ id: group.to!, section: 'SECTIONS', label: group.label, icon: <DocumentIcon size={14} /> }));
 

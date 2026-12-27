@@ -1,0 +1,40 @@
+@reference "../styles.css";
+/* The frosted gallery. It shares the icon library's header, toolbar and headings; these are the parts of its own. */
+
+/* Three icons beside the title, straight on the page. */
+.frosted-featured { display: flex; gap: var(--mu-space-24); }
+.frosted-featured button { display: grid; place-items: center; padding: var(--mu-space-8); border-radius: var(--mu-radius-card); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.frosted-featured button:focus-visible { outline: var(--mu-focus-width, 2px) solid var(--green-deep); outline-offset: var(--mu-space-2); }
+
+.frosted-toolbar-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--mu-space-24); align-items: center; }
+.frosted-toolbar-row .library-search { max-width: none; }
+.frosted-tone { display: flex; align-items: center; gap: var(--mu-space-8); }
+
+/* The index is links here: each lands its heading under the toolbar. */
+.icon-index a { flex: none; display: inline-flex; align-items: baseline; gap: var(--mu-space-6); min-height: var(--mu-space-32); padding: var(--mu-space-6) var(--mu-space-12); border-radius: var(--mu-radius-pill); color: var(--ink2); font: var(--mu-type-ui); text-decoration: none; white-space: nowrap; }
+.icon-index a span { font-variant-numeric: tabular-nums; opacity: .7; @apply type-doc-caption; }
+.icon-index a:hover { color: var(--ink); }
+.icon-index a:focus-visible { outline: var(--mu-focus-width, 2px) solid var(--green-deep); outline-offset: calc(-1 * var(--mu-space-2)); }
+
+/* A tray off screen isn't drawn: each icon blurs and grains its own shapes. */
+.frosted-category { scroll-margin-top: calc(2 * var(--mu-space-80) + var(--mu-space-24)); }
+.frosted-category .frosted-tray { content-visibility: auto; contain-intrinsic-size: auto 480px; }
+
+.frosted-guide { max-width: 760px; }
+.frosted-guide .sec { scroll-margin-top: calc(2 * var(--mu-space-80) + var(--mu-space-24)); }
+.frosted-stage { display: grid; place-items: center; min-height: calc(2 * var(--mu-space-80)); border-radius: var(--mu-radius-card); background: var(--well-top); box-shadow: var(--well); }
+/* A tool rail: raised keys on a strip; the chosen key is pressed in. */
+.frosted-rail { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--mu-space-8); }
+.frosted-rail label { position: relative; display: grid; place-items: center; padding: var(--mu-space-12); border-radius: var(--mu-radius-plate); background: var(--btn-bg); box-shadow: var(--btn-sh); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.frosted-rail label:has(input:checked) { background: var(--well-top); box-shadow: var(--well); }
+.frosted-rail label:has(input:focus-visible) { outline: var(--mu-focus-width, 2px) solid var(--green-deep); outline-offset: var(--mu-space-2); }
+.frosted-rail input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+
+@media (max-width: 900px) {
+  .frosted-featured { justify-self: start; gap: var(--mu-space-12); }
+  .frosted-toolbar-row { grid-template-columns: minmax(0, 1fr); gap: var(--mu-space-12); }
+}
+@media (max-width: 760px) {
+  .frosted-featured svg { width: 80px; height: 80px; }
+  .frosted-tone > .type-readout { display: none; }
+}

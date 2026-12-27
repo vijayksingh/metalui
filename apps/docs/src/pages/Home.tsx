@@ -71,7 +71,7 @@ export default function Home() {
             { to: '/foundations', icon: 'layout', title: 'Foundations', body: 'Colours, text, spacing, corners, materials, shadows and motion.', eng: 'Tokens · live' },
             { to: '/components', icon: 'board', title: 'Components', body: 'Find a control by purpose, try its material and motion, then open its guide.', eng: 'React · SwiftUI' },
             { to: '/blocks', icon: 'text', title: 'Blocks', body: 'Complete interfaces built from MetalUI: sharing, settings, tasks and more.', eng: 'Compositions' },
-            { to: '/icons', icon: 'seed', title: 'Icons', body: 'Product and life glyphs on a 24 grid, each with its own motion. Open one for sizes, code and SVG.', eng: 'Product · Life' },
+            { to: '/icons', icon: 'seed', title: 'Icons', body: 'Product, life and frosted glass icons, each with its own motion. Open one for sizes, code and SVG.', eng: 'Product · Life · Frosted' },
           ].map((c) => (
             <Link key={c.title} className="card raised obj" to={c.to}>
               <span className="ico"><Icon name={c.icon as never} size={20} /></span>

@@ -124,6 +124,8 @@ export default function IconLibrary() {
           <Link to="/icons/guide">Product</Link>
           <Link to="/icons/life/guide">Life</Link>
           <Link to="/icons/morph">Morph</Link>
+          <span className="type-readout text-ink3">Also</span>
+          <Link to="/icons/frosted">Frosted icons</Link>
         </nav>
       </div>
       <IconPlate icons={featured} />

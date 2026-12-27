@@ -26,7 +26,7 @@ const PART_TARGETS: Record<string, string> = {
   'dot-display': '.part-dot-display', kbd: '.mu-kbd', led: '.mu-led', row: '.mu-row',
   skeleton: '.mu-skeleton', swatch: '.mu-swatch', 'region#spatial-response': '[data-testid="spatial-field-foundation"]',
 };
-export const CATALOG_INDEXES = ['/places', '/objects', '/instruments', '/parts', '/blocks', '/components', '/icons', '/icons/life'];
+export const CATALOG_INDEXES = ['/places', '/objects', '/instruments', '/parts', '/blocks', '/components', '/icons', '/icons/life', '/icons/frosted'];
 
 export function catalogTarget(path: string) {
   const name = path.split('/').at(-1)!;

@@ -30,9 +30,22 @@ npm trust github @unlocalhosted/metalui --repo vijayksingh/metalui --file publis
 
 After trusted publishing is active, restrict token-based publishing in npm package settings. A public GitHub repository is required for npm provenance. Tag the release commit and push the tag after the npm package is visible; the workflow verifies the release and skips a version already published by the first-release command.
 
+## The icons package
+
+`@unlocalhosted/metalui-icons` (`packages/icons`) publishes the three icon sets without the components. It has no source of its own: its build reads `packages/metalui/src`, and `scripts/build-icons-package.mjs` adds the SVGs, the manifests and the few token rules the icons read. It carries the same version as MetalUI and goes out on the same tag. Someone who has both packages should import icons from `@unlocalhosted/metalui`, so their bundle holds one copy.
+
+Its first version is published by hand, for the same reason as MetalUI's: npm can only trust a workflow for a package that exists. Until then the publish workflow skips it with a warning.
+
+```sh
+npm login
+npm run build -w @unlocalhosted/metalui-icons
+npm publish --workspace @unlocalhosted/metalui-icons --access public
+npm trust github @unlocalhosted/metalui-icons --repo vijayksingh/metalui --file publish.yml --allow-publish
+```
+
 ## Later releases
 
-Change only the npm workspace version, move the **Unreleased** notes in `packages/metalui/CHANGELOG.md` under a heading for the new version, update `package-lock.json`, run the four checks above, and commit the release. Every change a user can notice gets a line under Unreleased as it lands (Added, Changed, Fixed, Removed). Create and push an annotated `vX.Y.Z` tag from `main`. GitHub Actions builds, checks the tarball in a fresh consumer, and publishes through npm OIDC with provenance. Verify the version and provenance on npm before announcing the release. Do not reuse a published version number.
+Change the version of both npm workspaces (`packages/metalui` and `packages/icons`), move the **Unreleased** notes in `packages/metalui/CHANGELOG.md` under a heading for the new version, update `package-lock.json`, run the four checks above, and commit the release. Every change a user can notice gets a line under Unreleased as it lands (Added, Changed, Fixed, Removed). Create and push an annotated `vX.Y.Z` tag from `main`. GitHub Actions builds, checks the tarball in a fresh consumer, and publishes through npm OIDC with provenance. Verify the version and provenance on npm before announcing the release. Do not reuse a published version number.
 
 The browser feature suite remains a separate local check (`npm run test:e2e -- --workers=1`). It is not a release gate while existing docs fixtures are in progress. Known visual literal and recipe gaps are listed exactly in `scripts/lint-literals.allow.json` and `scripts/recipe-parity.allow.json`; the checks still reject new gaps.
 

@@ -1,0 +1,94 @@
+{
+  "name": "@unlocalhosted/metalui-icons",
+  "version": "0.6.0",
+  "description": "MetalUI's icons on their own: 287 animated icons for React in three sets (product, life and frosted glass), with SVGs",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "life": [
+        "dist/life.d.ts"
+      ],
+      "frosted": [
+        "dist/frosted.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./life": {
+      "types": "./dist/life.d.ts",
+      "import": "./dist/life.js"
+    },
+    "./frosted": {
+      "types": "./dist/frosted.d.ts",
+      "import": "./dist/frosted.js"
+    },
+    "./styles.css": "./dist/index.css",
+    "./life.css": "./dist/life.css",
+    "./icons.json": "./dist/icons.json",
+    "./life.json": "./dist/life.json",
+    "./frosted.json": "./dist/frosted.json",
+    "./svg/*": "./dist/svg/*"
+  },
+  "scripts": {
+    "build": "tsup && node ../../scripts/build-icons-package.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "motion": ">=13",
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "motion": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "motion": "^13.4.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.8.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vijayksingh/metalui.git",
+    "directory": "packages/icons"
+  },
+  "homepage": "https://metalui.dev/icons",
+  "bugs": {
+    "url": "https://github.com/vijayksingh/metalui/issues"
+  },
+  "keywords": [
+    "icons",
+    "react",
+    "animated-icons",
+    "svg",
+    "glassmorphism",
+    "frosted-glass",
+    "duotone"
+  ]
+}
