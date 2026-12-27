@@ -190,6 +190,14 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **Proof:** the changed pairs were looked at frame by frame, large and at 16 px, and 12 interrupted half way. On the running page all 18 pairs stop drawing between 0.43 and 0.47 seconds after the press; part way through, they were looked at in both colourways. The SwiftUI half has not been seen running.
 - **Media hooks:** the dots at quarter speed, before and after; a disclosure chevron, T and pivot side by side.
 
+### The icons get their own install (28 December)
+
+- **The itch:** the owner asked for MetalUI's icons "into another package". It was built and ready with 0.6.0, but npm only takes the first version of a new package from a person, so it waited for the owner to sign in.
+- **What we published:** the exact file made for 0.6.0, not a new build. Work had gone on since the release, and a fresh build would have put unreleased changes under the 0.6.0 name.
+- **Found on the way:** the icons page shows 187 icons and never said how to install one. It has an Install section now, linked at the top, and the frosted page mentions the smaller package too.
+- **Proof:** npm served it a few minutes after accepting it, with the same checksum. We installed it in an empty project, drew one icon from each of the three sets, and found every file the guide tells people to import. The new sections were looked at in light and dark, and the icons page at phone width too. They are not on the live site yet.
+- **Media hooks:** one install line, then an icon from each set moving.
+
 ## Open gaps
 
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
@@ -204,7 +212,7 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
 - The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.
 - The frosted icons are React only. SwiftUI has no version, and they aren't in the shadcn registry.
-- `@unlocalhosted/metalui-icons` needs its first version published by hand, with an npm sign-in, before releases can publish it.
+- npm doesn't yet let GitHub publish `@unlocalhosted/metalui-icons`. Until the owner allows it, the next release will stop at the icons package, after MetalUI itself has gone out. The command is in `docs/RELEASING.md`.
 - The Island has no docs page, though every component should have one. Most of November's SwiftUI additions (menu sections, tooltip edges, palette keys, keyboard stops) have no React twin yet.
 - React Plumber's ledgers hold 3,657 places of known drift in the library and 1,259 in the docs site; 29 are paid down by hand. Since 0.11 (ledgers re-recorded on 2026-12-11: 1,259 in the site, 3,657 in the library) Plumber can fix recorded debt once a person picks the token. The configs don't yet name the site's component folders or the library's `mu-` part names, which 0.11 proposes.
 - Two styles read variables that have no value anywhere, so the browser drops them: the numeric cue's held-value scale sets `z-index: var(--mu-tooltip-z)`, and the person mark sets `font: var(--mu-type-badge)` (both in `tokens/tokens.json`, the `utilities` entries for `numeric-cue` and `mark-person`). On the page both variables read empty (computed style, 2026-12-11). So the scale stacks at its default z-index and the person mark loses its font. Found by React Plumber 0.12.0-rc.6 in a blind first-run review, run on a throwaway copy of the repo.
@@ -265,3 +273,7 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 - Frosted and morphing icons are on both front pages, and every icon set has its own row in the docs sidebar. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - 91 of the 92 open security alerts are fixed; the last has no fix published yet. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - metalui.dev has a favicon: a chrome M on the logo's red and graphite enamel. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+
+## Shipped · 2026-W53
+
+- MetalUI's 287 icons install on their own, without the components: `npm install @unlocalhosted/metalui-icons`. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
