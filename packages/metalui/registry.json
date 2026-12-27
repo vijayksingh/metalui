@@ -220,6 +220,11 @@
           "target": "components/metalui/icons/morph.ts"
         },
         {
+          "path": "packages/metalui/src/icons/morph-scores.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/morph-scores.ts"
+        },
+        {
           "path": "packages/metalui/src/icons/morph.generated.ts",
           "type": "registry:ui",
           "target": "components/metalui/icons/morph.generated.ts"

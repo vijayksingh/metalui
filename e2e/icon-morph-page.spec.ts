@@ -81,7 +81,7 @@ test('a glyph page morphs the glyph into the glyphs it becomes most easily', asy
   const stage = page.locator('.icon-morph-stage svg[data-glyph]');
   await keys.getByRole('radio', { name: 'Offline' }).click();
   await expect(stage).toHaveAttribute('data-glyph', 'offline');
-  await expect(page.locator('.icon-morph-readout')).toHaveText(/^synced → offline · strain 0\.\d\d · reads as one object changing$/);
+  await expect(page.locator('.icon-morph-readout')).toHaveText(/^synced → offline · strain 0\.\d\d · has its own choreography$/);
   await expect(page.locator('#morph pre, #morph code').first()).toContainText("on ? 'offline' : 'synced'");
   await page.locator('#morph').screenshot({ path: 'docs/captures/review/icon-morph/glyph-page-synced.png' });
   // Outside the family: the solid character glyph rides the drum.

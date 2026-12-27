@@ -26,14 +26,14 @@
 //   E9  The glyph is one object: every part moves on one settle spring, from the same frame.
 //       A lone part is light: leaving is done by two thirds of the way, arriving starts at one third.
 //   E10 Every plan carries its strain, so a product can see which changes will not be smooth.
-//   E11 A morph happens in depth. Between two flat glyphs the parts are on a stage in front of a camera:
-//       a part that travels goes round an orbit (toward you one way, away the other), the glyph's own
-//       layers lift apart, and the whole glyph swings and comes back. Near is larger, heavier and in
-//       front, with a clearance; far is smaller, lighter and behind. At rest the stage is flat again.
-//   E12 A pair too far apart to read as one object turns right round instead (E8's turn, for any pair):
-//       the change of shape happens while the glyph is edge-on.
+//   E11 Depth is an arc or a turn, and never a tilt. A small part that travels swings round on an arc,
+//       larger toward you and smaller behind. A body stays square to you.
+//   E12 A pair with a story has a score (morph-scores.ts): an eye closes, a sun is eclipsed. A mirror
+//       pair, or a pair too far apart to read as one object, turns like a card on a pin, and the next
+//       glyph is on its back. Anything becomes a tick by turning to its edge and leaning over.
 
 import { MORPH_PARTS, type MorphIconName, type MorphPartSource } from './morph.generated';
+import { SCORES, flip, tick, type MorphScore } from './morph-scores';
 
 export type Point = [number, number];
 
@@ -141,6 +141,7 @@ export function morphParts(name: MorphIconName, weight = 1.7, turn: MorphTurn = 
   if (!parts) {
     const upright = partsFrom(MORPH_PARTS[name], weight);
     cache.set(key, (parts = turn ? upright.map((p) => turnPart(p, turn)) : upright));
+    ORIGIN.set(parts, { name, turn, weight });
   }
   return parts;
 }
@@ -298,9 +299,8 @@ function carriageOf(A: Point[], B: Point[], holesA: Point[][], holesB: Point[][]
   return { cA, cB, theta, s, local: la, res: res(la, lb), holesLocal: hl, holesRes: hl.map((h, k) => res(h, hb[k])) };
 }
 
-/** `along` is how far the carriage has travelled; it differs from `q` on an orbit (E11). */
-function ride(c: Carriage, pts: Point[], res: Point[], q: number, along = q): Point[] {
-  const cx = mix(c.cA[0], c.cB[0], along), cy = mix(c.cA[1], c.cB[1], along);
+function ride(c: Carriage, pts: Point[], res: Point[], q: number): Point[] {
+  const cx = mix(c.cA[0], c.cB[0], q), cy = mix(c.cA[1], c.cB[1], q);
   const ang = c.theta * q, sc = mix(1, c.s, q), co = Math.cos(ang) * sc, si = Math.sin(ang) * sc;
   return pts.map((p, i) => {
     const x = p[0] + res[i][0] * q, y = p[1] + res[i][1] * q;
@@ -434,19 +434,11 @@ export interface MorphTrack {
   inside: TrackRelation[];
   /** Drawing order: leaving parts first, then the next glyph's order. */
   z: number;
-  /** The part of the glyph on screen it starts as, if it is there at the start. */
-  source?: number;
-  /** E11: how far this part comes toward the camera at the middle of its orbit (away when negative). */
+  /** E11: how deep this part's arc is: toward you when positive, behind when negative, 0 for no arc. */
   orbit: number;
-  /** E11: the glyph's own layer it is on, at either end: 1 in front, -1 behind, a mark on a face between. */
-  layer: readonly [number, number];
-  /** E11: 1 leads; a higher number sets off later and lands with the rest. */
-  lag: number;
-  /** Tracks this one is joined to in the drawing (a handle to its lens): no clearance opens between them. */
-  tied: ReadonlySet<number>;
 }
-/** A track before the stage is set. */
-type FlatTrack = Omit<MorphTrack, 'orbit' | 'layer' | 'lag' | 'tied'>;
+/** A track before its arc is set. */
+type FlatTrack = Omit<MorphTrack, 'orbit'>;
 
 /** How far a morph is from smooth (E10). Under 1 it reads as one object changing. */
 export interface MorphStrain {
@@ -469,11 +461,11 @@ export interface MorphPlan {
   /** The glyph planned to, when it is one of the set. */
   to?: MorphIconName;
   turn?: MorphAxis;
-  /** E12: the glyph turns right round because the pair is too far apart, not because it is a mirror pair. */
-  spin?: boolean;
-  /** E11: which way the glyph swings, 1 or -1, and how far (0 to 1). */
-  sense: number;
-  swing: number;
+  /** E12: the pair's own choreography, played from u `from` to `to`, instead of its tracks. */
+  score?: { key: string; draw: MorphScore; from: number; to: number };
+  kind: MorphKind;
+  /** The spring this change rides (tokens.json). */
+  spring: 'settle' | 'turn';
   strain: MorphStrain;
   /** The pairing's cost matrix (from × to, then the lone costs), for reading why parts paired as they did. */
   costs: number[][];
@@ -540,9 +532,58 @@ const TUCK_MIN = 0.5, TUCK_R = 1, TUCK_MARGIN = 0.2, TUCK_BOXY = 0.6;
  *  a trait unit, every pair of paths crossing, a turn. */
 const STRAIN = { travel: 1 / 4, lone: 2, topology: 0.5, traits: 0.25, crossing: 0.5, turn: 0.5 };
 
+/** Where a frame came from: a glyph at rest, or a place on the way through a score. */
+interface Origin { name?: MorphIconName; turn: MorphTurn; weight: number; score?: { a: MorphIconName; b: MorphIconName; u: number } }
+const ORIGIN = new WeakMap<MorphFrame, Origin>();
+const SCORE_WEIGHT = new WeakMap<MorphScore, number>();
+
+/** The score for a pair of glyphs, drawn for `a` at 0 and `b` at 1. */
+function scoreOf(a: MorphIconName, b: MorphIconName, weight: number, strain: number): { draw: MorphScore; kind: MorphKind } | undefined {
+  const A = morphParts(a, weight), B = morphParts(b, weight), make = SCORES[`${a}>${b}`];
+  if (make) return { draw: make(A, B), kind: 'score' };
+  const axis = turnAxis(A, B);
+  if (axis !== undefined) return { draw: flip(axis === 1)(A, B), kind: 'turn' };
+  if (b === 'check') return { draw: tick(A, B), kind: 'tick' };
+  return strain >= FAR ? { draw: flip()(A, B), kind: 'turn' } : undefined;
+}
+
 /** Plans the morph from what is on screen now to a glyph of the set. */
 export function planMorph(from: MorphFrame, to: MorphIconName, weight = 1.7, turn: MorphTurn = 0): MorphPlan {
-  return { ...planFrames(from, morphParts(to, weight, turn)), to };
+  const rest = morphParts(to, weight, turn), flat = planFrames(from, rest), was = ORIGIN.get(from);
+  const spring = was?.name === to ? 'settle' as const : 'turn' as const;
+  const plan = { ...flat, to, spring };
+  /** From a frame that is no glyph's own: part by part when it is close, or else it turns from where it is. */
+  const onward = (): MorphPlan => {
+    if (to !== 'check' && flat.strain.total < FAR) return plan;
+    const draw = (to === 'check' && turn === 0 ? tick : flip())(from, rest);
+    return { ...plan, kind: to === 'check' ? 'tick' : 'turn', score: { key: '', draw, from: 0, to: 1 } };
+  };
+  if (!was || was.weight !== weight) return onward();
+  const scored = (a: MorphIconName, b: MorphIconName, u: number, end: number, strain = flat.strain.total) => {
+    const score = scoreOf(a, b, weight, strain);
+    if (score) SCORE_WEIGHT.set(score.draw, weight);
+    return score && { ...plan, kind: score.kind, score: { key: `${a}>${b}`, draw: score.draw, from: u, to: end } };
+  };
+  // Back to where it came from, or on again: the same score, from where it is.
+  if (was.score && turn === 0 && (to === was.score.a || to === was.score.b)) return scored(was.score.a, was.score.b, was.score.u, to === was.score.b ? 1 : 0, Infinity) ?? onward();
+  if (!was.name) return onward();
+  if (was.name === to) {
+    // The same glyph pointing the other way turns over on its axis; a quarter turn is rigid (E2).
+    const axis = turnAxis(from, rest);
+    return axis === undefined ? plan : { ...plan, kind: 'turn', score: { key: `${to}@${was.turn}>${turn}`, draw: flip(axis === 1)(from, rest), from: 0, to: 1 } };
+  }
+  if (was.turn !== 0 || turn !== 0) return onward();
+  // A score is written once, for one direction, and played backwards for the other.
+  if (SCORES[`${to}>${was.name}`] || was.name === 'check') return scored(to, was.name, 1, 0) ?? plan;
+  return scored(was.name, to, 0, 1) ?? plan;
+}
+
+/** A frame as text, with where it came from, so a morph interrupted across a boundary (SwiftUI) can carry on. */
+export const morphSeed = (frame: MorphFrame): string => JSON.stringify({ frame, origin: ORIGIN.get(frame) });
+export function morphFromSeed(seed: string): MorphFrame {
+  const { frame, origin } = JSON.parse(seed) as { frame: MorphFrame; origin?: Origin };
+  if (origin) ORIGIN.set(frame, origin);
+  return frame;
 }
 
 /** Whether segments ab and cd cross. */
@@ -551,64 +592,24 @@ function crosses(a: Point, b: Point, c: Point, d: Point) {
   return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
 }
 
-/** Plans the morph from one frame to another. */
+/** Plans the morph from one frame to another, part by part. */
 export function planFrames(from: MorphFrame, rest: MorphFrame): MorphPlan {
-  const mirror = turnAxis(from, rest);
-  const flat = planTracks(from, mirror === undefined ? rest : rest.map((p) => mirrorPart(p, mirror)), mirror);
-  // E12: too far apart to read as one object. It turns right round, so it is planned to the next
-  // glyph's reflection, which the turn brings back the right way round.
-  const spin = mirror === undefined && flat.strain.total > MORPH_STAGE.spinAt;
-  const target = spin ? rest.map((p) => mirrorPart(p, 0)) : mirror === undefined ? rest : rest.map((p) => mirrorPart(p, mirror));
-  const tracks = spin ? planTracks(from, target, 0).tracks : flat.tracks;
-  return { ...stage(tracks, from, target), turn: spin ? 0 : mirror, spin, swing: Math.min(1, 0.55 + flat.strain.total * 0.45), strain: flat.strain, costs: flat.costs };
+  const turn = turnAxis(from, rest);
+  const { tracks, strain, costs } = planTracks(from, turn === undefined ? rest : rest.map((p) => mirrorPart(p, turn)), turn);
+  return { tracks: tracks.map((t) => ({ ...t, orbit: orbitOf(t) })), turn, strain, costs, kind: 'parts', spring: 'turn' };
 }
 
-/** E11: sets the parts on the stage: who comes toward the camera, who goes round the back, who leads. */
-function stage(tracks: FlatTrack[], from: MorphFrame, target: MorphFrame): { tracks: MorphTrack[]; sense: number } {
-  const S = MORPH_STAGE;
-  const shift = (t: FlatTrack): Point => { const a = centroid(t.A), b = t.anchor ? a : centroid(t.B); return [b[0] - a[0], b[1] - a[1]]; };
-  const net = tracks.reduce((s, t) => s + t.material * shift(t)[0], 0);
-  const sense = net < -1 ? -1 : 1;
-  const layers = (frame: MorphFrame) => {
-    const authored = frame.map((p) => p.behind.filter((r) => !r.line));
-    const mass = frame.map(materialOf), big = mass.indexOf(Math.max(...mass)), face = frame[big]?.closed ? frame[big].points : undefined;
-    return frame.map((p, i) => {
-      if (authored.some((rs) => rs.some((r) => r.part === i))) return 1;
-      if (authored[i].length) return -1;
-      // A mark drawn on the body's face floats a little above it.
-      return face && i !== big && p.points.every((q) => inside(q, face)) ? 0.6 : 0;
-    });
-  };
-  const layerA = layers(from), layerB = layers(target);
-  // A track's place in either glyph is recovered from its drawing order: staying and arriving
-  // parts are n + j, leaving parts are i - n (planTracks).
-  const n = from.length;
-  const order = tracks.map((_, i) => i).sort((a, b) => shift(tracks[b])[0] * sense - shift(tracks[a])[0] * sense);
-  // Two parts whose lines touch at an end where both are there are one thing at that end.
-  const touch = (a: Point[], b: Point[], reach: number) => a.some((p, k) => k % 2 === 0 && distTo(p, b) < reach);
-  const ends = tracks.map((a, i) => tracks.map((b, j) => {
-    if (i === j) return 0;
-    // A part that grows out of another, or gathers into it, is joined to it from the start.
-    if ((a.anchor && 'track' in a.anchor && a.anchor.track === j) || (b.anchor && 'track' in b.anchor && b.anchor.track === i)) return 1;
-    const atStart = a.window !== ARRIVE && b.window !== ARRIVE && touch(a.A, b.A, (a.from.weight + b.from.weight) / 2 + 0.2);
-    const atEnd = a.window !== LEAVE && b.window !== LEAVE && touch(a.B, b.B, (a.to.weight + b.to.weight) / 2 + 0.2);
-    return Number(atStart) + Number(atEnd);
-  }));
-  const tied = ends.map((row) => new Set(row.flatMap((v, j) => (v ? [j] : []))));
-  /** Joined to a larger part at both ends: it slides along that part and has no orbit of its own. */
-  const slides = (i: number) => ends[i].some((v, j) => v === 2 && tracks[j].material > tracks[i].material);
-  return {
-    sense,
-    tracks: tracks.map((t, i) => {
-      const [dx, dy] = shift(t), far = Math.hypot(dx, dy);
-      const lone = t.move === 'absorb' || t.move === 'tuck' || t.move === 'emerge' ? -1 : t.move === 'bud' ? 1 : 0;
-      const free = !slides(i);
-      const orbit = lone ? lone * S.lone : far < S.still || !free ? 0 : (dx * sense + dy * 0.6 >= 0 ? 1 : -1) * Math.min(S.reach, S.lift + (far / 2) * S.orbit);
-      const j = t.z >= n ? t.z - n : -1, a = t.source ?? -1;
-      const la = a >= 0 ? layerA[a] : j >= 0 ? layerB[j] : 0, lb = j >= 0 ? layerB[j] : la;
-      return { ...t, orbit, tied: tied[i], layer: free ? [la, lb] as const : [0, 0] as const, lag: 1 + (tracks.length > 1 ? (order.indexOf(i) / (tracks.length - 1)) * S.lag : 0) };
-    }),
-  };
+/** Under this strain two glyphs are near twins (a sidebar and its rail) and change part by part. At it
+ *  and over, a pair without a score turns (E12): what lies between two different drawings is a mess. */
+const FAR = 0.2;
+/** How a change plays (docs/MORPH.md E12): a score of its own, a turn, a turn that leans into the tick, or part by part. */
+export type MorphKind = 'score' | 'turn' | 'tick' | 'parts';
+/** E11: only a small part that travels swings on an arc: toward you going right or down, behind going left or up. */
+const ARC = { small: 6, travel: 2.4, depth: 0.45, size: 0.05, limit: 5 };
+function orbitOf(t: FlatTrack): number {
+  if (t.window !== STAY || t.body || t.material > ARC.small) return 0;
+  const a = centroid(t.A), b = centroid(t.B), dx = b[0] - a[0], dy = b[1] - a[1], far = Math.hypot(dx, dy);
+  return far < ARC.travel ? 0 : (dx + dy >= 0 ? 1 : -1) * Math.min(ARC.limit, far * ARC.depth);
 }
 
 /** Pairs the parts and plans each one's way across, flat (E1 to E7), with the plan's strain (E10). */
@@ -654,7 +655,7 @@ function planTracks(from: MorphFrame, target: MorphFrame, turn?: MorphAxis): { t
         A: al.A, B: al.B, closed: al.closed, holesA, holesB, from: traits(from[i]), to: traits(target[j]),
         carriage: carriageOf(al.A, al.B, holesA, holesB), window: STAY, move: al.move, body: isBody(i, j),
         material: (materialOf(from[i]) + materialOf(target[j])) / 2, travel: meanTravel(al.A, al.B),
-        behind: [], inside: [], z: n + j, source: i,
+        behind: [], inside: [], z: n + j,
       });
     } else leaving.push(i);
   }
@@ -752,7 +753,7 @@ function planTracks(from: MorphFrame, target: MorphFrame, turn?: MorphAxis): { t
       tracks.push({
         A, B: hide.pose, closed: a.closed, holesA: holes, holesB: holes, from: traits(a), to: traits(a),
         carriage: carriageOf(A, hide.pose, holes, holes), window: LEAVE, move: 'tuck', body: a.body,
-        material: materialOf(a), travel: meanTravel(A, hide.pose), behind: [{ track: hide.track, rA: r, rB: r }], inside: [], z: i - n, source: i,
+        material: materialOf(a), travel: meanTravel(A, hide.pose), behind: [{ track: hide.track, rA: r, rB: r }], inside: [], z: i - n,
       });
       continue;
     }
@@ -765,7 +766,7 @@ function planTracks(from: MorphFrame, target: MorphFrame, turn?: MorphAxis): { t
       // It ends as a point at its host's weight, inside the host: absorbed, not faded.
       to: { weight: Math.min(a.weight, hostWeight(anchor, 'to')), tint: 0, solid: a.solid, opacity: a.opacity },
       material: materialOf(a), travel: meanTravel(A, A.map(() => host)),
-      behind: [], inside: [], z: i - n, source: i,
+      behind: [], inside: [], z: i - n,
     });
   }
 
@@ -816,118 +817,46 @@ const areaOf = (pts: Point[]) => {
   return Math.abs(s) / 2;
 };
 
-// ---------- the stage (E11, E12) ----------
-
-/** The one place a morph's depth is tuned. Lengths are in the icon's 24 units, angles in degrees. */
-export const MORPH_STAGE = {
-  /** The camera's distance: smaller makes near parts larger and far parts smaller. */
-  lens: 40,
-  /** How far the whole glyph steps back while it moves, which keeps a near part inside the icon's box. */
-  back: 5,
-  /** How far a close pair swings before it comes back. */
-  swing: 38,
-  /** How far the camera looks down at the middle: an orbit seen from here is an arc. */
-  tip: 24,
-  /** How far apart the glyph's own layers lift. */
-  layer: 3,
-  /** An orbit's depth, as a share of a true circle, with a little more for a short one, and its limit. */
-  orbit: 1.1,
-  lift: 1,
-  reach: 7,
-  /** The orbit of a part that only arrives or only leaves. */
-  lone: 2.6,
-  /** Travel under this is no orbit: the part stays where it is. */
-  still: 0.8,
-  /** How far a lone part winds round the point it grows from or gathers into. */
-  wind: 80,
-  /** How much later the last part sets off than the first. */
-  lag: 0.5,
-  /** The gap a near part keeps from what it passes over. */
-  gap: 0.9,
-  /** How much lighter a part is per unit of size it has lost to distance. */
-  shade: 1.5,
-  /** Strain over this turns the glyph right round (E12), changing shape between these shares of the turn. */
-  spinAt: 1,
-  spinFrom: 0.28,
-  spinTo: 0.7,
-  /** A hand has to get the glyph turning: over 1 it sets off slower. */
-  heave: 1.1,
-  /** How much of the spring's overshoot the shapes keep, and how much the glyph rocks with. */
-  bulge: 0.2,
-  rock: 0.5,
-};
-export type MorphStage = typeof MORPH_STAGE;
-/** How a change plays: the spring it rides (tokens.json, docs/MORPH.md E9) and its stage. A new glyph
- *  turns in depth. A new direction of the same glyph (a chevron as its menu opens) keeps pace with
- *  what it opens, so it is quick and doesn't swing. */
-export const morphMotion = (sameGlyph: boolean): { spring: 'settle' | 'turn'; stage: MorphStage } =>
-  sameGlyph ? { spring: 'settle', stage: { ...MORPH_STAGE, swing: 0, tip: 0, back: 2, heave: 1 } } : { spring: 'turn', stage: MORPH_STAGE };
-const RAD = Math.PI / 180;
-const smooth = (v: number) => { const x = clamp01(v); return x * x * (3 - 2 * x); };
-
 /** The glyph at progress p (0 → 1; a spring may pass 1 slightly). */
-export function morphAt(plan: MorphPlan, progress: number, S: MorphStage = MORPH_STAGE): MorphFrame {
-  // Past the end the glyph rocks and comes back, while its shapes hardly stretch.
-  const over = Math.max(0, progress - 1), way = Math.max(0, Math.min(1, progress)) ** S.heave;
-  const p = way + over * S.rock, arc = Math.sin(Math.PI * p), lift = Math.max(0, arc);
-  // A glyph that turns right round changes shape while it is edge-on; any other changes all the way.
-  const shape = plan.spin ? smooth((way - S.spinFrom) / (S.spinTo - S.spinFrom)) : way + over * S.bulge;
-
-  // First flat, as each part's own way across; `depth` is where it is on the stage.
-  const flat: { points: Point[]; holes: Point[][]; q: number; depth: number }[] = [];
+export function morphAt(plan: MorphPlan, p: number): MorphFrame {
+  if (plan.score) {
+    const { key, draw, from, to } = plan.score, u = clamp01(mix(from, to, p)), frame = draw(u);
+    const [a, b] = key.split('>');
+    // A glyph turning over on itself (a chevron) has no pair to go back through.
+    // At either end a score may hand back the glyph itself, which already knows what it is.
+    if (b && !a.includes('@') && !ORIGIN.get(frame)?.name) ORIGIN.set(frame, { turn: 0, weight: SCORE_WEIGHT.get(draw) ?? 1.7, score: { a: a as MorphIconName, b: b as MorphIconName, u } });
+    return frame;
+  }
+  const parts: MorphPart[] = [];
   for (const t of plan.tracks) {
-    // On a full turn the first glyph's own parts are gone, and the next one's come, at the edge.
-    const [w0, w1] = plan.spin ? (t.window === LEAVE ? [0, 0.5] : [0.5, 1]) : t.window;
-    const g = shape > 0 ? shape ** (plan.spin ? 1 : t.lag) : 0;
-    const q = t.window === STAY ? g : clamp01((g - w0) / (w1 - w0));
-    let points: Point[], holes: Point[][], depth = t.orbit * Math.sin(Math.PI * q);
-    // How much of its own layer the part keeps: none once it is inside or behind another.
-    let own = 1;
+    const [w0, w1] = t.window;
+    // Shapes hardly stretch past their end; only the travel keeps the spring's small overshoot.
+    const q = t.window === STAY ? Math.min(p, 1 + (p - 1) * 0.3) : clamp01((p - w0) / (w1 - w0));
+    let points: Point[], holes: Point[][];
     const a = t.anchor;
     if (a) {
-      // The anchor rides its host as drawn in this frame, so the part stays attached to it, and the
-      // part winds round it as it gathers in or grows out.
-      const on = 'track' in a ? flat[a.track] : undefined;
-      const host = on && 'track' in a ? on.points[a.index] : (a as { point: Point }).point;
-      const arriving = t.window === ARRIVE, k = arriving ? q : 1 - q;
-      const w = plan.sense * S.wind * RAD * (1 - k), co = Math.cos(w) * k, si = Math.sin(w) * k;
-      const move = (v: Point): Point => { const x = v[0] - host[0], y = v[1] - host[1]; return [host[0] + x * co - y * si, host[1] + x * si + y * co]; };
+      // The anchor rides its host as drawn in this frame, so the part stays attached to it.
+      const host = 'track' in a ? parts[a.track].points[a.index] : a.point;
+      const arriving = t.window === ARRIVE;
+      const move = (v: Point) => (arriving ? mixPt(host, v, q) : mixPt(v, host, q));
       points = (arriving ? t.B : t.A).map(move);
       holes = t.holesA.map((h) => h.map(move));
-      own = k;
-      depth += (on?.depth ?? 0) * (1 - k);
     } else if (t.carriage) {
-      const cg = t.carriage, along = t.orbit ? (1 - Math.cos(Math.PI * q)) / 2 : q;
-      points = ride(cg, cg.local, cg.res, q, along);
-      holes = cg.holesLocal.map((h, k) => ride(cg, h, cg.holesRes[k], q, along));
-      if (t.window !== STAY && t.behind.length) {
-        // Behind the body that hides it, it is at that body's depth, so nothing of it shows past the edge.
-        own = t.window === ARRIVE ? q : 1 - q;
-        depth += (flat[t.behind[0].track]?.depth ?? 0) * (1 - own);
-      }
+      const cg = t.carriage;
+      points = ride(cg, cg.local, cg.res, q);
+      holes = cg.holesLocal.map((h, k) => ride(cg, h, cg.holesRes[k], q));
     } else {
       points = t.A.map((v, i) => mixPt(v, t.B[i], q));
       holes = t.holesA.map((h, k) => h.map((v, i) => mixPt(v, t.holesB[k][i], q)));
     }
-    flat.push({ points, holes, q, depth: depth + mix(t.layer[0], t.layer[1], clamp01(q)) * S.layer * lift * own });
-  }
-
-  // Then through the camera. The glyph turns about its own centre, across (yaw) and over (pitch).
-  const full = Math.PI * p;
-  const yaw = plan.turn === 0 ? full * plan.sense : (plan.turn === 1 ? 0.4 : plan.swing) * S.swing * RAD * arc * plan.sense;
-  const pitch = plan.turn === 1 ? full : S.tip * RAD * arc;
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const far = S.lens + S.back * arc;
-  const see = (v: Point, depth: number): [x: number, y: number, z: number] => {
-    const x = v[0] - GRID_CENTER, y = v[1] - GRID_CENTER;
-    const z = depth * cy - x * sy;
-    return [x * cy + depth * sy, y * cp + z * sp, z * cp - y * sp];
-  };
-  const project = (v: Point, depth: number): Point => { const [x, y, z] = see(v, depth), k = S.lens / (far - z); return [GRID_CENTER + x * k, GRID_CENTER + y * k]; };
-
-  const seen: { z: number; box: number[]; there: number }[] = [];
-  const parts: MorphPart[] = plan.tracks.map((t, i) => {
-    const { points, holes, q, depth } = flat[i];
+    let weight = Math.max(0, mix(t.from.weight, t.to.weight, q)), shade = 1;
+    if (t.orbit) {
+      // On an arc: lower and larger as it comes toward you, higher, smaller and lighter behind.
+      const z = t.orbit * Math.sin(Math.PI * clamp01(q)), k = 1 + z * ARC.size, c = centroid(points);
+      points = points.map((v) => [c[0] + (v[0] - c[0]) * k, c[1] + (v[1] - c[1]) * k + z * 0.6]);
+      weight *= k;
+      shade = 1 + Math.min(0, z) * 0.06;
+    }
     // E5: solid ink is conserved. A solid spreading over more area thins in proportion; one
     // gathering into less stays solid.
     let solid = t.from.solid;
@@ -935,49 +864,29 @@ export function morphAt(plan: MorphPlan, progress: number, S: MorphStage = MORPH
       const inkA = t.from.solid * areaOf(t.A), inkB = t.to.solid * areaOf(t.B), now = areaOf(points);
       solid = now > 0.05 ? clamp01(mix(inkA, inkB, q) / now) : clamp01(mix(t.from.solid, t.to.solid, q));
     }
-    const z = see(centroid(points), depth)[2], k = S.lens / (far - z);
-    const drawn = points.map((v) => project(v, depth));
-    // How much of a part that comes or goes is there: a part gathered to a point casts nothing.
-    seen.push({ z, box: bounds(drawn), there: t.window === STAY ? 1 : t.window === ARRIVE ? q : 1 - q });
-    return {
-      points: drawn,
+    parts.push({
+      points,
       closed: t.closed,
-      holes: holes.map((h) => h.map((v) => project(v, depth))),
-      weight: Math.max(0, mix(t.from.weight, t.to.weight, q)) * k,
+      holes,
+      weight,
       tint: Math.max(0, mix(t.from.tint, t.to.tint, q)),
       solid,
-      // Shade is distance, never a way in or out: it is gone at both ends.
-      opacity: clamp01(mix(t.from.opacity, t.to.opacity, q)) * clamp01(1 - Math.max(0, S.lens / far - k) * S.shade),
+      opacity: clamp01(mix(t.from.opacity, t.to.opacity, q)) * shade,
       corners: [],
       bead: false,
       body: t.body,
       behind: t.behind.map((r) => ({ part: r.track, r: Math.max(0, mix(r.rA, r.rB, p)), ...(r.line && { line: true }) })).filter((r) => !r.line || r.r > 0),
       inside: t.inside.map((r) => ({ part: r.track, r: Math.max(0, mix(r.rA, r.rB, p)) })),
-    };
-  });
-  // Whatever passes in front keeps a clearance on what it passes over, wider as they part.
-  for (let i = 0; i < parts.length && over === 0; i++) {
-    // Never over a part the drawing itself puts in front of it.
-    const under = new Set(parts[i].behind.filter((r) => !r.line).map((r) => r.part));
-    for (let j = 0; j < parts.length; j++) {
-      const apart = seen[i].z - seen[j].z - 0.6;
-      if (i === j || apart <= 0 || under.has(j) || plan.tracks[i].tied.has(j)) continue;
-      const gap = S.gap * Math.min(1, apart / 2.5) * Math.min(1, seen[i].there * 2);
-      if (gap < 0.05) continue;
-      const r = parts[i].weight / 2 + gap, A = seen[i].box, B = seen[j].box, m = r + parts[j].weight / 2;
-      if (A[0] - m > B[2] || B[0] - m > A[2] || A[1] - m > B[3] || B[1] - m > A[3]) continue;
-      // A mark on a body's face stands on it: a clearance there would be a hole in the face.
-      if (parts[j].body && A[0] >= B[0] && A[1] >= B[1] && A[2] <= B[2] && A[3] <= B[3]) continue;
-      parts[j].behind.push({ part: i, r, line: true });
-    }
+    });
   }
-  // Draw in depth order, with relations pointing at the drawn indices.
-  // A part that has finished leaving, or has not started to arrive, is inside or behind another: it is not drawn.
-  const order = plan.tracks.map((_, i) => i).filter((i) => seen[i].there > 0).sort((a, b) => plan.tracks[a].z - plan.tracks[b].z);
+  // Draw in depth order, with relations pointing at the drawn indices. A part that has finished
+  // leaving, or has not started to arrive, is inside or behind another: it is not drawn.
+  const gone = (t: MorphTrack) => (t.window === LEAVE && p >= LEAVE[1]) || (t.window === ARRIVE && p <= ARRIVE[0]);
+  const order = plan.tracks.map((_, i) => i).filter((i) => !gone(plan.tracks[i])).sort((a, b) => plan.tracks[a].z - plan.tracks[b].z);
   const at = new Array<number>(parts.length).fill(-1);
   order.forEach((track, i) => { at[track] = i; });
-  const drawn = (list: MorphRelation[]) => list.filter((r) => at[r.part] >= 0).map((r) => ({ ...r, part: at[r.part] }));
-  return order.map((track) => ({ ...parts[track], behind: drawn(parts[track].behind), inside: drawn(parts[track].inside) }));
+  const seen = (list: MorphRelation[]) => list.filter((r) => at[r.part] >= 0).map((r) => ({ ...r, part: at[r.part] }));
+  return order.map((track) => ({ ...parts[track], behind: seen(parts[track].behind), inside: seen(parts[track].inside) }));
 }
 
 /** The strain of a plan: how far from smooth its morph is (E10). */

@@ -3,28 +3,30 @@
 import * as React from 'react';
 import { motionReduced, useReducedMotion } from '../motion/reduced';
 import { SPRINGS } from '../motion/springs.generated';
-import { morphAt, morphMotion, morphOutline, morphParts, morphPath, planMorph, springAt, type MorphFrame, type MorphPart, type MorphTurn } from './morph';
+import { morphAt, morphOutline, morphParts, morphPath, planMorph, springAt, type MorphFrame, type MorphPart, type MorphTurn } from './morph';
 import type { MorphIconName } from './morph.generated';
 
 /* ─────────────────────────────────────────────────────────
  * GLYPH MORPH STORYBOARD (icon A → icon B, both from the set; docs/MORPH.md)
  *
- *      0ms   every part of A pairs with the part of B it travels least to become
- *            each pair rides its carriage: rigid turn, scale and travel, bends in place
- *            the stage opens: the glyph swings (or, when the pair is far apart, turns right
- *            round), its layers lift apart, and a part that travels goes round an orbit,
- *            near ones larger and in front, far ones smaller, lighter and behind
- *            beads draw out into wires (thinning), wires gather into beads
- *            a ring opens where it is nearest to its new ends; tint drains or fills
- *            clearances travel with the parts that cast them, gaps lerp
- *            parts B lacks tuck behind a body or gather into a staying wire (done by ⅔)
- *            parts B gains emerge from behind a body or bud from a staying wire (from ⅓)
- *    ~160ms  half way: a glyph that turns right round is edge-on, and changes shape there
- *    ~350ms  reads as done                     (turn k90 c15, one spring for all)
+ * A pair with a story has a score (morph-scores.ts), drawn shape by shape:
+ *      eye → shut eye      the lid comes down over the iris, then three lashes swing out
+ *      sun → moon          the rays draw in, the disc grows, the night crosses it
+ *      dots → cross        the outer dots swing round the middle one, front and back, and open
+ *      synced → offline    the satellite goes once round the core
+ *      i → !               the mark turns over inside its body
+ *      plus → minus        a quarter turn; the bar draws in
+ * Anything → tick          it turns to its edge, and the edge leans over into the tick
+ * Any other pair           it turns like a card, and the next icon is on its back
+ * Near twins               each part becomes the part it is nearest to
+ *
+ *      0ms   the change starts at once         (turn k90 c15, one spring for all)
+ *    ~160ms  half way: a turn is edge-on, a lid is down
+ *    ~350ms  reads as done
  *    ~800ms  at rest: the authored icon, exactly
- * A change of turn (a chevron opening) is planned the same way, to the turned glyph, but rides the
- * quick settle spring (k380 c36) without a swing, so it keeps pace with the panel it opens.
- * Interrupted: the next morph starts from the in-between glyph on screen.
+ * A change of turn (a chevron opening) rides the quicker settle spring (k380 c36), so it keeps
+ * pace with the panel it opens.
+ * Interrupted: back the way it came through the same shapes, or on from the frame on screen.
  * Reduced motion: the glyph changes in place.
  * ───────────────────────────────────────────────────────── */
 
@@ -115,17 +117,16 @@ export const MorphIcon = React.forwardRef<SVGSVGElement, MorphIconProps>(functio
     }
     if (shown.current.name === name && shown.current.turn === turn && shown.current.strokeWidth === strokeWidth) return;
     cancelAnimationFrame(raf.current);
-    const { spring, stage } = morphMotion(shown.current.name === name);
     shown.current.name = name;
     shown.current.turn = turn;
     shown.current.strokeWidth = strokeWidth;
     const plan = planMorph(shown.current.frame, name, strokeWidth, turn);
-    const { stiffness, damping, duration } = SPRINGS[spring];
+    const { stiffness, damping, duration } = SPRINGS[plan.spring];
     const start = performance.now();
     const tick = (now: number) => {
       const t = (now - start) / 1000;
       // At rest, draw the authored icon itself.
-      const next = t >= duration ? rest : morphAt(plan, springAt(stiffness, damping, t), stage);
+      const next = t >= duration ? rest : morphAt(plan, springAt(stiffness, damping, t));
       shown.current.frame = next;
       setFrame(next);
       if (t < duration) raf.current = requestAnimationFrame(tick);

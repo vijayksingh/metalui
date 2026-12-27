@@ -3,7 +3,7 @@ import { actor, ease, end, motion, pose, spring, T } from '../motion.mjs';
 /* EYE / inspect through a fixed lens
  * Verb/object: reveal the value. The iris tracks once inside an unchanging almond lens.
  * Invariant: the visible opening stays complete and still; the iris cannot leave it.
- * Neighbours: Eye-off uses the same lens with its shutter crossing the opening.
+ * Neighbours: Eye-off is the same eye, shut.
  * 0 rest; 180ms iris tracks2 right; 250ms iris returns on the part spring.
  * Motion-off: the whole almond and pupil stay visible at16.
  */
@@ -18,5 +18,5 @@ export const act = {
   study: motion(D, 'The iris inspects through the fixed lens and returns to centre.', ['Inspect', 'Track', 'Centre'], [
     actor('iris', '12px 12px', finish(moves[0])),
   ]),
-  shape: 'Fixed almond lens17 wide and10.5 high with a2.6 iris. Eye and Eye-off share the same enclosure; the iris tracks2 along the visible opening.',
+  shape: 'Fixed almond lens17 wide and10.5 high with a2.6 iris. Eye-off is as wide, shut; the iris tracks2 along the visible opening.',
 };

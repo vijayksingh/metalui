@@ -5022,7 +5022,7 @@ import { SendAwayIcon, Icon } from '@unlocalhosted/metalui/icons';
 - **Signal levels:** `volume` names adjustable sound level; `brightness` names adjustable light level. Bell describes a notification event, while Sun/Moon describe daylight/night. Pair the level glyph with a real accessible control and its current value.
 - **Actions and identity:** `stop` ends an operation; `retry` attempts it again (`redo` is an editor operation). `attach` catches a file; `person` names a profile or assignee; `bell` names a notification; `palette` chooses a paint or appearance family. These glyph acts describe a contact and rest; they never imply a successful operation.
 - **Status and environment:** `info` names information; `warning` names a warning with its triangular enclosure. Morph `sun` ↔ `moon` when changing colorway. `sidebar` describes a rail in a fixed window; turn 180 for a rail on the right. Always retain a visible or accessible status label.
-- **Adjustment and visibility:** `settings` adjusts values; `filter` narrows results; `sort` orders rows (turn for the reverse order). Morph `eye` ↔ `eye-off` when the same key changes visibility; `lock` describes access. The eye enclosure stays recognizable behind its shutter.
+- **Adjustment and visibility:** `settings` adjusts values; `filter` narrows results; `sort` orders rows (turn for the reverse order). Morph `eye` ↔ `eye-off` when the same key changes visibility; `lock` describes access. The hidden state is the same eye, shut, and the lid closes on the way.
 - **Transfer and record:** `save` retains a document; `download` receives into this device; `upload` transfers to the service; `send` dispatches a message. `copy` takes a paper copy to the clipboard (`paste` retrieves it, `duplicate` creates another object). `external` opens another context. Pair the glyph with the action verb.
 - **Triggering:** an icon inside any element with the class `mu-icon-trigger` plays from that element, and MetalUI Buttons already have it. Otherwise the icon plays from its own hover and press.
 - **Accessibility:** icons without `title` are decorative (`aria-hidden`). Give icon-only controls an `aria-label`.
@@ -5063,7 +5063,7 @@ import { SendAwayIcon, Icon } from '@unlocalhosted/metalui/icons';
 | `FilterIcon` | `filter` | Tools | The throat seats in the fixed funnel and narrows the result stream. | plays the same act |
 | `SortIcon` | `sort` | Tools | The ordering shaft presses its terminal and returns; the ordered rows stay fixed. | plays the same act |
 | `EyeIcon` | `eye` | Actions | The iris inspects through the fixed lens and returns to centre. | plays the same act |
-| `EyeOffIcon` | `eye-off` | Actions | The visibility shutter seats across the fixed lens, then returns to its concealed position. | plays the same act |
+| `EyeOffIcon` | `eye-off` | Actions | The shut lid presses down and releases. | plays the same act |
 | `LockIcon` | `lock` | Status | The closed shackle seats in its catches; the secure body stays fixed. | plays the same act |
 | `StopIcon` | `stop` | Actions | The square stop pad contacts its seat once and releases inside the fixed case. | plays the same act |
 | `AttachIcon` | `attach` | Actions | The inner paperclip jaw catches against its fixed outer loop and seats back. | plays the same act |
@@ -5090,7 +5090,7 @@ import { SendAwayIcon, Icon } from '@unlocalhosted/metalui/icons';
 | `InfoIcon` | `info` | Status | The information stem seats in its fixed circular window and releases. | plays the same act |
 | `WarningIcon` | `warning` | Status | The alert stem seats inside a fixed warning triangle; its dot remains visible. | plays the same act |
 | `SunIcon` | `sun` | Status | One daylight beam opens from the fixed sun and seats back at its source. | plays the same act |
-| `MoonIcon` | `moon` | Status | The inset night shade seats against a fixed crescent and returns to its quiet position. | plays the same act |
+| `MoonIcon` | `moon` | Status | The crescent tips back and rocks to rest. | plays the same act |
 | `SidebarIcon` | `sidebar` | Tools | The sidebar rail slides toward its frame and seats back; the content enclosure stays fixed. | plays the same act |
 | `SidebarCollapsedIcon` | `sidebar-collapsed` | Tools | The narrow sidebar rail seats once inside its fixed window and returns to its stop. | plays the same act |
 | `SyncedIcon` | `synced` | Status | The satellite winds back, laps the core once and clicks home into its slot. | plays the same act |

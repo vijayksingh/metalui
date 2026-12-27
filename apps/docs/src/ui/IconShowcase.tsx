@@ -66,7 +66,7 @@ export function IconShowcase() {
     <div className="panel raised showcase">
       <span className="eng">Morphing</span>
       <h3>One icon turns into the next</h3>
-      <p>Press a key and its parts move until they are the next icon.</p>
+      <p>Press a key and watch its icon become the next one.</p>
       <div className="showcase-tray" role="group" aria-label="Morphing icons to try">{MORPHS.map((states) => <MorphKey key={states[0][0]} states={states} />)}</div>
       <p><Link to="/icons/morph" viewTransition>All morphing icons</Link></p>
     </div>
@@ -83,7 +83,7 @@ function useStepOnApproach(names: readonly MorphIconName[]) {
   }] as const;
 }
 
-const FAMILY: MorphIconName[][] = [['play', 'pause'], ['sun', 'moon'], ['copy', 'check']];
+const FAMILY: MorphIconName[][] = [['eye', 'eye-off'], ['sun', 'moon'], ['copy', 'check']];
 
 /** The two sets that have galleries of their own, linked from the top of the icon library. */
 export function IconFamilies() {
@@ -107,7 +107,7 @@ export function FloatFrosted({ of, size }: { of: 'music' | 'snow-globe'; size: n
   return <Link to="/icons/frosted" viewTransition className="float-icon mu-icon-trigger" aria-label="Frosted icons"><Drawing tone="cobalt" size={size} /></Link>;
 }
 
-const FLOATING: MorphIconName[] = ['play', 'pause', 'sun', 'moon', 'copy', 'check'];
+const FLOATING: MorphIconName[] = ['eye', 'eye-off', 'sun', 'moon', 'copy', 'check'];
 
 /** A morphing icon on a raised key among the floating objects: it becomes the next icon each time you point at it. */
 export function FloatMorph() {

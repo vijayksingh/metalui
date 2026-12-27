@@ -61,7 +61,7 @@ export const FilterIcon = /* @__PURE__ */ createIcon("filter", "FilterIcon");
 export const SortIcon = /* @__PURE__ */ createIcon("sort", "SortIcon");
 /** Show value. Hover: The iris inspects through the fixed lens and returns to centre.. Press: plays the same act. */
 export const EyeIcon = /* @__PURE__ */ createIcon("eye", "EyeIcon");
-/** Hide value. Hover: The visibility shutter seats across the fixed lens, then returns to its concealed position.. Press: plays the same act. */
+/** Hide value. Hover: The shut lid presses down and releases.. Press: plays the same act. */
 export const EyeOffIcon = /* @__PURE__ */ createIcon("eye-off", "EyeOffIcon");
 /** Locked. Hover: The closed shackle seats in its catches; the secure body stays fixed.. Press: plays the same act. */
 export const LockIcon = /* @__PURE__ */ createIcon("lock", "LockIcon");
@@ -115,7 +115,7 @@ export const InfoIcon = /* @__PURE__ */ createIcon("info", "InfoIcon");
 export const WarningIcon = /* @__PURE__ */ createIcon("warning", "WarningIcon");
 /** Daylight. Hover: One daylight beam opens from the fixed sun and seats back at its source.. Press: plays the same act. */
 export const SunIcon = /* @__PURE__ */ createIcon("sun", "SunIcon");
-/** Night. Hover: The inset night shade seats against a fixed crescent and returns to its quiet position.. Press: plays the same act. */
+/** Night. Hover: The crescent tips back and rocks to rest.. Press: plays the same act. */
 export const MoonIcon = /* @__PURE__ */ createIcon("moon", "MoonIcon");
 /** Sidebar. Hover: The sidebar rail slides toward its frame and seats back; the content enclosure stays fixed.. Press: plays the same act. */
 export const SidebarIcon = /* @__PURE__ */ createIcon("sidebar", "SidebarIcon");

@@ -19,7 +19,7 @@ const CONTROLS = [
   ['filter', 'Narrow the result stream.'],
   ['sort', 'Order the result rows.'],
   ['eye', 'Reveal the value through its lens.'],
-  ['eye-off', 'Conceal the value behind a shutter.'],
+  ['eye-off', 'Conceal the value: the eye is shut.'],
   ['lock', 'Secure access with a closed shackle.'],
 ] as const;
 const ENVIRONMENT = [
@@ -91,7 +91,7 @@ export default function Icons() {
           ))}
         </div>
       </Section>
-      <Section id="adjust-visibility" title="Adjustment and visibility" lede="Rails adjust values; a funnel narrows results; an ordering shaft sorts them. Eye and Eye-off share a lens while its shutter changes visibility; Lock secures access.">
+      <Section id="adjust-visibility" title="Adjustment and visibility" lede="Rails adjust values; a funnel narrows results; an ordering shaft sorts them. Eye and Eye-off are one eye, open and shut; Lock secures access.">
         <div className="mu-auto-grid" data-testid="controls-family">
           {CONTROLS.map(([name, meaning]) => (
             <button key={name} type="button" className="mu-icon-trigger mu-cluster gap-mu-related p-mu-space-12 text-left rounded-plate hover:material-well"

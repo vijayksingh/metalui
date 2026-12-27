@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import { useDialKit } from 'dialkit';
 import { Button, RadioKeys, useReducedMotion } from '@unlocalhosted/metalui';
-import { Icon, ICON_CATALOG, MORPH_NAMES, MorphIcon, morphParts, planMorph, type MorphIconName } from '@unlocalhosted/metalui/icons';
+import { Icon, ICON_CATALOG, MORPH_NAMES, MorphIcon, morphParts, planMorph, type MorphIconName, type MorphKind } from '@unlocalhosted/metalui/icons';
 import { LifeIcon, LIFE_CATALOG } from '@unlocalhosted/metalui/icons/life';
 import { ICON_PAGES } from '../app/icon-pages';
 import { Code, CopyButton, PageHeader, Rules, Section } from '../ui/doc';
@@ -25,19 +25,20 @@ import './icon-detail.css';
  * ───────────────────────────────────────────────────────── */
 
 const CUTS = [12, 14, 16, 20, 24, 32, 48];
-const reading = (strain: number) => strain < 1 ? 'reads as one object changing' : 'turns right round';
+const READING: Record<MorphKind, string> = { score: 'has its own choreography', turn: 'turns like a card', tick: 'turns to its edge and leans into the tick', parts: 'changes part by part' };
 
 /** The glyphs this one becomes most easily, by the morph planner's own strain. Ranked when the
  * browser is idle: planning 77 pairs takes tens of milliseconds. */
 function useEasiestMorphs(name: MorphIconName) {
-  const [ranked, setRanked] = React.useState<{ name: MorphIconName; strain: number }[]>([]);
+  const [ranked, setRanked] = React.useState<{ name: MorphIconName; strain: number; kind: MorphKind }[]>([]);
   React.useEffect(() => {
     setRanked([]);
     const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 1));
     const cancel = window.cancelIdleCallback ?? window.clearTimeout;
     const handle = idle(() => {
       const from = morphParts(name);
-      setRanked(MORPH_NAMES.filter(other => other !== name).map(other => ({ name: other, strain: planMorph(from, other).strain.total })).sort((a, b) => a.strain - b.strain).slice(0, 6));
+      // A pair with its own choreography comes first, then the closest drawings.
+      setRanked(MORPH_NAMES.filter(other => other !== name).map(other => { const plan = planMorph(from, other); return { name: other, strain: plan.strain.total, kind: plan.kind }; }).sort((a, b) => Number(b.kind === 'score') - Number(a.kind === 'score') || a.strain - b.strain).slice(0, 6));
     });
     return () => cancel(handle);
   }, [name]);
@@ -57,7 +58,7 @@ function MorphSection({ name, label }: { name: MorphIconName; label: string }) {
         <RadioKeys.Key value={name} lamp={false}><Icon name={name} size={16} animate={false} />{label}</RadioKeys.Key>
         {partners.map(partner => <RadioKeys.Key key={partner.name} value={partner.name} lamp={false}><Icon name={partner.name} size={16} animate={false} />{ICON_CATALOG[partner.name].label}</RadioKeys.Key>)}
       </RadioKeys>
-      <p className="icon-morph-readout type-doc-caption text-ink2" role="status">{chosen ? `${name} → ${chosen.name} · strain ${chosen.strain.toFixed(2)} · ${reading(chosen.strain)}` : partners.length ? 'Pick a glyph to morph into it.' : 'Finding the closest glyphs…'}</p>
+      <p className="icon-morph-readout type-doc-caption text-ink2" role="status">{chosen ? `${name} → ${chosen.name} · strain ${chosen.strain.toFixed(2)} · ${READING[chosen.kind]}` : partners.length ? 'Pick a glyph to morph into it.' : 'Finding the closest glyphs…'}</p>
       <Code label="React" code={code} />
     </div>
   </Section>;

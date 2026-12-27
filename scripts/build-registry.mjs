@@ -57,7 +57,7 @@ const shared = {
     title: 'MetalUI glyph morph runtime',
     description: 'The MorphIcon element, canonical glyph geometry and shared-settle morph engine for meaning changes.',
     dependsOn: ['motion'],
-    files: ['icons/MorphIcon.tsx', 'icons/morph.ts', 'icons/morph.generated.ts'],
+    files: ['icons/MorphIcon.tsx', 'icons/morph.ts', 'icons/morph-scores.ts', 'icons/morph.generated.ts'],
   },
   'icon-components': {
     title: 'MetalUI icon components',

@@ -684,24 +684,24 @@ export const ICON_CATALOG = {
     motion: {"duration":860,"caption":"The iris inspects through the fixed lens and returns to centre.","stages":["Inspect","Track","Centre"],"tracks":[{"part":"iris","keyframes":[{"offset":0,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.55,0,.85,.45)"},{"offset":0.2093,"transform":"translate(2px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.4,0,.2,1)"},{"offset":0.2907,"transform":"translate(2px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":0.64535,"transform":"translate(-0.1741px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":1,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)"}]}]},
   },
   /* ─────────────────────────────────────────────────────────
-   * HIDE VALUE · Actions · one act, 545ms
+   * HIDE VALUE · Actions · one act, 820ms
    *
-   * Conceal → Seat shutter → Release
-   *          The visibility shutter seats across the fixed lens, then returns to its concealed position.
-   *  shutter    0 → 180 → 240 → 545ms
+   * Shut → Press → Release
+   *          The shut lid presses down and releases.
+   *  lid        0 → 150 → 210 → 515 → 820ms
    * Plays once through on hover, focus or click; finishes if the pointer leaves.
    * REDUCED MOTION   static glyph
    * ───────────────────────────────────────────────────────── */
   "eye-off": {
     label: "Hide value",
     category: "Actions",
-    hover: "The visibility shutter seats across the fixed lens, then returns to its concealed position.",
+    hover: "The shut lid presses down and releases.",
     press: "plays the same act",
-    pressMs: 545,
-    defs: "<mask id=\"visibility\"><rect width=\"24\" height=\"24\" fill=\"white\"/><path data-part=\"shutter\" d=\"M4.5 4.5l15 15\" stroke=\"black\" stroke-width=\"4.4\" fill=\"none\"/></mask>",
-    body: "<g mask=\"url(#visibility)\"><path class=\"f\" style=\"--duo:.08\" d=\"M3.5 12Q12 1.5 20.5 12Q12 22.5 3.5 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/></g><path data-part=\"shutter\" d=\"M4.5 4.5l15 15\"/>",
+    pressMs: 820,
+    defs: "",
+    body: "<g data-part=\"lid\"><path d=\"M3.5 10Q12 18.6 20.5 10\"/><path d=\"M6.9 12.75 5.35 15.32M12 14.3v3M17.1 12.75l1.55 2.57\"/></g>",
     sw16: 1.85,
-    motion: {"duration":545,"caption":"The visibility shutter seats across the fixed lens, then returns to its concealed position.","stages":["Conceal","Seat shutter","Release"],"tracks":[{"part":"shutter","keyframes":[{"offset":0,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.55,0,.85,.45)"},{"offset":0.33028,"transform":"translate(0.92px,0.92px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.4,0,.2,1)"},{"offset":0.44037,"transform":"translate(0.92px,0.92px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":1,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)"}]}]},
+    motion: {"duration":820,"caption":"The shut lid presses down and releases.","stages":["Shut","Press","Release"],"tracks":[{"part":"lid","keyframes":[{"offset":0,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.55,0,.85,.45)"},{"offset":0.18293,"transform":"translate(0px,1.2px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.4,0,.2,1)"},{"offset":0.2561,"transform":"translate(0px,1.2px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":0.62805,"transform":"translate(0px,-0.1045px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":1,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)"}]}]},
   },
   /* ─────────────────────────────────────────────────────────
    * LOCKED · Status · one act, 840ms
@@ -1260,24 +1260,24 @@ export const ICON_CATALOG = {
     motion: {"duration":790,"caption":"One daylight beam opens from the fixed sun and seats back at its source.","stages":["Open light","Reach","Seat beam"],"tracks":[{"part":"beam","keyframes":[{"offset":0,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.55,0,.85,.45)"},{"offset":0.16456,"transform":"translate(1.2px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.4,0,.2,1)"},{"offset":0.22785,"transform":"translate(1.2px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":0.61392,"transform":"translate(-0.1045px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":1,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)"}]}]},
   },
   /* ─────────────────────────────────────────────────────────
-   * NIGHT · Status · one act, 790ms
+   * NIGHT · Status · one act, 863ms
    *
-   * Shade → Seat → Rest
-   *          The inset night shade seats against a fixed crescent and returns to its quiet position.
-   *  shade      0 → 130 → 180 → 485 → 790ms
+   * Tip → Rock → Rest
+   *          The crescent tips back and rocks to rest.
+   *  moon       0 → 150 → 506 → 863ms
    * Plays once through on hover, focus or click; finishes if the pointer leaves.
    * REDUCED MOTION   static glyph
    * ───────────────────────────────────────────────────────── */
   "moon": {
     label: "Night",
     category: "Status",
-    hover: "The inset night shade seats against a fixed crescent and returns to its quiet position.",
+    hover: "The crescent tips back and rocks to rest.",
     press: "plays the same act",
-    pressMs: 790,
+    pressMs: 863,
     defs: "",
-    body: "<path class=\"f\" style=\"--duo:.1\" d=\"M17.2 3.9a8.4 8.4 0 1 0 2.9 12.9 8 8 0 0 1-2.9-12.9Z\"/><path data-part=\"shade\" d=\"M13.1 7.2a8 8 0 0 0 2.5 8.3\"/>",
+    body: "<path class=\"f\" data-part=\"moon\" style=\"--duo:.1\" d=\"M12 4a8 8 0 1 0 8 8 5.66 5.66 0 0 1-8-8Z\"/>",
     sw16: 1.85,
-    motion: {"duration":790,"caption":"The inset night shade seats against a fixed crescent and returns to its quiet position.","stages":["Shade","Seat","Rest"],"tracks":[{"part":"shade","keyframes":[{"offset":0,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.55,0,.85,.45)"},{"offset":0.16456,"transform":"translate(-1.2px,0.3px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.4,0,.2,1)"},{"offset":0.22785,"transform":"translate(-1.2px,0.3px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":0.61392,"transform":"translate(0.1045px,-0.0261px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":1,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)"}]}]},
+    motion: {"duration":863,"caption":"The crescent tips back and rocks to rest.","stages":["Tip","Rock","Rest"],"tracks":[{"part":"moon","keyframes":[{"offset":0,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)","easing":"cubic-bezier(.55,0,.85,.45)"},{"offset":0.17381,"transform":"translate(0px,0px) rotate(-14deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":0.58633,"transform":"translate(0px,0px) rotate(1.3815deg) scale(1,1)","easing":"cubic-bezier(.37,0,.63,1)"},{"offset":1,"transform":"translate(0px,0px) rotate(0deg) scale(1,1)"}]}]},
   },
   /* ─────────────────────────────────────────────────────────
    * SIDEBAR · Tools · one act, 830ms

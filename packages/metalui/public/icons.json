@@ -600,27 +600,27 @@
         ]
       },
       "tuned16": false,
-      "construction": "Fixed almond lens17 wide and10.5 high with a2.6 iris. Eye and Eye-off share the same enclosure; the iris tracks2 along the visible opening."
+      "construction": "Fixed almond lens17 wide and10.5 high with a2.6 iris. Eye-off is as wide, shut; the iris tracks2 along the visible opening."
     },
     {
       "name": "eye-off",
       "component": "EyeOffIcon",
       "label": "Hide value",
       "category": "Actions",
-      "hover": "The visibility shutter seats across the fixed lens, then returns to its concealed position.",
+      "hover": "The shut lid presses down and releases.",
       "press": "plays the same act",
-      "pressMs": 545,
+      "pressMs": 820,
       "motion": {
-        "caption": "The visibility shutter seats across the fixed lens, then returns to its concealed position.",
-        "durationMs": 545,
+        "caption": "The shut lid presses down and releases.",
+        "durationMs": 820,
         "stages": [
-          "Conceal",
-          "Seat shutter",
+          "Shut",
+          "Press",
           "Release"
         ]
       },
       "tuned16": false,
-      "construction": "The Eye lens and iris under a diagonal visibility shutter. A matching knockout follows the shutter so the crossing remains clear on either material at16."
+      "construction": "A shut eye as wide as Eye: one lid line 17 wide with three lashes 3 long under it. The lid presses 1.2 down and returns."
     },
     {
       "name": "lock",
@@ -1147,20 +1147,20 @@
       "component": "MoonIcon",
       "label": "Night",
       "category": "Status",
-      "hover": "The inset night shade seats against a fixed crescent and returns to its quiet position.",
+      "hover": "The crescent tips back and rocks to rest.",
       "press": "plays the same act",
-      "pressMs": 790,
+      "pressMs": 863,
       "motion": {
-        "caption": "The inset night shade seats against a fixed crescent and returns to its quiet position.",
-        "durationMs": 790,
+        "caption": "The crescent tips back and rocks to rest.",
+        "durationMs": 863,
         "stages": [
-          "Shade",
-          "Seat",
+          "Tip",
+          "Rock",
           "Rest"
         ]
       },
       "tuned16": false,
-      "construction": "Fixed crescent moon with a short inset shade seam. Only the shade seats1.2 inward and returns; the crescent silhouette remains whole."
+      "construction": "One crescent: a disc 16 across with a round bite whose edge passes through its centre. It tips back 14 degrees and rocks to rest."
     },
     {
       "name": "sidebar",

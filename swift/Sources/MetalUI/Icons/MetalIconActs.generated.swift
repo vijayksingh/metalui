@@ -1838,15 +1838,16 @@ extension MetalIconAct {
             holdAt: nil
         ),
         .eyeOff: MetalIconAct(
-            duration: 0.545,
-            caption: "The visibility shutter seats across the fixed lens, then returns to its concealed position.",
+            duration: 0.82,
+            caption: "The shut lid presses down and releases.",
             parts: [
             MetalIconActPart(
-                name: "shutter", origin: CGPoint(x: 12.0, y: 12.0),
+                name: "lid", origin: CGPoint(x: 12.0, y: 12.0),
                 poses: [
                     .init(0.0, x: 0.0, y: 0.0, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.55, 0.0, 0.85, 0.45)),
-                    .init(0.3303, x: 0.92, y: 0.92, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.4, 0.0, 0.2, 1.0)),
-                    .init(0.4404, x: 0.92, y: 0.92, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.37, 0.0, 0.63, 1.0)),
+                    .init(0.1829, x: 0.0, y: 1.2, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.4, 0.0, 0.2, 1.0)),
+                    .init(0.2561, x: 0.0, y: 1.2, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.37, 0.0, 0.63, 1.0)),
+                    .init(0.628, x: 0.0, y: -0.1045, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.37, 0.0, 0.63, 1.0)),
                     .init(1.0, x: 0.0, y: 0.0, r: 0.0, sx: 1.0, sy: 1.0, ease: .linear),
                 ],
                 opacity: [],
@@ -1854,15 +1855,8 @@ extension MetalIconAct {
             ),
             ],
             ink: [
-            MetalIconActInk(d: "M3.5 12C9.1667 5 14.8333 5 20.5 12C14.8333 19 9.1667 19 3.5 12Z", parts: [], stroke: 1.0, fill: .duotone(0.08), opacity: 1.0,
-                cuts: [
-                    MetalIconActCut(d: "M4.5 4.5L19.5 19.5", parts: [0], fill: false, stroke: 4.4, keep: false),
-                ]),
-            MetalIconActInk(d: "M14.6 12C14.6 13.4359 13.4359 14.6 12 14.6C10.5641 14.6 9.4 13.4359 9.4 12C9.4 10.5641 10.5641 9.4 12 9.4C13.4359 9.4 14.6 10.5641 14.6 12Z", parts: [], stroke: 1.0, fill: .none, opacity: 1.0,
-                cuts: [
-                    MetalIconActCut(d: "M4.5 4.5L19.5 19.5", parts: [0], fill: false, stroke: 4.4, keep: false),
-                ]),
-            MetalIconActInk(d: "M4.5 4.5L19.5 19.5", parts: [0], stroke: 1.0, fill: .none, opacity: 1.0),
+            MetalIconActInk(d: "M3.5 10C9.1667 15.7333 14.8333 15.7333 20.5 10", parts: [0], stroke: 1.0, fill: .none, opacity: 1.0),
+            MetalIconActInk(d: "M6.9 12.75L5.35 15.32M12 14.3L12 17.3M17.1 12.75L18.65 15.32", parts: [0], stroke: 1.0, fill: .none, opacity: 1.0),
             ],
             holdAt: nil
         ),
@@ -3076,16 +3070,15 @@ extension MetalIconAct {
             holdAt: nil
         ),
         .moon: MetalIconAct(
-            duration: 0.79,
-            caption: "The inset night shade seats against a fixed crescent and returns to its quiet position.",
+            duration: 0.863,
+            caption: "The crescent tips back and rocks to rest.",
             parts: [
             MetalIconActPart(
-                name: "shade", origin: CGPoint(x: 13.1, y: 7.2),
+                name: "moon", origin: CGPoint(x: 12.0, y: 12.0),
                 poses: [
                     .init(0.0, x: 0.0, y: 0.0, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.55, 0.0, 0.85, 0.45)),
-                    .init(0.1646, x: -1.2, y: 0.3, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.4, 0.0, 0.2, 1.0)),
-                    .init(0.2278, x: -1.2, y: 0.3, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.37, 0.0, 0.63, 1.0)),
-                    .init(0.6139, x: 0.1045, y: -0.0261, r: 0.0, sx: 1.0, sy: 1.0, ease: .init(0.37, 0.0, 0.63, 1.0)),
+                    .init(0.1738, x: 0.0, y: 0.0, r: -14.0, sx: 1.0, sy: 1.0, ease: .init(0.37, 0.0, 0.63, 1.0)),
+                    .init(0.5863, x: 0.0, y: 0.0, r: 1.3815, sx: 1.0, sy: 1.0, ease: .init(0.37, 0.0, 0.63, 1.0)),
                     .init(1.0, x: 0.0, y: 0.0, r: 0.0, sx: 1.0, sy: 1.0, ease: .linear),
                 ],
                 opacity: [],
@@ -3093,8 +3086,7 @@ extension MetalIconAct {
             ),
             ],
             ink: [
-            MetalIconActInk(d: "M17.2 3.9C13.2462 2.0207 8.5121 3.493 6.3214 7.2831C4.1308 11.0732 5.2182 15.9103 8.8201 18.3982C12.4221 20.8861 17.3309 20.1906 20.1 16.8C17.6398 15.8258 15.8205 13.6982 15.2401 11.1166C14.6597 8.535 15.3934 5.8334 17.2 3.9Z", parts: [], stroke: 1.0, fill: .duotone(0.1), opacity: 1.0),
-            MetalIconActInk(d: "M13.1 7.2C12.2324 10.2175 13.2101 13.4636 15.6 15.5", parts: [0], stroke: 1.0, fill: .none, opacity: 1.0),
+            MetalIconActInk(d: "M12 4C7.5817 4 4 7.5817 4 12C4 16.4183 7.5817 20 12 20C16.4183 20 20 16.4183 20 12C17.7708 14.0853 14.2896 14.0272 12.1312 11.8688C9.9728 9.7104 9.9147 6.2292 12 4Z", parts: [0], stroke: 1.0, fill: .duotone(0.1), opacity: 1.0),
             ],
             holdAt: nil
         ),

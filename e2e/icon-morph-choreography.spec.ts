@@ -99,12 +99,12 @@ test('the morph page films play → pause as the second stop sliding out from be
   await page.goto('/icons/morph');
   const row = page.locator('[data-md="row"]', { hasText: 'play → pause' });
   await row.scrollIntoViewIfNeeded();
-  // Over strain 1 the glyph turns right round (docs/MORPH.md E12).
-  await expect(row).toContainText(/strain 1\.[0-4]\d · turn · carry · emerge/);
+  // A pair without a score turns like a card (docs/MORPH.md E12).
+  await expect(row).toContainText(/strain 1\.\d\d · turns/);
   await row.screenshot({ path: `${captures}/filmstrip-play-pause.png` });
   // send → stop: the plane's crease unfolds into the stop's pad (a fold opening), not a wire curling
   // round three sides of a square to close into it.
   const send = page.locator('[data-md="row"]', { hasText: 'send → stop' });
-  await expect(send).toContainText(/strain 1\.[0-3]\d · turn · carry · unfold/);
+  await expect(send).toContainText(/strain 1\.\d\d · turns/);
   await send.screenshot({ path: `${captures}/filmstrip-send-stop.png` });
 });

@@ -162,13 +162,13 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 ### Morphs with depth (27 December)
 
 - **The itch:** "a lot of them have their choreography like very bad and like rigid 2d". The owner pointed at three or four dots moving in an arc, and how that alone gives a feeling of depth.
-- **How we found it:** old morphs laid out as strips, one picture every 17 to 50 ms. The sun grew a handle on its way to the moon. The copy icon sagged into the tick like wax. The three dots became a squiggle before they became a cross.
-- **The system behind it:** the engine moved every part in a straight line, on one spring, from the same frame, and had no idea of near or far. An October review had found three of these faults and put them down to how single icons were drawn.
-- **What we chose:** each change now plays on a stage in front of a camera. Parts go round an orbit, the icon's own layers lift apart, and whatever passes in front is larger and keeps a gap on what it covers. Close pairs swing and come back. Pairs with little in common turn right round and change shape while they are edge-on, where nobody can see the messy part. That one rule fixed the worst pairs without redrawing an icon.
-- **Dead ends:** the first version was over in 150 ms, too quick to see any depth, so it got a slower spring of its own. It also cut white notches where parts touched, and left specks beside the tick. Parts that are joined in the drawing now stay joined, and a part that has gone isn't drawn.
-- **Kept as it was:** the small arrows in menus and accordions only change direction, so they keep the old quick timing.
-- **Proof:** all 6,006 ordered pairs were planned and drawn at 49 moments each with no broken shape. About 40 pairs were looked at frame by frame, and the live page was looked at in light, dark, on a phone, with reduced motion and with changes interrupted half way. SwiftUI runs the same engine and hasn't been compiled or seen yet.
-- **Media hooks:** the before and after film, at real speed and four times slower; the new page's trays at quarter speed.
+- **The first try, and why it was wrong:** one rule for every pair. The whole icon swung or spun in front of a camera while its parts changed shape. The owner: "you are messing up too many things and they dont look clean like the moon is totally broken the eye animation could be closing eye and open". Stopped half way, most frames were slivers and skewed boxes. A tilted 16-pixel icon looks like a mistake, whatever the maths says.
+- **What was also broken:** the moon itself. At rest it had a second line inside and lopsided tips, and no animation could fix that. The hidden eye, an open eye with a slash through it, was a tangle at small sizes.
+- **The system behind it:** both engines tried to be general. What lies between two different drawings is not a drawing, so a rule that blends them makes a mess of most pairs.
+- **What we chose:** the pairs people press most have their own choreography, drawn shape by shape. The eye shuts and its lashes swing out. The night crosses the sun. The three dots swing round each other, near and far, and open into a cross. The satellite goes once round its core. The i turns over and is the exclamation mark. Anything becomes a tick by turning to its edge, and the edge leans over. Every other pair turns like a card, and neither icon changes shape. The moon is one crescent and the hidden eye is a shut eye.
+- **What the look caught:** the satellite brushed the ring, so it got a track of its own inside it. The plus passed through a tangled X, so its two strokes now stay square to each other. A sweep of all pairs counted no choreographed ones at all, because a finished turn was overwriting the resting icon's record; without that count it would have shipped with the choreography lost after the first change.
+- **Proof:** about 45 pairs were looked at frame by frame at 92 px, 11 of them at 20 px, and seven interrupted half way. All 6,006 ordered pairs draw without a broken shape, stay inside the icon's box and end on the resting icon. The live page was looked at in light and dark. SwiftUI runs the same planner and hasn't been compiled or seen yet.
+- **Media hooks:** the before and after film, at real speed and four times slower; the page's trays at quarter speed; the old and new moon side by side.
 
 ## Open gaps
 
@@ -177,7 +177,9 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
 - The idle-performance budgets have no entry yet for the frosted gallery and its 100 icon pages, so that check will report them as new.
-- Two feature tests for the plus and sidebar morphs measure ink in fixed places, from when the icon stood still. The icon swings now, so they need rewriting. None of the feature tests have been run since the morphs, the sidebar or the front pages changed.
+- The feature test for the plus morph measures its upright sinking into the bar. The plus makes a quarter turn now, so it needs rewriting. The filmstrip labels it reads have changed too.
+- The SwiftUI symbols for the moon and the shut eye are drawn from the old shapes until the next build regenerates them.
+- None of the feature tests have been run since the morphs, the sidebar or the front pages changed.
 - One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
 - The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.
 - The frosted icons are React only. SwiftUI has no version, and they aren't in the shadcn registry.
@@ -238,7 +240,7 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 ## Shipped · 2026-W52
 
 - (in 0.6.0, being released) 100 frosted glass icons for React, each with its own page, 13 colours and an act that plays when you click it. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
-- Morphing icons change in depth, with parts passing in front of and behind each other, and have their own page with pairs to press at full or quarter speed. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- Morphing icons are choreographed: an eye shuts, the night crosses the sun, a sheet turns to its edge and becomes a tick. They have their own page, with pairs to press at full or quarter speed. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - Frosted and morphing icons are on both front pages, and every icon set has its own row in the docs sidebar. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - 91 of the 92 open security alerts are fixed; the last has no fix published yet. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - metalui.dev has a favicon: a chrome M on the logo's red and graphite enamel. [Ch. 9](#9-the-frosted-icons-come-over-27-december)

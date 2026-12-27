@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Icon, ICON_CATALOG, MORPH_NAMES, MORPH_STAGE, MorphGlyph, morphAt, morphMotion, morphParts, planMorph, springAt, type MorphFrame, type MorphIconName, type MorphStage } from '@unlocalhosted/metalui/icons';
+import { Icon, ICON_CATALOG, MORPH_NAMES, MorphGlyph, morphAt, morphParts, planMorph, springAt, type MorphFrame, type MorphIconName } from '@unlocalhosted/metalui/icons';
 import { SPRINGS } from '../../../../packages/metalui/src/motion/springs.generated';
 import { useReducedMotion } from '@unlocalhosted/metalui';
 
@@ -28,24 +28,24 @@ const PAIRS: [MorphIconName, MorphIconName][] = [
   ['more', 'close'],
   ['search', 'zoom-in'],
   ['link', 'check'],
-  ['board', 'pin'],
+  ['sun', 'moon'],
   ['note', 'trash'],
 ];
 const STEPS = [0, 0.2, 0.4, 0.6, 0.8, 1];
 
 /** Filmstrips: each pair at six points along its morph, so the in-between glyphs can be judged,
- *  with the plan's strain (under 1 reads as one object changing; docs/MORPH.md). */
+ *  with the plan's strain and how it plays (docs/MORPH.md E12). */
 export function MorphFilmstrips() {
   return (
     <div className="grid w-full gap-x-32 gap-y-16 lg:grid-cols-2 [&>*]:min-w-0">
       {PAIRS.map(([a, b]) => {
         const plan = planMorph(morphParts(a), b);
-        const moves = [...new Set(plan.tracks.map((t) => t.move))].join(' · ');
+        const how = { score: 'its own score', turn: 'turns', tick: 'leans into the tick', parts: 'part by part' }[plan.kind];
         return (
           <div key={`${a}-${b}`} data-md="row" className="flex items-center gap-10 text-icon">
             <span className="flex w-[140px] shrink-0 flex-col gap-2">
               <span className="type-readout text-ink2">{a} → {b}</span>
-              <span className="type-meta text-ink3">strain {plan.strain.total.toFixed(2)}{plan.turn !== undefined ? ' · turn' : ''} · {moves}</span>
+              <span className="type-meta text-ink3">strain {plan.strain.total.toFixed(2)} · {how}</span>
             </span>
             {STEPS.map((s) => <Still key={s} frame={s === 1 ? morphParts(b) : morphAt(plan, s)} />)}
           </div>
@@ -72,24 +72,24 @@ export function MorphParity() {
   );
 }
 
-/** MorphIcon with a clock you can slow and a stage you can tune: the same engine, for looking closely. */
-export function MorphPlayer({ name, size = 40, speed = 1, stage }: { name: MorphIconName; size?: number; speed?: number; stage?: MorphStage }) {
+/** MorphIcon with a clock you can slow: the same engine, for looking closely. */
+export function MorphPlayer({ name, size = 40, speed = 1 }: { name: MorphIconName; size?: number; speed?: number }) {
   const [frame, setFrame] = React.useState<MorphFrame>(() => morphParts(name));
   const shown = React.useRef({ frame, name });
-  const live = React.useRef({ speed, stage });
-  live.current = { speed, stage };
+  const clock = React.useRef(speed);
+  clock.current = speed;
   const reduced = useReducedMotion();
   React.useEffect(() => {
     const show = (next: MorphFrame) => { shown.current.frame = next; setFrame(next); };
     if (shown.current.name === name) return;
     shown.current.name = name;
     if (reduced) return show(morphParts(name));
-    const plan = planMorph(shown.current.frame, name), motion = morphMotion(false), { stiffness, damping, duration } = SPRINGS[motion.spring];
+    const plan = planMorph(shown.current.frame, name), { stiffness, damping, duration } = SPRINGS[plan.spring];
     let raf = 0, at = 0, last = performance.now();
     const tick = (now: number) => {
-      at += ((now - last) / 1000) * live.current.speed;
+      at += ((now - last) / 1000) * clock.current;
       last = now;
-      show(at >= duration ? morphParts(name) : morphAt(plan, springAt(stiffness, damping, at), live.current.stage ?? motion.stage));
+      show(at >= duration ? morphParts(name) : morphAt(plan, springAt(stiffness, damping, at)));
       if (at < duration) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -119,8 +119,8 @@ export function MorphPairKey({ states, speed }: { states: [State, State]; speed:
 }
 
 /** Pick any icon; the live glyph morphs from whatever is on screen. */
-export function MorphPlayground({ size = 96, speed = 1, stage = MORPH_STAGE }: { size?: number; speed?: number; stage?: MorphStage }) {
-  const [name, setName] = React.useState<MorphIconName>('copy');
+export function MorphPlayground({ size = 96, speed = 1 }: { size?: number; speed?: number }) {
+  const [name, setName] = React.useState<MorphIconName>('eye');
   return (
     <div className="flex w-full flex-col items-center gap-24">
       <button
@@ -129,7 +129,7 @@ export function MorphPlayground({ size = 96, speed = 1, stage = MORPH_STAGE }: {
         onClick={() => setName((n) => MORPH_NAMES[(MORPH_NAMES.indexOf(n) + 1) % MORPH_NAMES.length])}
         className="grid cursor-pointer place-items-center text-icon hover:text-ink"
       >
-        <MorphPlayer name={name} size={size} speed={speed} stage={stage} />
+        <MorphPlayer name={name} size={size} speed={speed} />
       </button>
       <div role="radiogroup" aria-label="Icon" className="flex max-w-[640px] flex-wrap justify-center gap-6">
         {MORPH_NAMES.map((g) => (

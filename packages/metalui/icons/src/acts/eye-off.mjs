@@ -1,23 +1,18 @@
 import { actor, ease, end, motion, pose, spring, T } from '../motion.mjs';
 
-/* EYE-OFF / close the visibility shutter
- * Verb/object: conceal the value. A diagonal shutter crosses the same fixed eye lens.
- * Invariant: the eye enclosure stays recognizable; the shutter and its knockout travel together.
- * Neighbours: Eye has an unobstructed lens; Lock describes access rather than visibility.
- * 0 rest; 180ms shutter seats1.3 along its diagonal; 240ms release to part-spring rest.
- * Motion-off: the eye and crossing shutter are both whole and unambiguous at16.
+/* EYE-OFF / the eye is shut
+ * Verb/object: conceal the value. The lids have met in one line, with three lashes under it.
+ * Receiver: the shut lid presses down 1.2 at 150ms and releases on the part spring.
+ * Neighbours: Eye is the same width, open, with its iris; Lock describes access rather than visibility.
+ * Forbidden: a slash across an open eye, which crowds to a tangle at 16.
+ * Motion-off: the lid and its lashes are whole and unambiguous at 16.
  */
-const TIMING = { shutterSeat: 180, shutterRelease: 240 };
-const moves = [
-  [pose(0, T(), ease.accelerate), pose(TIMING.shutterSeat, T({ x: .92, y: .92 }), ease.smooth), ...spring(TIMING.shutterRelease, { x: .92, y: .92 }, {}, 'part')],
-];
-const D = Math.max(...moves.map(end));
-const finish = (frames) => end(frames) === D ? frames : [...frames, pose(D, T())];
+const TIMING = { press: 150, release: 210 };
+const lid = [pose(0, T(), ease.accelerate), pose(TIMING.press, T({ y: 1.2 }), ease.smooth), ...spring(TIMING.release, { y: 1.2 }, {}, 'part')];
 export const act = {
-  body: `<g mask="url(#visibility)"><path class="f" style="--duo:.08" d="M3.5 12Q12 1.5 20.5 12Q12 22.5 3.5 12Z"/><circle cx="12" cy="12" r="2.6"/></g><path data-part="shutter" d="M4.5 4.5l15 15"/>`,
-  defs: `<mask id="visibility"><rect width="24" height="24" fill="white"/><path data-part="shutter" d="M4.5 4.5l15 15" stroke="black" stroke-width="4.4" fill="none"/></mask>`,
-  study: motion(D, 'The visibility shutter seats across the fixed lens, then returns to its concealed position.', ['Conceal', 'Seat shutter', 'Release'], [
-    actor('shutter', '12px 12px', finish(moves[0])),
+  body: `<g data-part="lid"><path d="M3.5 10Q12 18.6 20.5 10"/><path d="M6.9 12.75 5.35 15.32M12 14.3v3M17.1 12.75l1.55 2.57"/></g>`,
+  study: motion(end(lid), 'The shut lid presses down and releases.', ['Shut', 'Press', 'Release'], [
+    actor('lid', '12px 12px', lid),
   ]),
-  shape: 'The Eye lens and iris under a diagonal visibility shutter. A matching knockout follows the shutter so the crossing remains clear on either material at16.',
+  shape: 'A shut eye as wide as Eye: one lid line 17 wide with three lashes 3 long under it. The lid presses 1.2 down and returns.',
 };
