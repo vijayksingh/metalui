@@ -37,7 +37,7 @@ Every icon also has an authored hover pose and a press gesture (`icons.mjs`, `mo
 
 ## 3. The engine
 
-The core from which every morph is born: **parts, depth, carriages, moves, one spring, a strain**.
+The core from which every morph is born: **parts, depth, carriages, moves, one spring, a strain, a stage**.
 
 | | Rule | Origin |
 |---|---|---|
@@ -49,10 +49,12 @@ The core from which every morph is born: **parts, depth, carriages, moves, one s
 | E6 | **Depth is live.** A clearance is drawn as a mask from the caster's current outline, so it travels with the caster; its gap lerps between the two glyphs' values. Parts keep their distance while they move and nothing tears. | Ours |
 | E7 | **Lone parts hide or gather.** A part the next glyph lacks tucks behind a body that can hide it (a closed ring, or an open wire whose chord is boxy or round; never one the part is in front of, and never one that already covers it where it starts: a mark on a card's face has nowhere to go behind the card), scaled down only as far as the body's clearance needs; otherwise it gathers into the nearest point of a wire that stays and ends at that wire's weight, inside it. A part the next glyph gains emerges from behind a body it will be clear of, or buds from a staying wire. | Ours |
 | E8 | **A mirror pair turns.** When the next glyph is this one's reflection, the whole glyph turns on its axis and is edge-on at the half turn, instead of every part deforming through itself. | Ours |
-| E9 | **One object, one spring.** Every part moves on the settle spring (k380 c36, no visible overshoot) from the same frame. A lone part is light: leaving is done by two thirds of the way, arriving starts at one third. Interrupted, the next plan starts from the frame on screen. Reduced motion: the glyph changes in place. | Ours; timing from FOUNDATIONS §9 |
+| E9 | **One object, one spring.** Every part rides the turn spring (k90 c15: half way at 158 ms, there at 352 ms, a small rock as it lands). Parts set off a little apart, the ones going the glyph's way first, and land together. A new direction of the same glyph rides settle (k380 c36) and doesn't swing, so a chevron keeps pace with the menu it opens. A lone part is light: leaving is done by two thirds of the way, arriving starts at one third. Interrupted, the next plan starts from the frame on screen. Reduced motion: the glyph changes in place. | Ours; timing from FOUNDATIONS §9 |
 | E10 | **Every plan carries its strain** and its cost matrix, so a product can see which changes will not read as one object. | Ours |
+| E11 | **A morph happens in depth.** At rest a glyph is flat. In between, its parts are on a stage in front of a camera that looks a little down. A part that travels goes round an orbit, toward you one way and away the other, so its path is an arc. The glyph's own layers lift apart, and the whole glyph swings and comes back. Near is larger, heavier and in front, and keeps a clearance on what it passes over. Far is smaller and lighter. Parts that are joined in the drawing stay joined, and a mark on a body's face never cuts into the face. Every number is in `MORPH_STAGE`. | Ours (the owner's direction: dots moving in an arc give a feeling of depth) |
+| E12 | **A far pair turns right round.** At a strain of 1 and over, the glyph turns like a card and changes shape while it is edge-on. It is planned to the next glyph's reflection, which the turn brings back the right way round. Its own lone parts are gone by the edge and the next glyph's come after it. | Ours |
 
-Planning happens once per state change (a Hungarian assignment over at most a dozen parts, a few milliseconds); a frame is 72 points per part through its carriage, so a frame is cheap.
+Planning happens once per state change (a Hungarian assignment over at most a dozen parts, a few milliseconds); a frame is 72 points per part through its carriage and the camera, so a frame is cheap. Over all 6,006 ordered pairs in Node on the owner's laptop (27 December 2026) a plan took 3.8 ms on average and a frame 0.03 ms.
 
 ## 4. The transition language
 
@@ -71,7 +73,7 @@ The moves, each with its physical story. A track is one part becoming one part; 
 | **turn** | The whole glyph turns over on its axis, edge-on at the half turn. | Mirror pairs (undo ↔ redo). Glyph-level. |
 | **clear** | A clearance travels with its caster and its gap lerps. | Whenever either glyph has depth. Not a track; a relation. |
 
-All of them ride one spring, `settle`. None of them changes the light.
+All of them ride one spring, `turn`. None of them changes the light.
 
 ## 5. When A → B cannot be smooth
 
@@ -84,23 +86,23 @@ The strain of a plan is the measure. It is made of what the eye reads as "not on
 - **crossing**: share of track pairs whose paths cross (weight ½);
 - **turn**: ½ when the glyph turns.
 
-**Under 1 a pair reads as one object changing.** The set's product pairs are there: synced ↔ offline .27, zoom in ↔ out .20, capture ↔ fit .06, sync-error ↔ synced .48, undo ↔ redo .50, search ↔ zoom .34–.62. Between 1 and 2 the morph is honest but visibly a transformation (group → ungroup 1.87 today, 1.31 redrawn). At 2 and over the material has to go too far or too much of it has nowhere to go, and it should not be used as a state change.
+**Under 1 a pair reads as one object changing,** and the glyph swings and comes back (E11). At 1 and over it turns right round (E12). The set's product pairs are there: synced ↔ offline .27, zoom in ↔ out .20, capture ↔ fit .06, sync-error ↔ synced .48, undo ↔ redo .50, search ↔ zoom .34–.62. Before E12, a pair over 1 changed shape in full view, and a pair over 2 (copy → check 3.25) looked like it was melting. The turn hides that change at the edge, so those pairs can be used as state changes now. A pair under 1 is still the better drawing: nothing has to be hidden.
 
-The fallback ladder, in order:
+What to do with a high strain, in order:
 
 1. **Fix the icons, not the morph.** If a product needs A ↔ B and the strain is over 1, the construction grammar (`docs/ICON-GRAMMAR.md`) says why and how to redraw. This is the only fix that makes the whole set better.
 2. **Stage through a shared neighbour.** If the product's state machine allows it, A → C → B with both legs under 1 (offline → synced → sync-error rather than offline → sync-error direct at .71: not needed there, but the pattern).
-3. **Turn.** A mirror pair turns (automatic).
-4. **The drum (T1).** Above 2, or when one side is a character glyph (C11) or an authored illustration rather than a state glyph, the control's face turns one step (`SwapIcon`) instead of morphing. For a character glyph this is the rule, not an exception; for a wire pair it is a documented exception, recorded in the component's agent guide with the pair and its strain.
+3. **Turn.** A mirror pair flips and a far pair turns right round. Both are automatic.
+4. **The drum (T1).** When one side is a character glyph (C11) or an authored illustration rather than a state glyph, the control's face turns one step (`SwapIcon`) instead of morphing.
 
-Breaking a rule is right when the object story demands it, and it is recorded: the rule, the pair, the strain, and the story, in the guide of the component that needs it. What is never right: fading, appearing from nothing, or letting a clearance snap on or off.
+Breaking a rule is right when the object story demands it, and it is recorded: the rule, the pair, the strain, and the story, in the guide of the component that needs it. What is never right: arriving or leaving by fading, appearing from nothing, or letting a clearance snap on or off. A far part is lighter because it is far, and is back at full strength when it lands.
 
 ## 6. Testing state transitions
 
 Only integration and e2e tests of a feature slice, never of the implementation (see `AGENTS.md`). The slices that matter:
 
 - **Rest parity.** Rasterise `MorphIcon` at rest and the static SVG (`/icons/svg/<name>.svg`) at 96px and count alpha differences over 160. All 30 of the family are at 0–3 pixels (the dashed rings' anti-aliasing). Playwright can do this in the docs' parity section (`MorphParity`).
-- **Strain budgets.** `node scripts/morph-strain.mjs` prints every pair; a product's declared pairs must be under 1. It is a check tool, run on demand or in CI.
+- **Strain budgets.** `node scripts/morph-strain.mjs` prints every pair; a pair under 1 swings and any other turns right round. It is a check tool, run on demand or in CI.
 - **Filmstrips.** The `/icons` Morph section draws each pair at 0, .2, .4, .6, .8 and 1 with the strain and moves; judge them with the eye, that is what they are for.
 - **Interruption.** Change `name` mid-morph and assert the next frame starts from the frame on screen (no jump); reduced motion asserts the change is instant.
 
@@ -108,13 +110,13 @@ Do not test `align`, `assign` or `carriageOf` in isolation; test what a user see
 
 ## 7. Adding an icon
 
-Follow `docs/ICON-GRAMMAR.md` §4, the build spec: draw the body, then the marks, at most one clearance, in the material band, on the keyline; lint it (`node scripts/icon-lint.mjs --proposals <module>`), score it (`node scripts/morph-strain.mjs --proposals <module>`: under 1 against every icon a product will switch it with), look at its filmstrips, then author it in `icons.mjs` with its hover and press, run `npm run generate`, confirm rest parity, and commit it as one chunk.
+Follow `docs/ICON-GRAMMAR.md` §4, the build spec: draw the body, then the marks, at most one clearance, in the material band, on the keyline; lint it (`node scripts/icon-lint.mjs --proposals <module>`), score it (`node scripts/morph-strain.mjs --proposals <module>`: under 1 against the icons a product will switch it with, where the drawing allows), look at its filmstrips, then author it in `icons.mjs` with its hover and press, run `npm run generate`, confirm rest parity, and commit it as one chunk.
 
 The tools plan frames outside the set through `planFrames(from, to)` and `partsFrom(rows)`, the same engine the app runs, so a proposal is scored exactly as it would morph.
 
 ## Native delivery
 
-`MetalMorphIcon` uses the same `morph.ts` planner and generated glyph parts as React. `npm run generate` bundles the DOM-free planner into `MetalMorph.generated.js`; SwiftPM copies it as a resource. A single actor owns one cached JavaScriptCore context. A meaning or quarter-turn change plans the whole settle and prepares paths at 120 samples per second once, away from the main actor. Each view owns those frames, which are discarded on landing or cancellation; Canvas selects a prepared frame without parsing paths or invoking JavaScript. No context or clock is created for a resting view.
+`MetalMorphIcon` uses the same `morph.ts` planner and generated glyph parts as React. `npm run generate` bundles the DOM-free planner into `MetalMorph.generated.js`; SwiftPM copies it as a resource. A single actor owns one cached JavaScriptCore context. A meaning or quarter-turn change plans the whole change and prepares paths at 90 samples per second once, away from the main actor. Each view owns those frames, which are discarded on landing or cancellation; Canvas selects a prepared frame without parsing paths or invoking JavaScript. No context or clock is created for a resting view.
 
 ```swift
 MetalMorphIcon(copied ? .check : .copy, size: 16)

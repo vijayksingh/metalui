@@ -1,0 +1,10 @@
+@reference "../styles.css";
+/* The morphing icons page: for each way a change plays, what happens (with one pair held at seven moments)
+ * beside a tray of pairs to press. The keys are the showcase's (ui/icon-showcase.css). */
+.morph-way { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--mu-space-32); align-items: center; }
+.morph-way h3 { margin: 0; }
+.morph-way p { margin: 0; }
+.morph-way .showcase-tray { margin: 0; }
+.morph-way .showcase-tray:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.morph-moments { display: flex; flex-wrap: wrap; gap: var(--mu-space-4); }
+@media (max-width: 900px) { .morph-way { grid-template-columns: minmax(0, 1fr); gap: var(--mu-space-16); } }

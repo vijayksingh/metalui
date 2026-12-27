@@ -14,6 +14,7 @@ import { HopDemo } from '../../ui/HopDemo';
  *   settle   card hover-lifts one step (4), still on leave    k380 c36  no overshoot
  *   object   a dropped card lands on the table            k120 c13  overshoot ~10%
  *   hinge    flap tilts −15° → −45°                       k120 c14
+ *   turn     an icon turns as it becomes the next one    k90 c15   overshoot ~2%
  *   surface  a plate rises one nest from its cap          k220 c28  no overshoot
  *   release  a pressed cap returns                        k500 c40
  *   refusal  a field released one nest aside rings out    k900 c12

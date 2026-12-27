@@ -44,6 +44,11 @@
   --mu-spring-hinge-d: 0.94s;
   --mu-spring-hinge-half: 126ms;
   --mu-spring-hinge-near: 244ms;
+  /* turn: k=90 c=15 ζ=0.79 · an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other, with a small rock as it lands */
+  --mu-spring-turn: linear(0, 0.0115, 0.0423, 0.0874, 0.1427, 0.2046, 0.2704, 0.3378, 0.4049, 0.4703, 0.5329, 0.592, 0.647, 0.6976, 0.7437, 0.7853, 0.8224, 0.8552, 0.884, 0.9089, 0.9304, 0.9486, 0.964, 0.9767, 0.9871, 0.9956, 1.0022, 1.0073, 1.0112, 1.0139, 1.0157, 1.0168, 1.0173, 1.0173, 1.0169, 1.0162, 1.0153, 1.0143, 1.0132, 1.012, 1.0108, 1.0097, 1.0086, 1.0075, 1.0065, 1.0056, 1.0048, 1.004, 1);
+  --mu-spring-turn-d: 0.8s;
+  --mu-spring-turn-half: 158ms;
+  --mu-spring-turn-near: 352ms;
   /* surface: k=220 c=28 ζ=0.94 · floating surfaces (menus, palettes, toasts, dialogs) rising and settling; no stop, so no overshoot */
   --mu-spring-surface: linear(0, 0.0108, 0.0394, 0.0805, 0.1303, 0.1854, 0.2434, 0.3024, 0.3609, 0.4178, 0.4723, 0.5239, 0.5724, 0.6174, 0.6589, 0.6969, 0.7316, 0.7631, 0.7915, 0.817, 0.8399, 0.8603, 0.8784, 0.8944, 0.9086, 0.921, 0.932, 0.9416, 0.9499, 0.9572, 0.9636, 0.969, 0.9738, 0.9778, 0.9813, 0.9843, 0.9869, 0.9891, 0.991, 0.9925, 0.9939, 0.995, 0.9959, 0.9967, 0.9974, 0.9979, 0.9984, 0.9987, 1);
   --mu-spring-surface-d: 0.5s;
@@ -560,6 +565,7 @@
   --mu-travel-part: 1;
   --mu-travel-object: 1;
   --mu-travel-hinge: 1;
+  --mu-travel-turn: 1;
   --mu-travel-surface: 1;
   --mu-travel-settle: 1;
   --mu-travel-chrome: 1;
@@ -567,7 +573,7 @@
   --mu-travel-refusal: 1;
 }
 
-/* Reduce Motion: part instant, object instant, hinge instant, surface crossfade, settle crossfade, chrome crossfade, release unchanged, refusal instant. */
+/* Reduce Motion: part instant, object instant, hinge instant, turn instant, surface crossfade, settle crossfade, chrome crossfade, release unchanged, refusal instant. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --mu-travel-part: 0;
@@ -576,6 +582,8 @@
     --mu-spring-object-d: 0s;
     --mu-travel-hinge: 0;
     --mu-spring-hinge-d: 0s;
+    --mu-travel-turn: 0;
+    --mu-spring-turn-d: 0s;
     --mu-travel-surface: 0;
     --mu-travel-settle: 0;
     --mu-travel-chrome: 0;
@@ -590,6 +598,8 @@
   --mu-spring-object-d: 0s;
   --mu-travel-hinge: 0;
   --mu-spring-hinge-d: 0s;
+  --mu-travel-turn: 0;
+  --mu-spring-turn-d: 0s;
   --mu-travel-surface: 0;
   --mu-travel-settle: 0;
   --mu-travel-chrome: 0;

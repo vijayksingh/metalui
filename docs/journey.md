@@ -159,6 +159,17 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **What we did:** Icons sits right under Components in the sidebar, with a row each for frosted, morphing and life icons. The landing page has a glass snow globe, a glass record player and a morphing key among its floating objects, plus a Browse Icons button. The overview has a section with six of each to press. The icon library opens with a wide link to each of the two sets.
 - **Media hooks:** the landing page, and the overview's two trays being pressed one after another.
 
+### Morphs with depth (27 December)
+
+- **The itch:** "a lot of them have their choreography like very bad and like rigid 2d". The owner pointed at three or four dots moving in an arc, and how that alone gives a feeling of depth.
+- **How we found it:** old morphs laid out as strips, one picture every 17 to 50 ms. The sun grew a handle on its way to the moon. The copy icon sagged into the tick like wax. The three dots became a squiggle before they became a cross.
+- **The system behind it:** the engine moved every part in a straight line, on one spring, from the same frame, and had no idea of near or far. An October review had found three of these faults and put them down to how single icons were drawn.
+- **What we chose:** each change now plays on a stage in front of a camera. Parts go round an orbit, the icon's own layers lift apart, and whatever passes in front is larger and keeps a gap on what it covers. Close pairs swing and come back. Pairs with little in common turn right round and change shape while they are edge-on, where nobody can see the messy part. That one rule fixed the worst pairs without redrawing an icon.
+- **Dead ends:** the first version was over in 150 ms, too quick to see any depth, so it got a slower spring of its own. It also cut white notches where parts touched, and left specks beside the tick. Parts that are joined in the drawing now stay joined, and a part that has gone isn't drawn.
+- **Kept as it was:** the small arrows in menus and accordions only change direction, so they keep the old quick timing.
+- **Proof:** all 6,006 ordered pairs were planned and drawn at 49 moments each with no broken shape. About 40 pairs were looked at frame by frame, and the live page was looked at in light, dark, on a phone, with reduced motion and with changes interrupted half way. SwiftUI runs the same engine and hasn't been compiled or seen yet.
+- **Media hooks:** the before and after film, at real speed and four times slower; the new page's trays at quarter speed.
+
 ## Open gaps
 
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
@@ -166,6 +177,7 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
 - The idle-performance budgets have no entry yet for the frosted gallery and its 100 icon pages, so that check will report them as new.
+- Two feature tests for the plus and sidebar morphs measure ink in fixed places, from when the icon stood still. The icon swings now, so they need rewriting. None of the feature tests have been run since the morphs, the sidebar or the front pages changed.
 - One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
 - The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.
 - The frosted icons are React only. SwiftUI has no version, and they aren't in the shadcn registry.
@@ -226,6 +238,7 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 ## Shipped · 2026-W52
 
 - (in 0.6.0, being released) 100 frosted glass icons for React, each with its own page, 13 colours and an act that plays when you click it. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- Morphing icons change in depth, with parts passing in front of and behind each other, and have their own page with pairs to press at full or quarter speed. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - Frosted and morphing icons are on both front pages, and every icon set has its own row in the docs sidebar. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - 91 of the 92 open security alerts are fixed; the last has no fix published yet. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - metalui.dev has a favicon: a chrome M on the logo's red and graphite enamel. [Ch. 9](#9-the-frosted-icons-come-over-27-december)

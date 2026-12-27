@@ -4,6 +4,7 @@ export const SPRINGS = {
   part: { stiffness: 170, damping: 16, duration: 0.6 },
   object: { stiffness: 120, damping: 13, duration: 0.92 },
   hinge: { stiffness: 120, damping: 14, duration: 0.94 },
+  turn: { stiffness: 90, damping: 15, duration: 0.8 },
   surface: { stiffness: 220, damping: 28, duration: 0.5 },
   settle: { stiffness: 380, damping: 36, duration: 0.44 },
   chrome: { stiffness: 640, damping: 50.6, duration: 0.28 },

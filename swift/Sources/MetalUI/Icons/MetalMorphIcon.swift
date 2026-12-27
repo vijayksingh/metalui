@@ -111,7 +111,8 @@ struct MetalMorphPart {
     let body: Bool, holes: Bool
     let behind: [MetalMorphRelation], inside: [MetalMorphRelation]
 }
-struct MetalMorphRelation: Decodable { let part: Int; let r: Double }
+/// `line`: one part passing over another on the way, so only its line hides what is under it, never its area.
+struct MetalMorphRelation: Decodable { let part: Int; let r: Double; let line: Bool? }
 private struct MetalMorphPayload: Decodable {
     let duration: Double
     let frames: [Frame]
@@ -189,7 +190,7 @@ struct MetalMorphCanvas: View {
                 }
                 for relation in part.behind {
                     let caster = frame.parts[relation.part]
-                    if caster.body { ink.clip(to: caster.outline, style: FillStyle(eoFill: caster.holes), options: .inverse) }
+                    if caster.body && relation.line != true { ink.clip(to: caster.outline, style: FillStyle(eoFill: caster.holes), options: .inverse) }
                     if relation.r > 0 {
                         ink.clip(to: caster.outline.strokedPath(StrokeStyle(lineWidth: 2 * relation.r, lineCap: .round, lineJoin: .round)), options: .inverse)
                     }

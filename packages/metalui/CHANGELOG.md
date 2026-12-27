@@ -9,6 +9,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 ### Added
 
 - [Frosted icons](https://metalui.dev/icons/frosted): 100 animated icons for React, each a dark shape behind a sheet of frosted glass. Hover previews what a click does; `selected` plays it and holds the result. 13 tones, or your own colours. Import them from `@unlocalhosted/metalui/icons/frosted` and install `motion` beside MetalUI (an optional peer, used only by this import). A named icon ships only itself. Still SVGs are on each icon's page.
+- A `turn` spring (`--mu-spring-turn`, SwiftUI `MetalSprings.turn`; stiffness 90, damping 15) for an icon turning as it becomes the next one.
+- `MORPH_STAGE`, `morphMotion` and `springAt` from `@unlocalhosted/metalui/icons`, for drawing or tuning a morph yourself.
 - A smallest pointer target, `target.min` (`--mu-target-min`, SwiftUI `MetalTarget.min`): a control drawn smaller than 24 pt keeps its look and takes a 24 pt square hit area. The [Toast](https://metalui.dev/components/toast)'s close key uses it.
 - Appear and vanish timing for a surface summoned over other work (`--mu-motion-appear`, `--mu-motion-vanish`; SwiftUI `MetalMotionTokens.appear` and `.vanish`): a 140 ms fade and settle in, 100 ms out, instant under reduced motion.
 - SwiftUI [Menu](https://metalui.dev/components/menu): `MetalMenuPanel(plated: false)` draws the rows without the plate, for a panel that opens inside a `MetalMorphShape`; `MetalMenuItem.section(_:)` engraves a group's name over its rows; `MetalMenuPanel.height(items:heading:)` gives the panel's height before it is drawn.
@@ -23,6 +25,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Changed
 
+- [Morphing icons](https://metalui.dev/icons/morph) (`MorphIcon`, SwiftUI `MetalMorphIcon`) change in depth. Parts pass in front of and behind each other on arcs, near ones larger, far ones smaller and lighter. Two icons with little in common (copy and check, sun and moon) turn right round like a card. A change now takes about 350 ms to read, up from about 210. Chevrons and arrows that only change direction keep their old speed.
 - [Code card](https://metalui.dev/components/code-card): the code face follows the colorway. Bone has a pale screen with inks at 4.5:1 or more; Graphite keeps its dark screen.
 - [Swatch](https://metalui.dev/components/swatch): a square chip in its own colour with its value underneath, so it no longer reads as a switch. SwiftUI `MetalSwatch.size` grows by the value's line.
 - [Checkbox](https://metalui.dev/components/checkbox): a ticked box on Bone is mid grey instead of near black; the white tick reads at 5.2:1.

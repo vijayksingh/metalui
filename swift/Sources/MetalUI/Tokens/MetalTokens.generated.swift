@@ -481,6 +481,8 @@ public enum MetalSprings {
     public static let object = MetalSpring(stiffness: 120.0, damping: 13.0, duration: 0.92, native: .bouncy)
     /// anything on a hinge: flaps, lids, drawers that tilt
     public static let hinge = MetalSpring(stiffness: 120.0, damping: 14.0, duration: 0.94, native: .bouncy)
+    /// an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other, with a small rock as it lands
+    public static let turn = MetalSpring(stiffness: 90.0, damping: 15.0, duration: 0.8, native: .smooth)
     /// floating surfaces (menus, palettes, toasts, dialogs) rising and settling; no stop, so no overshoot
     public static let surface = MetalSpring(stiffness: 220.0, damping: 28.0, duration: 0.5, native: .smooth)
     /// arrivals and footprints: content coming into place, a control growing to new content, the hover lift (T5a)
@@ -532,6 +534,8 @@ public enum MetalSpringClass: String, CaseIterable, Sendable {
     case object
     /// anything on a hinge: flaps, lids, drawers that tilt
     case hinge
+    /// an icon turning in depth as it becomes the next one: slow enough to see its parts pass each other, with a small rock as it lands
+    case turn
     /// floating surfaces (menus, palettes, toasts, dialogs) rising and settling; no stop, so no overshoot
     case surface
     /// arrivals and footprints: content coming into place, a control growing to new content, the hover lift (T5a)
@@ -548,6 +552,7 @@ public enum MetalSpringClass: String, CaseIterable, Sendable {
         case .part: return MetalSprings.part
         case .object: return MetalSprings.object
         case .hinge: return MetalSprings.hinge
+        case .turn: return MetalSprings.turn
         case .surface: return MetalSprings.surface
         case .settle: return MetalSprings.settle
         case .chrome: return MetalSprings.chrome
@@ -561,6 +566,7 @@ public enum MetalSpringClass: String, CaseIterable, Sendable {
         case .part: return .instant
         case .object: return .instant
         case .hinge: return .instant
+        case .turn: return .instant
         case .surface: return .crossfade
         case .settle: return .crossfade
         case .chrome: return .crossfade

@@ -64,7 +64,7 @@ export default function Home() {
             <h3 style={{ margin: '6px 0 10px' }}>Things you can press</h3>
             <ul>
               <li><b>Pressing.</b> Buttons move down one point and spring back. Sliders slide. Dials click into steps.</li>
-              <li><b>Weight.</b> There are seven springs. Small things move fast and big things move slower.</li>
+              <li><b>Weight.</b> There are nine springs. Small things move fast and big things move slower.</li>
               <li><b>Smooth changes.</b> When a label or icon changes, it animates into the new one instead of jumping.</li>
             </ul>
             <p style={{ marginTop: 12 }}><Link to="/foundations/motion">Motion</Link></p>

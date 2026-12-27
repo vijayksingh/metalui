@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { motionReduced, useReducedMotion } from '../motion/reduced';
 import { SPRINGS } from '../motion/springs.generated';
-import { morphAt, morphOutline, morphParts, morphPath, planMorph, springAt, type MorphFrame, type MorphPart, type MorphTurn } from './morph';
+import { morphAt, morphMotion, morphOutline, morphParts, morphPath, planMorph, springAt, type MorphFrame, type MorphPart, type MorphTurn } from './morph';
 import type { MorphIconName } from './morph.generated';
 
 /* ─────────────────────────────────────────────────────────
@@ -11,15 +11,19 @@ import type { MorphIconName } from './morph.generated';
  *
  *      0ms   every part of A pairs with the part of B it travels least to become
  *            each pair rides its carriage: rigid turn, scale and travel, bends in place
+ *            the stage opens: the glyph swings (or, when the pair is far apart, turns right
+ *            round), its layers lift apart, and a part that travels goes round an orbit,
+ *            near ones larger and in front, far ones smaller, lighter and behind
  *            beads draw out into wires (thinning), wires gather into beads
  *            a ring opens where it is nearest to its new ends; tint drains or fills
  *            clearances travel with the parts that cast them, gaps lerp
  *            parts B lacks tuck behind a body or gather into a staying wire (done by ⅔)
  *            parts B gains emerge from behind a body or bud from a staying wire (from ⅓)
- *            a mirror pair turns over on its axis, edge-on at the half turn
- *    ~214ms  reads as done                     (settle k380 c36, one spring for all)
- *    ~440ms  at rest: the authored icon, exactly
- * A change of turn (a chevron opening) is planned the same way, to the turned glyph.
+ *    ~160ms  half way: a glyph that turns right round is edge-on, and changes shape there
+ *    ~350ms  reads as done                     (turn k90 c15, one spring for all)
+ *    ~800ms  at rest: the authored icon, exactly
+ * A change of turn (a chevron opening) is planned the same way, to the turned glyph, but rides the
+ * quick settle spring (k380 c36) without a swing, so it keeps pace with the panel it opens.
  * Interrupted: the next morph starts from the in-between glyph on screen.
  * Reduced motion: the glyph changes in place.
  * ───────────────────────────────────────────────────────── */
@@ -40,12 +44,13 @@ export interface MorphIconProps extends Omit<React.SVGProps<SVGSVGElement>, 'nam
   turn?: MorphTurn;
 }
 
-/** The mask for one depth relation: what a caster's body hides (behind) or shows (inside), live. */
-function DepthMask({ id, caster, r, inside }: { id: string; caster: MorphPart; r: number; inside: boolean }) {
+/** The mask for one depth relation: what a caster's body hides (behind) or shows (inside), live. A `line`
+ *  relation is one part passing over another on the way: only its line hides what is under it. */
+function DepthMask({ id, caster, r, inside, line }: { id: string; caster: MorphPart; r: number; inside: boolean; line?: boolean }) {
   return (
     <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
       {!inside && <rect width="24" height="24" fill="#fff" stroke="none" />}
-      <path d={morphOutline(caster)} fill={inside ? '#fff' : caster.body ? '#000' : 'none'} stroke="#000" strokeWidth={Math.max(0, 2 * r)} />
+      <path d={morphOutline(caster)} fill={inside ? '#fff' : caster.body && !line ? '#000' : 'none'} stroke="#000" strokeWidth={Math.max(0, 2 * r)} />
     </mask>
   );
 }
@@ -54,14 +59,14 @@ function DepthMask({ id, caster, r, inside }: { id: string; caster: MorphPart; r
 export function MorphGlyph({ frame }: { frame: MorphFrame }) {
   const id = React.useId().replace(/[^\w-]/g, '_');
   const relations = frame.flatMap((part, i) => [
-    ...part.inside.map((rel, k) => ({ key: `${id}i${i}-${k}`, caster: frame[rel.part], r: rel.r, inside: true, part: i })),
-    ...part.behind.map((rel, k) => ({ key: `${id}b${i}-${k}`, caster: frame[rel.part], r: rel.r, inside: false, part: i })),
+    ...part.inside.map((rel, k) => ({ key: `${id}i${i}-${k}`, caster: frame[rel.part], r: rel.r, inside: true, line: false, part: i })),
+    ...part.behind.map((rel, k) => ({ key: `${id}b${i}-${k}`, caster: frame[rel.part], r: rel.r, inside: false, line: rel.line, part: i })),
   ]);
   return (
     <>
       {relations.length > 0 && (
         <defs>
-          {relations.map((rel) => <DepthMask key={rel.key} id={rel.key} caster={rel.caster} r={rel.r} inside={rel.inside} />)}
+          {relations.map((rel) => <DepthMask key={rel.key} id={rel.key} caster={rel.caster} r={rel.r} inside={rel.inside} line={rel.line} />)}
         </defs>
       )}
       {frame.map((part, i) => {
@@ -110,16 +115,17 @@ export const MorphIcon = React.forwardRef<SVGSVGElement, MorphIconProps>(functio
     }
     if (shown.current.name === name && shown.current.turn === turn && shown.current.strokeWidth === strokeWidth) return;
     cancelAnimationFrame(raf.current);
+    const { spring, stage } = morphMotion(shown.current.name === name);
     shown.current.name = name;
     shown.current.turn = turn;
     shown.current.strokeWidth = strokeWidth;
     const plan = planMorph(shown.current.frame, name, strokeWidth, turn);
-    const { stiffness, damping, duration } = SPRINGS.settle;
+    const { stiffness, damping, duration } = SPRINGS[spring];
     const start = performance.now();
     const tick = (now: number) => {
       const t = (now - start) / 1000;
       // At rest, draw the authored icon itself.
-      const next = t >= duration ? rest : morphAt(plan, springAt(stiffness, damping, t));
+      const next = t >= duration ? rest : morphAt(plan, springAt(stiffness, damping, t), stage);
       shown.current.frame = next;
       setFrame(next);
       if (t < duration) raf.current = requestAnimationFrame(tick);

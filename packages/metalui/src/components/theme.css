@@ -78,6 +78,7 @@
   --ease-part: var(--mu-spring-part);
   --ease-object: var(--mu-spring-object);
   --ease-hinge: var(--mu-spring-hinge);
+  --ease-turn: var(--mu-spring-turn);
   --ease-surface: var(--mu-spring-surface);
   --ease-settle: var(--mu-spring-settle);
   --ease-chrome: var(--mu-spring-chrome);
@@ -3990,6 +3991,10 @@
 @utility duration-hinge {
   --tw-duration: var(--mu-spring-hinge-d);
   transition-duration: var(--mu-spring-hinge-d);
+}
+@utility duration-turn {
+  --tw-duration: var(--mu-spring-turn-d);
+  transition-duration: var(--mu-spring-turn-d);
 }
 @utility duration-surface {
   --tw-duration: var(--mu-spring-surface-d);

@@ -25,7 +25,7 @@ import './icon-detail.css';
  * ───────────────────────────────────────────────────────── */
 
 const CUTS = [12, 14, 16, 20, 24, 32, 48];
-const reading = (strain: number) => strain < 1 ? 'reads as one object changing' : strain < 2 ? 'an honest transformation' : 'too far to morph directly';
+const reading = (strain: number) => strain < 1 ? 'reads as one object changing' : 'turns right round';
 
 /** The glyphs this one becomes most easily, by the morph planner's own strain. Ranked when the
  * browser is idle: planning 77 pairs takes tens of milliseconds. */

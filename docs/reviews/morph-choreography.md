@@ -1,5 +1,7 @@
 # Morph choreography review
 
+> 27 December 2026: morphs now happen in depth (`docs/MORPH.md` E11 and E12). A pair at strain 1 or over turns right round, which settles findings 4, 5 and 6 below without redrawing an icon. The timings here are the old ones.
+
 A design critique of every icon morph a product really switches between, frame by frame, against the engine's own rules (`docs/MORPH.md` E1–E10). Captures: `docs/captures/review/morph-polish/before/` (one filmstrip per ordered pair: eleven even steps, then the frames at 0–440 ms on the settle spring; `plans.txt` is every plan's tracks, moves, carriages and crossings). After-captures for each fix land in `docs/captures/review/morph-polish/after/`.
 
 ## Context

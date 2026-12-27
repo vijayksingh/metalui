@@ -28,7 +28,7 @@ test('every glyph has a detail link; search and breadcrumbs preserve browsing co
   await expect(page.getByRole('heading', { name: 'Breakfast', exact: true, level: 1 })).toBeVisible();
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
   await expect(crumbs.locator('li')).toHaveText(['MetalUI', 'Icons', 'Life icons', 'Breakfast']);
-  await expect(page.getByRole('complementary', { name: 'Documentation' }).getByRole('link', { name: 'Icons', exact: true })).toHaveAttribute('aria-current', 'location');
+  await expect(page.getByRole('complementary', { name: 'Documentation' }).getByRole('link', { name: 'Life icons', exact: true })).toHaveAttribute('aria-current', 'location');
   await page.getByRole('button', { name: 'Copy name', exact: true }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('breakfast');
   await page.getByRole('button', { name: 'Copy SVG', exact: true }).click();
