@@ -130,7 +130,7 @@ function StageCaption({ caption, cost }: { caption?: React.ReactNode; cost?: Rea
   const long = typeof caption === 'string' && caption.length > 64;
   return (
     <div style={{ flexBasis: '100%', textAlign: 'center', marginTop: 4 }}>
-      {caption && (long ? <span className="t-body ink2" style={{ display: 'block', maxWidth: 620, margin: '0 auto' }}>{caption}</span> : <span className="eng">{caption}</span>)}
+      {caption && (long ? <span className="t-body ink2" style={{ display: 'block', maxWidth: 620, margin: '0 auto' }}>{caption}</span> : <span className="eng" style={{ whiteSpace: 'normal' }}>{caption}</span>)}
       {cost && <span className="t-meta ink3" style={{ display: 'block', marginTop: 6 }}><b style={{ fontWeight: 500 }}>Cost:</b> {cost}</span>}
     </div>
   );

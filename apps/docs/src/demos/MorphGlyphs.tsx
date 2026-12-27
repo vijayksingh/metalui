@@ -37,17 +37,19 @@ const STEPS = [0, 0.2, 0.4, 0.6, 0.8, 1];
  *  with the plan's strain and how it plays (docs/MORPH.md E12). */
 export function MorphFilmstrips() {
   return (
-    <div className="grid w-full gap-x-32 gap-y-16 lg:grid-cols-2 [&>*]:min-w-0">
+    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-x-32 gap-y-24">
       {PAIRS.map(([a, b]) => {
         const plan = planMorph(morphParts(a), b);
         const how = { score: 'its own score', turn: 'turns', tick: 'leans into the tick', parts: 'part by part' }[plan.kind];
         return (
-          <div key={`${a}-${b}`} data-md="row" className="flex items-center gap-10 text-icon">
-            <span className="flex w-[140px] shrink-0 flex-col gap-2">
+          <div key={`${a}-${b}`} data-md="row" className="flex min-w-0 flex-col gap-8 text-icon">
+            <span className="flex flex-col gap-2">
               <span className="type-readout text-ink2">{a} → {b}</span>
               <span className="type-meta text-ink3">strain {plan.strain.total.toFixed(2)} · {how}</span>
             </span>
-            {STEPS.map((s) => <Still key={s} frame={s === 1 ? morphParts(b) : morphAt(plan, s)} />)}
+            <span className="flex gap-10">
+              {STEPS.map((s) => <Still key={s} frame={s === 1 ? morphParts(b) : morphAt(plan, s)} />)}
+            </span>
           </div>
         );
       })}
