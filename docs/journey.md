@@ -187,7 +187,7 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **Found while looking:** a chevron turning a quarter, as in a disclosure row, had always slid into a T shape half way. It pivots now.
 - **Dead ends:** one version of the dots looked like a hockey stick half way. Of the zoom mark, one was a minus with a smudge on it and one looked exactly like a clock.
 - **Where we disagreed:** Gemini wanted the whole change faster, about 0.22 seconds. We kept the pace, because the depth is what the owner asked to see, and a turn that quick can't be followed.
-- **Proof:** the changed pairs were looked at frame by frame, large and at 16 px, and 12 interrupted half way. On the running page all 18 pairs stop drawing between 0.43 and 0.47 seconds after the press; part way through, they were looked at in both colourways. The SwiftUI half has not been seen running.
+- **Proof:** the changed pairs were looked at frame by frame, large and at 16 px, and 12 interrupted half way. On the running page all 18 pairs stop drawing between 0.43 and 0.47 seconds after the press; part way through, they were looked at in both colourways. The first build, at midnight, stopped on a type error of ours; two hours later the package, the docs site and the SwiftUI library all compiled. The SwiftUI half has not been seen running.
 - **Media hooks:** the dots at quarter speed, before and after; a disclosure chevron, T and pivot side by side.
 
 ### The icons get their own install (28 December)
