@@ -183,11 +183,11 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
-- Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
-- The idle-performance budgets have no entry yet for the frosted gallery and its 100 icon pages, so that check will report them as new.
-- The feature test for the plus morph measures its upright sinking into the bar. The plus makes a quarter turn now, so it needs rewriting. The filmstrip labels it reads have changed too.
+- Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed again on 27 December, for the reasons below.
+- The idle-performance check needs its budgets reviewed. The frosted gallery and its 100 icon pages have none yet. The two front pages each run three more floating animations than their budget allows: the two frosted icons and the morphing key added on 27 December. Their layout and style work stayed inside the budget. Either three older floating objects come off or the budget goes up.
+- Three feature tests no longer match the morphing page. Two look for the icon's name on the big icon in Try it, which the page stopped writing when it got its own player. One presses the only More button, and there are two now.
 - The SwiftUI morphs compile but haven't been seen running: no one has opened them in an app or the simulator since they were redrawn.
-- None of the feature tests have been run since the morphs, the sidebar or the front pages changed.
+- Four more feature tests failed on GitHub for 0.6.0 (949 of 959 passed, three more on a second try): the hold-to-delete lid, the AI composer under reduced motion, the off-screen spinner and the icon detail pages. The lid, the spinner and the composer were each tried on the live site and work. The detail pages ran out of time taking screenshots. GitHub's slow machine is the likely cause of all four.
 - One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
 - The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.
 - The frosted icons are React only. SwiftUI has no version, and they aren't in the shadcn registry.
