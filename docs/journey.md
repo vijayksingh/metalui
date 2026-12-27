@@ -178,7 +178,7 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed on 4 November and hasn't been rerun.
 - The idle-performance budgets have no entry yet for the frosted gallery and its 100 icon pages, so that check will report them as new.
 - The feature test for the plus morph measures its upright sinking into the bar. The plus makes a quarter turn now, so it needs rewriting. The filmstrip labels it reads have changed too.
-- The SwiftUI symbols for the moon and the shut eye are drawn from the old shapes until the next build regenerates them.
+- The SwiftUI side of the new morphs hasn't been compiled. The first try, on 27 December, was stopped at the laptop's 7 GB memory cap with no errors up to that point; the next one runs fewer compilers at once.
 - None of the feature tests have been run since the morphs, the sidebar or the front pages changed.
 - One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
 - The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.

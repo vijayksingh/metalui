@@ -286,7 +286,7 @@ public enum MetalIconName: String, CaseIterable, Sendable {
         case .filter: return 0.1
         case .sort: return nil
         case .eye: return 0.092
-        case .eyeOff: return 0.08
+        case .eyeOff: return nil
         case .lock: return 0.12
         case .stop: return 0.098
         case .attach: return nil
