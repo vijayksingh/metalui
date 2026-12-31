@@ -17,3 +17,6 @@ bench/results/
 
 # React Plumber: per-machine cache (the ledger is committed)
 .plumber/cache/
+
+# The compiled SwiftUI breaking tool (e2e/break/swift/build.sh)
+e2e/break/swift/work/

@@ -1,0 +1,314 @@
+// Tries to break the SwiftUI components: shows each one in a 320 point place with values it wasn't drawn for,
+// measures it, takes its picture, then clicks and types in it at random. macOS only, off screen, never active.
+//
+//   break <folder>                   every try, each crash or hang recorded and stepped over
+//   break <folder> --only "Tree /"   the tries whose name contains this
+//   break <folder> --lane 0/3        every third try, so three can run side by side
+//   break <folder> --seed 7 --steps 60 --graphite     other clicks, more of them, the dark colourway
+//   break <folder> --after           takes the picture after the random use instead of before it
+//   break <folder> --sheets          only puts the pictures taken so far on pages, twenty to each
+//   break <folder> --against <old>   lists the pictures that differ from the ones in another folder
+//
+// Links go nowhere, and nothing here can open a file picker.
+import AppKit
+import MetalUI
+import SwiftUI
+import Vision
+
+struct Try {
+    let name: String
+    let use: Bool
+    let make: @MainActor () -> AnyView
+}
+
+/// A host that keeps what the component gives it.
+struct Hold<V, C: View>: View {
+    @State private var value: V
+    private let content: (Binding<V>) -> C
+    init(_ value: V, @ViewBuilder _ content: @escaping (Binding<V>) -> C) { _value = State(initialValue: value); self.content = content }
+    var body: some View { content($value) }
+}
+
+/// A host whose words change a moment after they are first shown.
+struct Later<C: View>: View {
+    @State private var words: String
+    private let next: String
+    private let content: (String) -> C
+    init(_ first: String, _ next: String, @ViewBuilder _ content: @escaping (String) -> C) { _words = State(initialValue: first); self.next = next; self.content = content }
+    var body: some View { content(words).task { try? await Task.sleep(for: .milliseconds(60)); words = next } }
+}
+
+@MainActor final class Seen: ObservableObject { var size = CGSize.zero }
+
+private struct Place: View {
+    let content: AnyView
+    let seen: Seen
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            content.background(GeometryReader { g in
+                Color.clear.onAppear { seen.size = g.size }.onChange(of: g.size) { _, now in seen.size = now }
+            })
+            Spacer(minLength: 0)
+        }
+        .frame(width: Break.width, alignment: .leading)
+        .frame(maxHeight: 210, alignment: .top)
+        .padding(.leading, Break.inset).padding(.top, Break.inset)
+        .frame(width: Break.sheet.width, height: Break.sheet.height, alignment: .topLeading)
+        .background(Break.colorway == .bone ? Color.white : Color(white: 0.1))
+        .environment(\.openURL, OpenURLAction { _ in .handled })
+        .environment(\.colorScheme, Break.colorway == .bone ? .light : .dark)
+        .metalColorway(Break.colorway)
+    }
+}
+
+private final class Desk: NSWindow {
+    override var canBecomeKey: Bool { true }
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+private struct Dice {
+    var state: UInt64
+    mutating func roll(_ sides: Int) -> Int {
+        state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return Int((state >> 33) % UInt64(max(1, sides)))
+    }
+}
+
+@main @MainActor
+enum Break {
+    static let width: CGFloat = 320, inset: CGFloat = 40, sheet = CGSize(width: 700, height: 540)
+    static var tries: [Try] = []
+    nonisolated(unsafe) static var beat = Date()
+    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, settle = 0.12
+
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, make: { AnyView(make()) }))
+    }
+
+    static func main() {
+        setvbuf(stdout, nil, _IOLBF, 0)
+        let words = CommandLine.arguments
+        guard words.count > 1 else { print("break <folder> [--only name]"); exit(64) }
+        let folder = URL(fileURLWithPath: words[1])
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        everything()
+        func option(_ name: String) -> String? { words.firstIndex(of: name).flatMap { words.count > $0 + 1 ? words[$0 + 1] : nil } }
+        if let only = option("--only") { tries = tries.filter { $0.name.localizedCaseInsensitiveContains(only) } }
+        if let given = option("--seed").flatMap({ Int($0) }) { seed = given }
+        if let given = option("--steps").flatMap({ Int($0) }) { steps = given }
+        if let given = option("--lane")?.split(separator: "/").compactMap({ Int($0) }), given.count == 2, given[1] > 0 { lane = given[0]; lanes = given[1] }
+        if words.contains("--graphite") { colorway = .graphite }
+        if words.contains("--after") { after = true }
+        if let given = option("--settle").flatMap({ Double($0) }) { settle = given }
+        if let old = option("--against") { compare(folder, URL(fileURLWithPath: old)); exit(0) }
+        if words.contains("--sheets") { sheets(folder); exit(0) }
+        if let from = option("--from").flatMap({ Int($0) }) { child(folder, from: from) } else { parent(folder, Array(words.dropFirst(2))) }
+    }
+
+    // MARK: every try in turn, stepping over the ones that stop the program
+
+    private static func parent(_ folder: URL, _ rest: [String]) {
+        let results = folder.appendingPathComponent("results-\(lane).txt"), at = folder.appendingPathComponent("at-\(lane).txt")
+        try? "".write(to: results, atomically: true, encoding: .utf8)
+        var from = 0
+        while from < tries.count {
+            let run = Process(), err = folder.appendingPathComponent("stderr-\(lane).txt")
+            FileManager.default.createFile(atPath: err.path, contents: nil)
+            run.executableURL = URL(fileURLWithPath: CommandLine.arguments[0])
+            run.arguments = [folder.path] + rest + ["--from", String(from)]
+            run.standardError = try? FileHandle(forWritingTo: err)
+            do { try run.run() } catch { print("couldn't start: \(error)"); exit(1) }
+            run.waitUntilExit()
+            if run.terminationStatus == 0, run.terminationReason == .exit { break }
+            let stopped = max(from, (try? String(contentsOf: at, encoding: .utf8)).flatMap { Int($0) } ?? from)
+            let why = run.terminationReason == .uncaughtSignal ? "CRASH signal \(run.terminationStatus)" : run.terminationStatus == 97 ? "HANG" : run.terminationStatus == 98 ? "MEMORY" : "EXIT \(run.terminationStatus)"
+            let said = ((try? String(contentsOf: err, encoding: .utf8)) ?? "").split(separator: "\n").filter { $0.contains("rror") }.suffix(2).joined(separator: " | ")
+            note(results, "\(why)\t\(tries[stopped].name)\t\(said)")
+            from = stopped + 1
+        }
+        let lines = ((try? String(contentsOf: results, encoding: .utf8)) ?? "").split(separator: "\n")
+        for line in lines where !line.hasPrefix("ok") { print(line) }
+        print("\(lines.count) tries, \(lines.filter { !$0.hasPrefix("ok") }.count) reported")
+        exit(0)
+    }
+
+    nonisolated private static func note(_ file: URL, _ line: String) {
+        guard let out = try? FileHandle(forWritingTo: file) else { return }
+        out.seekToEndOfFile(); out.write(Data((line + "\n").utf8)); try? out.close()
+    }
+
+    // MARK: one program that shows them until one stops it
+
+    private static func child(_ folder: URL, from: Int) {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        app.finishLaunching()
+        watch()
+        let results = folder.appendingPathComponent("results-\(lane).txt"), at = folder.appendingPathComponent("at-\(lane).txt")
+        for index in from..<max(from, tries.count) where index % lanes == lane {
+            let one = tries[index]
+            try? String(index).write(to: at, atomically: false, encoding: .utf8)
+            beat = Date()
+            autoreleasepool { note(results, show(one, index, folder)) }
+        }
+        exit(0)
+    }
+
+    /// Ends the program when one try takes over ten seconds or two gigabytes.
+    private static func watch() {
+        Thread.detachNewThread {
+            while true {
+                usleep(100_000)
+                if Date().timeIntervalSince(beat) > 10 { _exit(97) }
+                var info = task_vm_info_data_t(), count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+                let got = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) } }
+                if got == KERN_SUCCESS, info.phys_footprint > 2_000_000_000 { _exit(98) }
+            }
+        }
+    }
+
+    private static func show(_ one: Try, _ index: Int, _ folder: URL) -> String {
+        let seen = Seen()
+        let host = NSHostingView(rootView: Place(content: one.make(), seen: seen))
+        host.frame = CGRect(origin: .zero, size: sheet)
+        let desk = Desk(contentRect: CGRect(x: -30_000, y: -30_000, width: sheet.width, height: sheet.height), styleMask: .borderless, backing: .buffered, defer: false)
+        desk.isReleasedWhenClosed = false
+        desk.contentView = host
+        desk.orderBack(nil); desk.makeKey()
+        spin(settle)
+        if after, one.use { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
+        var faults: [String] = [], read: [String] = []
+        let size = seen.size
+        if size.width > width + 1 { faults.append("wider by \(Int((min(size.width, 99_999) - width).rounded()))") }
+        if !size.width.isFinite || !size.height.isFinite { faults.append("size isn't a number") }
+        if let picture = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+            host.cacheDisplay(in: host.bounds, to: picture)
+            read = words(in: picture)
+            if let far = ink(picture), far > Int(inset + width) + 6 { faults.append("drawn \(far - Int(inset + width)) past its place") }
+            try? picture.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(String(format: "%04d.png", index)))
+        }
+        for said in read where said.range(of: #"(?<![A-Za-z])(-?nan|-?inf|infinity|optional\(|nil)(?![A-Za-z])"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            faults.append("says “\(said.prefix(60))”"); break
+        }
+        if one.use, !after { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
+        for extra in NSApp.windows where extra !== desk { extra.close() }
+        desk.contentView = nil; desk.close()
+        spin(0.02)
+        return (faults.isEmpty ? "ok" : "LOOK") + "\t\(one.name)\t\(faults.joined(separator: "; "))"
+    }
+
+    // MARK: use
+
+    private static func play(_ desk: NSWindow, _ size: CGSize, _ seed: UInt64) {
+        var dice = Dice(state: seed)
+        let wide = Int(min(max(size.width, 1), width)), tall = Int(min(max(size.height, 1), 460))
+        func spot() -> CGPoint { CGPoint(x: inset + CGFloat(dice.roll(wide)), y: sheet.height - inset - CGFloat(dice.roll(tall))) }
+        func mouse(_ type: NSEvent.EventType, _ at: CGPoint, _ clicks: Int = 1) {
+            if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: clicks, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
+        }
+        let keys: [(String, UInt16)] = [("\t", 48), (" ", 49), ("\r", 36), ("\u{1B}", 53), ("\u{F702}", 123), ("\u{F703}", 124), ("\u{F701}", 125), ("\u{F700}", 126), ("a", 0), ("7", 26), ("é", 14), ("\u{7F}", 51), ("\u{F729}", 115), ("\u{F72B}", 119)]
+        for _ in 0..<max(0, steps) {
+            switch dice.roll(5) {
+            case 0, 1:
+                let at = spot(); mouse(.leftMouseDown, at); mouse(.leftMouseUp, at)
+            case 2:
+                let a = spot(), b = spot(); mouse(.leftMouseDown, a)
+                for step in 1...4 { mouse(.leftMouseDragged, CGPoint(x: a.x + (b.x - a.x) * CGFloat(step) / 4, y: a.y + (b.y - a.y) * CGFloat(step) / 4)) }
+                mouse(.leftMouseUp, b)
+            default:
+                let key = keys[dice.roll(keys.count)]
+                for type in [NSEvent.EventType.keyDown, .keyUp] {
+                    if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, characters: key.0, charactersIgnoringModifiers: key.0, isARepeat: false, keyCode: key.1) { desk.sendEvent(event) }
+                }
+            }
+            spin(0.01, hiding: desk)
+        }
+        spin(0.08, hiding: desk)
+    }
+
+    private static func spin(_ seconds: Double, hiding desk: NSWindow? = nil) {
+        let end = Date(timeIntervalSinceNow: seconds)
+        repeat {
+            if let event = NSApp.nextEvent(matching: .any, until: min(end, Date(timeIntervalSinceNow: 0.01)), inMode: .default, dequeue: true) { NSApp.sendEvent(event) }
+            if let desk { for extra in NSApp.windows where extra !== desk && extra.alphaValue > 0 { extra.alphaValue = 0; extra.ignoresMouseEvents = true } }
+        } while Date() < end
+    }
+
+    // MARK: looking
+
+    /// The furthest column with something solid in it. Shadows are too faint to count.
+    private static func ink(_ picture: NSBitmapImageRep) -> Int? {
+        guard let data = picture.bitmapData, picture.bitsPerPixel == 32 else { return nil }
+        let scale = CGFloat(picture.pixelsWide) / sheet.width
+        var x = picture.pixelsWide - 1
+        while x > Int((inset + width) * scale) {
+            var y = 0
+            while y < picture.pixelsHigh {
+                let p = data + y * picture.bytesPerRow + x * 4
+                if colorway == .bone ? (p[0] < 150 || p[1] < 150 || p[2] < 150) : (p[0] > 130 || p[1] > 130 || p[2] > 130) { return Int(CGFloat(x) / scale) }
+                y += 1
+            }
+            x -= 1
+        }
+        return nil
+    }
+
+    /// The words in the picture, read off it. A screen reader's tree isn't built for a program nobody is asking.
+    private static func words(in picture: NSBitmapImageRep) -> [String] {
+        guard let image = picture.cgImage else { return [] }
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .fast
+        request.usesLanguageCorrection = false
+        try? VNImageRequestHandler(cgImage: image).perform([request])
+        return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+    }
+
+    /// Every picture that isn't the same as its namesake in another run, and by how many pixels.
+    private static func compare(_ folder: URL, _ old: URL) {
+        var same = 0, other = 0
+        for index in tries.indices {
+            let name = String(format: "%04d.png", index)
+            guard let a = NSImage(contentsOf: old.appendingPathComponent(name))?.representations.first as? NSBitmapImageRep,
+                  let b = NSImage(contentsOf: folder.appendingPathComponent(name))?.representations.first as? NSBitmapImageRep else { continue }
+            guard a.pixelsWide == b.pixelsWide, a.pixelsHigh == b.pixelsHigh, let p = a.bitmapData, let q = b.bitmapData, a.bytesPerRow == b.bytesPerRow else { print("other size\t\(tries[index].name)"); other += 1; continue }
+            var changed = 0
+            let step = max(1, a.bitsPerPixel / 8)
+            for y in 0..<a.pixelsHigh {
+                for x in 0..<a.pixelsWide {
+                    let at = y * a.bytesPerRow + x * step
+                    if abs(Int(p[at]) - Int(q[at])) > 24 || abs(Int(p[at + 1]) - Int(q[at + 1])) > 24 || abs(Int(p[at + 2]) - Int(q[at + 2])) > 24 { changed += 1 }
+                }
+            }
+            if changed > 12 { print("\(changed) pixels\t\(index) \(tries[index].name)"); other += 1 } else { same += 1 }
+        }
+        print("\(same) the same, \(other) not")
+    }
+
+    /// The pictures, twenty to a page, with their names.
+    private static func sheets(_ folder: URL) {
+        let cell = CGSize(width: 440, height: 250), across = 4, down = 5, page = across * down
+        for start in stride(from: 0, to: tries.count, by: page) {
+            autoreleasepool {
+                let wide = Int(cell.width) * across, tall = Int(cell.height) * down
+                guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: wide, pixelsHigh: tall, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+                      let context = NSGraphicsContext(bitmapImageRep: rep) else { return }
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current = context
+                NSColor.white.setFill(); NSRect(x: 0, y: 0, width: wide, height: tall).fill()
+                for index in start..<min(start + page, tries.count) {
+                    let spot = index - start, x = CGFloat(spot % across) * cell.width, y = CGFloat(tall) - CGFloat(spot / across + 1) * cell.height
+                    let part = CGSize(width: cell.width, height: cell.height - 18)
+                    if let one = NSImage(contentsOf: folder.appendingPathComponent(String(format: "%04d.png", index))) {
+                        one.size = sheet
+                        one.draw(in: CGRect(origin: CGPoint(x: x, y: y), size: part), from: CGRect(x: 0, y: sheet.height - part.height, width: part.width, height: part.height), operation: .sourceOver, fraction: 1)
+                    }
+                    NSColor.lightGray.setStroke(); NSBezierPath.stroke(CGRect(x: x + 0.5, y: y + 0.5, width: cell.width - 1, height: cell.height - 1))
+                    NSColor.systemRed.withAlphaComponent(0.35).setFill(); CGRect(x: x + inset + width, y: y, width: 1, height: part.height).fill()
+                    ("\(index) \(tries[index].name)" as NSString).draw(at: CGPoint(x: x + 6, y: y + part.height + 2), withAttributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.systemBlue])
+                }
+                NSGraphicsContext.restoreGraphicsState()
+                try? rep.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(String(format: "sheet-%02d.png", start / page)))
+            }
+        }
+    }
+}

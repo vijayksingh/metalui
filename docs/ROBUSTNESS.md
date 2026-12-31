@@ -33,7 +33,8 @@ A total can divide by zero and a response can be missing a field, so a number is
 - `within(n, a, b)` takes its limits in either order.
 - A canvas zoom that isn't positive counts as 1 (`zoomOf`). Something placed at a point that isn't a point
   isn't drawn (`isPlace`).
-- Anything that loops over a span has a ceiling: days on a scrubber, dots on a display, points on a line.
+- Anything that loops over a span or a count has a ceiling: days on a scrubber, dots on a display, keys in a
+  code field.
 - Never spread a host's array into `Math.min` or `Math.max`. A long one overflows the stack.
 
 ## Dates, languages, colours and units
@@ -72,12 +73,25 @@ A total can divide by zero and a response can be missing a field, so a number is
 
 The rules are the same and the cost of breaking them is higher. `Int(_:)` on `NaN`, `a...b` with a past b, a
 `precondition` and an index past the end all stop the app. `Foundation/MetalGuards.swift` has `finite(or:)`,
-`within`, `Int(whole:)`, `metalRange`, `metalKeyed` and `metalWarn`. Don't use `precondition` for a
+`within`, `Int(whole:)`, `metalRange`, `metalKeyed`, `metalSize`, `metalReal` for a date, `metalWait` for a timer
+and `metalWarn`. Don't use `precondition` for a
 value a host passes.
+
+For words, `Foundation/MetalWords.swift`:
+
+- `metalYields()` in place of `fixedSize()`. It is as wide as its words until its place is narrower, and then
+  they end in an ellipsis. `fixedSize()` never gives way.
+- `metalYields(floating:)` for a tip or readout that floats over its object. It isn't held to the object's width.
+- `metalYields(atMost:)` for a menu or a label with a limit of its own.
+- `metalScrollsWhenTight(in:)` for a row of controls that can have more than fits.
+- They take one view. A slot a host fills may hold several or none, so leave its layout alone.
+
+`e2e/break/swift/` is the tool for these.
 
 ## When you add or change a component
 
 1. Use the helpers above from the start.
-2. Add its hard values and one play to `e2e/break/`, and run it for that component.
+2. Add its hard values and one play to `e2e/break/`, and a line for the SwiftUI one to
+   `e2e/break/swift/Cases.swift`. Run both for that component.
 3. If a shared class changed, run the page sweep. On 31 December our own fixes cut words on seven pages,
    and only the sweep showed it.

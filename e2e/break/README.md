@@ -36,6 +36,35 @@ The tab has to be in front, or the browser slows its timers down.
 It never holds Alt. On the docs site Alt and a double click open the style editor, which writes to source
 files. While the random part runs, only GET requests leave the page. Look at `git status` afterwards anyway.
 
+## SwiftUI
+
+`swift/` does the same for the SwiftUI components on a Mac. `Cases.swift` holds the hard values, one component
+to a line. `Break.swift` shows each one in a 320 point place off screen, measures it, takes its picture and then
+clicks and types in it at random. A try that crashes, hangs for ten seconds or takes two gigabytes is written
+down, and the run goes on from the next one.
+
+```bash
+sh e2e/break/swift/build.sh
+```
+
+compiles it against the library `swift build` last made. It doesn't build the library, and it isn't part of the
+package people install. Then:
+
+```bash
+e2e/break/swift/work/break test-results/break-swift
+```
+
+`--only "Tree /"` runs one component. `--lane 0/3` runs every third try, so three can go side by side. `--seed` and
+`--steps` change the clicks, `--after` takes the picture after them, and `--graphite` uses the dark colourway.
+
+`--sheets` puts the pictures on pages of twenty, with a red line at the edge of each place. Look at them. A label
+cut in the wrong place measures fine, and so does a meter with every lamp lit for a value that isn't a number.
+
+To see what a change did to ordinary words, build it before and after (`build.sh before`), run both with
+`--only "Ordinary /" --settle 0.8`, and add `--against <the other folder>`. It lists the pictures that differ.
+
+Links go nowhere and the drop zone isn't clicked. Those are the two things here that act outside the program.
+
 ## Adding a component
 
 Add its hard values to `rest.tsx` and one entry to `plays` in `gremlin.tsx`. Give the entry a `render` that

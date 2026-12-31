@@ -1,0 +1,275 @@
+// The hard values, one component to a line, so a line that stops compiling can be left out by itself.
+import MetalUI
+import SwiftUI
+
+private let word = String(repeating: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbau", count: 4)
+private let sentence = "The harbour plan needs a second reading before Friday, because the tide table and the crane schedule still disagree about the morning."
+private let texts: [(String, String)] = [("long word", word), ("sentence", sentence), ("no words", ""), ("right to left", "مخطط الميناء يحتاج إلى قراءة ثانية قبل يوم الجمعة لأن جدول المد لا يتفق"), ("emoji and lines", "👩‍👩‍👧‍👦🏳️‍🌈 Zoë\nsecond line\t<b>bold</b>")]
+private let numbers: [(String, Double)] = [("not a number", .nan), ("infinite", .infinity), ("minus infinite", -.infinity), ("huge", 1e300), ("minus huge", -1e300), ("past the end", 140), ("tiny", 1e-300)]
+private let counts: [(String, Int)] = [("none", 0), ("minus one", -1), ("a million", 1_000_000), ("largest", .max), ("smallest", .min)]
+private let dates: [(String, Date)] = [("distant past", .distantPast), ("distant future", .distantFuture), ("not a date", Date(timeIntervalSince1970: .nan)), ("infinite date", Date(timeIntervalSince1970: .infinity)), ("before the calendar", Date(timeIntervalSince1970: -1e14)), ("today", Date(timeIntervalSince1970: 1_798_700_000))]
+private let days = ["2026-02-30", "not a day", "", "0000-00-00", "99999-01-01", "2026-12-31"]
+private let now = Date(timeIntervalSince1970: 1_798_700_000)
+
+extension Break {
+    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary() }
+
+    static func words() {
+        for (what, s) in texts { add("Accordion", what) { Hold(true) { open in MetalAccordion(s, expanded: open) { Text(s) } } } }
+        for (what, s) in texts { add("Attachment", what) { MetalAttachment(name: s, size: 1200, retry: {}, remove: {}) } }
+        for (what, s) in texts { add("Attachment error", what) { MetalAttachment(name: s, uploadState: .error, error: s, retry: {}, remove: {}) } }
+        for (what, s) in texts { add("Avatar", what) { MetalAvatar(name: s) } }
+        for (what, s) in texts { add("Block silhouette", what) { MetalBlockSilhouette(.file, label: s) } }
+        for (what, s) in texts { add("Breadcrumbs", what) { MetalBreadcrumbs(path: [s, "Plans", s]) { _ in } } }
+        for (what, s) in texts { add("Button", what) { MetalButton(s) {} } }
+        for (what, s) in texts { add("Button with icon", what) { MetalButton(s, icon: .document) {} } }
+        for (what, s) in texts { add("Button waiting", what) { MetalButton("Save", state: .waiting, waitingLabel: s) {} } }
+        for (what, s) in texts { add("Button to hold", what) { MetalButton(s, hold: true) {} } }
+        for (what, s) in texts { add("Button group", what) { MetalButtonGroup(s) { MetalButton(s) {}; MetalButtonGroupReadout(s, label: s); MetalButton("Next") {} } } }
+        for (what, s) in texts { add("Split button", what) { MetalSplitButton(s, heading: s, menu: [MetalMenuItem(s) {}]) { MetalButton(s) {} } } }
+        for (what, s) in texts { add("Card", what) { MetalCard(s, description: s) { Text(s) } } }
+        for (what, s) in texts { add("Chip", what) { MetalChip(.suggestion) { MetalChipText { Text(s) } } } }
+        for (what, s) in texts { add("Cue tag", what) { MetalCueTag(s) } }
+        for (what, s) in texts { add("Cue inferred", what) { MetalCueInferred(s, onConfirm: {}) } }
+        for (what, s) in texts { add("Cue link", what) { MetalCueURLPill(host: s) {} } }
+        for (what, s) in texts { add("Cue text", what) { MetalCueText(s, kind: .date) } }
+        for (what, s) in texts { add("Dimple", what) { Hold(true) { on in MetalDimple(isOn: on, label: s) } } }
+        for (what, s) in texts { add("Drop zone", what, use: false) { MetalDropZone(s, description: s) { _ in } } }
+        for (what, s) in texts { add("Empty state", what) { MetalEmptyState(s, description: s, icon: .document) { MetalButton(s) {} } } }
+        for (what, s) in texts { add("Form field", what) { MetalFormField(s, description: s, error: s) { Text("control") } } }
+        for (what, s) in texts { add("Hover engraving", what) { MetalHoverEngraving(kind: s, details: [s], tags: [s, s]) } }
+        for (what, s) in texts { add("Icon button", what) { MetalIconButton(s, icon: .document) {} } }
+        for (what, s) in texts { add("Island", what) { MetalIsland(s, detail: s, tone: .working, toneLabel: s) } }
+        for (what, s) in texts { add("Keycap", what) { MetalKbd(s) } }
+        for (what, s) in texts { add("Label engraved", what) { MetalLabel(s) } }
+        for (what, s) in texts { add("Label title", what) { MetalLabel(s, style: .title) } }
+        for (what, s) in texts { add("Label name", what) { MetalLabel(s, style: .name) } }
+        for (what, s) in texts { add("Label editable", what) { Hold(s) { t in MetalEditableLabel(s, text: t, placeholder: s) } } }
+        for (what, s) in texts { add("Lens bar", what) { Hold(MetalLensMode.allCases[0]) { m in MetalLensBar(query: s, count: 12, source: MetalLensSource(s), mode: m, onPin: {}) {} } } }
+        for (what, s) in texts { add("Link", what) { MetalLink(s, destination: URL(string: "https://example.com")!, external: true) } }
+        for (what, s) in texts { add("Link face", what) { MetalLinkFace(s, tag: s, openLabel: s, preview: MetalLinkPreview(title: s, description: s)) } }
+        for (what, s) in texts { add("Code face", what) { MetalCodeFace(s, language: s).frame(height: 160) } }
+        for (what, s) in texts { add("Link cue", what) { MetalLinkCue(s, footprint: [s], label: s) { _ in true } } }
+        for (what, s) in texts { add("Menu panel", what) { MetalMenuPanel(heading: s, items: [MetalMenuItem(s, icon: .document, shortcut: "⌘K") {}, MetalMenuItem(s, danger: true) {}]) {} } }
+        for (what, s) in texts { add("Past banner", what) { MetalPastBanner(moment: s) {} } }
+        for (what, s) in texts { add("Popover", what) { Hold(false) { p in MetalPopover(s, description: s, isPresented: p) { MetalButton("Open") { p.wrappedValue = true } } content: { Text(s) } } } }
+        for (what, s) in texts { add("Preview card", what) { MetalPreviewCard(s, description: s, host: s) } }
+        for (what, s) in texts { add("Provenance tooltip", what) { MetalProvenanceTooltip(source: s, detail: [s, s]) } }
+        for (what, s) in texts { add("Region", what) { MetalRegionView(name: s, rule: s, dropRule: s, count: 3) { MetalRegionRow(s, meta: s) } } }
+        for (what, s) in texts { add("Rename editor", what) { MetalRenameEditor(s, file: true, onRename: { _ in }, onCancel: {}) } }
+        for (what, s) in texts { add("Result row", what) { MetalRegionResultRow(s, meta: s, isTask: true, onFocus: {}) } }
+        for (what, s) in texts { add("Search opener", what) { MetalToolbarSearch(s, shortcut: s) {} } }
+        for (what, s) in texts { add("Size readout", what) { MetalSizeReadout(value: s, unit: s) } }
+        for (what, s) in texts { add("Spinner", what) { MetalSpinner(label: s, showDelay: 0) } }
+        for (what, s) in texts { add("Status badge", what) { MetalStatusBadge(s, led: .link, hint: s) } }
+        for (what, s) in texts { add("Status badge live", what) { MetalStatusBadge(s, led: .live, hint: s) } }
+        for (what, s) in texts { add("Suggestion chip", what) { MetalSuggestionChip(label: s, confidence: 0.6, onAccept: {}, onDismiss: {}) } }
+        for (what, s) in texts { add("Swatch", what) { MetalSwatch(hex: s, label: s) {} } }
+        for (what, s) in texts { add("Switch", what) { Hold(true) { on in MetalSwitch(s, isOn: on, showsLabel: true) } } }
+        for (what, s) in texts { add("Textarea", what) { Hold(s) { t in MetalTextarea(s, text: t, limit: 20) } } }
+        for (what, s) in texts { add("Toast", what) { MetalToast(MetalToastModel(s, sub: s, undo: {}), onClose: {}) } }
+        for (what, s) in texts { add("Toggle", what) { Hold(true) { on in MetalToggle(s, isOn: on) } } }
+        for (what, s) in texts { add("Tooltip chip", what) { Text("Under").metalTooltipChip(s, shortcut: s) } }
+        for (what, s) in texts { add("Passcode field", what) { Hold(s) { t in MetalPasscodeField(s, text: t) } } }
+        for (what, s) in texts { add("Settings", what) { MetalSettings { MetalSettings.Section(s) { MetalSettings.Row(s, detail: s) { MetalButton("Change") {} }; MetalSettings.Keys(s, keys: ["⌘", s]) } } } }
+    }
+
+    static func lists() {
+        for (what, s) in texts { add("Tabs", what) { Hold(1) { v in MetalTabs(s, selection: v, options: (0..<12).map { MetalTab($0, title: s) }) { _ in Text(s) } } } }
+        for (what, s) in texts { add("Tabs vertical", what) { Hold(1) { v in MetalTabs(s, selection: v, options: (0..<3).map { MetalTab($0, title: s) }, orientation: .vertical) { _ in Text(s) } } } }
+        for (what, s) in texts { add("Switcher", what) { Hold(1) { v in MetalSwitcher(s, selection: v, options: (0..<4).map { (value: $0, title: s) }) } } }
+        for (what, s) in texts { add("Radio keys", what) { Hold(1) { v in MetalRadioKeys(s, selection: v, options: (0..<3).map { .init($0, s) }) } } }
+        for (what, s) in texts { add("Radio group", what) { Hold(1) { v in MetalRadioGroup(selection: v, options: (0..<3).map { MetalRadioOption($0, s) }) } } }
+        for (what, s) in texts { add("Radio group in a row", what) { Hold(1) { v in MetalRadioGroup(selection: v, axis: .horizontal, options: (0..<3).map { MetalRadioOption($0, s) }) } } }
+        for (what, s) in texts { add("Checkbox group", what) { Hold(Set(["a"])) { v in MetalCheckboxGroup(options: [(value: "a", label: s), (value: "a", label: s)], selection: v, all: s) } } }
+        for (what, s) in texts { add("Select", what) { Hold(Optional(1)) { v in MetalSelect(s, selection: v, options: (0..<3).map { MetalSelectOption($0, label: s) }, placeholder: s) } } }
+        for (what, s) in texts { add("Select, same value twice", what) { Hold(Optional(1)) { v in MetalSelect(s, selection: v, options: (0..<3).map { _ in MetalSelectOption(1, label: s) }) } } }
+        for (what, s) in texts { add("Combobox", what) { Hold(Optional(s)) { v in MetalCombobox(s, items: [s, s, "Harbour"], selection: v) } } }
+        for (what, s) in texts { add("Tag field", what) { Hold([s, s, "berry"]) { v in MetalTagField(s, tags: v, suggestions: [s, s, "berry"], prompt: s) } } }
+        for (what, s) in texts { add("Tree", what) { Hold(Set(["a"])) { o in Hold(Set<String>()) { v in MetalTree(s, items: [MetalTreeNode("a", s, trail: s, children: [MetalTreeNode("a", s), MetalTreeNode("b", s)]), MetalTreeNode("b", s)], selection: v, expanded: o, mode: .multiple) } } } }
+        for (what, s) in texts { add("Command palette", what) { Hold("") { q in MetalCommandPalette(query: q, items: (0..<4).map { _ in MetalCommandPaletteItem(id: "same", label: s, section: s, icon: .document) }, placeholder: s, status: s, onRun: { _, _ in }, onClose: {}).frame(height: 300) } } }
+        for (what, s) in texts { add("Fan picker", what) { Hold(0) { v in MetalFan(s) { MetalFanPicker(s, value: v, options: (0..<4).map { MetalFanOption($0, s, icon: .document) }) } } } }
+        for (what, s) in texts { add("Fan label", what) { MetalFanLabel(s, icon: .document) } }
+        for (what, s) in texts { add("Choice cue", what) { MetalEnumCue(s, choices: [MetalEnumCueChoice(s, label: s), MetalEnumCueChoice(s, label: s)], label: s, onChange: { _ in }) } }
+        for (what, s) in texts { add("Person cue", what) { MetalPersonCue(s, choices: [MetalPersonCueChoice(s, label: s), MetalPersonCueChoice(s, label: s)], label: s, onChange: { _ in true }) } }
+        for (what, s) in texts { add("Tool strip", what) { MetalToolStrip(label: s, items: (0..<8).map { _ in MetalToolStripItem(s, id: "same", icon: .document) {} }, count: 3) } }
+        for (what, s) in texts { add("Tool strip, room for two", what) { MetalToolStrip(label: s, items: (0..<8).map { MetalToolStripItem(s, id: "\($0)", icon: .document, disabledReason: s) {} }, maxVisible: 2) } }
+        for (what, s) in texts { add("Toolbar", what) { MetalToolbar(s) { ForEach(0..<12, id: \.self) { _ in MetalToolButton(s, icon: .document) {} } } } }
+        for (what, s) in texts { add("Sidebar", what) { MetalSidebar { MetalRow(.list, lead: { EmptyView() }, text: { MetalRowText(s) }, trail: { Text(s) }) } } }
+        for (what, s) in texts { add("Row panel", what) { MetalRow(.panel, lead: { EmptyView() }, text: { MetalRowText(s) }, trail: { EmptyView() }) } }
+        for (what, s) in texts { add("Menu bar", what) { MetalMenubar { ForEach(0..<6, id: \.self) { _ in MetalButton(s) {} } } } }
+        for (what, s) in texts { add("Navigation", what) { MetalNavigationMenu { ForEach(0..<6, id: \.self) { _ in MetalButton(s) {} } } } }
+        add("Tabs", "none") { Hold(1) { v in MetalTabs("Tabs", selection: v, options: [MetalTab<Int>]()) { _ in Text("panel") } } }
+        add("Tabs", "same value three times") { Hold(1) { v in MetalTabs("Tabs", selection: v, options: (0..<3).map { _ in MetalTab(1, title: "Same") }) { _ in Text("panel") } } }
+        add("Switcher", "none") { Hold(1) { v in MetalSwitcher("Switcher", selection: v, options: [(value: Int, title: String)]()) } }
+        add("Switcher", "same value three times") { Hold(1) { v in MetalSwitcher("Switcher", selection: v, options: (0..<3).map { _ in (value: 1, title: "Same") }) } }
+        add("Breadcrumbs", "none") { MetalBreadcrumbs(path: []) { _ in } }
+        add("Breadcrumbs", "forty") { MetalBreadcrumbs(path: Array(repeating: "Folder", count: 40)) { _ in } }
+        add("Select", "none") { Hold(Int?.none) { v in MetalSelect("Select", selection: v, options: [MetalSelectOption<Int>]()) } }
+        add("Combobox", "none") { Hold(String?.none) { v in MetalCombobox("Combobox", items: [], selection: v) } }
+        add("Choice cue", "none") { MetalEnumCue("gone", choices: [], label: "Choice", onChange: { _ in }) }
+        add("Person cue", "none") { MetalPersonCue("gone", choices: [], label: "Person", onChange: { _ in true }) }
+        add("Tool strip", "none") { MetalToolStrip(label: "Strip", items: []) }
+        add("Tool strip", "room for minus one") { MetalToolStrip(label: "Strip", items: (0..<3).map { MetalToolStripItem("Item \($0)") {} }, maxVisible: -1) }
+        add("Menu panel", "none") { MetalMenuPanel(items: []) {} }
+        add("Command palette", "none") { Hold("zz") { q in MetalCommandPalette(query: q, items: [], onRun: { _, _ in }, onClose: {}).frame(height: 300) } }
+        add("Fan picker", "none") { Hold(0) { v in MetalFan("Fan") { MetalFanPicker("Fan", value: v, options: [MetalFanOption<Int>]()) } } }
+        add("Tree", "none") { Hold(Set<String>()) { v in MetalTree("Tree", items: [], selection: v, expanded: .constant([])) } }
+        add("Tree", "sixty deep") { Hold(Set((0..<60).map { "\($0)" })) { o in Hold(Set<String>()) { v in MetalTree("Tree", items: [(0..<60).reversed().reduce(MetalTreeNode("leaf", "Leaf")) { MetalTreeNode("\($1)", "Level \($1)", children: [$0]) }], selection: v, expanded: o) } } }
+        add("Tag field", "sixty tags, room for three") { Hold((0..<60).map { "tag \($0)" }) { v in MetalTagField("Tags", tags: v, max: 3) } }
+        add("Tag field", "room for minus one") { Hold([String]()) { v in MetalTagField("Tags", tags: v, max: -1) } }
+        add("Code face", "fewer marks than lines") { MetalCodeFace("a\nb\nc", diff: []).frame(height: 160) }
+        add("Code face", "ten thousand lines") { MetalCodeFace(String(repeating: "let a = 1\n", count: 10_000)).frame(height: 160) }
+        add("Radio group", "none") { Hold(1) { v in MetalRadioGroup(selection: v, options: [MetalRadioOption<Int>]()) } }
+    }
+
+    static func amounts() {
+        for (what, n) in numbers { add("Progress", what) { MetalProgress("Copying", value: n, buffer: n) } }
+        for (what, n) in numbers { add("Progress total", what) { MetalProgress("Copying", value: 20, total: n) } }
+        for (what, n) in numbers { add("Progress ring", what) { MetalProgress("Copying", value: n, total: n, shape: .ring) } }
+        for (what, n) in numbers { add("Progress buffered", what) { MetalProgress("Copying", value: 20, shape: .buffered, buffer: n) } }
+        for (what, c) in counts { add("Progress steps", what) { MetalProgress("Copying", value: 20, shape: .segmented, steps: c) } }
+        for (what, n) in numbers { add("Meter", what) { MetalMeter("Storage", value: n, warn: n, danger: n) } }
+        for (what, c) in counts { add("Meter segments", what) { MetalMeter("Storage", value: 40, segments: c) } }
+        add("Meter", "a range with one value") { MetalMeter("Storage", value: 4, in: 4...4) }
+        add("Meter", "an endless range") { MetalMeter("Storage", value: 4, in: -Double.infinity...Double.infinity) }
+        add("Meter", "the widest range") { MetalMeter("Storage", value: 4, in: -Double.greatestFiniteMagnitude...Double.greatestFiniteMagnitude) }
+        for (what, n) in numbers { add("Slider", what) { Hold(n) { v in MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, showsValue: true, label: "Level", valueText: { "\($0)" }) } } }
+        for (what, n) in numbers { add("Slider step", what) { Hold(40) { v in MetalSlider(value: v, in: 0...100, step: n, largeStep: n, marks: [n], ticks: [MetalSliderTick(at: n, label: "Here")], label: "Level", valueText: { String(format: "%.0f", $0) }) } } }
+        for (what, n) in numbers { add("Slider two knobs", what) { Hold([n, 20]) { v in MetalSlider(values: v, in: 0...100, step: 1, largeStep: 10, label: "Range", valueText: { String(format: "%.0f", $0) }) } } }
+        add("Slider", "a range with one value") { Hold(4.0) { v in MetalSlider(value: v, in: 4...4, step: 1, largeStep: 1, label: "Level", valueText: { "\($0)" }) } }
+        add("Slider", "an endless range") { Hold(4.0) { v in MetalSlider(value: v, in: 0...Double.infinity, step: 1, largeStep: 1, label: "Level", valueText: { "\($0)" }) } }
+        add("Slider", "no knobs") { Hold([Double]()) { v in MetalSlider(values: v, in: 0...10, step: 1, largeStep: 1, label: "Range", valueText: { "\($0)" }) } }
+        add("Slider", "knobs that can't fit apart") { Hold([1.0, 2, 3, 4]) { v in MetalSlider(values: v, in: 0...10, step: 1, largeStep: 1, minStepsBetweenValues: 9, label: "Range", valueText: { "\($0)" }) } }
+        for (what, n) in numbers { add("Dial", what) { Hold(n) { v in MetalDial(value: v, in: 0...100, label: "Dial") } } }
+        for (what, n) in numbers { add("Dial step", what) { Hold(0.4) { v in MetalDial(value: v, step: n, largeStep: n, curl: n, initialCurl: n, barLength: n, marks: [n], ticks: [MetalSliderTick(at: n, label: "Here")], label: "Dial") } } }
+        add("Dial", "a range with one value") { Hold(4.0) { v in MetalDial(value: v, in: 4...4, label: "Dial") } }
+        add("Dial", "an endless range") { Hold(4.0) { v in MetalDial(value: v, in: -Double.infinity...Double.infinity, label: "Dial") } }
+        for (what, c) in counts { add("Number field", what) { Hold(c) { v in MetalNumberField("Count", value: v, in: 0...10) } } }
+        for (what, c) in counts { add("Number field step", what) { Hold(4) { v in MetalNumberField("Count", value: v, in: Int.min...Int.max, step: c) } } }
+        add("Number field", "at the largest number") { Hold(Int.max) { v in MetalNumberField("Count", value: v, in: Int.min...Int.max, step: Int.max) } }
+        for (what, c) in counts { add("Pagination", what) { Hold(3) { v in MetalPagination(page: v, count: c) } } }
+        for (what, c) in counts { add("Pagination page", what) { Hold(c) { v in MetalPagination(page: v, count: 9) } } }
+        for (what, c) in counts { add("Passcode length", what) { Hold("12") { t in MetalPasscodeField("Code", text: t, length: c, split: c) } } }
+        for (what, c) in counts { add("Attachment size", what) { MetalAttachment(name: "Plan.pdf", size: c) } }
+        for (what, n) in numbers { add("Attachment progress", what) { MetalAttachment(name: "Plan.pdf", progress: n, uploadState: .uploading) } }
+        for (what, n) in numbers { add("Sparkline", what) { MetalSparkline(points: [MetalSparklinePoint(value: 1), MetalSparklinePoint(value: n), nil, MetalSparklinePoint(value: 3)]) } }
+        add("Sparkline", "no points") { MetalSparkline(points: []) }
+        add("Sparkline", "one point") { MetalSparkline(points: [MetalSparklinePoint(value: 4)]) }
+        for (what, c) in counts { add("Dot display", what) { MetalDotDisplay(cols: c, rows: c, dots: [1, 200, 3], inks: [MetalDotInk(.rain)]) } }
+        add("Dot display", "fewer dots than places") { MetalDotDisplay(cols: 10, rows: 7, dots: [1, 1], inks: []) }
+        for (what, n) in numbers { add("Suggestion chip confidence", what) { MetalSuggestionChip(label: "Berries", confidence: n, onAccept: {}, onDismiss: {}) } }
+        for (what, n) in numbers { add("Number cue", what) { Hold(MetalNumericCueValue(value: n, unit: "kg")) { v in MetalNumericCue("Weight", value: v, units: [MetalNumericCueUnit(id: "kg", label: "kg", factor: 1, format: { "\($0) kg" }, source: { "\($0)kg" })], in: 0...100, footprint: ["100 kg"]) } } }
+        for (what, n) in numbers { add("Number cue unit", what) { Hold(MetalNumericCueValue(value: 4, unit: "gone")) { v in MetalNumericCue("Weight", value: v, units: [MetalNumericCueUnit(id: "kg", label: "kg", factor: n, step: n, smallStep: n, largeStep: n, format: { "\($0) kg" }, source: { "\($0)kg" })], in: 0...100, footprint: []) } } }
+        add("Number cue", "no units") { Hold(MetalNumericCueValue(value: 4, unit: "kg")) { v in MetalNumericCue("Weight", value: v, units: [], in: 0...100, footprint: []) } }
+        add("Number cue", "half an endless range") { Hold(MetalNumericCueValue(value: 4, unit: "kg")) { v in MetalNumericCue("Weight", value: v, units: [MetalNumericCueUnit(id: "kg", label: "kg", factor: 1, format: { "\($0) kg" }, source: { "\($0)kg" })], in: 1e12...Double.infinity, footprint: ["4 kg"]) } }
+        for (what, n) in numbers { add("Spinner timing", what) { MetalSpinner(diameter: n, showDelay: n, minVisible: n) } }
+        for (what, c) in counts { add("Textarea rows", what) { Hold("Words") { t in MetalTextarea("Notes", text: t, minRows: c, maxRows: 2, limit: c) } } }
+        for (what, c) in counts { add("Block silhouette lines", what) { MetalBlockSilhouette(.text, lines: c) } }
+        for (what, c) in counts { add("Lasso", what) { MetalLasso(rect: CGRect(x: 20, y: 20, width: 80, height: 40), count: c) } }
+    }
+
+    static func moments() {
+        for (what, d) in dates { add("Calendar", what) { Hold(d) { v in MetalCalendar("Day", selection: v) } } }
+        for (what, d) in dates { add("Calendar month", what) { Hold(now) { v in Hold(d) { m in MetalCalendar("Day", selection: v, month: m) } } } }
+        for (what, d) in dates { add("Calendar range", what) { Hold(MetalDateRange(start: d, end: now)) { v in MetalCalendar("Days", range: v, minDays: 9, maxDays: 2) } } }
+        add("Calendar limits", "the whole of time") { Hold(now) { v in MetalCalendar("Day", selection: v, in: Date.distantPast...Date.distantFuture) } }
+        for (what, d) in dates { add("Date picker", what) { Hold(Optional(d)) { v in MetalDatePicker("Day", selection: v, showTime: true) } } }
+        add("Date picker", "nothing chosen") { Hold(Date?.none) { v in MetalDatePicker("Day", selection: v, required: true) } }
+        for day in days { add("Date cue", day.isEmpty ? "no day" : day) { Hold(day) { v in MetalDateCue("Due", value: v, today: "2026-12-31", in: "2026-01-01"..."2027-01-01", footprint: [day]) } } }
+        for day in days { add("Date cue today", day.isEmpty ? "no day" : day) { Hold("2026-12-30") { v in MetalDateCue("Due", value: v, today: day, in: min(day, "zz")...max(day, "zz"), footprint: []) } } }
+        for (what, d) in dates { add("Time scrubber", what) { Hold(Optional(d)) { v in MetalTimeScrubber(range: now.addingTimeInterval(-9e5)...now, selection: v, marks: [d]) } } }
+        add("Time scrubber", "the whole of time") { Hold(Optional(now)) { v in MetalTimeScrubber(range: Date.distantPast...Date.distantFuture, selection: v) } }
+        add("Time scrubber", "one moment") { Hold(Optional(now)) { v in MetalTimeScrubber(range: now...now, selection: v) } }
+        add("Time scrubber dial", "the whole of time") { Hold(Optional(now)) { v in MetalTimeScrubber(range: Date.distantPast...Date.distantFuture, selection: v, shape: .dial) } }
+        for hex in ["", "red", "#zzz", "#12", "#8040ff", "#8040ff80", "javascript:alert(1)"] { add("Colour cue", hex.isEmpty ? "no colour" : hex) { Hold(hex) { v in MetalColourCue("Colour", value: v) } } }
+        for hex in ["", "red", "#zzz", "#12", "#8040ff"] { add("Swatch colour", hex.isEmpty ? "no colour" : hex) { MetalSwatch(hex: hex) } }
+    }
+
+    static func shapes() {
+        for (what, n) in numbers { add("Selection frame", what) { MetalSelectionFrame(size: CGSize(width: n, height: 40), radius: n) } }
+        for (what, n) in numbers { add("Size readout size", what) { MetalSizeReadout(size: CGSize(width: n, height: n)) } }
+        for (what, n) in numbers { add("Connector", what) { MetalConnector(from: .init(CGPoint(x: n, y: 20), attached: true), to: .init(CGPoint(x: 200, y: 60), attached: false), width: n, label: "Leads to", scale: n).frame(width: 300, height: 120) } }
+        for (what, n) in numbers { add("Connector current", what) { MetalConnector(from: .init(CGPoint(x: 10, y: 20), attached: true), to: .init(CGPoint(x: 200, y: n), attached: true), look: .current, scale: 1).frame(width: 300, height: 120) } }
+        for (what, n) in numbers { add("Lasso shape", what) { MetalLasso(rect: CGRect(x: 20, y: 20, width: n, height: 40), count: 2, scale: n) } }
+        for (what, n) in numbers { add("Snap guides", what) { MetalSnapGuides(guides: [MetalSnapGuide(axis: .vertical, position: n, start: 0, end: n, kind: .edge)], scale: n).frame(width: 200, height: 100) } }
+        for (what, n) in numbers { add("Skeleton", what) { MetalSkeleton(width: n, height: 12) } }
+        for (what, n) in numbers { add("Status lamp", what) { MetalLED(.link, diameter: n, phase: n) } }
+        for (what, n) in numbers { add("Spatial field", what) { MetalSpatialFieldView(scene: MetalSpatialFieldScene(regions: [MetalSpatialFieldRegion(id: "a", frame: CGRect(x: 10, y: 10, width: n, height: 40)), MetalSpatialFieldRegion(id: "a", frame: CGRect(x: n, y: 10, width: 40, height: 40))], object: CGRect(x: n, y: n, width: n, height: n))).frame(width: 300, height: 120) } }
+        for (what, n) in numbers { add("Perfect preview", what) { MetalPerfectPreview(outline: Path(ellipseIn: CGRect(x: 10, y: 10, width: n, height: 60)), phase: .holding, scale: n, holdDuration: n).frame(width: 200, height: 100) } }
+        for (what, n) in numbers { add("Icon", what) { MetalIcon(.document, size: n) } }
+        for (what, n) in numbers { add("Morph icon", what) { MetalMorphIcon(.document, size: n) } }
+        for (what, n) in numbers { add("Image face", what) { MetalImageFace(size: CGSize(width: n, height: 40)) { Color.gray } } }
+        for (what, n) in numbers { add("Link face width", what) { MetalLinkFace("https://example.com/plan", width: n) } }
+        for (what, n) in numbers { add("Well", what) { MetalWell(.field, radius: n) { Text("Inside").padding(8) } } }
+        add("Split pane", "long words", use: true) { MetalSplitPane { Text(word) } second: { Text(word) }.frame(height: 160) }
+        add("Scroll area", "long words", use: true) { MetalScrollArea { Text(sentence) }.frame(height: 80) }
+        add("Surface", "nothing inside") { MetalSurface(.plate) { EmptyView() } }
+        add("Draw tools", "used at random") { Hold(MetalDrawTool?.none) { t in Hold(MetalInk.ink) { i in Hold(MetalInkWidth.allCases[0]) { w in MetalDrawTools(tool: t, ink: i, width: w) } } } }
+        add("Sidebar toggle", "used at random") { Hold(false) { v in MetalSidebarToggle(collapsed: v) } }
+    }
+
+    static func blocks() {
+        for (what, n) in numbers { add("Weather tile", what) { MetalWeatherTile(sky: MetalWeatherSky(clouds: [MetalWeatherCloud(x: n, y: n, size: n)], rain: n, snow: n, mist: n, wind: n, heat: n, birds: 3, moonPhase: n), hour: n, temp: "\(n)°", name: "Here", accessibilityLabel: "Weather") } }
+        for (what, n) in numbers { add("Weather", what) { MetalWeather(place: "Here", hour: n, sky: MetalWeatherSky(rain: n), condition: "Rain", temp: "9°", skyLabel: "Sky", hours: [MetalWeatherHour(label: "Now", hour: n, kind: .rain, temp: "9°", accessibilityLabel: "Now")], days: [MetalWeatherDay(name: "Thu", kind: .rain, low: .min, high: .max, accessibilityLabel: "Thursday")], now: n) } }
+        for (what, c) in counts { add("Weather day", what) { MetalWeather(place: "Here", hour: 12, sky: MetalWeatherSky(windFrom: c, birds: c), condition: "Rain", temp: "9°", skyLabel: "Sky", days: [MetalWeatherDay(name: "Thu", kind: .rain, low: c, high: 9, accessibilityLabel: "Thursday")], scale: min(c, 0)...max(c, 0), tick: c) } }
+        for (what, s) in texts { add("Weather words", what) { MetalWeather(place: s, summary: s, clock: s, hour: 12, sky: MetalWeatherSky(), condition: s, temp: s, readout: s, skyLabel: s, hours: (0..<6).map { _ in MetalWeatherHour(label: s, hour: 1, kind: .rain, temp: s, accessibilityLabel: s) }, days: (0..<3).map { _ in MetalWeatherDay(name: s, kind: .rain, low: 1, high: 9, accessibilityLabel: s) }) } }
+        for (what, s) in texts { add("Weather tile words", what) { MetalWeatherTile(sky: MetalWeatherSky(), hour: 12, temp: s, name: s, meta: s, accessibilityLabel: s) } }
+    }
+
+    /// Words that fit, beside the neighbours they usually have. A change to how words give way leaves these as they were.
+    static func ordinary() {
+        add("Ordinary", "button", use: false) { MetalButton("Save changes") {} }
+        add("Ordinary", "button beside a gap", use: false) { HStack { MetalButton("Save changes to the plan") {}; Spacer() } }
+        add("Ordinary", "button beside a stretchy box", use: false) { HStack { MetalButton("Save changes to the plan") {}; Color.gray.opacity(0.2).frame(maxWidth: .infinity, maxHeight: 20) } }
+        add("Ordinary", "two buttons and a gap", use: false) { HStack { Spacer(); MetalButton("Cancel") {}; MetalButton("Save changes", cap: .primary) {} } }
+        add("Ordinary", "button sizes", use: false) { VStack(alignment: .leading) { MetalButton("Compact", icon: .document, size: .compact) {}; MetalButton("Hold to delete", cap: .destructive, hold: true) {}; MetalButton("Icon", icon: .document, iconOnly: true) {} } }
+        add("Ordinary", "button group", use: false) { MetalButtonGroup("Zoom") { MetalButton("Out") {}; MetalButtonGroupReadout("100%", label: "Zoom"); MetalButton("In") {} } }
+        add("Ordinary", "split button", use: false) { MetalSplitButton("More", menu: [MetalMenuItem("Copy") {}]) { MetalButton("Export") {} } }
+        add("Ordinary", "keycaps in a sentence", use: false) { HStack(alignment: .firstTextBaseline) { Text("Press"); MetalKbd("⌘"); MetalKbd("K"); Text("to search") } }
+        add("Ordinary", "status badges", use: false) { VStack(alignment: .leading) { MetalStatusBadge("Synced", led: .link); MetalStatusBadge("Waiting for review", led: .off, tone: .quiet) } }
+        add("Ordinary", "chips", use: false) { HStack { MetalChip(.tag) { Text("harbour") }; MetalChip(.glass) { Text("Draft") } } }
+        add("Ordinary", "suggestion", use: false) { MetalSuggestionChip(label: "Berries", confidence: 0.62, hostHovered: true, onAccept: {}, onDismiss: {}) }
+        add("Ordinary", "labels", use: false) { VStack(alignment: .leading) { MetalLabel("Engraved"); MetalLabel("Title", style: .title); MetalLabel("A name that is long enough to wrap onto a second line here", style: .name); MetalLabel("On one baseline", style: .detail) } }
+        add("Ordinary", "label beside a stretchy box", use: false) { HStack(alignment: .firstTextBaseline) { MetalLabel("Harbour plan", style: .title); Text("aside").frame(maxWidth: .infinity, alignment: .trailing) } }
+        add("Ordinary", "editable label", use: false) { Hold("Harbour plan") { t in MetalEditableLabel("Name", text: t) } }
+        add("Ordinary", "list row", use: false) { MetalRow(.list, lead: { MetalIcon(.document) }, text: { MetalRowText("Harbour plan") }, trail: { MetalKbd("⌘K"); Text("Friday") }) }
+        add("Ordinary", "list row with no trail", use: false) { MetalRow(.panel, lead: { EmptyView() }, text: { MetalRowText("Harbour plan with a few more words so that it wraps once") }, trail: { EmptyView() }) }
+        add("Ordinary", "result row", use: false) { MetalRegionResultRow("Harbour plan", meta: "Friday", isTask: true, onFocus: {}) }
+        add("Ordinary", "region", use: false) { MetalRegionView(name: "This week", rule: "Due before Friday", count: 3) { MetalRegionRow("Harbour plan", meta: "Friday") } }
+        add("Ordinary", "settings", use: false) { MetalSettings { MetalSettings.Section("Canvas") { MetalSettings.Row("Snap to grid", detail: "Objects land on the nearest line") { MetalButton("Change", size: .compact) {} }; MetalSettings.Keys("Search", keys: ["⌘", "K"]) } } }
+        add("Ordinary", "tabs", use: false) { Hold(1) { v in MetalTabs("Views", selection: v, options: [MetalTab(0, title: "Plan"), MetalTab(1, title: "Tides"), MetalTab(2, title: "Cranes")]) { _ in Text("panel") } } }
+        add("Ordinary", "tabs in a column", use: false) { Hold(1) { v in MetalTabs("Views", selection: v, options: [MetalTab(0, title: "Plan"), MetalTab(1, title: "Tides")], orientation: .vertical) { _ in Text("panel") } } }
+        add("Ordinary", "switcher", use: false) { Hold(1) { v in MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 1, title: "Week"), (value: 2, title: "Month")]) } }
+        add("Ordinary", "toolbar", use: false) { MetalToolbar("Tools") { ForEach(0..<4, id: \.self) { _ in MetalToolButton("Tool", icon: .document) {} } } }
+        add("Ordinary", "dark toolbar", use: false) { MetalToolbar("Tools", variant: .graphite) { ForEach(0..<4, id: \.self) { _ in MetalToolButton("Tool", icon: .document) {} } } }
+        add("Ordinary", "tool strip", use: false) { MetalToolStrip(label: "note", items: (0..<4).map { MetalToolStripItem("Item \($0)", icon: .document) {} }, count: 2, entrance: false) }
+        add("Ordinary", "search opener", use: false) { MetalToolbarSearch {} }
+        add("Ordinary", "menu", use: false) { MetalMenuPanel(heading: "File", items: [MetalMenuItem("Open", icon: .document, shortcut: "⌘O") {}, MetalMenuItem("Delete", danger: true) {}]) {} }
+        add("Ordinary", "breadcrumbs", use: false) { MetalBreadcrumbs(path: ["Harbour", "Plans", "Friday"]) { _ in } }
+        add("Ordinary", "island", use: false) { MetalIsland("Harbour", detail: "3 boats", tone: .live) }
+        add("Ordinary", "island in the middle", use: false) { HStack { Spacer(); MetalIsland("Harbour", detail: "3 boats", tone: .live); Spacer() } }
+        add("Ordinary", "island whose words grow", use: false) { Later("OK", "3 boats due before the tide") { MetalIsland("Harbour", detail: $0, tone: .live) } }
+        add("Ordinary", "badge whose words grow", use: false) { Later("OK", "Waiting for the harbour") { MetalStatusBadge($0, led: .link) } }
+        add("Ordinary", "toast", use: false) { MetalToast(MetalToastModel("Moved to Friday", undo: {}), onClose: {}) }
+        add("Ordinary", "past banner", use: false) { MetalPastBanner(moment: "Friday 09:30") {} }
+        add("Ordinary", "size readout", use: false) { MetalSizeReadout(size: CGSize(width: 320, height: 200)) }
+        add("Ordinary", "size readout over a small object", use: false) { Color.gray.frame(width: 20, height: 20).overlay { MetalSizeReadout(size: CGSize(width: 320, height: 200)) }.padding(60) }
+        add("Ordinary", "tooltip over a small object", use: false) { Color.gray.frame(width: 20, height: 20).metalTooltipChip("Duplicate the note", shortcut: "⌘D").padding(60) }
+        add("Ordinary", "hover engraving", use: false) { MetalHoverEngraving(kind: "Note", details: ["2 days"], tags: ["tide"]) }
+        add("Ordinary", "provenance", use: false) { MetalProvenanceTooltip(source: "Harbour log", detail: ["Friday"]) }
+        add("Ordinary", "selection frame", use: false) { MetalSelectionFrame(size: CGSize(width: 120, height: 60), radius: 12).padding(30) }
+        add("Ordinary", "empty state in a line", use: false) { MetalEmptyState("No boats", description: "yet", compact: true) { MetalButton("Add") {} } }
+        add("Ordinary", "fan label", use: false) { MetalFanLabel("Drawing") }
+        add("Ordinary", "lens bar", use: false) { Hold(MetalLensMode.allCases[0]) { m in MetalLensBar(query: "tide", count: 4, mode: m, modes: []) {} } }
+        add("Ordinary", "date cue", use: false) { Hold("2026-12-31") { v in MetalDateCue("Due", value: v, today: "2026-12-31", in: "2026-01-01"..."2027-01-01", footprint: ["today"]) } }
+        add("Ordinary", "colour cue", use: false) { Hold("#8040ff") { v in MetalColourCue("Colour", value: v) } }
+        add("Ordinary", "link cue", use: false) { MetalLinkCue("https://example.com/plan", footprint: ["https://example.com/plan"], label: "Plan") { _ in true } }
+        add("Ordinary", "number cue", use: false) { Hold(MetalNumericCueValue(value: 4, unit: "kg")) { v in MetalNumericCue("Weight", value: v, units: [MetalNumericCueUnit(id: "kg", label: "kg", factor: 1, format: { "\(Int($0)) kg" }, source: { "\(Int($0))kg" })], in: 0...100, footprint: ["100 kg"]) } }
+        add("Ordinary", "choice cue", use: false) { MetalEnumCue("high", choices: [MetalEnumCueChoice("high"), MetalEnumCueChoice("low")], label: "Priority", onChange: { _ in }) }
+        add("Ordinary", "slider with ticks", use: false) { Hold(40) { v in MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, marks: [20, 60], ticks: [MetalSliderTick(at: 0, label: "Low"), MetalSliderTick(at: 100, label: "High")], label: "Level", valueText: { "\(Int($0))" }).frame(height: 60) } }
+        add("Ordinary", "connector label", use: false) { MetalConnector(from: .init(CGPoint(x: 10, y: 20), attached: true), to: .init(CGPoint(x: 250, y: 90), attached: true), label: "Leads to").frame(width: 300, height: 120) }
+        add("Ordinary", "select", use: false) { Hold(Optional(1)) { v in MetalSelect("Priority", selection: v, options: [MetalSelectOption(1, label: "High"), MetalSelectOption(2, label: "Low")]) } }
+        add("Ordinary", "code field", use: false) { Hold("123") { t in MetalPasscodeField("Code", text: t) } }
+    }
+}

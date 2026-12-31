@@ -67,6 +67,13 @@ export const cases: Case[] = [
   ...each('Settings', (t) => <X.Settings><X.Settings.Section title={t}><X.Settings.Row name={t} detail={t}><X.Switch aria-label="s" /></X.Settings.Row></X.Settings.Section></X.Settings>),
   ['TimeScrubber odd', () => <><X.TimeScrubber start={NaN} end={5} value={3} onValueChange={noop} /><X.TimeScrubber start={5} end={5} value={5} onValueChange={noop} marks={[5, NaN]} /><X.TimeScrubber start={9} end={1} value={null} onValueChange={noop} /><X.TimeScrubber start={0} end={10} value={900} onValueChange={noop} title={LONG} /></>],
   ...each('ToolStrip', (t) => <X.TooltipProvider><X.ToolStrip label={t} count={3} items={[{ label: t, icon: ic, onSelect: noop }, { label: t, icon: ic }]} /></X.TooltipProvider>), ['ToolStrip odd', () => <X.TooltipProvider><X.ToolStrip label="s" items={[]} count={NaN} maxVisible={0} /></X.TooltipProvider>],
+  // A count nobody meant: each part has a ceiling, or the page stops while it draws them.
+  ...[1e6, 1e12, Infinity].flatMap((n): Case[] => [
+    [`PasscodeField of ${n}`, () => <X.PasscodeField aria-label="p" length={n} split={n} />], [`Skeleton of ${n}`, () => <X.Skeleton.Text lines={n} />],
+    [`Progress of ${n}`, () => <X.Progress value={20} label="p" shape="segmented" segments={n} />], [`Meter of ${n}`, () => <X.Meter value={20} label="m" segments={n} />],
+    [`Pagination of ${n}`, () => <X.Pagination page={9} count={n} siblings={n} onPageChange={noop} />], [`Calendar of ${n}`, () => <X.Calendar months={n} />],
+    [`DotDisplay of ${n}`, () => <div style={{ overflow: 'auto', maxWidth: 300 }}><X.DotDisplay cols={n} rows={2} dots={[]} inks={['ink']} /></div>],
+  ]),
   ['DrawTools unknown', () => <X.TooltipProvider><X.DrawTools tool={'zz'} onToolChange={noop} ink={'zz'} onInkChange={noop} width={'zz'} onWidthChange={noop} /></X.TooltipProvider>],
   ['Weather odd', () => <X.Weather place={LONG} hour={99} sky={'zz' as any} condition={LONG} temp={NaN} feels={Infinity} rain={-5} hours={[{ label: '1', hour: NaN, kind: 'rain', temp: NaN }]} days={[{ name: 'M', kind: 'rain', low: 9, high: 1 }]} animate={false} />], ['Weather flat', () => <X.Weather place="" hour={-3} sky={{ clouds: [], rain: NaN }} condition="" temp={0} hours={[]} days={[{ name: 'M', kind: 'rain', low: 5, high: 5 }]} scale={[5, 5]} animate={false} />], ['WeatherTile bad', () => <X.WeatherTile sky="rain" hour={NaN} temp={NaN} name={LONG} date={new Date(NaN)} animate={false} />],
   ['Day bad', () => <X.Day date={new Date(NaN)} animate={false} lines={[]} />], ['DayTile bad', () => <X.DayTile date={new Date(NaN)} />], ['Day long line', () => <X.Day date={new Date(2026, 1, 1)} animate={false} lines={[{ text: WORDS, by: LONG }]} />],
