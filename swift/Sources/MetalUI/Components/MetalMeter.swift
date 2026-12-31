@@ -28,7 +28,7 @@ public struct MetalMeter: View {
     public var body: some View {
         let recipe = MetalRecipes.meter
         let lamp = MetalRecipes.status
-        let count = max(1, segments ?? Int(recipe.scalar("self.segments")))
+        let count = min(64, max(1, segments ?? Int(whole: recipe.scalar("self.segments"))))
         let span = range.upperBound - range.lowerBound
         let share = min(1, max(0, (value - range.lowerBound) / (span > 0 ? span : 1)))
         let target = Int((share * Double(count)).rounded())
@@ -41,7 +41,8 @@ public struct MetalMeter: View {
         let radius = recipe.points("self.radius")
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let cw = MetalRecipeColorway(colorway)
-        let words = valueText ?? share.formatted(.percent.precision(.fractionLength(0)))
+        // No number to show is a dash, with every lamp out. It isn't zero percent.
+        let words = valueText ?? (value.isFinite ? share.formatted(.percent.precision(.fractionLength(0))) : "–")
         VStack(spacing: recipe.points("self.head-gap")) {
             if !label.isEmpty || showValue {
                 HStack {

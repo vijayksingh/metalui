@@ -22,7 +22,8 @@ public struct MetalSparkline: View {
     @Environment(\.metalColorway) private var colorway
 
     public init(points: [MetalSparklinePoint?], size: Size = .regular) {
-        self.points = points
+        // A value that isn't a number is a missing day.
+        self.points = points.map { point in point.flatMap { $0.value.isFinite ? $0 : nil } }
         self.size = size
     }
 

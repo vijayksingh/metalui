@@ -18,9 +18,10 @@ extension BinaryFloatingPoint {
 }
 
 extension Int {
-    /// A count from a measurement: `Int(_:)` traps on a number that isn't one or is out of range.
+    /// A count from a measurement. `Int(_:)` traps on a number that isn't one or is out of range: the first is the
+    /// fallback here, and the second stops at a thousand million million, which arithmetic can still add to.
     init(whole value: Double, fallback: Int = 0) {
-        self = value.isFinite && abs(value) < Double(Int32.max) ? Int(value.rounded()) : fallback
+        self = value.isFinite ? Int(Swift.min(Swift.max(value.rounded(), -1e15), 1e15)) : fallback
     }
 }
 
@@ -60,9 +61,10 @@ extension Sequence {
 
 /// Whether the focused field is composing a character (an accent, a script typed in steps). Its arrows,
 /// Escape and Return belong to the input method until it is done.
-@MainActor var metalIsComposing: Bool {
+var metalIsComposing: Bool {
     #if os(macOS)
-    return (NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() ?? false
+    // Key handlers run on the main thread; older compilers can't tell.
+    return MainActor.assumeIsolated { (NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() ?? false }
     #else
     return false
     #endif

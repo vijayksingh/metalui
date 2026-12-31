@@ -26,11 +26,13 @@ public struct MetalProgress: View {
                 state: MetalProgressState? = nil, shape: MetalProgressShape = .bar,
                 size: MetalProgressSize = .regular, steps: Int = 4, buffer: Double? = nil,
                 detail: String? = nil, completeLabel: String? = nil, showValue: Bool = true) {
-        self.label = label; self.value = value; self.total = max(Double.leastNonzeroMagnitude, total)
-        self.state = state ?? (value.map { $0 >= total } == true ? .complete : .running)
-        self.shape = shape; self.size = size; self.steps = max(1, steps); self.buffer = buffer
+        // An amount that isn't a number, or is out of nothing, is unknown. It isn't zero, and it isn't done.
+        let known = total.isFinite && total > 0 ? value.flatMap { $0.isFinite ? $0 : nil } : nil
+        self.label = label; self.value = known; self.total = total.isFinite && total > 0 ? total : 1
+        self.state = state ?? (known.map { $0 >= total } == true ? .complete : .running)
+        self.shape = shape; self.size = size; self.steps = min(64, max(1, steps)); self.buffer = buffer.flatMap { $0.isFinite ? $0 : nil }
         self.detail = detail; self.completeLabel = completeLabel; self.showValue = showValue
-        _settled = State(initialValue: value.map { $0 >= total } == true)
+        _settled = State(initialValue: known.map { $0 >= total } == true)
     }
     private var ratio: Double { min(1, max(0, (value ?? 0) / total)) }
     private var height: Double { size == .compact ? MetalSpace.s4 : MetalRecipes.progress.points("self.height") }

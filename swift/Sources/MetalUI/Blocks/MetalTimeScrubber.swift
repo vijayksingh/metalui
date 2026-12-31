@@ -61,7 +61,7 @@ public struct MetalTimeScrubber: View {
         var day = calendar.startOfDay(for: range.lowerBound)
         // Over a long span only every so many days are walked, so a century costs no more than a year.
         let every = max(1, Int(whole: span / 86_400 / 400))
-        while day < range.upperBound {
+        while day < range.upperBound, starts.count < 800 {
             starts.append(day)
             guard let next = calendar.date(byAdding: .day, value: every, to: day) else { break }
             day = next

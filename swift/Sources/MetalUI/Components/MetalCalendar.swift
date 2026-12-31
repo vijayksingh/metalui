@@ -50,7 +50,7 @@ public struct MetalCalendar: View {
     public func calendarLocale(_ locale: Locale, weekStartsOn: Int? = nil, weekNumbers: Bool = false) -> Self {
         var view = self; view.locale = locale; view.weekStartsOn = weekStartsOn; view.weekNumbers = weekNumbers; return view
     }
-    public func calendarMonths(_ count: Int) -> Self { var view = self; view.months = max(1, count); return view }
+    public func calendarMonths(_ count: Int) -> Self { var view = self; view.months = min(12, max(1, count)); return view }
     public func calendarUnavailable(_ label: String = "Unavailable", predicate: @escaping (Date) -> Bool) -> Self {
         var view = self; view.isDateUnavailable = predicate; view.unavailableLabel = label; return view
     }
@@ -63,15 +63,16 @@ public struct MetalCalendar: View {
         return value
     }
     private var month: Date { monthStart(monthBinding?.wrappedValue ?? ownMonth) }
-    private func monthStart(_ date: Date) -> Date { calendar.date(from: calendar.dateComponents([.year, .month], from: date))! }
+    private func monthStart(_ date: Date) -> Date { calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date }
     public func calendarTimeZone(_ zone: TimeZone) -> Self {
         var view = self; view.timeZone = zone
         view._ownMonth = State(initialValue: view.monthStart(monthBinding?.wrappedValue ?? firstChosen ?? Date()))
         return view
     }
-    private static func monthStart(_ date: Date) -> Date { Foundation.Calendar.current.date(from: Foundation.Calendar.current.dateComponents([.year, .month], from: date))! }
-    private func addDays(_ date: Date, _ count: Int) -> Date { calendar.date(byAdding: .day, value: count, to: date)! }
-    private func addMonths(_ date: Date, _ count: Int) -> Date { calendar.date(byAdding: .month, value: count, to: date)! }
+    private static func monthStart(_ date: Date) -> Date { Foundation.Calendar.current.date(from: Foundation.Calendar.current.dateComponents([.year, .month], from: date)) ?? date }
+    static let longest = 36_600
+    private func addDays(_ date: Date, _ count: Int) -> Date { calendar.date(byAdding: .day, value: count, to: date) ?? date }
+    private func addMonths(_ date: Date, _ count: Int) -> Date { calendar.date(byAdding: .month, value: count, to: date) ?? date }
     private func same(_ a: Date?, _ b: Date?) -> Bool { guard let a, let b else { return false }; return calendar.isDate(a, inSameDayAs: b) }
     private func outside(_ date: Date) -> Bool {
         guard let limits else { return false }; return calendar.startOfDay(for: date) < calendar.startOfDay(for: limits.lowerBound) || calendar.startOfDay(for: date) > calendar.startOfDay(for: limits.upperBound)
@@ -94,7 +95,8 @@ public struct MetalCalendar: View {
     private func valid(_ range: MetalDateRange) -> Bool {
         guard let start = range.start, let end = range.end else { return false }
         let count = (calendar.dateComponents([.day], from: start, to: end).day ?? .zero) + 1
-        guard count >= minDays, maxDays.map({ count <= $0 }) ?? true else { return false }
+        // A range is checked day by day, so one longer than a century isn't offered.
+        guard count >= max(1, minDays), count <= Self.longest, maxDays.map({ count <= $0 }) ?? true else { return false }
         for offset in 0..<count { let d = addDays(start, offset); if outside(d) || isDateUnavailable(d) { return false } }
         return true
     }
@@ -133,9 +135,9 @@ public struct MetalCalendar: View {
                 Spacer(minLength: .zero)
                 Button { jump = true } label: { Text(formatted(month, "MMMM yyyy")).font(.metal(MetalType.title)).contentTransition(.numericText(countsDown: !later)) }.buttonStyle(.plain).accessibilityLabel("Choose month and year: \(formatted(month, "MMMM yyyy"))").popover(isPresented: $jump) {
                     VStack(spacing: MetalLayout.gapRelated) {
-                        Stepper("Year \(calendar.component(.year, from: month))", value: Binding(get: { calendar.component(.year, from: month) }, set: { year in if let date = calendar.date(from: DateComponents(year: year, month: calendar.component(.month, from: month), day: 1)) { show(date) } }), in: (limits.map { calendar.component(.year, from: $0.lowerBound) } ?? 1)...(limits.map { calendar.component(.year, from: $0.upperBound) } ?? 9999))
+                        Stepper("Year \(calendar.component(.year, from: month))", value: Binding(get: { calendar.component(.year, from: month) }, set: { year in if let date = calendar.date(from: DateComponents(year: year, month: calendar.component(.month, from: month), day: 1)) { show(date) } }), in: metalRange(limits.map { calendar.component(.year, from: $0.lowerBound) } ?? 1, limits.map { calendar.component(.year, from: $0.upperBound) } ?? 9999))
                         ForEach(1...12, id: \.self) { number in
-                            let date = calendar.date(from: DateComponents(year: calendar.component(.year, from: month), month: number, day: 1))!
+                            let date = calendar.date(from: DateComponents(year: calendar.component(.year, from: month), month: number, day: 1)) ?? month
                             Button(formatted(date, "MMMM")) { show(date); jump = false }.buttonStyle(MetalButtonStyle(size: .compact)).disabled(limits.map { date < monthStart($0.lowerBound) || date > monthStart($0.upperBound) } ?? false)
                         }
                     }.padding(MetalLayout.gapRelated)
@@ -283,7 +285,7 @@ public struct MetalDatePicker: View {
         guard let start = range.start else { if range.end != nil { error = "Choose the start date first"; return false }; return true }
         guard eligible(start) else { return false }; guard let end = range.end else { return true }
         let length = (calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? .zero) + 1
-        guard length >= minDays, maxDays.map({ length <= $0 }) ?? true else { error = "Choose an allowed date range"; return false }
+        guard length >= max(1, minDays), length <= MetalCalendar.longest, maxDays.map({ length <= $0 }) ?? true else { error = "Choose an allowed date range"; return false }
         for offset in 0..<length { guard let date = calendar.date(byAdding: .day, value: offset, to: start), eligible(date) else { return false } }
         return true
     }

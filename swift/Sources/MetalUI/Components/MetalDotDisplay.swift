@@ -44,7 +44,7 @@ public struct MetalDotDisplay: View {
     public enum Size: String, Sendable { case `default` = "self", mini }
 
     public init(cols: Int, rows: Int, dots: [UInt8], inks: [MetalDotInk], size: Size = .default) {
-        self.cols = max(0, cols); self.rows = max(0, rows); self.dots = dots; self.inks = inks; self.size = size
+        self.cols = min(256, max(0, cols)); self.rows = min(256, max(0, rows)); self.dots = dots; self.inks = inks; self.size = size
     }
 
     public static func pitch(_ size: Size = .default) -> CGFloat { MetalRecipes.dotDisplay.points("\(size.rawValue).pitch") }
@@ -87,7 +87,7 @@ public struct MetalDotClock<Content: View>: View {
     public var body: some View {
         let step = MetalRecipes.dotDisplay.durationSeconds("self.step")
         TimelineView(.animation(minimumInterval: step, paused: !running || reduceMotion || scenePhase != .active)) { timeline in
-            content(Int(timeline.date.timeIntervalSince(origin) / step))
+            content(Int(whole: (timeline.date.timeIntervalSince(origin) / step).rounded(.down)))
         }
     }
 }

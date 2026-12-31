@@ -99,7 +99,8 @@ public struct MetalNumericCue: View {
     }
     private static func real(_ bounds: ClosedRange<Double>) -> ClosedRange<Double> {
         let most = Double(Int32.max)
-        return bounds.lowerBound.finite(or: -most)...bounds.upperBound.finite(or: most)
+        // Half of the range may be open: a start past the stand-in for infinity is put in order.
+        return metalRange(bounds.lowerBound.finite(or: -most), bounds.upperBound.finite(or: most))
     }
     private var words: String { unit.source(displayed) }
     private var formatted: String { unit.format(displayed) }

@@ -68,7 +68,7 @@ public struct MetalToolStrip: View {
 
     public init(label: String, items: [MetalToolStripItem], count: Int? = nil, maxVisible: Int = .max,
                 anchor: CGRect? = nil, viewport: CGRect? = nil, entrance: Bool = true) {
-        self.label = label; self.items = items; self.count = count; self.maxVisible = maxVisible
+        self.label = label; self.items = items; self.count = count; self.maxVisible = max(0, maxVisible)
         self.anchor = anchor; self.viewport = viewport; self.entrance = entrance
     }
     public init(label: String, selection: [MetalToolStripSelection], sets: [String: [MetalToolStripItem]], order: [String],
@@ -83,7 +83,7 @@ public struct MetalToolStrip: View {
         guard let viewport else { return maxVisible }
         let key = MetalToolStripMetrics.buttonHeight + MetalToolStripMetrics.gap
         let reserve = Double(danger.count) * key + MetalToolStripMetrics.pad * 2 + (count == nil ? 0 : key)
-        return min(maxVisible, max(1, Int((viewport.width - reserve) / key)))
+        return min(maxVisible, max(1, Int(whole: (Double((viewport.width - reserve) / key)).rounded(.down))))
     }
     private var overflow: [MetalToolStripItem] { normal.count > capacity ? Array(normal.dropFirst(max(0, capacity - 1))) : [] }
     private var overflowMenu: [MetalMenuItem] {

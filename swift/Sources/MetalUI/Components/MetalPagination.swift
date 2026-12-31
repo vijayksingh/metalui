@@ -13,13 +13,20 @@ public struct MetalPagination: View {
 
     public init(page: Binding<Int>, count: Int) {
         self._page = page
-        self.count = count
+        self.count = max(0, count)
+    }
+
+    /// The first page, the last, and the ones beside this one: a thousand pages take no more room than ten.
+    private var shown: [Int] {
+        let last = max(count, 1), here = min(max(page, 1), last)
+        return Set([1, last] + Array(max(1, here - 2)...min(last, here + 2))).sorted()
     }
 
     public var body: some View {
         HStack {
             Button { previousActs += 1; page -= 1 } label: { MetalIcon(.chevron, size: MetalRecipes.pagination.points("arrow.size"), act: previousActs).rotationEffect(.degrees(90)) }.disabled(page <= 1).accessibilityElement(children: .ignore).accessibilityLabel("Previous page")
-            ForEach(1...max(count, 1), id: \.self) { p in
+            ForEach(shown, id: \.self) { p in
+                if p > 1, !shown.contains(p - 1) { Text("…").accessibilityHidden(true) }
                 Button("\(p)") { page = p }.fontWeight(p == page ? .semibold : .regular).accessibilityLabel("Page \(p)")
             }
             Button { nextActs += 1; page += 1 } label: { MetalIcon(.chevron, size: MetalRecipes.pagination.points("arrow.size"), act: nextActs).rotationEffect(.degrees(270)) }.disabled(page >= count).accessibilityElement(children: .ignore).accessibilityLabel("Next page")

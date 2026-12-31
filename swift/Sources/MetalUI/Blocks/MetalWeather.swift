@@ -210,8 +210,8 @@ public enum MetalWeatherScene {
         let drift = Double(dir * tick) * (0.25 + wind * 0.7)
         let clouds: [(cx: Int, cy: Int, w: Int, layer: Layer)] = sky.clouds.map { c in
             let w = min(cols, max(2, round(c.size * (0.55 + 0.45 * Double(cols) / 46))))
-            let cx = wrap(round(c.x * Double(cols) + drift), cols + 2 * w + 4) - w - 2
-            return (cx, round(c.y * Double(hz)), w, c.dark ? .cloudDark : .cloud)
+            let cx = wrap(round(c.x.finite(or: 0).within(-10, 10) * Double(cols) + drift), cols + 2 * w + 4) - w - 2
+            return (cx, round(c.y.finite(or: 0).within(-1, 2) * Double(hz)), w, c.dark ? .cloudDark : .cloud)
         }
         if rain > 0 {
             let step = rain > 0.7 ? 1 : 2, fast = rain > 0.7 ? 2 : 1, gap = rain < 0.4 ? 6 : 4

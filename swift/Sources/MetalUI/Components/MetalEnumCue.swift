@@ -102,7 +102,7 @@ public struct MetalEnumCue: View {
     private var hold: some SwiftUI.Gesture {
         DragGesture(minimumDistance: .zero).onChanged { drag in
             guard begin(.pointer) else { return }
-            let stops = Int((-drag.translation.height / MetalSpace.s24).rounded())
+            let stops = Int(whole: Double(-drag.translation.height / MetalSpace.s24))
             if stops != 0 { gesture?.moved = true }
             if let gesture { land(gesture.index + stops) }
         }.onEnded { _ in
@@ -149,7 +149,7 @@ public struct MetalEnumCue: View {
             guard event.scrollingDeltaY != .zero, begin(.wheel) else { return false }
             gesture?.wheel -= event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? Double.one : MetalSpace.s24)
             if let gesture {
-                let stops = Int(gesture.wheel / MetalSpace.s24)
+                let stops = Int(whole: Double(gesture.wheel / MetalSpace.s24).rounded(.towardZero))
                 if stops != 0 { self.gesture?.wheel -= Double(stops) * MetalSpace.s24; step(stops) }
             }
             wheelEnd?.cancel(); wheelEnd = Task { @MainActor in
