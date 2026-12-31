@@ -2393,6 +2393,8 @@
   --mu-r-button-light-shadow:
     /* mu-recipe:button:74 */ 0 1px 1px rgba(20,20,22,.07),
     /* mu-recipe:button:75 */ 0 5px 12px -3px rgba(20,20,22,.2);
+  --mu-r-button-light-primary-background:
+    /* mu-recipe:button:79 */ rgba(255,255,255,.1);
   --mu-r-button-graphite-ink: #1B1B1D;
   --mu-r-button-strip-ink: #3A3A3D;
   --mu-r-button-strip-ink-hover: #1B1B1D;
@@ -2945,6 +2947,8 @@
   --mu-r-button-light-shadow:
     /* mu-recipe:button:76 */ 0 1px 1px rgba(0,0,0,.35),
     /* mu-recipe:button:77 */ 0 6px 14px -3px rgba(0,0,0,.6);
+  --mu-r-button-light-primary-background:
+    /* mu-recipe:button:80 */ rgba(255,255,255,.55);
   --mu-r-button-graphite-ink: #EDEDEF;
   --mu-r-button-strip-ink: #D6D6D8;
   --mu-r-button-strip-ink-hover: #FFFFFF;
@@ -3497,6 +3501,8 @@
     --mu-r-button-light-shadow:
       0 1px 1px rgba(0,0,0,.35),
       0 6px 14px -3px rgba(0,0,0,.6);
+    --mu-r-button-light-primary-background:
+      rgba(255,255,255,.55);
     --mu-r-button-graphite-ink: #EDEDEF;
     --mu-r-button-strip-ink: #D6D6D8;
     --mu-r-button-strip-ink-hover: #FFFFFF;

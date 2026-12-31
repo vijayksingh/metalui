@@ -91,12 +91,10 @@ private struct MetalButtonBody: View {
                     Color.clear.metalObjectRecipe(recipe, part: part, state: "pressed", in: shape).opacity(isDown ? Double.one : .zero)
                     if !strip && group == nil {
                         // Under the pointer a cap gains light and shadow. It comes forward without moving.
-                        ZStack {
-                            Color.clear.metalObjectRecipe(recipe, part: "light", in: shape)
-                            if cap != .standard { Color.clear.metalObjectRecipe(recipe, part: "light", state: "dark", in: shape) }
-                        }
-                        .opacity(hovering && isEnabled && !isDown ? Double.one : .zero)
-                        .animation(.easeOut(duration: MetalMotionTokens.appear), value: hovering)
+                        // It goes out at once when the cap sinks.
+                        Color.clear.metalObjectRecipe(recipe, part: "light", state: cap == .standard ? nil : cap == .primary ? "primary" : "dark", in: shape)
+                            .opacity(hovering && isEnabled && !isDown ? Double.one : .zero)
+                            .animation(isDown ? nil : .easeOut(duration: MetalMotionTokens.appear), value: hovering && isEnabled && !isDown)
                     }
                     if cap == .destructive || cap == .stripDanger {
                         Color.clear.metalObjectRecipe(recipe, part: "hold", in: shape)

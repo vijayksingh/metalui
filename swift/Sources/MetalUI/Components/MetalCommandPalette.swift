@@ -401,7 +401,7 @@ private struct MetalCommandPalettePresenter: ViewModifier {
                         colorway.tokens.scrim.color
                             .ignoresSafeArea()
                             .onTapGesture { close() }
-                            .transition(.opacity)
+                            .transition(.metalScrim)
                         MetalCommandPalette(query: $query, items: items, filter: filter, status: status, onRun: { item, pin in
                             close()
                             onRun(item, pin)
@@ -411,9 +411,7 @@ private struct MetalCommandPalettePresenter: ViewModifier {
                         .padding(.horizontal, MetalPaletteMetrics.pad)
                         #endif
                         .padding(.top, geo.size.height * MetalPaletteMetrics.top)
-                        .transition(travel
-                            ? .opacity.combined(with: .offset(y: -MetalPaletteMetrics.enterRise)).combined(with: .scale(scale: MetalPaletteMetrics.enterScale, anchor: .top))
-                            : .opacity)
+                        .transition(.metalSurface(rise: -MetalPaletteMetrics.enterRise, scale: MetalPaletteMetrics.enterScale, anchor: .top, reduceMotion: !travel))
                     }
                 }
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .top)

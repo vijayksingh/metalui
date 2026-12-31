@@ -1681,6 +1681,8 @@ public enum MetalRecipes {
             .init(part: "light", state: nil, colorway: .graphite, shadow: .init(inset: false, x: 0.0, y: 1.0, blur: 1.0, spread: 0.0, paint: .color(MetalRGBA(0.0, 0.0, 0.0, 0.35)))), // mu-recipe:button:76 0 1px 1px rgba(0,0,0,.35)
             .init(part: "light", state: nil, colorway: .graphite, shadow: .init(inset: false, x: 0.0, y: 6.0, blur: 14.0, spread: -3.0, paint: .color(MetalRGBA(0.0, 0.0, 0.0, 0.6)))), // mu-recipe:button:77 0 6px 14px -3px rgba(0,0,0,.6)
             .init(part: "light", state: "dark", colorway: nil, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.1)))), // mu-recipe:button:78 rgba(255,255,255,.1)
+            .init(part: "light", state: "primary", colorway: .bone, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.1)))), // mu-recipe:button:79 rgba(255,255,255,.1)
+            .init(part: "light", state: "primary", colorway: .graphite, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.55)))), // mu-recipe:button:80 rgba(255,255,255,.55)
         ],
         props: [
             "self.height": .number(32.0),

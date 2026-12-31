@@ -2161,11 +2161,17 @@
 @utility recipe-button-light-dark {
   background: var(--mu-r-button-light-dark-background);
 }
+@utility recipe-button-light-primary {
+  background: var(--mu-r-button-light-primary-background);
+}
 @utility button-light {
   :where(&) { position: relative; } isolation: isolate; .mu-button-group &::before { box-shadow: none; } &::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--mu-button-light, var(--mu-r-button-light-background)); box-shadow: var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-disabled])::before { opacity: 1; } }
 }
 @utility button-light-dark {
   --mu-button-light: var(--mu-r-button-light-dark-background);
+}
+@utility button-light-primary {
+  --mu-button-light: var(--mu-r-button-light-primary-background);
 }
 @utility duration-button-press {
   --tw-duration: var(--mu-r-button-self-press);

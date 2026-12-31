@@ -87,12 +87,27 @@ public func withMetalAnimation<Result>(
 extension AnyTransition {
     /// How a surface opens and leaves (docs/FEEL.md): it grows from its trigger's corner on the chrome spring, can be
     /// read in 140 ms, and is gone in 100 ms without travelling.
-    static func metalSurface(rise: Double, anchor: UnitPoint = .topLeading, reduceMotion: Bool) -> AnyTransition {
+    static func metalSurface(rise: Double, scale: Double = MetalRecipes.popover.scalar("self.enter-scale"), anchor: UnitPoint = .topLeading,
+                             reduceMotion: Bool) -> AnyTransition {
         let fade = AnyTransition.opacity.animation(.easeOut(duration: MetalMotionTokens.appear))
         let gone = AnyTransition.opacity.animation(.easeOut(duration: MetalMotionTokens.vanish))
         guard !reduceMotion else { return .asymmetric(insertion: fade, removal: gone) }
-        let travel = AnyTransition.scale(scale: MetalRecipes.popover.scalar("self.enter-scale"), anchor: anchor)
+        let travel = AnyTransition.scale(scale: scale, anchor: anchor)
             .combined(with: .offset(y: rise)).animation(MetalSprings.chrome.animation)
         return .asymmetric(insertion: travel.combined(with: fade), removal: gone)
     }
+
+    /// The page dimmed behind a surface: it comes and goes with the surface's own fades.
+    static var metalScrim: AnyTransition {
+        .asymmetric(insertion: .opacity.animation(.easeOut(duration: MetalMotionTokens.appear)),
+                    removal: .opacity.animation(.easeOut(duration: MetalMotionTokens.vanish)))
+    }
+
+    /// What takes another thing's place starts part-way visible, so there is never a blank frame between them.
+    static var metalReplace: AnyTransition { .modifier(active: MetalPartlyShown(opacity: 0.3), identity: MetalPartlyShown(opacity: 1)) }
+}
+
+private struct MetalPartlyShown: ViewModifier {
+    let opacity: Double
+    func body(content: Content) -> some View { content.opacity(opacity) }
 }

@@ -56,9 +56,9 @@ public struct MetalTabs<Value: Hashable, Panel: View>: View {
     }
 
     private var insertion: AnyTransition {
-        guard hasAppeared, !reduceMotion else { return .opacity }
+        guard hasAppeared, !reduceMotion else { return .metalReplace }
         let drift = direction * MetalRecipes.tabs.points("panel.drift")
-        return (orientation == .vertical ? AnyTransition.offset(y: drift) : AnyTransition.offset(x: drift)).combined(with: .opacity)
+        return (orientation == .vertical ? AnyTransition.offset(y: drift) : AnyTransition.offset(x: drift)).combined(with: .metalReplace)
     }
 
     private var tabSelection: Binding<Value> {

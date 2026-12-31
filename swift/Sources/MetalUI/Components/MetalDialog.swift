@@ -75,6 +75,7 @@ public struct MetalDialog<Popup: View, Actions: View>: View {
                 MetalDialogPopup(title, material: material, radius: radius, popup: { popup }, actions: { actions })
                     .interactiveDismissDisabled(!dismissible)
                     .opacity(arrived ? .one : .zero)
+                    .animation(.easeOut(duration: MetalMotionTokens.appear), value: arrived)
                     .offset(y: arrived || reduceMotion ? .zero : recipe.points("self.enter-y"))
                     .scaleEffect(arrived || reduceMotion ? .one : recipe.scalar("self.enter-scale"))
                     .onAppear {

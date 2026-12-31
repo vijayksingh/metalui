@@ -243,8 +243,9 @@ private struct MetalMenuPresenter: ViewModifier {
                 GeometryReader { geo in
                     if isPresented {
                         MetalMenuPanel(heading: heading, items: items) { isPresented = false }
-                            .offset(x: point?.x ?? 0, y: point?.y ?? geo.size.height + MetalMenuMetrics.offset)
+                            // Before the offset: it grows from its own corner, wherever the pointer put it.
                             .transition(.metalSurface(rise: -MetalMotionTokens.nest, reduceMotion: reduceMotion))
+                            .offset(x: point?.x ?? 0, y: point?.y ?? geo.size.height + MetalMenuMetrics.offset)
                     }
                 }
             }

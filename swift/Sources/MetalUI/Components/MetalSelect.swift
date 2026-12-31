@@ -162,8 +162,8 @@ public struct MetalSelect<Value: Hashable>: View {
     }
 
     private var list: some View {
+        // The system's popover fades its own plate, so the words are on it from the first frame.
         specimenList
-        .opacity(arrived ? .one : .zero)
         .scaleEffect(reduceMotion || arrived ? CGFloat(Double.one) : selectScale)
         .metalAnimation(.chrome, value: highlighted)
         .focusable().focusEffectDisabled().focused($listFocused)
