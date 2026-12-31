@@ -46,7 +46,7 @@ export function SlidingIndicator({ activeSelector = activeItem, className, watch
   useIsoLayoutEffect(() => {
     const el = self.current?.parentElement;
     if (!el) return;
-    const place = (animate: boolean) => {
+    const place = (animate: boolean, now = false) => {
       const active = el.querySelector<HTMLElement>(activeSelector);
       // With nothing active it hides where it was, so the next arrival starts in place, not from the corner.
       if (!active) return setBox((b) => (b ? { ...b, shown: false } : null));
@@ -55,6 +55,12 @@ export function SlidingIndicator({ activeSelector = activeItem, className, watch
       while (node && node !== el) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent as HTMLElement | null; }
       // In a track with more items than fit, the active one is brought into view.
       if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible') el.scrollTo({ left: x - (el.clientWidth - active.offsetWidth) / 2, behavior: animate && !motionReduced(el) ? 'smooth' : 'auto' });
+      const thumb = self.current;
+      if (now && thumb) {
+        // The group is changing size this frame. A render would come one frame late, and the thumb would stick out of it.
+        thumb.removeAttribute('data-animate');
+        thumb.style.width = `${active.offsetWidth}px`; thumb.style.height = `${active.offsetHeight}px`; thumb.style.transform = `translate(${x}px, ${y}px)`;
+      }
       setBox((b) => ({ x, y, w: active.offsetWidth, h: active.offsetHeight, animate: animate && !!b?.shown, shown: true }));
     };
     place(false);
@@ -65,7 +71,7 @@ export function SlidingIndicator({ activeSelector = activeItem, className, watch
     const words = new MutationObserver(() => { due ||= requestAnimationFrame(() => { due = 0; place(false); }); });
     mo.observe(el, { subtree: true, attributes: true, attributeFilter: watched.split(' ') });
     words.observe(el, { subtree: true, childList: true, characterData: true });
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => place(false)) : null;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => place(false, true)) : null;
     ro?.observe(el);
     return () => { mo.disconnect(); words.disconnect(); cancelAnimationFrame(due); ro?.disconnect(); };
   }, [activeSelector, watched]);

@@ -1890,10 +1890,10 @@
   &::before { content: ''; position: absolute; background: var(--mu-rule); } &[data-orientation=horizontal]::before { top: 0; bottom: 0; left: 50%; width: var(--mu-r-split-pane-divider-line); } &[data-orientation=vertical]::before { inset-inline: 0; top: 50%; height: var(--mu-r-split-pane-divider-line); }
 }
 @utility sidebar-width {
-  width: var(--mu-r-sidebar-self-width); transition: width calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle); &[data-collapsed] { width: var(--mu-r-sidebar-self-rail); transition-delay: var(--mu-spring-release-half); }
+  width: var(--mu-r-sidebar-self-width); transition: width calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle); &[data-collapsed] { width: var(--mu-r-sidebar-self-rail); }
 }
 @utility sidebar-words {
-  opacity: 1; white-space: nowrap; overflow: clip; text-overflow: ellipsis; transition: opacity var(--mu-spring-settle-d) var(--mu-spring-settle) var(--mu-spring-settle-half); [data-collapsed] & { text-overflow: clip; opacity: 0; transition: opacity var(--mu-spring-release-d) var(--mu-spring-release); }
+  opacity: 1; white-space: nowrap; overflow: clip; text-overflow: ellipsis; transition: opacity var(--mu-motion-appear) ease-out var(--mu-spring-settle-half), text-overflow 0s linear var(--mu-spring-settle-d) allow-discrete; [data-collapsed] & { text-overflow: clip; opacity: 0; transition: opacity var(--mu-motion-vanish) ease-out; }
 }
 @utility stroke-width-sidebar-width {
   stroke-width: var(--mu-r-sidebar-self-width);

@@ -4,7 +4,6 @@ import * as React from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { SlidingIndicator } from '../../motion/indicator';
 import { MorphIcon } from '../../icons/MorphIcon';
-import { SwapText } from '../../motion/swap';
 import { Tooltip } from '../tooltip/tooltip';
 
 /* ─────────────────────────────────────────────────────────
@@ -13,8 +12,8 @@ import { Tooltip } from '../tooltip/tooltip';
  *   rest      a header, sections under engraved titles, items (a glyph and a word), a footer
  *   current   one lifted highlight under the current item (aria-current="page")
  *   choose    the highlight glides to the newly chosen item on the chrome spring
- *   collapse  to a rail: the words fade out on the release spring first, then the width settles to
- *             the rail; expanding, the width grows first and the words fade back in
+ *   collapse  to a rail: the words are gone in 100 ms while the width settles to the rail; expanding,
+ *             the width leads and the words fade back in, never cut
  *   rail      each item keeps its name for assistive tech and shows it in a tooltip
  * Reduce Motion: width and words change at once; the highlight moves at once.
  * A place: it holds the ways to other places. It uses the row's lift, the label and the tooltip.
@@ -123,7 +122,8 @@ function Toggle({ collapsed, onCollapsedChange, icon }: SidebarToggleProps) {
   const button = (
     <button type="button" aria-label={label} aria-expanded={!collapsed} className={`${ITEM} border-0 bg-transparent cursor-pointer`} onClick={() => onCollapsedChange(!collapsed)}>
       <span aria-hidden inert className="inline-grid flex-none">{icon ?? <MorphIcon name={collapsed ? 'sidebar-collapsed' : 'sidebar'} size={16} />}</span>
-      <span className={WORDS}><SwapText value={collapsed ? 'Expand' : 'Collapse'} /></span>
+      {/* In the rail the words are gone, so these are the only ones ever read. */}
+      <span className={WORDS}>Collapse</span>
     </button>
   );
   return <Tooltip label={label} side="right" disabled={!collapsed}>{button}</Tooltip>;

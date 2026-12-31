@@ -18,6 +18,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - The thumb of [Tabs](https://metalui.dev/components/tabs), [Switcher](https://metalui.dev/components/switcher) and [Pagination](https://metalui.dev/components/pagination) lands exactly where it's going. It used to run past the end of its track on a long jump. `SlidingIndicator`'s `spring` prop does nothing now and is deprecated.
 - [Checkbox](https://metalui.dev/components/checkbox): the tick is drawn in about 200 ms, down from about 300 ms.
 - A chevron turns in about 200 ms, together with what it opens.
+- [Sidebar](https://metalui.dev/components/sidebar): it folds at once. Its words are gone in 100 ms and are never cut on the way back.
 - A label that changes again before it has finished rolling shows the new words at once, so a value can be read while a key is held.
 - [Morphing icons](https://metalui.dev/icons/morph): the three dots go round the middle one and land on the tips of the cross, so the icon keeps its size on the way. The plus or minus of a zoom icon is drawn out of the lens's rim. A tick reads as a tick about 30 ms sooner, and the night reaches the sun sooner.
 - SwiftUI `MetalMorphIcon` performs the new icon's act as soon as the change is over, about 0.4 s after it starts instead of 0.8 s.
