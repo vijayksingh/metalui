@@ -53,4 +53,6 @@ Three of the worst faults weren't choices. The motion was written and never play
 - Two classes on one element that set the same property fight, and the order of the stylesheet decides. A select was
   meant to grow from its trigger, and the menu's own fade won. Give one of them the property. When a utility needs
   `position: relative` only as a fallback, write it as `:where(&) { position: relative; }`.
+- Base UI moves a thing you swipe with `transform`. Place it with `transform` as well, never `translate`: with both, a sheet
+  ran at twice the finger's speed.
 - Look at it. In slow motion, with a real mouse, in both colourways.

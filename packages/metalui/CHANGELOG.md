@@ -26,6 +26,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Fixed
 
+- [Sheet](https://metalui.dev/components/sheet): a dragged sheet stays under the finger. It moved twice as far.
 - [Attachment](https://metalui.dev/components/attachment): the card no longer jumps when its status changes. The new words wrapped to the width of the old ones. [Tag field](https://metalui.dev/components/tag-field): a removed tag is gone before the next one takes its place.
 - [Dialog](https://metalui.dev/components/dialog), [Sheet](https://metalui.dev/components/sheet) and [Command palette](https://metalui.dev/components/command-palette): a click right after closing reaches the page. The fading scrim used to take it.
 - [Navigation menu](https://metalui.dev/components/navigation-menu): its panel takes the colorway of the place it opens from. Menus, selects and comboboxes take its reduced-motion setting too.

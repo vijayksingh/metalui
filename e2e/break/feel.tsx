@@ -106,6 +106,7 @@ export const scenes: [string, () => any, Step[]][] = [
   ['Passcode', keep('', (v, s) => <X.PasscodeField aria-label="p" value={v} onValueChange={s} />), [['type', (h) => { const i = h.querySelector('input')!; i.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(i, '1'); i.dispatchEvent(new Event('input', { bubbles: true })); }]]],
   ['Attachment', keep('uploading', (v, s) => <div><X.Attachment name="Plan.pdf" size={900000} progress={60} uploadState={v} onRemove={noop} /><button data-go onClick={() => s('complete')}>go</button></div>), [['done', (h) => press(h.querySelector('[data-go]')!)]]],
   ['Folder', () => <X.Folder name="Plans" count={4} peeks={[{ id: '1' }, { id: '2' }]} onUnfold={noop} />, [['press', (h) => press(h.querySelector('button,[role=button]')!)]]],
+  ['Drop zone', () => <X.DropZone label="Drop plans here" onFiles={noop} />, [['over', (h) => { const d = new DataTransfer(); d.items.add(new File(['x'], 'plan.txt')); h.querySelector('.mu-drop-zone, .mu-dropzone, [data-over], label, div')!.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer: d })); }]]],
   ['Enum cue', keep('a', (v, s) => <X.MarkLine>Is <X.EnumCue label="e" value={v} onChange={s} choices={[{ value: 'a', label: 'todo' }, { value: 'b', label: 'done' }]} />.</X.MarkLine>), [['step', (h) => { const b = h.querySelector<HTMLElement>('button,[role=button],[tabindex]')!; b.focus(); key(' ', b); }]]],
 ];
 

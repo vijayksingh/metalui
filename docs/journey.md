@@ -240,6 +240,8 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **What we chose and why:** a page of rules, `docs/FEEL.md`, and one arrival and one departure shared by every surface. The token generator stops on a value nobody has set.
 - **A trick that fooled us:** slowed down, chevrons seemed to turn twice. The icons run on their own clock, so the slow film was wrong. Photographs at real speed showed one clean turn. The first hover shade was a mistake as well: it made a light button sink into the page.
 - **Proof:** the strips before and after. A menu can be read at 80 ms where it was still see-through at 120. Sliders, split panes and the time scrubber stay within 2 px of the pointer. No test suites were run.
+- **What an independent reader found next:** a closing dialog took clicks for 150 ms. The new hover light stayed on while a button sank, lit up busy buttons and was painted twice in a group. Toggles ignored the pointer, a disabled switch stretched, and a navigation menu in a dark area opened light. We tried each claim in a browser first. Two were wrong: menus never took those clicks, and a toast already follows the finger.
+- **What the last films found:** a dragged sheet moved twice as far as the finger, because Base UI moves it with one property and our style moved it again with another. Sorted rows all crossed in one spot, words on top of words. An attachment jumped when its status changed.
 - **Media hooks:** the slow-motion strips, one pair for each component.
 
 ## Open gaps
