@@ -1,0 +1,53 @@
+// @ts-nocheck — every value here is wrong on purpose
+import { React, M, I, LONG, WORDS, EMOJI, RTL, HTML, type Case } from './rig';
+const { Icon } = I as any; const noop = () => {};
+const X = M as any;
+const text = { long: LONG, words: WORDS, emoji: EMOJI, rtl: RTL, html: HTML, empty: '' } as Record<string, string>;
+const each = (name: string, make: (t: string) => React.ReactNode): Case[] => Object.entries(text).map(([k, t]) => [`${name} ${k}`, () => make(t)]);
+const people = (n: number) => Array.from({ length: n }, (_, i) => ({ name: i % 3 ? `Person ${i}` : EMOJI }));
+export const cases: Case[] = [
+  ...each('Button', (t) => <X.Button icon={<Icon name="save" />}>{t}</X.Button>),
+  ...each('Button state', (t) => <X.Button state="waiting" showDelay={0} waitingLabel={t}>Save</X.Button>),
+  ['Button hold 0', () => <X.Button hold={0}>Hold</X.Button>], ['Button hold -1', () => <X.Button hold={-1}>Hold</X.Button>], ['Button hold NaN', () => <X.Button hold={NaN}>Hold</X.Button>],
+  ['Button iconOnly no label', () => <X.Button iconOnly icon={<Icon name="save" />} />],
+  ['Button number child', () => <X.Button state="idle">{0}</X.Button>],
+  ...each('IconButton', (t) => <X.IconButton label={t} icon={<Icon name="save" />} />),
+  ...each('ButtonGroup', (t) => <X.ButtonGroup aria-label="g"><X.Button>{t}</X.Button><X.Button>{t}</X.Button></X.ButtonGroup>),
+  ['ButtonGroup none', () => <X.ButtonGroup aria-label="g">{null}{false}</X.ButtonGroup>],
+  ['ButtonGroup readout empty', () => <X.ButtonGroup aria-label="g"><X.ButtonGroupReadout aria-label="r" value="" /></X.ButtonGroup>],
+  ...each('SplitButton', (t) => <X.SplitButton menuLabel="more" menu={<X.MenuItem>{t}</X.MenuItem>}><X.Button>{t}</X.Button></X.SplitButton>),
+  ...each('Toggle', (t) => <X.Toggle>{t}</X.Toggle>),
+  ...each('Field', (t) => <X.Field size="regular"><X.Field.Icon><Icon name="search" /></X.Field.Icon><X.Field.Input aria-label="f" defaultValue={t} placeholder={t} /><X.Field.Trail><X.Kbd>{t || 'K'}</X.Kbd></X.Field.Trail></X.Field>),
+  ...each('SearchField', (t) => <X.SearchField placeholder={t} shortcut={t} />),
+  ...each('Textarea', (t) => <X.Textarea aria-label="t" defaultValue={t} maxLength={20} />),
+  ['Textarea rows 0/0', () => <X.Textarea aria-label="t" minRows={0} maxRows={0} />], ['Textarea min>max', () => <X.Textarea aria-label="t" minRows={9} maxRows={2} defaultValue={'a\n'.repeat(20)} />],
+  ['Textarea NaN rows', () => <X.Textarea aria-label="t" minRows={NaN} maxRows={Infinity} />], ['Textarea max 0', () => <X.Textarea aria-label="t" maxLength={0} defaultValue="abc" />],
+  ['Textarea controlled null', () => <X.Textarea aria-label="t" value={null as any} onChange={noop} />],
+  ...each('FormField', (t) => <X.FormField invalid><X.FormField.Label>{t}</X.FormField.Label><X.Field size="regular"><X.Field.Input /></X.Field><X.FormField.Description>{t}</X.FormField.Description><X.FormField.Error match>{t}</X.FormField.Error></X.FormField>),
+  ['NumberField NaN', () => <X.NumberField label="n" defaultValue={NaN} min={0} max={5} />], ['NumberField Infinity', () => <X.NumberField label="n" defaultValue={Infinity} />],
+  ['NumberField null', () => <X.NumberField label="n" value={null} onValueChange={noop} />], ['NumberField min>max', () => <X.NumberField label="n" defaultValue={3} min={9} max={1} />],
+  ['NumberField step 0', () => <X.NumberField label="n" defaultValue={3} step={0} />], ['NumberField huge', () => <X.NumberField label="n" defaultValue={1e21} />], ['NumberField tiny', () => <X.NumberField label="n" defaultValue={0.000000123} />], ...each('NumberField label', (t) => <X.NumberField label={t} defaultValue={3} />),
+  ...each('PasscodeField value', (t) => <X.PasscodeField aria-label="p" defaultValue={t} kind="alphanumeric" />),
+  ['PasscodeField len 0', () => <X.PasscodeField aria-label="p" length={0} />], ['PasscodeField len 1', () => <X.PasscodeField aria-label="p" length={1} state="done" value="4" />], ['PasscodeField len 24', () => <X.PasscodeField aria-label="p" length={24} />], ['PasscodeField len 2.5', () => <X.PasscodeField aria-label="p" length={2.5} />], ['PasscodeField len -3', () => <X.PasscodeField aria-label="p" length={-3} />], ['PasscodeField split -2', () => <X.PasscodeField aria-label="p" split={-2} />], ['PasscodeField split 1', () => <X.PasscodeField aria-label="p" split={1} state="done" value="123456" />], ['PasscodeField over', () => <X.PasscodeField aria-label="p" value="123456789" state="error" />],
+  ...each('TagField', (t) => <X.TagField aria-label="t" defaultValue={[t, 'a']} suggestions={[t, 'b']} placeholder={t} />),
+  ['TagField dupes', () => <X.TagField aria-label="t" defaultValue={['a', 'a', 'A']} />], ['TagField 200', () => <X.TagField aria-label="t" defaultValue={Array.from({ length: 200 }, (_, i) => `t${i}`)} />], ['TagField max 0', () => <X.TagField aria-label="t" defaultValue={['a']} max={0} />],
+  ...each('Combobox', (t) => <X.Combobox aria-label="c" items={[t, 'b']} defaultValue={t} defaultOpen />),
+  ['Combobox none', () => <X.Combobox aria-label="c" items={[]} defaultOpen />], ['Combobox dupes', () => <X.Combobox aria-label="c" items={['a', 'a']} defaultOpen />], ['Combobox missing value', () => <X.Combobox aria-label="c" items={['a']} value="zzz" />],
+  ...each('Select', (t) => <X.Select aria-label="s" options={[{ value: 'a', label: t }]} defaultValue="a" />),
+  ['Select none', () => <X.Select aria-label="s" options={[]} />], ['Select unknown value', () => <X.Select aria-label="s" options={[{ value: 'a', label: 'A' }]} value="zzz" />], ['Select null', () => <X.Select aria-label="s" options={[{ value: 'a', label: 'A' }]} value={null} />], ['Select dupes', () => <X.Select aria-label="s" options={[{ value: 'a', label: 'A' }, { value: 'a', label: 'B' }]} defaultValue="a" />], ['Select empty group', () => <X.Select aria-label="s" options={[{ label: 'G', options: [] }]} />],
+  ...each('Checkbox', (t) => <label><X.Checkbox aria-label={t} defaultChecked />{t}</label>),
+  ['Checkbox mixed+doing', () => <X.Checkbox aria-label="c" mixed doing ghost defaultChecked />],
+  ...each('CheckboxGroup', (t) => <X.CheckboxGroup defaultValue={['zzz']} allValues={['a']}><X.CheckboxGroup.Item value="a">{t}</X.CheckboxGroup.Item></X.CheckboxGroup>),
+  ['CheckboxGroup empty', () => <X.CheckboxGroup allValues={[]}>{null}</X.CheckboxGroup>],
+  ...each('Radio', (t) => <X.RadioGroup aria-label="r" defaultValue="zzz"><X.Radio value="a">{t}</X.Radio></X.RadioGroup>),
+  ...each('Switch', (t) => <X.Switch label={t} />),
+  ...each('Switcher', (t) => <X.Switcher aria-label="s" options={[{ value: 'a', label: t }, { value: 'b', label: t }]} defaultValue="a" />),
+  ['Switcher none', () => <X.Switcher aria-label="s" options={[]} />], ['Switcher unknown', () => <X.Switcher aria-label="s" options={[{ value: 'a', label: 'A' }]} value="zz" />], ['Switcher dupes', () => <X.Switcher aria-label="s" options={[{ value: 'a', label: 'A' }, { value: 'a', label: 'B' }]} defaultValue="a" />],
+  ['Slider NaN', () => <X.Slider aria-label="s" value={NaN} showValue />], ['Slider out', () => <X.Slider aria-label="s" value={900} min={0} max={10} showValue marks={[-5, 50]} />], ['Slider min=max', () => <X.Slider aria-label="s" value={5} min={5} max={5} showValue />], ['Slider min>max', () => <X.Slider aria-label="s" value={5} min={9} max={1} showValue />], ['Slider step 0', () => <X.Slider aria-label="s" value={5} step={0} detents />], ['Slider step -1', () => <X.Slider aria-label="s" value={5} step={-1} detents />], ['Slider range backwards', () => <X.Slider aria-label="s" value={[80, 20]} showValue />], ['Slider range empty', () => <X.Slider aria-label="s" value={[]} showValue />], ['Slider vertical', () => <X.Slider aria-label="s" value={5} orientation="vertical" height={0} />], ['Slider many detents', () => <X.Slider aria-label="s" value={5} max={100000} detents />], ['Slider ticks', () => <X.Slider aria-label="s" value={5} max={0} ticks={[{ value: 0, label: LONG }, { value: 0, label: 'b' }]} />], ['Slider width 0', () => <X.Slider aria-label="s" value={5} width={0} />],
+  ['Dial NaN', () => <X.Dial aria-label="d" value={NaN} min={0} max={10} onValueChange={noop} curl={1} />], ['Dial min=max', () => <X.Dial aria-label="d" value={1} min={1} max={1} onValueChange={noop} curl={1} />], ['Dial min>max', () => <X.Dial aria-label="d" value={5} min={9} max={1} onValueChange={noop} curl={0} />], ['Dial curl NaN', () => <X.Dial aria-label="d" value={5} min={0} max={10} onValueChange={noop} curl={NaN} />], ['Dial curl 9', () => <X.Dial aria-label="d" value={5} min={0} max={10} onValueChange={noop} curl={9} />], ['Dial out', () => <X.Dial aria-label="d" value={500} min={0} max={10} onValueChange={noop} curl={1} marks={[-4, NaN, 99]} ticks={[{ at: 50, label: LONG }]} />], ['Dial len 0', () => <X.Dial aria-label="d" value={5} min={0} max={10} onValueChange={noop} curl={0} barLength={0} />],
+  ['InkPicks unknown', () => <X.InkPicks value={'zz'} onValueChange={noop} />], ['WidthPicks unknown', () => <X.WidthPicks value={'zz'} ink={'zz'} onValueChange={noop} />],
+  ...each('RenameEditor', (t) => <X.RenameEditor value={t} file onRename={noop} onCancel={noop} />),
+  ['RenameEditor dotfile', () => <X.RenameEditor value=".env" file onRename={noop} onCancel={noop} />],
+  ['Calendar bad value', () => <X.Calendar value={new Date(NaN)} />], ['Calendar bad month', () => <X.Calendar month={new Date(NaN)} />], ['Calendar min>max', () => <X.Calendar min={new Date(2027, 5, 1)} max={new Date(2026, 5, 1)} />], ['Calendar year 1', () => <X.Calendar defaultMonth={new Date(-62135596800000)} />], ['Calendar year 275760', () => <X.Calendar defaultMonth={new Date(8.64e15)} />], ['Calendar locale bad', () => <X.Calendar locale="zz-invalid-locale-xxxxxxxxx" />], ['Calendar locale ar', () => <X.Calendar locale="ar-EG" weekNumbers />], ['Calendar months 0', () => <X.Calendar months={0} />], ['Calendar months 3', () => <X.Calendar months={3} />], ['Calendar range half', () => <X.Calendar mode="range" value={{ start: new Date(2026, 5, 9), end: null }} />], ['Calendar range backwards', () => <X.Calendar mode="range" value={{ start: new Date(2026, 5, 9), end: new Date(2026, 5, 1) }} />], ['Calendar multi dupes', () => <X.Calendar mode="multiple" value={[new Date(2026, 5, 9), new Date(2026, 5, 9), new Date(NaN)]} />],
+  ['DatePicker bad', () => <X.DatePicker aria-label="d" value={new Date(NaN)} />], ['DatePicker tz bad', () => <X.DatePicker aria-label="d" showTime timeZone="Mars/Base" value={new Date(2026, 1, 1)} />], ['DatePicker long', () => <X.DatePicker aria-label="d" placeholder={LONG} />], ['DatePicker presets bad', () => <X.DatePicker aria-label="d" presets={[{ label: LONG, value: null }]} />],
+];

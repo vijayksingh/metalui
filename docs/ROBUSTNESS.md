@@ -1,0 +1,73 @@
+# Hard values
+
+What every component does when it's given something it wasn't drawn for. The rules come from trying to
+break all of them on 31 December 2026: 591 mounts with hard values, then random use. The mistakes had
+four causes, so there are four rules and one shared helper for each. `e2e/break/` is the tool that
+found them.
+
+A person using the page never sees `NaN`, a blank page or a word lying across its neighbour. The developer
+hears about a real mistake once, in the console.
+
+## Words
+
+A label is as wide as its words until its place is narrower, and then it gives way.
+
+- The component's root has `max-w-full`. A row's flexible part has `min-w-0`.
+- In a control (a button, a tab, a key) the words end in an ellipsis: `oneLine(children)`. In something meant
+  to be read (a title, an error, a description) they wrap, even inside one long word: `wrapWords(children)`.
+- A strip with more items than room (tabs, a toolbar, page numbers) scrolls sideways and brings the chosen
+  item into view.
+- A menu, popover or tip stays inside the window.
+- A rolling label is cut only at rest. While it grows, the longer word is allowed out.
+- In this theme spacing steps are pixels: `max-w-24` is 24 px.
+
+## Numbers
+
+A total can divide by zero and a response can be missing a field, so a number is checked before it's drawn.
+
+- `finite(n, fallback)` for anything that reaches a style, an attribute or a loop. `whole(n)` for a count.
+- A readout with no number shows `NO_VALUE`, a dash. It never shows a made-up zero.
+- `within(n, a, b)` takes its limits in either order.
+- A canvas zoom that isn't positive counts as 1 (`zoomOf`). Something placed at a point that isn't a point
+  isn't drawn (`isPlace`).
+- Anything that loops over a span has a ceiling: days on a scrubber, dots on a display, points on a line.
+- Never spread a host's array into `Math.min` or `Math.max`. A long one overflows the stack.
+
+## Dates, languages, colours and units
+
+- `realDate(date)` before any formatting. A calendar given a bad date opens on today with nothing chosen.
+- `knownLocale` and `knownTimeZone` before `Intl`. It throws on a name it doesn't know, and the page goes
+  with it.
+- An inline cue whose value can't be read shows the words as plain text and calls `warnOnce`. It never
+  throws. The person keeps their sentence.
+
+## Lists
+
+- Keys come from `uniqueKeys(items, idOf)`, so two entries with one id both show.
+- Where a repeat means the same choice (tags, chosen values) it's dropped with a `Set`.
+- An empty list, and a chosen value that isn't in the list, are ordinary states.
+
+## In use
+
+- **The host may refuse a change.** Say "Added", play the landing and send the form after the value has
+  changed. The key press isn't proof that it did.
+- **Anything can be interrupted.** An animation cleans up when its element goes away part-way, and a second
+  morph doesn't take the names the first one gave.
+- **Composing text is the person's.** While `isComposing` is true (or the key code is 229) the arrows, Return
+  and Escape belong to the input method.
+- **Focus always lands somewhere.** When the focused thing is taken away, focus goes to what held it.
+- **Splitting text respects whole characters.** Initials come from `Intl.Segmenter`, not `text[0]`.
+
+## SwiftUI
+
+The rules are the same and the cost of breaking them is higher. `Int(_:)` on `NaN`, `a...b` with a past b, a
+`precondition` and an index past the end all stop the app. `Foundation/MetalGuards.swift` has `finite(or:)`,
+`within`, `Int(whole:)`, `metalRange`, `metalKeyed` and `metalWarn`. Don't use `precondition` for a
+value a host passes.
+
+## When you add or change a component
+
+1. Use the helpers above from the start.
+2. Add its hard values and one play to `e2e/break/`, and run it for that component.
+3. If a shared class changed, run the page sweep. On 31 December our own fixes cut words on seven pages,
+   and only the sweep showed it.

@@ -18,6 +18,15 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Fixed
 
+- A long word stays inside its place in every component. Buttons, tabs and keys end it with an ellipsis, and titles, errors and descriptions wrap. Tabs, toolbars and page numbers with too many items scroll sideways, and menus stay inside the window.
+- A number that isn't one no longer reaches the page as `NaN`. A readout shows a dash, a slider or a dial starts at its lower end, and limits work in either order.
+- A bad date, language, time zone, colour or unit no longer takes the page down in [Calendar](https://metalui.dev/components/calendar), Date picker, Day, Weather and the inline cues. A cue shows the words it was given and warns once in the console. Colour, date and number cues used to throw.
+- Two entries with the same id or name both show, in tables, trees, menus, tags and the command palette.
+- [Island](https://metalui.dev/components/island) and other morphing shapes: opening and closing quickly keeps each morph's starting shape, and no longer reports an unhandled error.
+- A label that changes in place fits its words inside a scaled page.
+- [Swatch](https://metalui.dev/components/swatch) and [Sparkline](https://metalui.dev/components/sparkline) can be used from the keyboard wherever they can be clicked.
+- An avatar's initials keep an emoji or an accented letter whole, and a table sorts rows with a missing value last.
+- SwiftUI: date, colour and number cues, the slider, the dial and the weather widget no longer stop the app when a value is wrong.
 - A [Combobox](https://metalui.dev/components/combobox) inside an invalid form field shows the red ring.
 - A refusal shake stays still under `data-mu-motion="reduce"` and `.rm`, as it already did under the system's Reduce Motion setting.
 - A morphing icon stops drawing when its change is over. Most changes were finished after 0.43 s and went on redrawing the same picture until 0.8 s.

@@ -208,6 +208,18 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **Proof:** each was used by hand in the running site, in light and dark. The code field and the tag field were also looked at on a phone-sized screen, and all three with motion off. With motion on, six keys shake at a wrong code; with it off, none do. A tree closed at a twentieth of its speed shows the rows below meeting the drawer's edge with no gap. No tests were run, and the SwiftUI versions haven't been seen running.
 - **Media hooks:** a pasted code landing key by key, then the tick. A word becoming a tag without moving. The tree's drawer at a tenth of the speed.
 
+### Breaking everything on purpose (31 December)
+
+- **The itch:** the owner: "please try breaking all the existing component via different input and approaches and like handle all the cases you find gracefully", then "find a systematic approach to fix this, publish a report of the kind of bugs and issues this rig found". Every component had been drawn with tidy words and good numbers.
+- **How we found the faults:** a small tool in the running site mounts each component with hard values: a 240-letter word, emoji, right-to-left text, a number that isn't one, a date that doesn't exist, the same id twice. 188 of 591 mounts went wrong. A second part then clicks, types, drags and re-renders 65 of the components at random, with hosts that keep a change, refuse it, or swap in something else.
+- **The system behind it:** four habits explained nearly all of it. Labels never gave way, so 54 components let a long word run out of their box. Numbers went to the screen unchecked. Dates, languages and colours were trusted, and eight components took the whole page down when one was wrong. Lists assumed that ids are unique.
+- **What we chose and why:** one helper for each habit and one written rule, used everywhere. Patching each component on its own would have left the next one to make the same mistakes. A bad value in a sentence now stays as plain words with one console warning. The older cues threw an error on purpose, which tells a developer something and takes the page away from the person using it.
+- **What random use turned up:** opening the island quickly cut one morph short with another. The second lost its starting shape, and the browser reported an error. The code field complained when its length changed. A two-handled slider mixed two ways of writing one style.
+- **Dead ends and our own mistakes:** the first fixes were too eager. Rolling labels were cut on seven pages, partly because a label measured its drawn width, and the gallery draws its blocks at half size. A sweep of 106 pages for cut-off words caught it. The random part also pressed Alt with a double click, which opened the site's style editor and wrote one class into the header's source. We took it out, and the tool no longer holds Alt or sends anything off the page.
+- **A second reader:** an independent review of the code field, tag field and tree found faults the tool can't see. A masked PIN could be read aloud in SwiftUI. The code was announced and the form sent before the page had accepted the last digit. A tag was lost when the field was full. All are changed.
+- **Proof:** the same 591 mounts now report 21, all explained in the tool's guide: six are the warnings we added, and the rest are meant or belong to the tool. The random part finishes with nothing to report. No test suites were run. The SwiftUI side had the same faults, some of which stop an app. Those fixes were written from reading the code and haven't been seen running.
+- **Media hooks:** one long word in every component, before and after. The random run playing at full speed.
+
 ## Open gaps
 
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
@@ -218,6 +230,8 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - Three feature tests no longer match the morphing page. Two look for the icon's name on the big icon in Try it, which the page stopped writing when it got its own player. One presses the only More button, and there are two now.
 - The SwiftUI versions of the code field, tag field and tree haven't been seen running. The SwiftUI code field edits only from the end, as Apple's own passcode entry does, so a wrong digit in the middle means deleting back to it.
 - The three new docs pages have no idle-performance budget yet.
+- The SwiftUI guards against hard values were written by reading. Nothing has tried to break the SwiftUI components while they run. SwiftUI labels haven't been checked for long words.
+- Copying the three new components from the site needs a newer package than the site asks for. Raise the version named in `scripts/build-registry.mjs` (TOKENS_SINCE) at the next release, before the site deploys.
 - The SwiftUI morphs haven't been seen running: no one has opened them in an app or the simulator since they were redrawn.
 - In SwiftUI at 16 points, a few icons (pause, group, tidy, send away) have a drawing of their own for that size. A morph draws the large version and swaps when it lands, so pause widens by about a third of a point and the other three change shape. Read from the code, not seen running.
 - Four more feature tests failed on GitHub for 0.6.0 (949 of 959 passed, three more on a second try): the hold-to-delete lid, the AI composer under reduced motion, the off-screen spinner and the icon detail pages. The lid, the spinner and the composer were each tried on the live site and work. The detail pages ran out of time taking screenshots. GitHub's slow machine is the likely cause of all four.
@@ -290,3 +304,4 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 
 - MetalUI's 287 icons install on their own, without the components: `npm install @unlocalhosted/metalui-icons`. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
 - (on main, not released) Three new components on web and SwiftUI: a field for sign-in codes and PINs, a field that holds several tags, and a tree whose branches open like drawers. [Ch. 9](#three-controls-the-library-lacked-31-december)
+- (on main, not released) Every component takes a long word, a bad number or date, or a repeated entry without breaking the page, and `docs/ROBUSTNESS.md` says what each one does instead. [Ch. 9](#breaking-everything-on-purpose-31-december)
