@@ -111,7 +111,7 @@ export default function TreePage() {
       lede="A nested list you open, close and choose from. A branch slides open like a drawer, and the rows below ride down on its edge."
       play={{ lede: 'Click a row to choose it and a chevron to open it, or double-click. With the keyboard: arrows, ↩, or type a name. Close a branch that holds the chosen row and look for its light.', caption: 'the outline of a canvas', node: <Outline /> }}
       more={[
-        { id: 'kinds', title: 'Several rows, and rows that load', lede: 'On the left, Shift extends the choice and ⌘ or Ctrl adds one. On the right, Last year fetches its rows the first time it is opened.', node: <Kinds /> },
+        { id: 'kinds', title: 'Several rows, and rows that load', lede: 'In the first tree, Shift extends the choice and ⌘ or Ctrl adds one. A tap adds one on a touchscreen. In the second, Last year fetches its rows the first time it is opened.', node: <Kinds /> },
         { id: 'drawer', title: 'Tune the drawer', lede: 'The Tree drawer panel swaps the springs and stretches time. Toggle the branch part-way through and it turns round from where it is.', node: <DrawerTuner /> },
       ]}
       usage={`<Tree
