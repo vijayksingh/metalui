@@ -49,7 +49,7 @@ public struct MetalTabs<Value: Hashable, Panel: View>: View {
                     .id(selection)
                     .transition(.asymmetric(insertion: insertion, removal: .identity))
             }
-            .animation(hasAppeared ? MetalMotion.resolve(.settle, reduceMotion: reduceMotion).animation : nil, value: selection)
+            .animation(hasAppeared ? MetalMotion.resolve(.chrome, reduceMotion: reduceMotion).animation : nil, value: selection)
         }
         .onAppear { hasAppeared = true }
         .onChange(of: selection) { old, new in updateDirection(from: old, to: new) }

@@ -789,8 +789,6 @@
   --color-status-ink-failed: var(--mu-r-status-ink-failed);
   --color-status-ink-link: var(--mu-r-status-ink-link);
   --color-status-ink-off: var(--mu-r-status-ink-off);
-  --color-button-light-cap: var(--mu-r-button-light-cap);
-  --color-button-light-dark: var(--mu-r-button-light-dark);
   --spacing-button-height: var(--mu-r-button-self-height);
   --spacing-button-pad: var(--mu-r-button-self-pad);
   --spacing-button-gap: var(--mu-r-button-self-gap);
@@ -2156,11 +2154,18 @@
 @utility recipe-button-hold {
   background: var(--mu-r-button-hold-background);
 }
+@utility recipe-button-light {
+  background: var(--mu-r-button-light-background);
+  box-shadow: var(--mu-r-button-light-shadow);
+}
+@utility recipe-button-light-dark {
+  background: var(--mu-r-button-light-dark-background);
+}
 @utility button-light {
-  :where(&) { position: relative; } isolation: isolate; .mu-button-group &::before { display: none; } &::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--mu-button-light, var(--mu-r-button-light-cap)); box-shadow: var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-disabled])::before { opacity: 1; } }
+  :where(&) { position: relative; } isolation: isolate; .mu-button-group &::before { box-shadow: none; } &::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--mu-button-light, var(--mu-r-button-light-background)); box-shadow: var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-disabled])::before { opacity: 1; } }
 }
 @utility button-light-dark {
-  --mu-button-light: var(--mu-r-button-light-dark);
+  --mu-button-light: var(--mu-r-button-light-dark-background);
 }
 @utility duration-button-press {
   --tw-duration: var(--mu-r-button-self-press);

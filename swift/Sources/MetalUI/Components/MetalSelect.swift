@@ -165,12 +165,12 @@ public struct MetalSelect<Value: Hashable>: View {
         specimenList
         .opacity(arrived ? .one : .zero)
         .scaleEffect(reduceMotion || arrived ? CGFloat(Double.one) : selectScale)
-        .metalAnimation(.settle, value: highlighted)
+        .metalAnimation(.chrome, value: highlighted)
         .focusable().focusEffectDisabled().focused($listFocused)
         .task {
             arrived = false
             await Task.yield()
-            withMetalAnimation(.surface, reduceMotion: reduceMotion) { arrived = true }
+            withMetalAnimation(.chrome, reduceMotion: reduceMotion) { arrived = true }
             listFocused = true
         }
         .onKeyPress(.downArrow) { move(1); return .handled }

@@ -419,7 +419,7 @@ private struct MetalCommandPalettePresenter: ViewModifier {
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             }
         }
-        .metalAnimation(isPresented ? .surface : .release, value: isPresented)
+        .metalAnimation(isPresented ? .chrome : .release, value: isPresented)
     }
 
     private func close() { isPresented = false }

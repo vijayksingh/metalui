@@ -1470,7 +1470,8 @@
     /* mu-recipe:button:61 */ 0 0 0 1.5px #3FB97A;
   --mu-r-button-hold-background:
     /* mu-recipe:button:71 */ rgba(80,0,0,.25);
-  --mu-r-button-light-dark: rgba(255,255,255,.1);
+  --mu-r-button-light-dark-background:
+    /* mu-recipe:button:78 */ rgba(255,255,255,.1);
   --mu-r-button-self-height: 32px;
   --mu-r-button-self-pad: 15px;
   --mu-r-button-self-gap: 6px;
@@ -2387,8 +2388,11 @@
   --mu-r-button-primary-pressed-shadow:
     /* mu-recipe:button:50 */ inset 0 1px 3px rgba(0,0,0,.6),
     /* mu-recipe:button:51 */ 0 0 0 .5px rgba(0,0,0,.7);
-  --mu-r-button-light-cap: rgba(255,255,255,.6);
-  --mu-r-button-light-shadow: 0 1px 1px rgba(20,20,22,.07), 0 5px 12px -3px rgba(20,20,22,.2);
+  --mu-r-button-light-background:
+    /* mu-recipe:button:72 */ rgba(255,255,255,.6);
+  --mu-r-button-light-shadow:
+    /* mu-recipe:button:74 */ 0 1px 1px rgba(20,20,22,.07),
+    /* mu-recipe:button:75 */ 0 5px 12px -3px rgba(20,20,22,.2);
   --mu-r-button-graphite-ink: #1B1B1D;
   --mu-r-button-strip-ink: #3A3A3D;
   --mu-r-button-strip-ink-hover: #1B1B1D;
@@ -2936,8 +2940,11 @@
   --mu-r-button-primary-pressed-shadow:
     /* mu-recipe:button:69 */ inset 0 1px 3px rgba(0,0,0,.28),
     /* mu-recipe:button:70 */ 0 0 0 .5px rgba(0,0,0,.6);
-  --mu-r-button-light-cap: rgba(255,255,255,.06);
-  --mu-r-button-light-shadow: 0 1px 1px rgba(0,0,0,.35), 0 6px 14px -3px rgba(0,0,0,.6);
+  --mu-r-button-light-background:
+    /* mu-recipe:button:73 */ rgba(255,255,255,.06);
+  --mu-r-button-light-shadow:
+    /* mu-recipe:button:76 */ 0 1px 1px rgba(0,0,0,.35),
+    /* mu-recipe:button:77 */ 0 6px 14px -3px rgba(0,0,0,.6);
   --mu-r-button-graphite-ink: #EDEDEF;
   --mu-r-button-strip-ink: #D6D6D8;
   --mu-r-button-strip-ink-hover: #FFFFFF;
@@ -3485,8 +3492,11 @@
     --mu-r-button-primary-pressed-shadow:
       inset 0 1px 3px rgba(0,0,0,.28),
       0 0 0 .5px rgba(0,0,0,.6);
-    --mu-r-button-light-cap: rgba(255,255,255,.06);
-    --mu-r-button-light-shadow: 0 1px 1px rgba(0,0,0,.35), 0 6px 14px -3px rgba(0,0,0,.6);
+    --mu-r-button-light-background:
+      rgba(255,255,255,.06);
+    --mu-r-button-light-shadow:
+      0 1px 1px rgba(0,0,0,.35),
+      0 6px 14px -3px rgba(0,0,0,.6);
     --mu-r-button-graphite-ink: #EDEDEF;
     --mu-r-button-strip-ink: #D6D6D8;
     --mu-r-button-strip-ink-hover: #FFFFFF;

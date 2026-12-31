@@ -1674,11 +1674,15 @@ public enum MetalRecipes {
             .init(part: "primary", state: "pressed", colorway: .graphite, shadow: .init(inset: true, x: 0.0, y: 1.0, blur: 3.0, spread: 0.0, paint: .color(MetalRGBA(0.0, 0.0, 0.0, 0.28)))), // mu-recipe:button:69 inset 0 1px 3px rgba(0,0,0,.28)
             .init(part: "primary", state: "pressed", colorway: .graphite, shadow: .init(inset: false, x: 0.0, y: 0.0, blur: 0.0, spread: 0.5, paint: .color(MetalRGBA(0.0, 0.0, 0.0, 0.6)))), // mu-recipe:button:70 0 0 0 .5px rgba(0,0,0,.6)
             .init(part: "hold", state: nil, colorway: nil, fill: .solid(.color(MetalRGBA(80.0, 0.0, 0.0, 0.25)))), // mu-recipe:button:71 rgba(80,0,0,.25)
+            .init(part: "light", state: nil, colorway: .bone, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.6)))), // mu-recipe:button:72 rgba(255,255,255,.6)
+            .init(part: "light", state: nil, colorway: .graphite, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.06)))), // mu-recipe:button:73 rgba(255,255,255,.06)
+            .init(part: "light", state: nil, colorway: .bone, shadow: .init(inset: false, x: 0.0, y: 1.0, blur: 1.0, spread: 0.0, paint: .color(MetalRGBA(20.0, 20.0, 22.0, 0.07)))), // mu-recipe:button:74 0 1px 1px rgba(20,20,22,.07)
+            .init(part: "light", state: nil, colorway: .bone, shadow: .init(inset: false, x: 0.0, y: 5.0, blur: 12.0, spread: -3.0, paint: .color(MetalRGBA(20.0, 20.0, 22.0, 0.2)))), // mu-recipe:button:75 0 5px 12px -3px rgba(20,20,22,.2)
+            .init(part: "light", state: nil, colorway: .graphite, shadow: .init(inset: false, x: 0.0, y: 1.0, blur: 1.0, spread: 0.0, paint: .color(MetalRGBA(0.0, 0.0, 0.0, 0.35)))), // mu-recipe:button:76 0 1px 1px rgba(0,0,0,.35)
+            .init(part: "light", state: nil, colorway: .graphite, shadow: .init(inset: false, x: 0.0, y: 6.0, blur: 14.0, spread: -3.0, paint: .color(MetalRGBA(0.0, 0.0, 0.0, 0.6)))), // mu-recipe:button:77 0 6px 14px -3px rgba(0,0,0,.6)
+            .init(part: "light", state: "dark", colorway: nil, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.1)))), // mu-recipe:button:78 rgba(255,255,255,.1)
         ],
         props: [
-            "light.cap": .perColorway(bone: "rgba(255,255,255,.6)", graphite: "rgba(255,255,255,.06)"),
-            "light.shadow": .perColorway(bone: "0 1px 1px rgba(20,20,22,.07), 0 5px 12px -3px rgba(20,20,22,.2)", graphite: "0 1px 1px rgba(0,0,0,.35), 0 6px 14px -3px rgba(0,0,0,.6)"),
-            "light.dark": .text("rgba(255,255,255,.1)"),
             "self.height": .number(32.0),
             "self.pad": .number(15.0),
             "self.gap": .number(6.0),

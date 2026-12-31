@@ -119,7 +119,7 @@ public struct MetalMenuPanel: View {
             }
         }
         .padding(recipe.points("self.pad"))
-        .metalAnimation(.settle, value: highlighted)
+        .metalAnimation(.chrome, value: highlighted)
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
         .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
         .modifier(MetalMenuPlate(plated: plated, shape: shape, recipe: recipe, opaque: t.frostOpaque,
@@ -235,6 +235,7 @@ private struct MetalMenuPresenter: ViewModifier {
     let point: CGPoint?
     let heading: String?
     let items: [MetalMenuItem]
+    @MetalMotionPreference private var reduceMotion
 
     func body(content: Content) -> some View {
         content
@@ -243,12 +244,12 @@ private struct MetalMenuPresenter: ViewModifier {
                     if isPresented {
                         MetalMenuPanel(heading: heading, items: items) { isPresented = false }
                             .offset(x: point?.x ?? 0, y: point?.y ?? geo.size.height + MetalMenuMetrics.offset)
-                            .transition(.opacity)
+                            .transition(.metalSurface(rise: -MetalMotionTokens.nest, reduceMotion: reduceMotion))
                     }
                 }
             }
             .zIndex(isPresented ? 1 : 0)
-            .metalAnimation(isPresented ? .settle : .release, value: isPresented)
+            .metalAnimation(isPresented ? .chrome : .release, value: isPresented)
     }
 }
 

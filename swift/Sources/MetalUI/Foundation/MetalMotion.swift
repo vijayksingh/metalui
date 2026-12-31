@@ -83,3 +83,16 @@ public func withMetalAnimation<Result>(
 ) rethrows -> Result {
     try withAnimation(MetalMotion.resolve(springClass, reduceMotion: reduceMotion).animation, body)
 }
+
+extension AnyTransition {
+    /// How a surface opens and leaves (docs/FEEL.md): it grows from its trigger's corner on the chrome spring, can be
+    /// read in 140 ms, and is gone in 100 ms without travelling.
+    static func metalSurface(rise: Double, anchor: UnitPoint = .topLeading, reduceMotion: Bool) -> AnyTransition {
+        let fade = AnyTransition.opacity.animation(.easeOut(duration: MetalMotionTokens.appear))
+        let gone = AnyTransition.opacity.animation(.easeOut(duration: MetalMotionTokens.vanish))
+        guard !reduceMotion else { return .asymmetric(insertion: fade, removal: gone) }
+        let travel = AnyTransition.scale(scale: MetalRecipes.popover.scalar("self.enter-scale"), anchor: anchor)
+            .combined(with: .offset(y: rise)).animation(MetalSprings.chrome.animation)
+        return .asymmetric(insertion: travel.combined(with: fade), removal: gone)
+    }
+}

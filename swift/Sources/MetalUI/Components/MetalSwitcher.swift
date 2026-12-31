@@ -55,7 +55,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
             ForEach(options, id: \.value) { option in
                 let on = option.value == selection
                 Button {
-                    withMetalAnimation(.part, reduceMotion: reduceMotion) { selection = option.value }
+                    withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = option.value }
                 } label: {
                     Text(option.title).lineLimit(1)
                         .font(recipe.font("option.font"))
@@ -104,7 +104,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
 
     private func select(_ value: Value?) {
         guard let value else { return }
-        withMetalAnimation(.part, reduceMotion: reduceMotion) { selection = value }
+        withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = value }
         focused = value
     }
 

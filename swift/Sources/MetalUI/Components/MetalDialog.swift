@@ -78,7 +78,7 @@ public struct MetalDialog<Popup: View, Actions: View>: View {
                     .offset(y: arrived || reduceMotion ? .zero : recipe.points("self.enter-y"))
                     .scaleEffect(arrived || reduceMotion ? .one : recipe.scalar("self.enter-scale"))
                     .onAppear {
-                        withMetalAnimation(.surface, reduceMotion: reduceMotion) { arrived = true }
+                        withMetalAnimation(.settle, reduceMotion: reduceMotion) { arrived = true }
                     }
             }
     }

@@ -89,6 +89,15 @@ private struct MetalButtonBody: View {
                 ZStack {
                     Color.clear.metalObjectRecipe(recipe, part: part, state: strip && hovering ? "hover" : nil, in: shape).opacity(isDown || group != nil ? Double.zero : .one)
                     Color.clear.metalObjectRecipe(recipe, part: part, state: "pressed", in: shape).opacity(isDown ? Double.one : .zero)
+                    if !strip && group == nil {
+                        // Under the pointer a cap gains light and shadow. It comes forward without moving.
+                        ZStack {
+                            Color.clear.metalObjectRecipe(recipe, part: "light", in: shape)
+                            if cap != .standard { Color.clear.metalObjectRecipe(recipe, part: "light", state: "dark", in: shape) }
+                        }
+                        .opacity(hovering && isEnabled && !isDown ? Double.one : .zero)
+                        .animation(.easeOut(duration: MetalMotionTokens.appear), value: hovering)
+                    }
                     if cap == .destructive || cap == .stripDanger {
                         Color.clear.metalObjectRecipe(recipe, part: "hold", in: shape)
                             .scaleEffect(x: holding ? Double.one : .zero, anchor: .leading)
