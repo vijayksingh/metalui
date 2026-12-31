@@ -6,7 +6,7 @@ import { SwapText } from '../../motion/swap';
 import { MorphIcon } from '../../icons/MorphIcon';
 import { useReducedMotion } from '../../motion/reduced';
 import { WRAP } from '../../text/words';
-import { finite, whole, within } from '../../text/values';
+import { finite, knownFormat, knownLocales, whole, within } from '../../text/values';
 
 export type ProgressState = 'idle' | 'running' | 'complete' | 'failed' | 'paused' | 'cancelled';
 export type ProgressShape = 'bar' | 'slim' | 'ring' | 'segmented' | 'buffered';
@@ -81,7 +81,7 @@ function Root({ label, showValue, className, children, state: requested, shape =
   const valueText = normalized == null ? `Amount unknown · ${suffix}${typeof detail === 'string' ? ` · ${detail}` : ''}` : `${Math.round(ratio * 100)}% · ${suffix}${typeof detail === 'string' ? ` · ${detail}` : ''}`;
   const displayLabel = settled ? completeLabel ?? label : label;
   const context: Context = { ratio, unknown: normalized === null, state, shape, size, segments: within(whole(segments, 4), 1, MOST_SEGMENTS), buffer: Math.max(ratio, Math.min(1, (finite(buffer, normalized ?? minimum) - minimum) / Math.max(Number.EPSILON, maximum - minimum))), visible, reduced };
-  return <Context.Provider value={context}><BaseProgress.Root {...props} value={normalized} ref={setElement} aria-valuetext={props['aria-valuetext'] ?? valueText} aria-busy={state === 'running' || state === 'complete' && !settled || undefined} data-state={state} data-size={size} className={`${ROOT}${shape === 'ring' ? ' min-w-0 w-fit' : ''}${className ? ` ${className}` : ''}`}>
+  return <Context.Provider value={context}><BaseProgress.Root {...props} locale={knownLocales(props.locale)} format={knownFormat(props.format)} value={normalized} ref={setElement} aria-valuetext={props['aria-valuetext'] ?? valueText} aria-busy={state === 'running' || state === 'complete' && !settled || undefined} data-state={state} data-size={size} className={`${ROOT}${shape === 'ring' ? ' min-w-0 w-fit' : ''}${className ? ` ${className}` : ''}`}>
     {children ?? <>{shape !== 'slim' && (label != null || showValue) && <span className={HEAD}>{label != null ? <Label><span className="flex min-w-0 items-center gap-mu-related"><MorphIcon name={glyph} className="size-button-compact-glyph flex-none" />{typeof displayLabel === 'string' && <span className="min-w-0 overflow-x-clip"><SwapText value={displayLabel} /></span>}{typeof displayLabel !== 'string' && displayLabel}</span></Label> : <span />}{showValue && normalized != null && <Value />}</span>}<Track />{detail != null && shape !== 'slim' && <span className={`type-meta tabular-nums text-ink2 ${WRAP}`}>{detail}</span>}</>}
   </BaseProgress.Root></Context.Provider>;
 }

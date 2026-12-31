@@ -6,7 +6,7 @@ import { Well } from '../../components/well/well';
 import { useAwake } from '../../motion/awake';
 import { Led } from '../../components/led/led';
 import { Rule } from '../../components/rule/rule';
-import { NO_VALUE, finite, listed, realDate, textOf, within } from '../../text/values';
+import { NO_VALUE, entry, finite, listed, realDate, textOf, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * WEATHER: a custom block (an object). A raise slab with a dot-matrix sky sunk into a field well.
@@ -241,10 +241,11 @@ export function weatherScene({ cols, rows, horizon: hz, hour, sky, tick = 0 }: W
   }
 
   const drift = dir * tick * (0.25 + wind * 0.7);
-  const clouds = (sky.clouds ?? []).map((c) => {
-    const w = Math.max(2, Math.round(c.size * (0.55 + (0.45 * cols) / 46)));
+  // A cloud no wider than the sky, and near enough to it to be worth drawing.
+  const clouds = listed(sky.clouds).filter((c) => [c.x, c.y, c.size].every(Number.isFinite)).map((c) => {
+    const w = within(Math.round(c.size * (0.55 + (0.45 * cols) / 46)), 2, cols);
     const cx = wrap(Math.round(c.x * cols + drift), cols + 2 * w + 4) - w - 2;
-    return { cx, cy: Math.round(c.y * hz), w, layer: (c.dark ? 'cloudDark' : 'cloud') as WeatherSkyLayer };
+    return { cx, cy: Math.round(within(c.y, -1, 2) * hz), w, layer: (c.dark ? 'cloudDark' : 'cloud') as WeatherSkyLayer };
   });
   if (rain > 0) {
     const step = rain > 0.7 ? 1 : 2;
@@ -355,7 +356,7 @@ export function WeatherGlyph({ kind, hour = 12, className, ...props }: WeatherGl
   const day = isDay(hour);
   const key = kind === 'clear' ? (day ? 'sun' : 'moon') : kind === 'partly' && !day ? 'partlyNight' : kind;
   const paths = Object.fromEntries(GLYPH_LAYERS.map((l) => [l, ''])) as Record<GlyphLayer, string>;
-  (MINI[key] ?? MINI.cloud).forEach((row, y) => [...row].forEach((c, x) => {
+  (entry(MINI, key) ?? MINI.cloud).forEach((row, y) => [...row].forEach((c, x) => {
     const l = miniLayer[c];
     if (l) paths[l] += `M${x * 3 + 0.3} ${y * 3 + 0.3}h2.4v2.4h-2.4Z`;
   }));
@@ -404,7 +405,8 @@ export interface WeatherRootProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 /** The slab: a raise surface at the card radius. */
-const Root = React.forwardRef<HTMLElement, WeatherRootProps>(function WeatherRoot({ size = 'large', className, ...props }, ref) {
+const Root = React.forwardRef<HTMLElement, WeatherRootProps>(function WeatherRoot({ size: asked, className, ...props }, ref) {
+  const size: Size = asked === 'tile' ? 'tile' : 'large';
   return (
     <SizeContext.Provider value={size}>
       <Surface ref={ref} as="section" material="raise" radius="card" data-size={size} className={className ? `${ROOT[size]} ${className}` : ROOT[size]} {...props} />
@@ -474,7 +476,7 @@ const Sky = React.forwardRef<HTMLElement, WeatherSkyProps>(function WeatherSkyPa
     else if (ref) ref.current = el;
   }, [watch, ref]);
   // A kind the forecast service knows and this widget doesn't is drawn as cloud: a sky that promises nothing.
-  const base = (typeof sky === 'string' ? WEATHER_SKIES[sky] : sky) ?? WEATHER_SKIES.cloud;
+  const base = (typeof sky === 'string' ? entry<WeatherSky>(WEATHER_SKIES, sky) : sky) ?? WEATHER_SKIES.cloud;
   const on = realDate(date);
   const described: WeatherSky = base.moonPhase === undefined && on ? { ...base, moonPhase: moonAge(on) } : base;
   const g = GRID[size];
@@ -562,10 +564,13 @@ export interface WeatherWeekProps extends Omit<React.HTMLAttributes<HTMLUListEle
   now?: number;
 }
 
+/** No weather is hotter or colder than this, in any unit. */
+const DEGREES = 999;
+
 /** The week: each day's low to high as lit dots on one shared scale, coloured by that day's weather. */
-function Week({ days: given, scale = [10, 30], now, className, ...props }: WeatherWeekProps) {
+function Week({ days: given, scale, now, className, ...props }: WeatherWeekProps) {
   const days = listed(given);
-  const ends = [finite(scale[0], 10), finite(scale[1], 30)];
+  const ends = [finite(scale?.[0], 10), finite(scale?.[1], 30)].map((t) => within(t, -DEGREES, DEGREES));
   const lo = Math.min(...ends), hi = Math.max(...ends);
   const span = Math.min(20, Math.max(1, Math.round(hi - lo)));
   const dot = (t: number) => `M${(Math.round(t) - lo) * PITCH + 1} 0h${DOT}v${DOT}h-${DOT}Z`;
@@ -598,7 +603,7 @@ function Week({ days: given, scale = [10, 30], now, className, ...props }: Weath
             <span className="w-weather-week-value text-end type-ui text-ink2">{deg(d.low)}</span>
             <svg aria-hidden shapeRendering="crispEdges" viewBox={`0 0 ${(span + 1) * PITCH} ${DOT}`} className="block min-w-0 w-weather-week-bar h-weather-week-bar-height">
               <path d={off} className="fill-weather-ink-off" />
-              <path data-part="range" d={lit} className={DAY_PAINT[d.kind] ?? DAY_PAINT.cloud} />
+              <path data-part="range" d={lit} className={entry(DAY_PAINT, d.kind) ?? DAY_PAINT.cloud} />
               {today && now !== undefined && Number.isFinite(now) && <path data-part="now" d={dot(within(now, lo, lo + span))} className="fill-ink" />}
             </svg>
             <span className="w-weather-week-value type-title text-ink">{deg(d.high)}</span>

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { LIFE_CATALOG, type LifeIconName, type LifeIconRecord } from './catalog.generated';
-import { known } from '../../text/values';
+import { known, textOf } from '../../text/values';
 import type { TintName } from './tints.generated';
 import './icons-life.generated.css';
 
@@ -49,7 +49,7 @@ export const LifeIcon = React.forwardRef<SVGSVGElement, LifeIconProps & { name: 
   const record = known<Drawn>(LIFE_CATALOG, name, BLANK, 'life icon');
   const small = size <= SMALL;
   const family = tint === false ? null : (tint ?? record.tint);
-  const html = markup(record, uid, small) + (title ? `<title>${title.replace(/[<&]/g, '')}</title>` : '');
+  const html = markup(record, uid, small) + (title ? `<title>${textOf(title).replace(/[<&]/g, '')}</title>` : '');
   const classes = ['mu-life', `mu-il-${name}`, family && `mu-tint-${family}`, className].filter(Boolean).join(' ');
   return (
     <svg
@@ -79,7 +79,7 @@ export function createLifeIcon(name: LifeIconName, displayName: string) {
 
 /** Finds life glyphs by name, label or synonym ("brekkie" finds breakfast), best match first. */
 export function searchLifeIcons(query: string): LifeIconName[] {
-  const q = query.trim().toLowerCase();
+  const q = textOf(query).trim().toLowerCase();
   if (!q) return Object.keys(LIFE_CATALOG) as LifeIconName[];
   const scored: [LifeIconName, number][] = [];
   for (const [name, g] of Object.entries(LIFE_CATALOG) as [LifeIconName, (typeof LIFE_CATALOG)[LifeIconName]][]) {

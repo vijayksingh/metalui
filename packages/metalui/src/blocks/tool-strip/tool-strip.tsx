@@ -13,12 +13,12 @@ import { Tooltip, TooltipProvider } from '../../components/tooltip/tooltip';
 import { Menu, MenuItem, menuParts } from '../../components/menu/menu';
 import { MoreIcon } from '../../icons/components.generated';
 import { useReducedMotion } from '../../motion/reduced';
-import { listed, uniqueKeys, whole } from '../../text/values';
+import { entry, listed, textOf, uniqueKeys, whole } from '../../text/values';
 
 const STRIP = 'mu-toolstrip relative inline-flex items-center gap-toolstrip-gap p-toolstrip-pad animate-toolstrip-in [&>.mu-rule]:h-toolstrip-sep-height';
 const KEY = 'mu-toolstrip-button relative z-1 [&>svg]:size-button-compact-glyph has-[svg]:w-button-strip-height has-[svg]:px-0';
 const isElement = (value: unknown): value is Element => typeof Element !== 'undefined' && value instanceof Element;
-const identity = (item: ToolStripItem) => item.id ?? item.label;
+const identity = (item: ToolStripItem) => textOf(item.id ?? item.label);
 const durationMs = (css: CSSStyleDeclaration, name: string) => { const value = css.getPropertyValue(name).trim(); return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000); };
 const cssNumber = (css: CSSStyleDeclaration, name: string) => parseFloat(css.getPropertyValue(name));
 
@@ -48,12 +48,12 @@ export type ToolStripVerbSets = Readonly<Record<string, readonly ToolStripItem[]
 /** Intersect the selected kinds; catalog insertion order stays stable across every selection. */
 export function verbsFor(selection: readonly ToolStripSelection[], sets: ToolStripVerbSets): ToolStripItem[] {
   if (!selection.length) return [];
-  const kinds = [...new Set(selection.map((item) => item.kind))];
+  const kinds = [...new Set(listed(selection).map((item) => item.kind))];
   const catalog = new Map<string, ToolStripItem>();
-  for (const items of Object.values(sets)) for (const item of items) if (!catalog.has(identity(item))) catalog.set(identity(item), item);
+  for (const items of Object.values(sets)) for (const item of listed(items)) if (!catalog.has(identity(item))) catalog.set(identity(item), item);
   return [...catalog.values()].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity)).flatMap((item) => {
     if (item.singleOnly && selection.length !== 1) return [];
-    const matches = kinds.map((kind) => sets[kind]?.find((verb) => identity(verb) === identity(item)));
+    const matches = kinds.map((kind) => listed(entry(sets, kind)).find((verb) => identity(verb) === identity(item)));
     if (matches.some((match) => !match)) return [];
     const disabled = matches.find((match) => match?.disabled || match?.disabledReason);
     return [{ ...item, disabled: !!disabled, disabledReason: disabled?.disabledReason, busy: matches.some((match) => match?.busy) }];
@@ -119,7 +119,8 @@ export function ToolStrip({ items, selection, verbSets, label, count: held = sel
     const duration = durationMs(css, '--mu-spring-settle-d'), easing = css.getPropertyValue('--mu-spring-settle').trim();
     const old = previous.current, boxes = new Map<string, { x: number; y: number; item: ToolStripItem }>();
     root.querySelectorAll<HTMLElement>('[data-verb]').forEach((key) => {
-      const id = key.dataset.verb!, item = displayed.find((item) => identity(item) === id)!;
+      const id = key.dataset.verb!, item = displayed.find((item) => identity(item) === id);
+      if (!item) return;
       const box = { x: key.offsetLeft, y: key.offsetTop, item };
       boxes.set(id, box);
       if (reduced) return;

@@ -8,6 +8,7 @@ import { Label } from '../../components/label/label';
 import { Led } from '../../components/led/led';
 import { Switcher, type SwitcherOption } from '../../components/switcher/switcher';
 import { IconButton } from '../../components/icon-button/icon-button';
+import { listed, textOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * FILTER BAR (the reference design's #lensBar): a composition on Base UI Toolbar
@@ -58,7 +59,7 @@ export interface FilterBarProps {
 export function FilterBar({ query, count, note, view = 'place', onViewChange, views = VIEWS.map((m) => m.value), onPin, onClose, glyphs, className }: FilterBarProps) {
   return (
     <Toolbar.Root
-      aria-label={`Filter: ${query}`}
+      aria-label={`Filter: ${textOf(query)}`}
       render={<Surface material="frost" radius="pill" className={className ? `${BAR} ${className}` : BAR} />}
     >
       <Glyph>{glyphs.filter}</Glyph>
@@ -72,9 +73,9 @@ export function FilterBar({ query, count, note, view = 'place', onViewChange, vi
           {note.text}
         </Label>
       )}
-      {views.length > 0 && (
+      {listed(views).length > 0 && (
         <Toolbar.Group className="min-w-0">
-          <Switcher aria-label="View" size="compact" value={view} onValueChange={onViewChange} options={VIEWS.filter((m) => views.includes(m.value))} />
+          <Switcher aria-label="View" size="compact" value={view} onValueChange={onViewChange} options={VIEWS.filter((m) => listed(views).includes(m.value))} />
         </Toolbar.Group>
       )}
       {onPin && glyphs.pin && (
@@ -97,6 +98,6 @@ export interface LensBarProps extends Omit<FilterBarProps, 'note' | 'view' | 'on
 }
 
 export function LensBar({ source, mode, onModeChange, modes, glyphs, ...props }: LensBarProps) {
-  const note = !source ? null : source === 'asking' ? { text: 'ASKING…', pending: true } : source === 'local' ? { text: 'LOCAL' } : { text: `VIA ${source.toUpperCase()}` };
-  return <FilterBar {...props} note={note} view={mode} onViewChange={onModeChange} views={modes} glyphs={{ filter: glyphs.lens, pin: glyphs.pin, close: glyphs.close }} />;
+  const note = !source ? null : source === 'asking' ? { text: 'ASKING…', pending: true } : source === 'local' ? { text: 'LOCAL' } : { text: `VIA ${textOf(source).toUpperCase()}` };
+  return <FilterBar {...props} note={note} view={mode} onViewChange={onModeChange} views={modes ?? undefined} glyphs={{ filter: glyphs.lens, pin: glyphs.pin, close: glyphs.close }} />;
 }

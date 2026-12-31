@@ -5,6 +5,7 @@ import { Well } from '../../components/well/well';
 import { Surface } from '../../components/surface/surface';
 import { Label } from '../../components/label/label';
 import { Row } from '../../components/row/row';
+import { textOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * REGION (the reference design's .region): a composition
@@ -72,8 +73,8 @@ export interface RegionNameProps {
 
 /** The name, in the title role; a field while renaming. Empty: "name this region" in ink3. */
 function Name({ name, renaming, onRename, onRenameCancel }: RegionNameProps) {
-  const [draft, setDraft] = React.useState(name);
-  React.useEffect(() => { if (renaming) setDraft(name); }, [renaming, name]);
+  const [draft, setDraft] = React.useState(textOf(name));
+  React.useEffect(() => { if (renaming) setDraft(textOf(name)); }, [renaming, name]);
   if (!renaming) return <Label variant="title" className={NAME} placeholder="name this region">{name}</Label>;
   return (
     <Label

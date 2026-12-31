@@ -292,7 +292,7 @@ export function Tree({
       typed.current = { text, at: now };
       const letter = [...text].every((c) => c === text[0]) ? text[0] : text;
       const from = letter.length === 1 ? at + 1 : at;
-      const found = [...rows.slice(from), ...rows.slice(0, from)].find((r) => r.node.label.toLocaleLowerCase().startsWith(letter));
+      const found = [...rows.slice(from), ...rows.slice(0, from)].find((r) => textOf(r.node.label).toLocaleLowerCase().startsWith(letter));
       if (found) focusRow(found.key);
     } else return;
     event.preventDefault();

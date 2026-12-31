@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Combobox } from '@base-ui/react/combobox';
 import { Kbd } from '../kbd/kbd';
-import { listed, uniqueKeys } from '../../text/values';
+import { listed, textOf, uniqueKeys } from '../../text/values';
 import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
@@ -108,7 +108,7 @@ function Marked({ text, query }: { text: string; query: string }) {
 function matches(item: CommandPaletteItem, query: string) {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  const hay = [item.label, ...(item.keywords ?? [])].join(' ').toLowerCase();
+  const hay = [item.label, ...listed(item.keywords)].join(' ').toLowerCase();
   return q.split(/\s+/).every((w) => hay.includes(w));
 }
 
@@ -131,7 +131,7 @@ export function CommandPalette({
   className,
 }: CommandPaletteProps) {
   const [own, setOwn] = React.useState(defaultQuery);
-  const query = queryProp ?? own;
+  const query = textOf(queryProp ?? own);
   const setQuery = (q: string) => {
     if (queryProp === undefined) setOwn(q);
     onQueryChange?.(q);
@@ -218,7 +218,7 @@ export function CommandPalette({
                   {sec.rows.map(({ item, index }) => (
                     <Combobox.Item key={keys.get(item)} value={item} index={index} className={`${ROW} mu-icon-trigger`} data-danger={item.danger ? '' : undefined}>
                       {item.icon && <span aria-hidden className={ROW_GLYPH}>{item.icon}</span>}
-                      <span className={ROW_TEXT}><Marked text={item.label} query={query} /></span>
+                      <span className={ROW_TEXT}><Marked text={textOf(item.label)} query={query} /></span>
                       {item.hint != null && (
                         <span className={ROW_HINT}>
                           {typeof item.hint === 'string' ? <span className={HINT_TEXT}>{item.hint}</span> : item.hint}

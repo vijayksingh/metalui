@@ -129,7 +129,7 @@ export const FROSTED_ICON_NAMES = Object.keys(FROSTED_CATALOG) as FrostedIconNam
 
 /** Finds icons by name, label, category or another word for them; every word must match. A label that starts with the query comes first. */
 export function searchFrostedIcons(query: string): FrostedIconName[] {
-  const q = query.trim().toLowerCase();
+  const q = String(query ?? '').trim().toLowerCase();
   if (!q) return [...FROSTED_ICON_NAMES];
   const words = q.split(/\s+/);
   return FROSTED_ICON_NAMES

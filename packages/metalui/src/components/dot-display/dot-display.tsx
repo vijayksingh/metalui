@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { listed, whole } from '../../text/values';
+import { listed, textOf, whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * DOT DISPLAY: square dots on one pitch, printed into a well
@@ -31,7 +31,7 @@ export interface DotDisplayProps extends Omit<React.SVGProps<SVGSVGElement>, 'ch
 }
 
 const fillOf = (ink: DotInk | undefined) => {
-  const [colour, alpha] = typeof ink === 'string' ? [ink, 1] : ink ?? ['off', 1];
+  const [colour, alpha] = Array.isArray(ink) ? ink : [textOf(ink) || 'off', 1];
   return { fill: colour === 'ink' ? 'var(--mu-ink)' : `var(--mu-px-${colour})`, fillOpacity: alpha };
 };
 

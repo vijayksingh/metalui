@@ -6,6 +6,7 @@ import { Frosted, GROUND } from './draw';
 import { LIFT, play, type IconState } from './kit';
 import { TONES, type Tone, type ToneName } from './tones';
 import type { Icon as Glyph } from './types';
+import { entry } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * FROSTED ICON PLAYBACK
@@ -108,7 +109,7 @@ export const FrostedGlyph = React.forwardRef<SVGSVGElement, FrostedIconProps & {
   const uid = `muf${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const live = animate && !disabled && !pose;
   const { over, down } = useTrigger(ref, live);
-  const state: IconState = pose ? STATE[pose] : disabled ? 'off' : live && down ? 'press' : selected ? 'on' : live && over ? 'hover' : 'rest';
+  const state: IconState = pose ? entry(STATE, pose) ?? 'rest' : disabled ? 'off' : live && down ? 'press' : selected ? 'on' : live && over ? 'hover' : 'rest';
   const still = !!pose || !animate;
 
   // A rig keeps its values on the element, so another glyph gets a fresh element (keyed below), from rest.
@@ -122,7 +123,7 @@ export const FrostedGlyph = React.forwardRef<SVGSVGElement, FrostedIconProps & {
   const key = useGlyphKey(glyph);
 
   // The act writes to the drawing itself, so a change of state never redraws it.
-  const colours = typeof tone === 'string' ? TONES[tone] : tone;
+  const colours: Tone = (typeof tone === 'string' ? entry<Tone>(TONES, tone) : tone?.back && tone.mark ? tone : undefined) ?? TONES.graphite;
   const drawing = React.useMemo(() => <Frosted icon={glyph} tone={colours} ground={ground} uid={uid} />, [glyph, colours, ground, uid]);
 
   return (

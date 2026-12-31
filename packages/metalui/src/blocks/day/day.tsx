@@ -111,6 +111,12 @@ function moon(date: Date) {
   return out;
 }
 
+/** A date a tear-off calendar has a page for. JavaScript reads the years 0 to 99 as 1900 to 1999, and a year near its last one has no tomorrow. */
+function calendarDate(date: Date | null | undefined) {
+  const real = realDate(date);
+  return real && real.getFullYear() >= 100 && real.getFullYear() <= 9999 ? real : null;
+}
+
 function facts(date: Date) {
   const y = date.getFullYear(), m = date.getMonth(), dom = date.getDate(), wd = date.getDay();
   const start = new Date(y, 0, 1);
@@ -206,7 +212,7 @@ const Root = React.forwardRef<HTMLElement, DayRootProps>(function DayRoot(
   }, [watch, ref]);
   const [offset, setOffset] = React.useState(0);
   const [frame, setFrame] = React.useState(-1);
-  const base = realDate(date) ?? new Date(nowMs);
+  const base = calendarDate(date) ?? new Date(nowMs);
   const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
   const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
   const f = facts(day);
@@ -368,7 +374,7 @@ export interface DayTileProps extends Omit<React.HTMLAttributes<HTMLElement>, 'c
 /** A small day tile: the date in dots, the weekday and month, the days left and the moon. */
 export const DayTile = React.forwardRef<HTMLElement, DayTileProps>(function DayTile({ date, weekendInk = true, className, ...props }, ref) {
   const nowMs = useNow(!date, 60000);
-  const day = realDate(date) ?? new Date(nowMs);
+  const day = calendarDate(date) ?? new Date(nowMs);
   const f = facts(day);
   const p = page(SMALL, f.dom, 1, false);
   const ink = inkOf(f.wd, weekendInk);

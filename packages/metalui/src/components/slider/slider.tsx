@@ -9,7 +9,7 @@ import { refuse } from '../../motion/refuse';
 import { haptic } from '../../motion/haptic';
 import { useReducedMotion } from '../../motion/reduced';
 import type { IconProps } from '../../icons/Icon';
-import { finite, whole, within } from '../../text/values';
+import { finite, knownLocales, listed, whole, within } from '../../text/values';
 import { ONE_LINE } from '../../text/words';
 
 export type SliderSize = 'compact' | 'regular' | 'large';
@@ -59,6 +59,8 @@ const KNOB = 'mu-slider-knob group/knob slider-knob-box rounded-round cursor-gra
 const FACE = 'mu-slider-knob-face grid place-items-center [&>svg]:slider-glyph pointer-events-none absolute inset-0 rounded-round recipe-slider-knob slider-knob-origin transition-slider-knob group-pointer-hover/control:slider-knob-lift group-pointer-hover/control:recipe-slider-knob-hover group-active/control:slider-knob-press! group-active/control:recipe-slider-knob-press! group-data-dragging/slider:slider-knob-press! group-data-dragging/slider:recipe-slider-knob-press! group-data-thumb-disabled/knob:scale-100! group-data-thumb-disabled/knob:recipe-slider-knob!';
 const BUBBLE = 'mu-slider-bubble absolute pointer-events-none whitespace-nowrap rounded-tooltip-radius px-tooltip-pad-x py-tooltip-pad-y type-meta tabular-nums text-tooltip-ink recipe-tooltip slider-bubble';
 const MEASURE_ALL = 24;
+/** A step below this can't be written out as a decimal. */
+const LEAST_STEP = 1e-12;
 
 function glyph(node: React.ReactNode, sequence: number) {
   return React.isValidElement(node) && typeof node.type !== 'string' ? React.cloneElement(node as React.ReactElement<IconProps>, { act: sequence }) : node;
@@ -66,7 +68,7 @@ function glyph(node: React.ReactNode, sequence: number) {
 function Root<T extends Amount = number>({ value, defaultValue, min: hostMin = 0, max: hostMax = 100, step: hostStep = 1, largeStep: hostLargeStep = 10, onValueChange, size = 'regular', width, height, orientation = 'horizontal', startIcon, endIcon, knobIcon, showValue, valueBubble = false, format = String, marks, ticks, centered = false, tone = 'green', detents = false, thumbs, 'aria-label': label = 'Value', disabled: hostDisabled, className, children, style: ownStyle, ...props }: SliderRootProps<T>) {
   // Ends in either order; a step that moves nothing is one.
   const ends = [finite(hostMin, 0), finite(hostMax, 100)];
-  const min = Math.min(...ends), step = finite(hostStep, 1) > 0 ? hostStep : 1, largeStep = finite(hostLargeStep, 0) > 0 ? hostLargeStep : 10;
+  const min = Math.min(...ends), step = finite(hostStep, 1) > LEAST_STEP ? hostStep : 1, largeStep = finite(hostLargeStep, 0) > 0 ? hostLargeStep : 10;
   const apart = whole(props.minStepsBetweenValues), sized = (n: number | string | undefined) => typeof n === 'string' || Number.isFinite(n);
   // One possible value: the slider shows it and can't be moved.
   const fixed = ends[0] === ends[1];
@@ -139,10 +141,10 @@ function Root<T extends Amount = number>({ value, defaultValue, min: hostMin = 0
     }
   };
   const context: Context = { values, fraction, geometry, orientation, rtl, centered, format, bubble: valueBubble, knobIcon, label, disabled, thumbs, onKeyDown };
-  return <DirectionProvider direction={direction}><BaseSlider.Root {...props} minStepsBetweenValues={apart} thumbAlignment="edge" dir={direction} orientation={orientation} style={{ ...ownStyle, ...(sized(width) ? { width } : null), ...(sized(height) ? { height } : null) }} data-size={size} data-tone={tone} data-reduced={reduced ? '' : undefined} disabled={disabled} value={amount} min={min} max={max} step={step} largeStep={largeStep} onValueChange={(v, details) => { const next = v as T; if (detents && !disabled) haptic('detent'); if (value === undefined) setInternal(next); onValueChange?.(next, details); }} className={[ROOT, SIZES[size], ticks?.length ? 'slider-ticks-room' : '', className].filter(Boolean).join(' ')}>
+  return <DirectionProvider direction={direction}><BaseSlider.Root {...props} locale={knownLocales(props.locale)} minStepsBetweenValues={apart} thumbAlignment="edge" dir={direction} orientation={orientation} style={{ ...ownStyle, ...(sized(width) ? { width } : null), ...(sized(height) ? { height } : null) }} data-size={size} data-tone={tone} data-reduced={reduced ? '' : undefined} disabled={disabled} value={amount} min={min} max={max} step={step} largeStep={largeStep} onValueChange={(v, details) => { const next = v as T; if (detents && !disabled) haptic('detent'); if (value === undefined) setInternal(next); onValueChange?.(next, details); }} className={[ROOT, SIZES[size], ticks?.length ? 'slider-ticks-room' : '', className].filter(Boolean).join(' ')}>
     {startIcon && <span className={GLYPH} data-disabled={disabled ? '' : undefined} data-end="start" aria-hidden>{glyph(startIcon, acts.start)}</span>}
     <BaseSlider.Control ref={setControl} className={CONTROL} onPointerDown={e => { if (!disabled && !e.defaultPrevented && !(e.target as Element).closest('[data-thumb-disabled]') && values.some((_, i) => !thumbs?.[i]?.disabled)) pointer.current = { id: e.pointerId, side: 0 }; }}>
-      <SliderContext.Provider value={context}>{children ?? <><Track />{marks?.length ? <Marks at={marks.filter(inside).map(fraction)} /> : null}{ticks?.length ? <Ticks ticks={ticks.filter(t => inside(t.value)).map(t => ({ at: fraction(t.value), label: t.label }))} /> : null}{values.map((_, index) => <Knob key={index} index={index} aria-label={thumbs?.[index]?.label ?? (values.length > 1 ? `${label}, ${index === 0 ? 'lower' : 'upper'}` : label)} disabled={thumbs?.[index]?.disabled} getAriaValueText={(_, v) => format(v)} />)}</>}</SliderContext.Provider>
+      <SliderContext.Provider value={context}>{children ?? <><Track />{listed(marks).length ? <Marks at={listed(marks).filter(inside).map(fraction)} /> : null}{listed(ticks).length ? <Ticks ticks={listed(ticks).filter(t => inside(t.value)).map(t => ({ at: fraction(t.value), label: t.label }))} /> : null}{values.map((_, index) => <Knob key={index} index={index} aria-label={thumbs?.[index]?.label ?? (values.length > 1 ? `${label}, ${index === 0 ? 'lower' : 'upper'}` : label)} disabled={thumbs?.[index]?.disabled} getAriaValueText={(_, v) => format(v)} />)}</>}</SliderContext.Provider>
     </BaseSlider.Control>
     {endIcon && <span className={GLYPH} data-disabled={disabled ? '' : undefined} data-end="end" aria-hidden>{glyph(endIcon, acts.end)}</span>}
     {showValue && <Value values={values} min={min} max={max} step={step} format={format} />}

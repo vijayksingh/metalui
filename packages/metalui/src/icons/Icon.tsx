@@ -4,7 +4,7 @@ import * as React from 'react';
 import { ICON_CATALOG, type IconName, type IconRecord } from './catalog.generated';
 import './icons.generated.css';
 import { motionReduced } from '../motion/reduced';
-import { known } from '../text/values';
+import { known, textOf } from '../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * ICON PLAYBACK
@@ -189,7 +189,7 @@ export const Icon = React.forwardRef<SVGSVGElement, IconProps & { name: IconName
   useActPlayback(ref, name, animate, act);
   usePressPlayback(ref, name, animate);
 
-  const html = markup(name, uid, small) + (title ? `<title>${title.replace(/[<&]/g, '')}</title>` : '');
+  const html = markup(name, uid, small) + (title ? `<title>${textOf(title).replace(/[<&]/g, '')}</title>` : '');
   return (
     <svg
       ref={ref}

@@ -4806,7 +4806,7 @@ canvas.metalToast($toast)   // one at a time: toast: MetalToastModel? = .init("M
 ## Rules
 
 - The person's own actions only, and always Undo when the action can be undone.
-- Say what happened, in the words of the action; a detail, if any, after the middle dot. Keep both short: a toast is one line, at most 480 wide and never wider than its window, and what doesn't fit ends in an ellipsis. Put a long explanation on the page.
+- Say what happened, in the words of the action; a detail, if any, after the middle dot. Keep both short: a toast is one line, at most 600 wide and never wider than its window, and what doesn't fit ends in an ellipsis. Put a long explanation on the page.
 - Success carries its check; never colour alone.
 - Errors stay until resolved; everything else goes by itself.
 - Show results as they happen; the deck keeps the newest in front. Don't build your own queue or clear the deck to show the next one.

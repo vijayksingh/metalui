@@ -32,6 +32,21 @@ export function knownTimeZone(timeZone: string | undefined): string | undefined 
   try { new Intl.DateTimeFormat('en', { timeZone }); return timeZone; } catch { return undefined; }
 }
 
+/** What a number is formatted for, or undefined for the reader's own. A settings file may say "en_US", which isn't a language tag. */
+export function knownLocales(locales: Intl.LocalesArgument): Intl.LocalesArgument {
+  if (!locales) return undefined;
+  try { Intl.NumberFormat.supportedLocalesOf(locales); return locales; } catch { return undefined; }
+}
+
+const formats = new Map<string, boolean>();
+/** Number options the browser accepts, or undefined for a plain number: a currency code may not exist. */
+export function knownFormat(format: Intl.NumberFormatOptions | undefined): Intl.NumberFormatOptions | undefined {
+  if (!format) return undefined;
+  const key = JSON.stringify(format);
+  if (!formats.has(key)) { try { new Intl.NumberFormat('en', format); formats.set(key, true); } catch { formats.set(key, false); } }
+  return formats.get(key) ? format : undefined;
+}
+
 /** The address, unless opening it would run code in this page (`javascript:`, `data:`). Links are often a person's own words. */
 export function openable(href: string | null | undefined): string | undefined {
   if (!href) return undefined;
@@ -70,9 +85,13 @@ export function listed<Item>(items: readonly (Item | null | undefined)[] | null 
 /** A host's words, or none for a field that is missing: never "undefined" or "null". */
 export const textOf = (words: unknown): string => (words == null ? '' : String(words));
 
+/** What a set holds under a name, or undefined: "constructor" and "toString" are names an object answers to by itself. */
+export const entry = <Entry>(set: Readonly<Record<string, Entry>>, name: unknown): Entry | undefined => (Object.prototype.hasOwnProperty.call(set, String(name)) ? set[String(name)] : undefined);
+
 /** The entry for a name that may come from saved data. One the set doesn't have gives `blank`, and is said once. */
 export function known<Entry>(set: Readonly<Record<string, Entry>>, name: string, blank: Entry, what: string): Entry {
-  if (Object.prototype.hasOwnProperty.call(set, name)) return set[name];
+  const found = entry(set, name);
+  if (found !== undefined) return found;
   warnOnce(`there is no ${what} named “${name}”`);
   return blank;
 }

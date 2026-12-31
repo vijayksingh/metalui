@@ -43,12 +43,12 @@ export type DiffClass = 'add' | 'remove' | 'context';
 
 /** The core's diff classes, for a host without the core: + adds, - removes, +++ and --- are headers. */
 export function diffClasses(code: string): DiffClass[] {
-  return code.split('\n').map((l) => (l.startsWith('+') && !l.startsWith('+++') ? 'add' : l.startsWith('-') && !l.startsWith('---') ? 'remove' : 'context'));
+  return textOf(code).split('\n').map((l) => (l.startsWith('+') && !l.startsWith('+++') ? 'add' : l.startsWith('-') && !l.startsWith('---') ? 'remove' : 'context'));
 }
 
 /** Each line as a row: its number, then its tinted text; a diff line carries its class. */
 export function tintCode(code: string, maxLines = 18, diff?: DiffClass[]) {
-  return code
+  return textOf(code)
     .split('\n')
     .slice(0, maxLines)
     .map((l, i) => {
@@ -59,7 +59,7 @@ export function tintCode(code: string, maxLines = 18, diff?: DiffClass[]) {
         const k = groups.slice(0, 5).findIndex((g) => g !== undefined) + 1;
         return k ? `<span class="${CLASS[k]}">${m}</span>` : m;
       });
-      const sign = signed ? `<span class="mu-code-sign">${esc(l[0])}</span>` : '';
+      const sign = signed ? `<span class="mu-code-sign">${esc(l[0] ?? '')}</span>` : '';
       return `<span class="mu-code-row"${d ? ` data-diff="${d}"` : ''}><span class="mu-code-ln">${i + 1}</span>${sign}${h || ' '}</span>`;
     })
     .join('');
@@ -81,7 +81,7 @@ export interface CodeCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 export const CodeCard = React.forwardRef<HTMLDivElement, CodeCardProps>(function CodeCard({ code: given, lang, maxLines = 18, tag, diff, className, ...props }, ref) {
   const code = textOf(given);
   const n = code.split('\n').length;
-  const label = tag ?? `CODE${lang ? ' · ' + lang.toUpperCase() : ''} · ${n} ${n === 1 ? 'LINE' : 'LINES'}`;
+  const label = tag ?? `CODE${lang ? ' · ' + textOf(lang).toUpperCase() : ''} · ${n} ${n === 1 ? 'LINE' : 'LINES'}`;
   return (
     <GlassFace.Root ref={ref} className={className ? `${CARD} ${className}` : CARD} {...props}>
       <GlassFace.Screen className={SCREEN}>

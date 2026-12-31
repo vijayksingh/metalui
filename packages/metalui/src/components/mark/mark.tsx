@@ -81,12 +81,6 @@ export function MarkLine({ presentation = 'semantic', className, ...props }: Mar
   return <ReadingLine.Provider value={presentation === 'reading'}><div className={className ? `${own} ${className}` : own} {...props} /></ReadingLine.Provider>;
 }
 
-/** A tag is one name with a tab behind it, so a line never ends inside it: each place it could break (its #, a hyphen,
- *  a slash, a space) is held to the letter after it. One that is longer than its line still breaks. The text itself is unchanged. */
-const whole = (words: string) => words.split(/([#\-/–—\s]\S)/u).map((part, i) => (i % 2
-  ? <span key={i} className="whitespace-nowrap">{i === 1 && words.startsWith('#') ? <><span className="mu-mark-hash">#</span>{part.slice(1)}</> : part}</span>
-  : part));
-
 /** In-flow display decoration. Recognition never writes the source string. */
 export const Mark = React.forwardRef<HTMLSpanElement, MarkProps>(function Mark({ kind, meaning, meaningLabel, meaningGlyph, raw = false, recognition, formatted, inferred = kind === 'derived-tag', resolved, color, swatch, className, style, children, ...props }, ref) {
   const [act, setAct] = React.useState(0);
@@ -120,7 +114,7 @@ export const Mark = React.forwardRef<HTMLSpanElement, MarkProps>(function Mark({
         {meaningGlyph}
       </span>}
       {kind === 'hex' && swatch && !meaning && <i aria-hidden className="mu-cue-swatch mark-swatch" />}
-      <span className={`mu-mark-words wrap-anywhere${tag ? ' break-keep' : ''}`}>{tag && text && (text.startsWith('#') || !formatted) ? whole(text) : formatted ? <span className="mark-format max-w-full wrap-anywhere"><span aria-hidden className="mark-reserve">{text}</span><span aria-hidden className="mark-reserve">{formatted}</span><span className="mark-face"><SwapText value={raw ? text : formatted} /></span></span> : children}</span>
+      <span className="mu-mark-words wrap-anywhere">{tag && text.startsWith('#') ? <><span className="mu-mark-hash">#</span>{text.slice(1)}</> : formatted ? <span className="mark-format max-w-full wrap-anywhere"><span aria-hidden className="mark-reserve">{text}</span><span aria-hidden className="mark-reserve">{formatted}</span><span className="mark-face"><SwapText value={raw ? text : formatted} /></span></span> : children}</span>
       {act > 0 && !tag && <span key={`line-${act}`} aria-hidden className="mu-mark-underline mark-recognition-line" />}
     </span>
   );

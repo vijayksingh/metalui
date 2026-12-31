@@ -61,7 +61,7 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement>
 }
 
 function Title({ href, render, level = 3, className, children, ...props }: CardTitleProps) {
-  const Tag = HEADINGS[level];
+  const Tag = HEADINGS[level] ?? HEADINGS[3];
   const link = render
     ? React.cloneElement(render as React.ReactElement<{ className?: string; children?: React.ReactNode }>, { className: LINK, children })
     : href != null ? <a href={href} className={LINK}>{children}</a> : children;

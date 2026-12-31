@@ -20,7 +20,8 @@ A label is as wide as its words until its place is narrower, and then it gives w
 - A menu, popover or tip stays inside the window.
 - Where two runs of words share a line (a toast's message and its detail), each gets the room it needs and the
   longer one gives way first: a grid whose columns are `minmax(0, max-content)`. In a flex row the short one is cut too.
-- A name drawn as one shape (a tag with its tab) never ends a line half way, at a hyphen or a slash either.
+- A name drawn as one shape (a tag with its tab) is one box, so a line never ends inside it. Don't split its words into
+  spans to hold them together: that breaks emoji, accents and what a screen reader says.
 - A rolling label is cut only at rest. While it grows, the longer word is allowed out.
 - A strip that scrolls also cuts what its items draw outside themselves. Leave room for the focus ring and the
   shadow inside it.
@@ -36,6 +37,8 @@ A total can divide by zero and a response can be missing a field, so a number is
 - `within(n, a, b)` takes its limits in either order.
 - A canvas zoom that isn't positive counts as 1 (`zoomOf`). Something placed at a point that isn't a point
   isn't drawn (`isPlace`).
+- A loop that counts up from a host's number is held to a range first. Past 2^53 adding one changes nothing, and the
+  loop never ends.
 - Anything that loops over a span or a count has a ceiling: days on a scrubber, dots on a display, keys in a
   code field.
 - Never spread a host's array into `Math.min` or `Math.max`. A long one overflows the stack.
@@ -64,6 +67,10 @@ is the commonest way for a page to stop, whatever the types say.
 - An icon's name often comes from a file or a database. `known(set, name, blank, what)` draws nothing for a name the
   set doesn't have, keeps its place and tells the developer once. It used to take the page down.
 - A state a lamp doesn't know is dark. It never claims to be live.
+- `entry(set, name)` for any other lookup by a saved name: a tone, a kind of weather, a verb. `set[name]` also answers to
+  "constructor" and "toString", and what comes back is a function.
+- `knownLocales(locale)` and `knownFormat(format)` before a number is formatted. "en_US" from a settings file isn't a
+  language tag, and `Intl` throws on it while the page is being drawn.
 
 ## Lists
 

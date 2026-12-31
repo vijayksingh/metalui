@@ -1865,7 +1865,7 @@
   --mu-r-menu-sep-inset-x: 8px;
   /* toast: reference style.css #toast, #toast .sub, #toast button, #toast button kbd */
   --mu-r-toast-self-height: 40px;
-  --mu-r-toast-self-max-width: 480px;
+  --mu-r-toast-self-max-width: 600px;
   --mu-r-toast-self-margin: 16px;
   --mu-r-toast-self-pad-left: 16px;
   --mu-r-toast-self-pad-right: 6px;

@@ -84,7 +84,7 @@ const SEP = menuParts.SEP;
 const SLOT = 'select-mark-slot';
 const MARK = 'mu-select-mark select-mark';
 
-const isGroups = <V extends string>(o: SelectOption<V>[] | SelectGroup<V>[]): o is SelectGroup<V>[] => o.length > 0 && 'options' in o[0];
+const isGroups = <V extends string>(o: SelectOption<V>[] | SelectGroup<V>[]): o is SelectGroup<V>[] => o.length > 0 && typeof o[0] === 'object' && 'options' in o[0];
 
 function offset() {
   if (typeof window === 'undefined') return 6;

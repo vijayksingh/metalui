@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import { textOf } from './values';
 
 export interface CueSelection { start: number; end: number; direction?: 'forward' | 'backward' | 'none' }
 export interface CueSourceRange { start: number; end: number }
@@ -17,7 +18,8 @@ export class CueDocument {
   private listeners = new Set<() => void>();
   private limit: number;
 
-  constructor(source: string, selection: CueSelection = { start: 0, end: 0 }, historyLimit = 100) {
+  constructor(words: string, selection: CueSelection = { start: 0, end: 0 }, historyLimit = 100) {
+    const source = textOf(words);
     this.limit = Number.isFinite(historyLimit) ? Math.max(1, Math.floor(historyLimit)) : 100;
     this.snapshot = { source, selection: this.clamp(selection, source), editing: false, canUndo: false, canRedo: false };
   }
@@ -35,7 +37,8 @@ export class CueDocument {
   private remember(before: Saved): void { this.past.push(before); this.past = this.past.slice(-this.limit); this.future = []; }
 
   /** Host typing is coalesced until commit, begin or history navigation. Identical echoes do nothing. */
-  setSource = (source: string, selection: CueSelection = this.snapshot.selection): void => {
+  setSource = (words: string, selection: CueSelection = this.snapshot.selection): void => {
+    const source = textOf(words);
     if (source === this.snapshot.source) return;
     if (this.gesture) this.commit();
     if (!this.typing) this.remember(this.saved());

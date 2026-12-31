@@ -120,7 +120,8 @@
       "title": "MetalUI icon runtime",
       "description": "The Icon element, the icon catalog and the tick drawing that components such as Checkbox and Toast use.",
       "registryDependencies": [
-        "https://metalui.dev/r/guards.json"
+        "https://metalui.dev/r/guards.json",
+        "https://metalui.dev/r/motion.json"
       ],
       "files": [
         {
@@ -150,7 +151,9 @@
       "type": "registry:lib",
       "title": "MetalUI source text history",
       "description": "UTF16 source ranges, one gesture per undo entry, and retained selection for editable cues.",
-      "registryDependencies": [],
+      "registryDependencies": [
+        "https://metalui.dev/r/guards.json"
+      ],
       "files": [
         {
           "path": "packages/metalui/src/text/cue-document.ts",
@@ -972,6 +975,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/glyph.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icon-button.json",
         "https://metalui.dev/r/label.json",
         "https://metalui.dev/r/led.json",
@@ -1429,6 +1433,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
@@ -1708,6 +1713,7 @@
       "description": "A named area you draw on the canvas. It can carry a grouping rule, and it lights up when you drag something over it.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/label.json",
         "https://metalui.dev/r/row.json",
         "https://metalui.dev/r/surface.json",
@@ -1864,6 +1870,7 @@
       "description": "A settings page as sections of rows. Each row has a name, a line of detail and a control on the right.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/kbd.json",
         "https://metalui.dev/r/label.json",
         "https://metalui.dev/r/rule.json",
@@ -2032,6 +2039,7 @@
       "description": "The dot grid behind a canvas. It clears around objects and gets stronger in the selected area.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [

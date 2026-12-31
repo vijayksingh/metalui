@@ -23,7 +23,7 @@ export interface SwatchProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
 
 /** Luma as the demo computes it (Rec. 601); above 150 the engraving is dark. */
 export function swatchInk(hex: string): 'dark' | 'light' {
-  const v = hex.trim().replace('#', '');
+  const v = textOf(hex).trim().replace('#', '');
   // Three and four digits are doubled; the last pair of eight (the opacity) doesn't change the ink.
   const n = parseInt((v.length <= 4 ? v.replace(/./g, '$&$&') : v).slice(0, 6), 16);
   if (Number.isNaN(n)) return 'dark';

@@ -9,7 +9,7 @@ import { haptic } from '../../motion/haptic';
 import { useReducedMotion } from '../../motion/reduced';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import './numeric-cue.css';
-import { NO_VALUE, listed, warnOnce } from '../../text/values';
+import { NO_VALUE, knownFormat, knownLocales, listed, warnOnce } from '../../text/values';
 
 /** Canonical quantity and a presentation unit. Conversion preserves the canonical quantity. */
 export interface NumericCueValue { value: number; unit: string }
@@ -71,7 +71,7 @@ export const NumericCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(fun
   }
   // Limits work in either order; without a footprint the cue keeps room for the words it shows now.
   const low = Number.isNaN(min) ? -Infinity : min, high = Number.isNaN(max) ? Infinity : max;
-  const faces = listed(footprint).length > 0 ? footprint : [unit.format(value.value / unit.factor)];
+  const room = listed(footprint), faces = room.length > 0 ? room : [unit.format(value.value / unit.factor)];
   return <LiveCue {...props} ref={ref} value={unit.id === value.unit ? value : { value: value.value, unit: unit.id }} units={usable} footprint={faces} min={Math.min(low, high)} max={Math.max(low, high)} />;
 });
 
@@ -203,7 +203,7 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
   const help = `${label} · Drag vertically to change; horizontally to convert. ↑/↓ step; Shift large, Alt small. Alt+←/→ converts. Escape cancels.`;
   return <BaseNumberField.Root render={<span />} ref={node => { root.current = node; if (typeof forwardedRef === 'function') forwardedRef(node); else if (forwardedRef) forwardedRef.current = node; }}
     value={value.value / unit.factor} min={min / unit.factor} max={max / unit.factor} step={unit.step ?? 1} smallStep={unit.smallStep ?? .1} largeStep={unit.largeStep ?? 10}
-    disabled={disabled} readOnly={readOnly} name={name} locale={locale} format={numberFormat}
+    disabled={disabled} readOnly={readOnly} name={name} locale={knownLocales(locale)} format={knownFormat(numberFormat)}
     className={`mu-numeric-cue numeric-cue relative inline-block has-[input:focus-visible]:focus-ring align-baseline${className ? ` ${className}` : ''}`}
     style={{ ...style, width: reading && !held && !typing ? undefined : width }} data-held={held || undefined} data-typing={typing || undefined} data-reduced={reduced || undefined} data-unit={unit.id}
     onValueChange={(amount, details) => {

@@ -5,7 +5,7 @@ import { Calendar } from '../calendar/calendar';
 import { Popover } from '../popover/popover';
 import { haptic } from '../../motion/haptic';
 import './date-cue.css';
-import { knownLocale, warnOnce } from '../../text/values';
+import { knownLocale, listed, warnOnce } from '../../text/values';
 
 const DAY = 24 * 60 * 60 * 1000;
 function utcDay(value: string): Date {
@@ -60,7 +60,7 @@ export interface DateCueProps extends Omit<React.HTMLAttributes<HTMLSpanElement>
 
 /** An operable civil day. Day arithmetic crosses DST without adding an instant's 24 hours. */
 export const DateCue = React.forwardRef<HTMLSpanElement, DateCueProps>(function DateCue(props, ref) {
-  const { value, today, min, max, footprint, label } = props;
+  const { value, today, min, max, label } = props, footprint = listed(props.footprint);
   // What isn't a day is only words, and stays in the sentence as it was written.
   if (!isDay(value)) {
     warnOnce(`DateCue "${label}" needs a day as YYYY-MM-DD, not "${value}"; it is shown as plain words.`);

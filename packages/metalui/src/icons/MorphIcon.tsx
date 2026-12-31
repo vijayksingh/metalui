@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { motionReduced, useReducedMotion } from '../motion/reduced';
 import { SPRINGS } from '../motion/springs.generated';
-import { morphAt, morphOutline, morphParts, morphPath, morphSeconds, planMorph, springAt, type MorphFrame, type MorphPart, type MorphTurn } from './morph';
+import { morphAt, morphOutline, morphParts, morphPath, morphSeconds, planMorph, quarterTurn, springAt, type MorphFrame, type MorphPart, type MorphTurn } from './morph';
 import type { MorphIconName } from './morph.generated';
 
 /* ─────────────────────────────────────────────────────────
@@ -91,9 +91,10 @@ export function MorphGlyph({ frame }: { frame: MorphFrame }) {
 
 /** An icon that becomes the next icon instead of being replaced by it. */
 export const MorphIcon = React.forwardRef<SVGSVGElement, MorphIconProps>(function MorphIcon(
-  { name, size = 24, strokeWidth = 1.7, title, turn = 0, className, ...props },
+  { name, size = 24, strokeWidth = 1.7, title, turn: asked = 0, className, ...props },
   ref,
 ) {
+  const turn = quarterTurn(asked);
   const [frame, setFrame] = React.useState<MorphFrame>(() => morphParts(name, strokeWidth, turn));
   const shown = React.useRef({ frame, name, turn, strokeWidth });
   const [element, setElement] = React.useState<SVGSVGElement | null>(null);

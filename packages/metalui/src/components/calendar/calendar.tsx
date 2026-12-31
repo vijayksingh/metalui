@@ -146,7 +146,7 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
   const gridFocused = React.useRef(false);
   const titleId = React.useId();
   const [jump, setJump] = React.useState(false);
-  const first = weekStartsOn ?? weekStartOf(locale);
+  const first = Number.isFinite(weekStartsOn) ? whole(weekStartsOn) % 7 : weekStartOf(locale);
   const full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const titleFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' });
   const out = (d: Date) => (min != null && d < startOfDay(min)) || (max != null && d > startOfDay(max));
@@ -337,7 +337,9 @@ function zonedDate(day: string, time: string, zone: string): Date | null {
   const nominal = utcStamp(date.getFullYear(), date.getMonth(), date.getDate(), Number(match[1]), Number(match[2]));
   const candidates: Date[] = [];
   for (const step of [-1, 0, 1]) {
-    const probe = new Date(nominal + step * 86400000), parts = zonedParts(probe, zone), at = parseDay(parts.day)!;
+    const probe = new Date(nominal + step * 86400000), parts = zonedParts(probe, zone), at = parseDay(parts.day);
+    // The calendar holds years of four digits; the day before the first of them is outside it.
+    if (!at) continue;
     const [hour, minute] = parts.time.split(':').map(Number);
     const offset = utcStamp(at.getFullYear(), at.getMonth(), at.getDate(), hour, minute, parts.seconds) - probe.getTime();
     const candidate = new Date(nominal - offset), resolved = zonedParts(candidate, zone);
@@ -384,13 +386,13 @@ export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' 
   const dateFormat = dayFormatter(locale, format, timed ? { timeZone: zone, hour: 'numeric', minute: '2-digit' } : {});
   const text = mode === 'range' ? `${chosenRange?.start ? dateFormat.format(chosenRange.start) : placeholder} – ${chosenRange?.end ? dateFormat.format(chosenRange.end) : 'End date'}` : mode === 'multiple' ? chosenDates!.length ? `${chosenDates!.length} days chosen` : placeholder : actual ? dateFormat.format(actual) : placeholder;
   const hasValue = !!actual;
-  const low = rest.min && timed ? parseDay(zonedParts(rest.min, zone).day)! : rest.min;
-  const high = rest.max && timed ? parseDay(zonedParts(rest.max, zone).day)! : rest.max;
+  const low = rest.min && timed ? parseDay(zonedParts(rest.min, zone).day) ?? undefined : rest.min;
+  const high = rest.max && timed ? parseDay(zonedParts(rest.max, zone).day) ?? undefined : rest.max;
   const eligibilityError = (candidate: CalendarValue<M>): string => {
     const range = mode === 'range' ? candidate as DateRange : null;
     const dates = mode === 'multiple' ? candidate as Date[] : range ? [range.start, range.end].filter((d): d is Date => !!d) : candidate instanceof Date ? [candidate] : [];
     for (const d of dates) {
-      const day = timed ? parseDay(zonedParts(d, zone).day)! : d;
+      const day = timed ? parseDay(zonedParts(d, zone).day) ?? d : d;
       if (rest.min && d < (timed ? rest.min : startOfDay(rest.min))) return 'Date is before the earliest allowed date';
       if (rest.max && d > (timed ? rest.max : startOfDay(rest.max))) return 'Date is after the latest allowed date';
       if (rest.isDateUnavailable?.(day)) return rest.unavailableLabel ?? 'Date is unavailable';

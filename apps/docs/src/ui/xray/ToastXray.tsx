@@ -157,7 +157,7 @@ export const ToastObject = React.forwardRef<HTMLDivElement, {
         <span className={T.TEXT}>
           <MorphIcon name={T.GLYPH[m.tone]} size={14} className={T.GLYPH_INK[m.tone]} />
           <span>{TITLE}</span>
-          {m.sub && <span className={`${T.SUB} ed-toast-sub`}>{gap}· {SUB}</span>}
+          {m.sub && <span className="ed-toast-sub">{gap}<span className={T.SUB}>· {SUB}</span></span>}
         </span>
         {m.undo && (
           <button type="button" tabIndex={-1} aria-hidden {...cap} className={`${T.UNDO} ed-toast-cap`} style={down ? { translate: `0 ${PRESS}px` } : undefined}>

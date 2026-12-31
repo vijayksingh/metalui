@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { listed } from '../../text/values';
 
 export type SpatialFieldRect = Readonly<{ x: number; y: number; width: number; height: number }>;
 export type SpatialFieldRegion = Readonly<{ id: string; rect: SpatialFieldRect }>;
@@ -25,6 +26,8 @@ const MAX_PIXELS = 8_000_000;
 function distanceToRect(x: number, y: number, rect: SpatialFieldRect): number {
   return Math.hypot(Math.max(rect.x - x, 0, x - rect.x - rect.width), Math.max(rect.y - y, 0, y - rect.y - rect.height));
 }
+
+const isRect = (rect: SpatialFieldRect | null | undefined): rect is SpatialFieldRect => !!rect && [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite);
 
 function inside(x: number, y: number, rect: SpatialFieldRect): boolean {
   return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
@@ -108,7 +111,8 @@ export class SpatialFieldController {
   };
 
   setScene(scene: SpatialFieldScene) {
-    this.scene = scene;
+    // Only what has a place: a saved scene may name a region that was never laid out.
+    this.scene = { regions: listed(scene?.regions).filter((region) => isRect(region.rect)), objects: scene?.objects ? listed(scene.objects).filter(isRect) : undefined, object: isRect(scene?.object) ? scene.object : undefined };
     this.maskDirty = true;
     this.invalidate();
   }
@@ -231,7 +235,7 @@ export class SpatialFieldController {
         if (region ? inside(x, y, rect) : distanceToRect(x, y, rect) <= pad) this.mask[row * columns + col] = 1;
       }
     };
-    for (const region of scene.regions ?? []) cover(region.rect, 0, true);
+    for (const region of scene.regions) cover(region.rect, 0, true);
     for (const object of scene.objects ?? (this.carried || !scene.object ? [] : [scene.object])) cover(object, clearance, false);
     this.maskSpacing = spacing;
     this.maskColumns = columns;
@@ -253,7 +257,7 @@ export class SpatialFieldController {
     const carryLevel = this.level(this.carry, now);
     const targetLevel = this.level(this.target, now);
     const object = this.carried ?? this.recoveryFootprint;
-    const region = scene.regions?.find((r) => r.id === this.paintTargetId)?.rect;
+    const region = scene.regions.find((r) => r.id === this.paintTargetId)?.rect;
     for (let row = 0; row < rows; row++) {
       const y = (row + 0.5) * spacing;
       for (let col = 0; col < columns; col++) {

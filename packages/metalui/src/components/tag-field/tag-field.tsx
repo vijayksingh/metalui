@@ -220,7 +220,7 @@ export function TagField({
     for (const word of words) {
       if (tidy(word) === '') continue;
       const made = clean(word);
-      const known = suggestions?.find((s) => same(s, made ?? tidy(word)));
+      const known = listed(suggestions).find((s) => same(s, made ?? tidy(word)));
       const tag = known ?? (creatable ? made : null);
       if (tag === null) { kept.push(word); rattleInput(); continue; }
       const twin = next.find((t) => same(t, tag));

@@ -721,7 +721,7 @@ export const MARK_GLYPH_SIZE = ${T.recipes.button.props.compact.glyph};
 export const TAG_PALETTE = ${JSON.stringify(cuePalette.map(k => `var(--mu-${k})`))} as const;
 export function tagIdentity(text: string): number {
   let hash = 0;
-  for (const scalar of text.normalize('NFC')) hash = (Math.imul(hash, 31) ^ scalar.codePointAt(0)!) >>> 0;
+  for (const scalar of String(text ?? '').normalize('NFC')) hash = (Math.imul(hash, 31) ^ scalar.codePointAt(0)!) >>> 0;
   return hash % TAG_PALETTE.length;
 }
 export function tagColor(text: string): string { return TAG_PALETTE[tagIdentity(text)]; }

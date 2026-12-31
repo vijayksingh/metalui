@@ -10,7 +10,7 @@ import { Tooltip } from '../tooltip/tooltip';
 import { Mark, useReadingLine } from '../mark/mark';
 import { MARK_GLYPH_SIZE } from '../mark/identity.generated';
 import { ListGlide, menuParts } from '../menu/menu';
-import { listed } from '../../text/values';
+import { listed, textOf } from '../../text/values';
 
 export interface PersonCueChoice {
   /** Exact name written into the document. Identity and recognition belong to the host. */
@@ -51,7 +51,7 @@ function offset() {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mu-r-select-pop-offset')) || 6;
 }
 export const PersonCue = React.forwardRef<HTMLButtonElement, PersonCueProps>(function PersonCue(given, ref) {
-  const props = { ...given, choices: listed(given.choices) };
+  const props = { ...given, value: textOf(given.value), choices: listed(given.choices) };
   const reading = useReadingLine();
   const { value, choices, label, disabled = false, readOnly = false, raw = false, hint = true, className, triggerProps, editing: _editing, onBegin: _onBegin, onChange: _onChange, onCommit: _onCommit, onCancel: _onCancel, ...triggerEvents } = props;
   const [open, setOpen] = React.useState(false);

@@ -34,7 +34,7 @@
 
 import { MORPH_PARTS, type MorphIconName, type MorphPartSource } from './morph.generated';
 import { SCORES, flip, pivot, tick, type MorphScore } from './morph-scores';
-import { known } from '../text/values';
+import { finite, known } from '../text/values';
 
 export type Point = [number, number];
 
@@ -116,6 +116,9 @@ const cache = new Map<string, MorphFrame>();
 
 /** Quarter turns clockwise (as CSS rotate) about the grid's centre: 0, 90, 180 or 270 degrees. */
 export type MorphTurn = 0 | 90 | 180 | 270;
+
+/** The nearest quarter turn to any angle: 450 is 90, -90 is 270, and what isn't an angle is no turn. */
+export const quarterTurn = (turn: number): MorphTurn => (((Math.round(finite(turn, 0) / 90) % 4) + 4) % 4 * 90) as MorphTurn;
 
 /** A point turned clockwise by a quarter turn about (12, 12), exactly. */
 const quarter = ([x, y]: Point): Point => [24 - y, x];

@@ -5,6 +5,7 @@ import { Surface } from '../../components/surface/surface';
 import { Label } from '../../components/label/label';
 import { Rule } from '../../components/rule/rule';
 import { Kbd } from '../../components/kbd/kbd';
+import { listed } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SETTINGS (a block): the settings of an app, as sections of rows
@@ -71,7 +72,7 @@ function Row({ name, detail, children, id }: SettingsRowProps) {
 function Keys({ name, keys }: { name: React.ReactNode; keys: string[] }) {
   return (
     <Row name={name}>
-      {keys.map((k) => <Kbd key={k}>{k}</Kbd>)}
+      {listed(keys).map((k, i) => <Kbd key={`${i}-${k}`}>{k}</Kbd>)}
     </Row>
   );
 }

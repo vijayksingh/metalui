@@ -2565,7 +2565,7 @@ public enum MetalRecipes {
         ],
         props: [
             "self.height": .number(40.0),
-            "self.max-width": .number(480.0),
+            "self.max-width": .number(600.0),
             "self.margin": .number(16.0),
             "self.pad-left": .number(16.0),
             "self.pad-right": .number(6.0),

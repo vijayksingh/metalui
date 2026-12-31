@@ -7,6 +7,7 @@ import { buttonClasses } from '../button/button';
 import { SwapText } from '../../motion/swap';
 import { refuse } from '../../motion/refuse';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
+import { knownFormat, knownLocales } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * NUMBER FIELD, a number you step, scrub or type, on Base UI NumberField
@@ -49,7 +50,7 @@ export interface NumberFieldProps extends Omit<BaseNumberField.Root.Props, 'clas
 }
 
 /** A number you step, scrub or type. */
-function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase', invalid, className, onValueChange, value, defaultValue, min: hostMin, max: hostMax, step, smallStep, largeStep, ...props }: NumberFieldProps) {
+function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase', invalid, className, onValueChange, value, defaultValue, min: hostMin, max: hostMax, step, smallStep, largeStep, locale, format, ...props }: NumberFieldProps) {
   // Limits in either order; one that isn't a number is no limit, and a step that moves nothing is the usual one.
   const limit = (n: number | undefined) => (Number.isFinite(n) ? n : undefined);
   const swapped = limit(hostMin) !== undefined && limit(hostMax) !== undefined && hostMin! > hostMax!;
@@ -86,6 +87,8 @@ function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase',
       step={moves(step)}
       smallStep={moves(smallStep)}
       largeStep={moves(largeStep)}
+      locale={knownLocales(locale)}
+      format={knownFormat(format)}
       onValueChange={(next, details) => {
         const prev = shown;
         if (value === undefined) setCurrent(next);

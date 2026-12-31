@@ -3,6 +3,7 @@
 // material's modes (decaying partials) plus its contact noise; a beep is a piezo.
 // Off until a person opts in; `enable()` must run inside a user gesture.
 import { SOUND, SOUND_MATERIALS, type Earcon, type Reach, type SoundMaterial } from './recipes.generated';
+import { entry, finite, warnOnce } from '../text/values';
 
 export type { Earcon, Reach, SoundMaterial } from './recipes.generated';
 export { SOUND, SOUND_MATERIALS, EARCONS } from './recipes.generated';
@@ -47,6 +48,10 @@ type Recipe = {
   bounce?: { ms: number; level: number };
 };
 const recipeOf = (material: SoundMaterial) => SOUND.materials[material] as unknown as Recipe;
+/** A material the foundation has. Any other is silent, and the developer hears about it once. */
+const sounds = (material: SoundMaterial) => { const has = !!entry(SOUND.materials, material); if (!has) warnOnce(`there is no sound material named “${material}”`); return has; };
+/** An amount above nothing, or the usual one. */
+const amount = (n: number | undefined, usual: number) => (finite(n, 0) > 0 ? n! : usual);
 
 export type SoundSkip = 'off' | 'plays' | 'material' | 'rate' | 'no-audio';
 export type SoundEvent =
@@ -122,7 +127,7 @@ export function createSound(initial: Partial<SoundSettings> = {}): Sound {
   }
 
   function out(node: AudioNode, reach: Reach) {
-    const r = SOUND.reach[reach], pan = ctx!.createStereoPanner();
+    const r = entry(SOUND.reach, reach) ?? SOUND.reach.own, pan = ctx!.createStereoPanner();
     pan.pan.value = r.pan; node.connect(pan); pan.connect(master);
     const send = ctx!.createGain(); send.gain.value = r.send; pan.connect(send); send.connect(room);
   }
@@ -189,29 +194,32 @@ export function createSound(initial: Partial<SoundSettings> = {}): Sound {
     subscribe(l) { listeners.add(l); return () => listeners.delete(l); },
 
     strike(material, o = {}) {
+      if (!sounds(material)) return false;
       const base = recipeOf(material), tune = o.tune ?? {};
       const m: Recipe = {
         ...base, f0x: tune.f0x ?? base.f0x, tone: tune.tone ?? base.tone, loud: tune.loud ?? base.loud,
         modes: tune.decay ? base.modes.map(([r, g, d, ...rest]) => [r, g, d * tune.decay!, ...rest]) : base.modes,
       };
-      const size = o.size ?? SOUND.pitch.body, weight = o.weight ?? 0, f0 = vary(pitch(m.f0x, size, weight) * (o.pitch ?? 1), P.vary.f0);
+      const size = amount(o.size, SOUND.pitch.body), weight = Math.min(1, Math.max(0, finite(o.weight, 0))), level = Math.max(0, finite(o.level, 1));
+      const f0 = vary(pitch(m.f0x, size, weight) * amount(o.pitch, 1), P.vary.f0);
       const skip: SoundSkip | undefined = !settings.on ? 'off' : settings.plays !== 'acts' ? 'plays' : !settings.materials[material] ? 'material' : !ctx ? 'no-audio' : undefined;
       const gate = skip ? 0 : o.key ? allow(o.key) : 1;
-      const peak = dB(P.levelDb.act) * (o.level ?? 1) * m.loud * sizeGain(o.rendered ?? 160) * gate;
+      const peak = dB(P.levelDb.act) * level * m.loud * sizeGain(amount(o.rendered, 160)) * gate;
       emit({ kind: 'strike', material, f0, peak, skipped: skip ?? (gate ? undefined : 'rate') });
       if (!peak) return false;
-      const t = ctx!.currentTime + 0.005 + (o.delay ?? 0);
+      const t = ctx!.currentTime + 0.005 + Math.max(0, finite(o.delay, 0));
       render(m, f0, peak, t, size, o.reach ?? 'own');
-      if (weight > SOUND.thump.above && m.thump !== false) thump(t, dB(P.levelDb.act) * (o.level ?? 1), weight);
+      if (weight > SOUND.thump.above && m.thump !== false) thump(t, dB(P.levelDb.act) * level, weight);
       return true;
     },
 
     scrape(material, o = {}) {
+      if (!sounds(material)) return { set() {}, stop() {}, playing: false };
       const skip: SoundSkip | undefined = !settings.on ? 'off' : settings.plays !== 'acts' ? 'plays' : !settings.materials[material] ? 'material' : !ctx ? 'no-audio' : undefined;
       emit({ kind: 'scrape', material, skipped: skip });
       if (skip) return { set() {}, stop() {}, playing: false };
       const c = ctx!, R = SOUND.scrape, m = R.materials[material], reach = o.reach ?? 'own';
-      const full = dB(R.levelDb) * m.gain * sizeGain(o.rendered ?? 160) * (o.level ?? 1);
+      const full = dB(R.levelDb) * m.gain * sizeGain(amount(o.rendered, 160)) * Math.max(0, finite(o.level, 1));
       // A second of noise, looped, through the material's contact band; the gain is the speed.
       const n = c.sampleRate, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
       for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;

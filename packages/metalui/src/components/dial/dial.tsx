@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { SPRINGS } from '../../motion/springs.generated';
 import { motionReduced } from '../../motion/reduced';
-import { finite, within } from '../../text/values';
+import { finite, listed, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * DIAL, a rotary knob: a knurled disc in a slim groove, for a value you turn
@@ -170,7 +170,7 @@ export function Dial({
   const target = within(finite(hostCurl, 0), 0, 1);
   const barLength = hostBar === undefined ? undefined : Math.max(1, finite(hostBar, 1));
   const onTrack = (at: number) => at >= 0 && at <= 1;
-  const marks = hostMarks.filter(onTrack), ticks = hostTicks.filter((t) => onTrack(t.at));
+  const marks = listed(hostMarks).filter(onTrack), ticks = listed(hostTicks).filter((t) => onTrack(t.at));
   const root = React.useRef<HTMLDivElement>(null);
   const curl = useCurl(target, within(finite(initialCurl, target), 0, 1), root, onCurlRest);
   const ring = cssPx(root.current, '--mu-r-dial-self-length', 200);

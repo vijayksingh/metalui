@@ -145,7 +145,7 @@ public struct MetalToast: View {
         .padding(.trailing, model.undo != nil || onClose != nil ? recipe.points("self.pad-right") : recipe.points("self.pad-left"))
         .frame(height: recipe.points("self.height"))
         .metalYields(atMost: recipe.points("self.max-width"), hugs: !concealed)
-        .frame(maxWidth: concealed ? .infinity : nil)
+        .frame(minWidth: concealed ? CGFloat.zero : nil, maxWidth: concealed ? CGFloat.infinity : nil)
         .metalObjectRecipe(recipe, part: "self", in: Capsule(style: .continuous))
         .background(.ultraThinMaterial, in: Capsule(style: .continuous))
         .accessibilityElement(children: .contain)

@@ -368,6 +368,7 @@ extension Break {
         add("Keys", "recent tags, twelve down of forty: tag13 is lit and in view", use: false, click: CGPoint(x: 200, y: 16), keys: Array(repeating: 125, count: 12), shows: ["tag13"]) { MetalTagCuePicker("Tags", recentTags: (1...40).map { "#tag\($0)" }, onChoose: { _ in }) }
         for (what, s) in texts { add("Toast stack", what) { MetalToastDeckView(stack([s, "Second", "Third", "Fourth", "Fifth"])) } }
         for (what, s) in texts { add("Toast stack fanned", what) { MetalToastDeckView(stack([s, "Second", "Third", "Fourth", "Fifth"]), expanded: true) } }
+        add("Toast stack", "an Undo behind a short one") { MetalToastDeckView(undoBehind()) }
         add("Toast stack", "none") { MetalToastDeckView(MetalToastDeck()) }
         add("Toast stack", "one id twice", shows: ["Second", "Between"], lacks: ["First"]) { MetalToastDeckView(stack(["First", "Between", "Second"], id: UUID()), expanded: true) }
     }
@@ -386,6 +387,13 @@ extension Break {
         for (what, n) in numbers { add("Drawing icon", what) { MetalDrawingIcon(.document, size: n) } }
         add("Dot clock", "running") { MetalDotClock { frame in MetalDotDisplay(cols: 8, rows: 4, dots: (0..<32).map { UInt8(clamping: ($0 + frame) % 200) }, inks: [MetalDotInk(.rain)]) } }
         add("Small parts", "in a row") { HStack { MetalRule(); MetalCueLife(.coffee); MetalCueUrgency(); MetalToolbarSeparator() }.frame(height: 30) }
+    }
+
+    private static func undoBehind() -> MetalToastDeck {
+        let deck = MetalToastDeck()
+        deck.show(MetalToastModel("Moved three blocks to the harbour plan", undo: {}))
+        deck.show(MetalToastModel("Saved"))
+        return deck
     }
 
     private static func stack(_ titles: [String], id: UUID? = nil) -> MetalToastDeck {

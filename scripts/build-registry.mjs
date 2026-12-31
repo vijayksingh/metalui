@@ -32,13 +32,13 @@ const shared = {
   icons: {
     title: 'MetalUI icon runtime',
     description: 'The Icon element, the icon catalog and the tick drawing that components such as Checkbox and Toast use.',
-    dependsOn: ['guards'],
+    dependsOn: ['guards', 'motion'],
     files: ['icons/Icon.tsx', 'icons/catalog.generated.ts', 'icons/icons.generated.css', 'icons/tick.generated.ts'],
   },
   'cue-document': {
     title: 'MetalUI source text history',
     description: 'UTF16 source ranges, one gesture per undo entry, and retained selection for editable cues.',
-    dependsOn: [],
+    dependsOn: ['guards'],
     files: ['text/cue-document.ts'],
   },
   guards: {
