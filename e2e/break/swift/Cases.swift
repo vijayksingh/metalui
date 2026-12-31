@@ -312,5 +312,10 @@ extension Break {
                 MetalTagField("Tags", tags: v, suggestions: [])
                 Text("tags \(v.wrappedValue.joined(separator: ", "))") } }
         }
+        add("Keys", "tag field, left twice where the last is also the first: berry", use: false, click: CGPoint(x: 260, y: 18), keys: [123, 123]) {
+            Hold(["tide", "berry", "tide"]) { v in VStack(alignment: .leading, spacing: 12) {
+                MetalTagField("Tags", tags: v, suggestions: [])
+                Text("tags \(v.wrappedValue.joined(separator: ", "))") } }
+        }
     }
 }

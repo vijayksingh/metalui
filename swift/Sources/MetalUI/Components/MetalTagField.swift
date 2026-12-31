@@ -185,19 +185,22 @@ public struct MetalTagField: View {
         return .handled
     }
 
+    /// The tags as the arrows step through them, from the end: a repeated one counts where it is last.
+    private var steps: [String] { Array(tags.reversed().metalFirsts { $0 }.reversed()) }
+
     /// The first press picks up the last tag; the second takes it away.
     private func backspace() -> KeyPress.Result {
         guard query.isEmpty, !metalIsComposing, let last = tags.last else { return .ignored }
-        guard let current = picked, let at = tags.metalFirsts(by: { $0 }).firstIndex(of: current) else { picked = last; return .handled }
+        guard let current = picked, let at = steps.firstIndex(of: current) else { picked = last; return .handled }
         remove(current)
-        let left = tags.metalFirsts { $0 }
+        let left = steps
         picked = left.isEmpty ? nil : left[min(at, left.count - 1)]
         return .handled
     }
 
     private func step(_ by: Int) -> KeyPress.Result {
         guard query.isEmpty, !metalIsComposing, !tags.isEmpty else { return .ignored }
-        let all = tags.metalFirsts { $0 }
+        let all = steps
         guard let current = picked, let at = all.firstIndex(of: current) else {
             guard by < 0 else { return .ignored }
             picked = all.last

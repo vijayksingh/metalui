@@ -88,6 +88,8 @@ private struct MetalToolStripPlate: View {
     @State private var backingScale: CGFloat = 1
     @Namespace private var keys
     @FocusState private var focusedKey: String?
+    /// The key that holds what doesn't fit. No tool of an app's own is likely to have this id.
+    private static let more = "\u{1F}more"
 
     // Its state is private, so the initialiser Swift writes would be too.
     init(label: String, items: [MetalToolStripItem], count: Int?, maxVisible: Int, anchor: CGRect?, viewport: CGRect?, entrance: Bool) {
@@ -121,8 +123,8 @@ private struct MetalToolStripPlate: View {
             if let count { MetalLabel("\(count) selected", style: .onGraphite).padding(.horizontal, MetalToolStripMetrics.pad) }
             ForEach(visible) { item in key(item) }
             if !overflow.isEmpty {
-                MetalToolStripKey(item: MetalToolStripItem("More", id: "__more", icon: .more,
-                    menu: overflowMenu, action: {})).focused($focusedKey, equals: "__more")
+                MetalToolStripKey(item: MetalToolStripItem("More", id: Self.more, icon: .more,
+                    menu: overflowMenu, action: {})).focused($focusedKey, equals: Self.more)
             }
             ForEach(danger) { item in
                 MetalRule(tone: .graphite).frame(height: MetalToolStripMetrics.sepHeight)
@@ -160,7 +162,7 @@ private struct MetalToolStripPlate: View {
         if let anchor, let viewport { strip.position(position(anchor, viewport)) } else { strip }
     }
     private func moveFocus(_ step: Int) {
-        let ids = visible.map(\.id) + (overflow.isEmpty ? [] : ["__more"]) + danger.map(\.id)
+        let ids = visible.map(\.id) + (overflow.isEmpty ? [] : [Self.more]) + danger.map(\.id)
         guard !ids.isEmpty, step != 0 else { return }
         let current = focusedKey.flatMap { ids.firstIndex(of: $0) } ?? 0
         focusedKey = ids[(current + step + ids.count) % ids.count]

@@ -58,7 +58,7 @@ public struct MetalLensBar: View {
         let travel = MetalMotion.resolve(.surface, reduceMotion: reduceMotion).allowsTravel
         HStack(spacing: MetalLensBarMetrics.gap) {
             MetalIcon(.search, size: MetalLensBarMetrics.glyph).foregroundStyle(t.ink2.color)
-            // Each carries its own gap, so one that goes leaves no hole.
+            // The count and the source carry their own gap, so one that goes leaves no hole. The row gives the views theirs.
             MetalLensRow {
                 Text(query).font(.metal(MetalType.title)).foregroundColor(t.ink.color).lineLimit(1)
                     .layoutValue(key: MetalLensPart.self, value: .name)
@@ -83,7 +83,6 @@ public struct MetalLensBar: View {
                 }
                 if !modes.isEmpty {
                     MetalSwitcher("View", selection: $mode, options: modes.map { ($0, $0.title) }, size: .compact)
-                        .padding(.leading, MetalLensBarMetrics.gap)
                         .layoutValue(key: MetalLensPart.self, value: .views)
                 }
             }
@@ -122,17 +121,21 @@ private struct MetalLensRow: Layout {
         return properties
     }
 
-    private func widths(_ room: CGFloat?, _ subviews: Subviews) -> [CGFloat] {
+    private struct Slot { let gap: CGFloat; let width: CGFloat; let offer: ProposedViewSize }
+
+    private func slots(_ room: CGFloat?, _ subviews: Subviews) -> [Slot] {
         typealias Part = MetalLensPart.Part
+        let gap: CGFloat = MetalLensBarMetrics.gap, longest: CGFloat = MetalLensBarMetrics.queryMax
         var wants: [Part: CGFloat] = [:]
         for item in subviews {
             let part = item[MetalLensPart.self], own = item.sizeThatFits(.unspecified).width
-            wants[part] = part == .name ? min(own, MetalLensBarMetrics.queryMax) : own
+            wants[part] = part == .name ? min(own, longest) : part == .views ? own + gap : own
         }
+        let tight = room.map { $0.isFinite && wants.values.reduce(.zero, +) > $0 + 0.01 } ?? false
         var gets = wants
-        if let room, room.isFinite, wants.values.reduce(.zero, +) > room + 0.01 {
+        if tight {
             let name = wants[.name] ?? .zero, count = wants[.count] ?? .zero, views = wants[.views] ?? .zero
-            var left = max(.zero, room)
+            var left = max(.zero, room ?? .zero)
             func take(_ part: Part, _ most: CGFloat) {
                 let more = max(.zero, min(most - (gets[part] ?? .zero), left))
                 gets[part, default: .zero] += more
@@ -140,26 +143,32 @@ private struct MetalLensRow: Layout {
             }
             gets = [:]
             take(.name, min(name, metalFewLetters))
-            take(.views, min(views, Self.viewsLeast))
+            // Less than a few letters of a view is no use to anyone: the name has it instead.
+            if left >= metalFewLetters { take(.views, min(views, Self.viewsLeast)) }
             if left >= count { take(.count, count) }
             take(.name, name)
-            take(.views, views)
+            if gets[.views] != nil { take(.views, views) }
             take(.source, left)
         }
-        return subviews.map { gets[$0[MetalLensPart.self]] ?? .zero }
+        return subviews.map { item in
+            let part = item[MetalLensPart.self], got = gets[part] ?? .zero, before = part == .views && got > gap ? gap : .zero
+            // With room to spare the views aren't told a width, or their strip would take it for all the room there is.
+            let offer = ProposedViewSize(width: tight || part == .name ? got - before : nil, height: nil)
+            return Slot(gap: before, width: min(item.sizeThatFits(offer).width, tight ? got - before : .infinity), offer: offer)
+        }
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let sizes = zip(subviews, widths(proposal.width, subviews)).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)) }
-        return CGSize(width: sizes.map(\.width).reduce(.zero, +), height: sizes.map(\.height).max() ?? .zero)
+        let row = slots(proposal.width, subviews)
+        return CGSize(width: row.reduce(.zero) { $0 + $1.gap + $1.width },
+                      height: zip(subviews, row).map { $0.sizeThatFits($1.offer).height }.max() ?? .zero)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX
-        for (item, width) in zip(subviews, widths(proposal.width, subviews)) {
-            let offer = ProposedViewSize(width: width, height: nil)
-            item.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: offer)
-            x += item.sizeThatFits(offer).width
+        for (item, slot) in zip(subviews, slots(proposal.width, subviews)) {
+            item.place(at: CGPoint(x: x + slot.gap, y: bounds.midY), anchor: .leading, proposal: slot.offer)
+            x += slot.gap + slot.width
         }
     }
 }

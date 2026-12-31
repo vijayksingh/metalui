@@ -121,7 +121,7 @@ public struct MetalPersonCue: View {
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
         .onKeyPress(.home) { highlighted = available.first?.value; return .handled }
-        .onKeyPress(.end) { highlighted = available.last?.value; return .handled }
+        .onKeyPress(.end) { highlighted = available.metalFirsts { $0.value }.last?.value; return .handled }
         .onKeyPress(.return) { choose(); return .handled }
         .onKeyPress(.space) { choose(); return .handled }
         .onKeyPress(.escape) { cancel(); return .handled }

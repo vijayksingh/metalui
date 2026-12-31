@@ -176,7 +176,7 @@ public struct MetalSelect<Value: Hashable>: View {
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
         .onKeyPress(.home) { highlighted = enabledOptions.first?.value; return .handled }
-        .onKeyPress(.end) { highlighted = enabledOptions.last?.value; return .handled }
+        .onKeyPress(.end) { highlighted = enabledOptions.metalFirsts { $0.value }.last?.value; return .handled }
         .onKeyPress(.return) { choose(); return .handled }
         .onKeyPress(.space) { choose(); return .handled }
         .onKeyPress(.escape) { open = false; return .handled }

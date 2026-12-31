@@ -87,7 +87,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
                 .onKeyPress(.upArrow) { guard vertical else { return .ignored }; move(-1); return .handled }
                 .onKeyPress(.downArrow) { guard vertical else { return .ignored }; move(1); return .handled }
                 .onKeyPress(.home) { select(options.first { !$0.disabled }?.value); return .handled }
-                .onKeyPress(.end) { select(options.last { !$0.disabled }?.value); return .handled }
+                .onKeyPress(.end) { select(options.filter { !$0.disabled }.metalFirsts { $0.value }.last?.value); return .handled }
                 .accessibilityAddTraits(on ? [.isSelected] : [])
             }
         }

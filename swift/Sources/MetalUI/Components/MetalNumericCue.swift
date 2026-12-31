@@ -74,7 +74,7 @@ public struct MetalNumericCue: View {
                 onSourceChange: @escaping (String) -> Void = { _ in }, onCommit: @escaping () -> Void = {},
                 onCancel: @escaping (MetalNumericCueCancelReason) -> Void = { _ in }) {
         self.label = label; _value = value; self.footprint = footprint.isEmpty ? [label] : footprint
-        self.units = units.isEmpty ? [Self.plain] : units; self.bounds = Self.real(bounds)
+        self.units = units.isEmpty ? [Self.plain] : units.metalFirsts { $0.id }; self.bounds = Self.real(bounds)
         self.kind = kind; self.meaning = meaning; self.raw = raw; self.readOnly = readOnly; self.allowTyping = allowTyping; self.locale = locale; self.resolved = resolved; self.hint = hint; self.onOpenPicker = onOpenPicker
         self.onBegin = { onBegin(); return true }; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
     }
@@ -87,7 +87,7 @@ public struct MetalNumericCue: View {
                 onSourceChange: @escaping (String) -> Void = { _ in }, onCommit: @escaping () -> Void = {},
                 onCancel: @escaping (MetalNumericCueCancelReason) -> Void = { _ in }) {
         self.label = label; _value = value; self.footprint = footprint.isEmpty ? [label] : footprint
-        self.units = units.isEmpty ? [Self.plain] : units; self.bounds = Self.real(bounds)
+        self.units = units.isEmpty ? [Self.plain] : units.metalFirsts { $0.id }; self.bounds = Self.real(bounds)
         self.kind = kind; self.meaning = meaning; self.raw = raw; self.readOnly = readOnly; self.allowTyping = allowTyping; self.locale = locale; self.resolved = resolved; self.hint = hint; self.onOpenPicker = onOpenPicker
         self.onBegin = onBegin; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
     }

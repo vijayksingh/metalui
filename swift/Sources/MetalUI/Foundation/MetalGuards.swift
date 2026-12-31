@@ -91,14 +91,15 @@ struct MetalKeyed<Element>: Identifiable {
 }
 
 extension Sequence {
-    /// Every entry in order, keyed by its id; the second entry with an id is keyed "id·2".
+    /// Every entry in order, keyed by its id; the second entry with an id is keyed "id·2", or the next one free.
     func metalKeyed(by id: (Element) -> String) -> [MetalKeyed<Element>] {
-        var seen: [String: Int] = [:]
+        var seen: [String: Int] = [:], used = Set<String>()
         return map { element in
-            let key = id(element)
-            seen[key, default: 0] += 1
-            let turn = seen[key] ?? 1
-            return MetalKeyed(id: turn == 1 ? key : "\(key)·\(turn)", element: element)
+            let own = id(element)
+            var turn = (seen[own] ?? 0) + 1, key = turn == 1 ? own : "\(own)·\(turn)"
+            while !used.insert(key).inserted { turn += 1; key = "\(own)·\(turn)" }
+            seen[own] = turn
+            return MetalKeyed(id: key, element: element)
         }
     }
 
