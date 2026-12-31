@@ -143,6 +143,7 @@ public struct MetalDimple: View {
                     MetalTickGlyph(mark: mark, side: side, color: (recipe.color("tick.color") ?? MetalCue.tick).color) { inked = $0 }
                         .rotationEffect(.degrees(Double(recipe.text("tick.rotate")?.replacingOccurrences(of: "deg", with: "") ?? "") ?? .zero),
                                         anchor: UnitPoint(x: MetalTickRoute.corner.x / MetalTickShape.grid, y: MetalTickRoute.corner.y / MetalTickShape.grid))
+                        .metalFromLeft()
                         .allowsHitTesting(false)
                 }
                 if doing && !isOn {

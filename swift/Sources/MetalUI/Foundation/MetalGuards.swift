@@ -135,6 +135,13 @@ extension Sequence {
     }
 }
 
+extension View {
+    /// For what is drawn at a place that was measured. SwiftUI measures from the left (a frame, an anchor, a click). In a
+    /// right-to-left layout it draws an offset, a position and a shape from the right, so each lands on the wrong side.
+    /// Words inside read this way too: give them the app's own direction back with `environment(\.layoutDirection, …)`.
+    func metalFromLeft() -> some View { environment(\.layoutDirection, .leftToRight) }
+}
+
 /// Whether the focused field is composing a character (an accent, a script typed in steps). Its arrows,
 /// Escape and Return belong to the input method until it is done.
 var metalIsComposing: Bool {

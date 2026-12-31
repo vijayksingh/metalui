@@ -404,6 +404,13 @@ extension Break {
         }
         // The question an alert dialog asks: Cancel has the keyboard as it opens, and a ring to say so.
         add("Tab", "a question: Cancel ringed, Space presses it", use: false, click: CGPoint(x: 500, y: 300), keys: [49], shows: ["pressed 1"], ring: true) { Pressed(typing: false) { hit in Asked(hit: hit) } }
+        // Measured from the left, drawn from the right: a click near the left end is the most in a right-to-left app.
+        for (what, way, ends) in [("least", LayoutDirection.leftToRight, "at 0"), ("most, right to left", LayoutDirection.rightToLeft, "at 100")] {
+            add("Pointer", "slider clicked near its left end: \(what)", use: false, click: CGPoint(x: 30, y: 15), shows: [ends]) {
+                Hold(50.0) { v in VStack(alignment: .leading, spacing: 12) { MetalSlider(value: v, in: 0...100, step: 50, largeStep: 50, label: "Level") { "\(Int($0))" }.frame(width: 300, height: 30); Text("at \(Int(v.wrappedValue))") }.environment(\.layoutDirection, way) }
+            }
+        }
+        add("Ordinary", "menu at a click 200 along", use: false) { Color.gray.opacity(0.2).frame(width: 300, height: 40).metalMenu(isPresented: .constant(true), at: CGPoint(x: 200, y: 20), items: [MetalMenuItem("Open", icon: .document) {}, MetalMenuItem("Rename") {}]) }
         // Nothing is opened, clicked or pressed: a page doesn't start with a ring on it.
         add("Typing", "a page as it opens", use: false, ring: false) { VStack(alignment: .leading) { MetalButton("Save") {}; MetalToggle("Grid", isOn: .constant(false)); MetalSwitcher("Zoom", selection: .constant(1), options: [(value: 0, title: "Day"), (value: 1, title: "Week")]) } }
     }

@@ -31,6 +31,8 @@ struct MetalTickGlyph: View {
             .opacity(drawn > .zero ? .one : .zero)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+            // A tick isn't turned round in any script.
+            .metalFromLeft()
             .onChange(of: mark) { old, new in pen(from: old, to: new) }
             .onChange(of: reduceMotion) { _, reduced in
                 if reduced { pen(from: mark, to: mark) }

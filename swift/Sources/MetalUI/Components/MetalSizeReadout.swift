@@ -44,7 +44,9 @@ public struct MetalSizeReadout: View {
                     .fill(MetalShared.ledGreen.gradient(diameter: MetalPresence.readoutLed))
                     .frame(width: MetalPresence.readoutLed, height: MetalPresence.readoutLed)
             }
+            // A size is read across, then down, in every script: turned round, 320 × 200 says something else.
             label
+                .environment(\.layoutDirection, .leftToRight)
                 .font(.metal(role))
                 .tracking(MetalPresence.readoutTracking * role.size)
                 .monospacedDigit()

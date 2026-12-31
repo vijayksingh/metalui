@@ -139,6 +139,9 @@ public struct MetalTimeScrubber: View {
             // line: the dial at curl 0 is exactly that, so the hand-off cannot move the line.
             .frame(height: wound ? nil : MetalRecipes.dial.points("self.knob"))
             .padding(.bottom, wound ? .zero : MetalTimeScrubberLayout.room)
+            // Time goes from the left here in every script, as in a film's timeline. The dial can't turn round, and the bar
+            // becomes the dial.
+            .metalFromLeft()
             readoutView(readout, shape: shape)
             // The place's width in either shape, so a dial in a narrow place unwinds to the bar that fits it.
             Color.clear.onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { room in

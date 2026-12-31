@@ -8,6 +8,7 @@
 //   break <folder> --after           takes the picture after the random use instead of before it
 //   break <folder> --layers          draws the picture from the layers, and prints which scrollers cut what is past their edge
 //   break <folder> --screen          asks macOS for the window as it is composited, which is what a person would see
+//   break <folder> --rtl             the layout of an app that reads from right to left
 //   break <folder> --sheets          only puts the pictures taken so far on pages, twenty to each
 //   break <folder> --against <old>   lists the pictures that differ from the ones in another folder
 //
@@ -63,7 +64,8 @@ private struct Place: View {
     let seen: Seen
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            content.background(GeometryReader { g in
+            // The part alone: its place stays at the left, where the checks and the clicks expect it.
+            content.environment(\.layoutDirection, Break.mirrored ? .rightToLeft : .leftToRight).background(GeometryReader { g in
                 Color.clear.onAppear { seen.size = g.size }.onChange(of: g.size) { _, now in seen.size = now }
             })
             Spacer(minLength: 0)
@@ -97,7 +99,7 @@ enum Break {
     static let width: CGFloat = 320, inset: CGFloat = 40, sheet = CGSize(width: 700, height: 540)
     static var tries: [Try] = []
     nonisolated(unsafe) static var beat = Date()
-    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, settle = 0.12
+    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, mirrored = false, settle = 0.12
 
     static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, ring: Bool? = nil, @ViewBuilder _ make: @escaping @MainActor () -> V) {
         tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, keys: keys, shows: shows, lacks: lacks, within: within, ring: ring, make: { AnyView(make()) }))
@@ -119,6 +121,7 @@ enum Break {
         if words.contains("--after") { after = true }
         if words.contains("--layers") { layers = true }
         if words.contains("--screen") { screen = true }
+        if words.contains("--rtl") { mirrored = true }
         if let given = option("--settle").flatMap({ Double($0) }) { settle = given }
         if let old = option("--against") { compare(folder, URL(fileURLWithPath: old)); exit(0) }
         if words.contains("--sheets") { sheets(folder); exit(0) }

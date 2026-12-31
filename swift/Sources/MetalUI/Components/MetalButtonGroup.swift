@@ -80,7 +80,7 @@ public struct MetalButtonGroup<Content: View>: View {
                         guard rocker, frames.count == 2, let id, let frame = frames[id] else { tilt = .zero; return }
                         tilt = frame.midX < geometry.size.width / 2 ? -angle : angle
                     }
-                }.allowsHitTesting(false)
+                }.metalFromLeft().allowsHitTesting(false)
             }
             .rotationEffect(.degrees(reduceMotion ? .zero : tilt))
             .metalAnimation(.part, value: tilt)

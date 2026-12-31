@@ -160,7 +160,7 @@ private struct MetalToolStripPlate: View {
             return .handled
         }
         #endif
-        if let anchor, let viewport { strip.position(position(anchor, viewport)) } else { strip }
+        if let anchor, let viewport { strip.environment(\.layoutDirection, reading).position(position(anchor, viewport)).metalFromLeft() } else { strip }
     }
     private func moveFocus(_ step: Int) {
         let ids = visible.map(\.id) + (overflow.isEmpty ? [] : [Self.more]) + danger.map(\.id)

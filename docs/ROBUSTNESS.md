@@ -122,6 +122,10 @@ For words, `Foundation/MetalWords.swift`:
 A recipe answers zero or nothing for a name it doesn't have. Three sunk fields and two focus rings were never drawn
 because of that. A debug build now prints the name, so read what the tool prints as well as its pictures.
 
+In an app that reads from right to left SwiftUI turns rows, offsets, positions and shapes round, and still measures from
+the left. Put `metalFromLeft()` on whatever is drawn at a measured place: a frame, an anchor, a click. Put it on what no
+script turns round either: a tick, a drawing, code, a size such as 320 × 200, a row of keys such as ⌘ K.
+
 For lists chosen by value, `metalApart(by:)` gives every entry a name of its own. A `ForEach` keyed by the value
 itself drops rows in a lazy stack without a word.
 

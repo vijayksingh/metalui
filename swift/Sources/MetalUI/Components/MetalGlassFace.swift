@@ -435,6 +435,8 @@ public struct MetalCodeFace: View {
                 .padding(.top, r.points("screen.pad-top"))
                 .padding(.horizontal, r.points("screen.pad-x"))
                 .padding(.bottom, r.points("screen.pad-bottom"))
+                // Code reads from the left in every script.
+                .metalFromLeft()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }

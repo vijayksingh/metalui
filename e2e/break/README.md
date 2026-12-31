@@ -78,6 +78,9 @@ e2e/break/swift/work/break test-results/break-swift
 `--sheets` puts the pictures on pages of twenty, with a red line at the edge of each place. Look at them. A label
 cut in the wrong place measures fine, and so does a meter with every lamp lit for a value that isn't a number.
 
+`--rtl` lays every part out as in an app that reads from right to left. Compare the pages with the usual ones: a ring, a
+menu or a tip on the wrong side, a tick drawn backwards, digits or keys in the wrong order.
+
 `--screen` takes the picture from the window server, which is what a person would see. The usual picture asks each view
 to draw itself, and a scroll view leaves out what passes its edge. Lines that start with "MetalUI:" are the library
 speaking: a value it replaced, or a style name its recipe doesn't have.

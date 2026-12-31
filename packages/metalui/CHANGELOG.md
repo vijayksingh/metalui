@@ -47,6 +47,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - SwiftUI: the shape that holds a place while something loads is drawn. It was an empty box. So are the sunk fields of a button group's readout and the date picker.
 - SwiftUI `MetalDatePicker` with no date says "Choose a day". It said today's date, as if someone had chosen it. Several days read "3 days chosen", as on the web.
 - SwiftUI `MetalCalendar` on a page no longer takes the keyboard when it appears. One that opens from a date field still does.
+- SwiftUI, in an app that reads from right to left: a slider fills from the right and its knob follows the pointer, the focus ring in a button group is on the focused key, and a tooltip, a menu at a click and a tool strip open where they should. Ticks, drawing icons and code aren't turned round, and a size or a row of keys keeps its order.
 - SwiftUI: a menu bar or a strip that scrolls no longer cuts the shadows under its buttons flat.
 - SwiftUI: the recent tags picker shows which tag the arrow keys are on, and a long list scrolls.
 - SwiftUI: a long word stays inside its place, as on the web. Labels, badges, chips, menus and tips end it with an ellipsis, and tabs, toolbars and paths scroll sideways.

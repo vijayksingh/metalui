@@ -302,7 +302,7 @@ public struct MetalSlider: View {
                             .accessibilityAdjustableAction { direction in set(values[index] + (direction == .increment ? step : -step), index: index) }
                             // Move the complete focus/hit target, rather than just its drawn face.
                             .offset(x: vertical ? (cross - knob) / 2 : .zero, y: vertical ? .zero : (cross - knob) / 2)
-                            .modifier(placement(false, at, CGFloat(!vertical && layoutDirection == .rightToLeft ? values.count - 1 - index : index) * knob))
+                            .modifier(placement(false, at, CGFloat(index) * knob))
                     }
                 }.fixedSize()
             }
@@ -347,5 +347,7 @@ public struct MetalSlider: View {
         } keyframes: { _ in
             KeyframeTrack { MoveKeyframe(MetalRadius.nest); SpringKeyframe(.zero, duration: MetalSprings.refusal.duration, spring: Spring(mass: .one, stiffness: MetalSprings.refusal.stiffness, damping: MetalSprings.refusal.damping)) }
         }
+        // Every place in here is worked out from the left, turned round already where the app reads the other way.
+        .metalFromLeft()
     }
 }

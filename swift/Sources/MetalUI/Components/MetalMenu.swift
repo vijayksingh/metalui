@@ -235,6 +235,7 @@ private struct MetalMenuPresenter: ViewModifier {
     let point: CGPoint?
     let heading: String?
     let items: [MetalMenuItem]
+    @Environment(\.layoutDirection) private var direction
     @MetalMotionPreference private var reduceMotion
 
     func body(content: Content) -> some View {
@@ -245,12 +246,15 @@ private struct MetalMenuPresenter: ViewModifier {
                     ZStack(alignment: .topLeading) {
                         if isPresented {
                             MetalMenuPanel(heading: heading, items: items) { isPresented = false }
+                                .environment(\.layoutDirection, direction)
                                 .transition(.metalSurface(rise: -MetalMotionTokens.nest, reduceMotion: reduceMotion))
                         }
                     }
                     .allowsHitTesting(isPresented)
                     .offset(x: point?.x ?? 0, y: point?.y ?? geo.size.height + MetalMenuMetrics.offset)
                 }
+                // A click is measured from the left. The leading edge is wherever the app reads from.
+                .environment(\.layoutDirection, point == nil ? direction : .leftToRight)
             }
             .zIndex(isPresented ? 1 : 0)
             .metalAnimation(isPresented ? .chrome : .release, value: isPresented)

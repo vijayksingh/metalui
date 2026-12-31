@@ -48,6 +48,8 @@ public struct MetalDrawingIcon: View {
             }
         }
         .frame(width: size, height: size)
+        // A picture, as the other icons are: the arrow it draws points the same way in every script.
+        .metalFromLeft()
         .contentShape(Rectangle())
         .onHover { if hostInteraction == nil { ownHover = $0 } }
         .onChange(of: interaction.isHovered) { _, hovered in if hovered { hoverCount += 1 } }

@@ -86,6 +86,8 @@ public struct MetalSettings: View {
                 HStack(spacing: MetalSettingsMetrics.keysGap) {
                     ForEach(Array(keys.enumerated()), id: \.offset) { _, key in MetalKbd(key) }
                 }
+                // ⌘ K is written this way round in every script.
+                .environment(\.layoutDirection, .leftToRight)
             }
         }
     }

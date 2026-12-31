@@ -197,6 +197,8 @@ private struct MetalDialBody: View, Animatable {
         .onChange(of: focused) { _, next in onFocusChange?(next) }
         .onChange(of: enabled) { _, next in if !next && dragging { dragging = false; onDragChange?(false) } }
         .onDisappear { if dragging { onDragChange?(false) }; onFocusChange?(false) }
+        // Winding up is clockwise in every script, and the dot and the drag are worked out from the left.
+        .metalFromLeft()
     }
 }
 

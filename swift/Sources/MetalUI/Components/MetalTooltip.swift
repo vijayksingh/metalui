@@ -112,6 +112,8 @@ private struct MetalTooltipModifier: ViewModifier {
 /// trigger, `gap` away, kept inside the host's bounds and flipped to the other
 /// side when there is no room. It takes no hits.
 private struct MetalTooltipHost: ViewModifier {
+    @Environment(\.layoutDirection) private var direction
+
     func body(content: Content) -> some View {
         content
             .environment(\.metalTooltipHosted, true)
@@ -123,6 +125,7 @@ private struct MetalTooltipHost: ViewModifier {
                             let trigger = proxy[entry.anchor]
                             let bounds = proxy.size
                             MetalTooltipChip(label: entry.label, shortcut: entry.shortcut)
+                                .environment(\.layoutDirection, direction)
                                 .alignmentGuide(.leading) { d in
                                     let margin = MetalTooltipMetrics.gap
                                     return -min(max(trigger.midX - d.width / 2, margin), bounds.width - d.width - margin)
@@ -141,6 +144,7 @@ private struct MetalTooltipHost: ViewModifier {
                         }
                     }
                 }
+                .metalFromLeft()
                 .allowsHitTesting(false)
             }
     }
