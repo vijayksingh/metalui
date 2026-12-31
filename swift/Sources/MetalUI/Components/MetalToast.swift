@@ -270,6 +270,8 @@ public final class MetalToastDeck {
             cards[0].count += 1; cards[0].revision += 1
             return front.id
         }
+        // Shown again under an id that is still up, it comes to the front: one id is one card.
+        cards.removeAll { $0.id == model.id }
         cards.insert(Card(id: model.id, model: model, count: 1), at: 0)
         return model.id
     }
@@ -287,6 +289,7 @@ public final class MetalToastDeck {
                                success: (Value) -> MetalToastModel, error failure: (Error) -> MetalToastModel) async throws -> Value {
         let pending = loading.holding()
         let id = pending.id
+        cards.removeAll { $0.id == id }
         cards.insert(Card(id: id, model: pending, count: 1), at: 0)
         do { let value = try await operation(); update(id, success(value)); return value }
         catch { update(id, failure(error)); throw error }

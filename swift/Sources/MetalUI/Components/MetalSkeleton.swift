@@ -10,8 +10,8 @@ public struct MetalSkeleton: View {
     private let height: CGFloat
 
     public init(width: CGFloat? = nil, height: CGFloat = MetalRecipes.skeleton.points("self.line")) {
-        self.width = width
-        self.height = height
+        self.width = width.metalSize
+        self.height = Optional(height).metalSize ?? CGFloat(MetalRecipes.skeleton.points("self.line"))
     }
 
     public var body: some View {

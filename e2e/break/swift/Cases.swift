@@ -4,6 +4,13 @@ import SwiftUI
 
 private let word = String(repeating: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbau", count: 4)
 private let sentence = "The harbour plan needs a second reading before Friday, because the tide table and the crane schedule still disagree about the morning."
+/// Some lines, or none at all.
+private struct Lines: View {
+    let count: Int
+    var body: some View { if count > 0 { VStack(alignment: .leading) { ForEach(1...count, id: \.self) { Text("Line \($0)") } } } }
+}
+/// Rows with their own names and one id.
+private struct Alike: Identifiable { let id = 1; let name: String }
 private let texts: [(String, String)] = [("long word", word), ("sentence", sentence), ("no words", ""), ("right to left", "مخطط الميناء يحتاج إلى قراءة ثانية قبل يوم الجمعة لأن جدول المد لا يتفق"), ("emoji and lines", "👩‍👩‍👧‍👦🏳️‍🌈 Zoë\nsecond line\t<b>bold</b>")]
 private let numbers: [(String, Double)] = [("not a number", .nan), ("infinite", .infinity), ("minus infinite", -.infinity), ("huge", 1e300), ("minus huge", -1e300), ("past the end", 140), ("tiny", 1e-300)]
 private let counts: [(String, Int)] = [("none", 0), ("minus one", -1), ("a million", 1_000_000), ("largest", .max), ("smallest", .min)]
@@ -12,7 +19,7 @@ private let days = ["2026-02-30", "not a day", "", "0000-00-00", "99999-01-01", 
 private let now = Date(timeIntervalSince1970: 1_798_700_000)
 
 extension Break {
-    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary() }
+    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); layers(); parts() }
 
     static func words() {
         for (what, s) in texts { add("Accordion", what) { Hold(true) { open in MetalAccordion(s, expanded: open) { Text(s) } } } }
@@ -302,7 +309,14 @@ extension Break {
                 MetalTree("Files", items: [MetalTreeNode("a", "Plans", children: [MetalTreeNode("b", "Harbour"), MetalTreeNode("b", "Harbour, again"), MetalTreeNode("c", "Crane")]), MetalTreeNode("d", "Outside")], selection: v, expanded: o)
                 Text("chosen \(v.wrappedValue.sorted().joined(separator: ", "))") } } }
         }
-        add("Keys", "switcher, two right past two alike: 2", use: false, click: CGPoint(x: 26, y: 16), keys: [124, 124]) {
+        for (what, x) in [("first", 26.0), ("second", 82.0)] {
+            add("Keys", "switcher, the \(what) of two alike clicked: every word there, the cap on Day", use: false, click: CGPoint(x: x, y: 16)) {
+                Hold(5) { v in VStack(alignment: .leading, spacing: 12) {
+                    MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 0, title: "Day too"), (value: 1, title: "Week"), (value: 2, title: "Month")])
+                    Text("chosen \(v.wrappedValue)") } }
+            }
+        }
+        add("Keys", "switcher, two right past two alike: 2", use: false, click: CGPoint(x: 26, y: 16), keys: [48, 124, 124]) {
             Hold(5) { v in VStack(alignment: .leading, spacing: 12) {
                 MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 0, title: "Day too"), (value: 1, title: "Week"), (value: 2, title: "Month")])
                 Text("chosen \(v.wrappedValue)") } }
@@ -317,5 +331,59 @@ extension Break {
                 MetalTagField("Tags", tags: v, suggestions: [])
                 Text("tags \(v.wrappedValue.joined(separator: ", "))") } }
         }
+    }
+
+    /// Different names under one id: each has to be there.
+    static func rowsAlike() {
+        let alike = ["Harbour", "Crane", "Tide"]
+        add("Alike", "tabs", shows: alike) { Hold(1) { v in MetalTabs("Tabs", selection: v, options: alike.map { MetalTab(1, title: $0) }) { _ in Text("panel") } } }
+        add("Alike", "switcher", shows: alike) { Hold(1) { v in MetalSwitcher("Switcher", selection: v, options: alike.map { (value: 1, title: $0) }) } }
+        add("Alike", "radio keys", shows: alike) { Hold(1) { v in MetalRadioKeys("Keys", selection: v, options: alike.map { .init(1, $0) }) } }
+        add("Alike", "radio group", shows: alike) { Hold(1) { v in MetalRadioGroup(selection: v, options: alike.map { MetalRadioOption(1, $0) }) } }
+        add("Alike", "checkbox group", shows: alike) { Hold(Set(["a"])) { v in MetalCheckboxGroup(options: alike.map { (value: "a", label: $0) }, selection: v, all: "All") } }
+        add("Alike", "tree", shows: alike) { Hold(Set(["a"])) { o in Hold(Set<String>()) { v in MetalTree("Files", items: alike.map { MetalTreeNode("b", $0) }, selection: v, expanded: o) } } }
+        add("Alike", "command palette", shows: alike) { Hold("") { q in MetalCommandPalette(query: q, items: alike.map { MetalCommandPaletteItem(id: "same", label: $0, section: "Recent", icon: .document) }, onRun: { _, _ in }, onClose: {}).frame(height: 300) } }
+        add("Alike", "table", shows: alike) { MetalTable(alike.map { Alike(name: $0) }) { row in Text(row.name) } }
+    }
+
+    /// What opens over the page, with more in it than its place has.
+    static func layers() {
+        for (what, s) in texts { add("Dialog", what) { MetalDialogPopup(s) { Text(s) } actions: { MetalButton(s) {}; MetalButton("Save", cap: .primary) {} } } }
+        add("Dialog", "sixty lines", shows: ["Rename", "Line 1", "Save"]) { MetalDialogPopup("Rename") { Lines(count: 60) } actions: { MetalButton("Save", cap: .primary) {} } }
+        add("Dialog", "three lines", shows: ["Rename", "Line 3", "Save"]) { MetalDialogPopup("Rename") { Lines(count: 3) } actions: { MetalButton("Save", cap: .primary) {} } }
+        add("Dialog", "nothing inside", shows: ["Rename", "Save"]) { MetalDialogPopup("Rename") { Lines(count: 0) } actions: { MetalButton("Save", cap: .primary) {} } }
+        add("Dialog", "only a title", shows: ["Rename"]) { MetalDialogPopup("Rename") { EmptyView() } actions: { EmptyView() } }
+        for (what, s) in texts { add("Recent tag cue", what) { MetalTagCue(s, recentTags: [s, s, "#harbour"], label: s, onChange: { _ in }) } }
+        for (what, s) in texts { add("Recent tags", what, shows: ["harbour"]) { MetalTagCuePicker(s, recentTags: [s, "#" + word, "#harbour", "#harbour"], onChoose: { _ in }) } }
+        add("Recent tags", "none") { MetalTagCuePicker("Tags", recentTags: [], onChoose: { _ in }) }
+        add("Recent tags", "forty", shows: ["tag1"]) { MetalTagCuePicker("Tags", recentTags: (1...40).map { "#tag\($0)" }, onChoose: { _ in }) }
+        add("Keys", "recent tags, two down: tide is lit", use: false, click: CGPoint(x: 200, y: 16), keys: [125, 125]) { MetalTagCuePicker("Tags", recentTags: ["#harbour", "#crane", "#tide", "#berry"], onChoose: { _ in }) }
+        add("Keys", "recent tags, twelve down of forty: tag13 is lit and in view", use: false, click: CGPoint(x: 200, y: 16), keys: Array(repeating: 125, count: 12), shows: ["tag13"]) { MetalTagCuePicker("Tags", recentTags: (1...40).map { "#tag\($0)" }, onChoose: { _ in }) }
+        for (what, s) in texts { add("Toast stack", what) { MetalToastDeckView(stack([s, "Second", "Third", "Fourth", "Fifth"])) } }
+        for (what, s) in texts { add("Toast stack fanned", what) { MetalToastDeckView(stack([s, "Second", "Third", "Fourth", "Fifth"]), expanded: true) } }
+        add("Toast stack", "none") { MetalToastDeckView(MetalToastDeck()) }
+        add("Toast stack", "one id twice", shows: ["Second"]) { MetalToastDeckView(stack(["First", "Between", "Second"], id: UUID()), expanded: true) }
+    }
+
+    /// The smaller pieces a host puts together itself.
+    static func parts() {
+        for (what, s) in texts { add("Chip with a lead", what) { MetalChip(.suggestion) { MetalChipLead(led: .link) { EmptyView() }; MetalChipText { Text(s) }; MetalChipActions { MetalButton(s, size: .compact) {} } } } }
+        for (what, s) in texts { add("Group with a latch", what) { Hold(true) { v in MetalButtonGroup(s) { MetalButtonGroupToggle(s, isOn: v); MetalButton("Next") {} } } } }
+        for (what, s) in texts { add("Fan tray", what) { MetalFan(s, initialOpen: .tray) { MetalFanTray(s) { MetalIcon(.document) } content: { MetalFanAction(s, icon: .document) {}; MetalFanAction(s, icon: .document) {} } } } }
+        add("Fan tray", "ink and width") { Hold(MetalInk.red) { ink in Hold(MetalInkWidth.regular) { width in MetalFan("Draw", initialOpen: .tray) { MetalFanTray("Ink") { MetalIcon(.document) } content: { MetalFanInk(value: ink); MetalFanWidth(value: width, ink: ink.wrappedValue) } } } } }
+        add("Picks", "ink and width") { Hold(MetalInk.red) { ink in Hold(MetalInkWidth.regular) { width in VStack(alignment: .leading) { MetalInkPicks(value: ink); MetalWidthPicks(value: width, ink: ink.wrappedValue) } } } }
+        for (what, n) in numbers { add("Waiting shape", what) { MetalWaitingShape(width: n, height: n) } }
+        for (what, n) in numbers { add("Waiting host", what) { MetalWaitingPresentation(state: .waiting, showDelay: n, minVisible: n, longAfter: n) { _, long in Text(long ? "Still working" : "Working") } } }
+        for (what, n) in numbers { add("Life icon", what) { MetalLifeIcon(.coffee, size: n) } }
+        for (what, n) in numbers { add("Drawing icon", what) { MetalDrawingIcon(.document, size: n) } }
+        add("Dot clock", "running") { MetalDotClock { frame in MetalDotDisplay(cols: 8, rows: 4, dots: (0..<32).map { UInt8(clamping: ($0 + frame) % 200) }, inks: [MetalDotInk(.rain)]) } }
+        add("Small parts", "in a row") { HStack { MetalRule(); MetalCueLife(.coffee); MetalCueUrgency(); MetalToolbarSeparator() }.frame(height: 30) }
+    }
+
+    private static func stack(_ titles: [String], id: UUID? = nil) -> MetalToastDeck {
+        let deck = MetalToastDeck()
+        for (index, title) in titles.enumerated().reversed() where id == nil { deck.show(MetalToastModel(title, sub: index == 1 ? nil : title)) }
+        if let id { for (index, title) in titles.enumerated() { deck.show(index == 1 ? MetalToastModel(title) : MetalToastModel(title, id: id)) } }
+        return deck
     }
 }

@@ -239,7 +239,8 @@ public struct MetalFanPicker<Value: Hashable>: View {
     public var body: some View {
         let step = MetalRecipes.iconButton.points("tool.size") + MetalRecipes.toolbar.points("self.gap")
         ZStack(alignment: .bottom) {
-            ForEach(Array(others.enumerated()), id: \.element.id) { index, option in
+            ForEach(Array(others.metalApart { $0.value }.enumerated()), id: \.element.id) { index, entry in
+                let option = entry.element
                 let delay = Double(abs(index % 3 - 1) + abs(row(index))) * MetalMotionTokens.fanStagger
                 MetalIconButton(option.shortcut.map { "\(option.label) · \($0)" } ?? option.label,
                                 icon: option.icon, variant: .tool, pressed: option.value == value) {

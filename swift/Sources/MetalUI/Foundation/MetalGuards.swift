@@ -90,6 +90,19 @@ struct MetalKeyed<Element>: Identifiable {
     let element: Element
 }
 
+/// A value, and which of the entries that share it this is: 1 for the first.
+struct MetalNth<Value: Hashable>: Hashable {
+    let value: Value
+    let turn: Int
+    init(_ value: Value, _ turn: Int = 1) { self.value = value; self.turn = turn }
+}
+
+/// One entry of a list chosen by value.
+struct MetalApart<Value: Hashable, Element>: Identifiable {
+    let id: MetalNth<Value>
+    let element: Element
+}
+
 extension Sequence {
     /// Every entry in order, keyed by its id; the second entry with an id is keyed "id·2", or the next one free.
     func metalKeyed(by id: (Element) -> String) -> [MetalKeyed<Element>] {
@@ -100,6 +113,17 @@ extension Sequence {
             while !used.insert(key).inserted { turn += 1; key = "\(own)·\(turn)" }
             seen[own] = turn
             return MetalKeyed(id: key, element: element)
+        }
+    }
+
+    /// Every entry in order, told apart from the others that share its value. SwiftUI needs one name per row, and
+    /// anything drawn once (a travelling cap, a focus ring) needs one row to be on.
+    func metalApart<Value: Hashable>(by value: (Element) -> Value) -> [MetalApart<Value, Element>] {
+        var seen: [Value: Int] = [:]
+        return map { element in
+            let own = value(element), turn = (seen[own] ?? 0) + 1
+            seen[own] = turn
+            return MetalApart(id: MetalNth(own, turn), element: element)
         }
     }
 

@@ -105,7 +105,7 @@ public struct MetalCommandPalette: View {
     /// same name at two places join one section: two sections with one name
     /// left SwiftUI two children with one identity, and rows drew under the
     /// wrong heading after filtering.
-    private var sections: [(name: String, rows: [(offset: Int, element: MetalCommandPaletteItem)])] {
+    private var sections: [(name: String, rows: [Row])] {
         var order: [String] = []
         var groups: [String: [MetalCommandPaletteItem]] = [:]
         for item in shown {
@@ -114,19 +114,18 @@ public struct MetalCommandPalette: View {
         }
         var offset = 0
         return order.map { name in
-            (name, groups[name, default: []].map { item in
+            (name, groups[name, default: []].metalApart { $0.id }.map { entry in
                 defer { offset += 1 }
-                return (offset, item)
+                return Row(id: RowID(section: name, item: entry.id), offset: offset, element: entry.element)
             })
         }
     }
 
     /// A row's identity in the lazy list: its section and its id. By id alone, an item that moved
     /// to another section (Recent, then Blocks) kept the old row's label, glyph and hint.
-    private struct RowID: Hashable {
-        let section: String, item: String
-        init(_ row: MetalCommandPaletteItem) { (section, item) = (row.section, row.id) }
-    }
+    /// Two items with one id in one section are told apart, or the list would draw one of them twice.
+    private struct RowID: Hashable { let section: String; let item: MetalNth<String> }
+    private struct Row: Identifiable { let id: RowID; let offset: Int; let element: MetalCommandPaletteItem }
 
     /// The rows in display order.
     private var ordered: [MetalCommandPaletteItem] { sections.flatMap { $0.rows.map(\.element) } }
@@ -238,9 +237,9 @@ public struct MetalCommandPalette: View {
                 .padding(.bottom, MetalPaletteMetrics.secPadBottom)
                 .padding(.horizontal, MetalPaletteMetrics.rowPad)
                 .accessibilityAddTraits(.isHeader)
-                ForEach(section.rows, id: \.element.id) { row in
+                ForEach(section.rows) { row in
                     MetalCommandPaletteRow(item: row.element, query: query, selected: row.offset == selected)
-                        .id(RowID(row.element))
+                        .id(row.id)
                         .onHover { if $0 { selected = row.offset } }
                         .onTapGesture { onRun(row.element, false) }
                 }
@@ -269,8 +268,8 @@ public struct MetalCommandPalette: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, MetalPaletteMetrics.barLeft)
                     .onChange(of: selected) { _, now in
-                        let rows = ordered
-                        if rows.indices.contains(now) { proxy.scrollTo(RowID(rows[now])) }
+                        let rows = sections.flatMap(\.rows)
+                        if rows.indices.contains(now) { proxy.scrollTo(rows[now].id) }
                     }
             }
         }

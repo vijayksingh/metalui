@@ -15,7 +15,7 @@ public struct MetalDrawingIcon: View {
 
     public init(_ icon: MetalIconName, size: CGFloat = 16, weight: Font.Weight = .regular) {
         self.icon = icon
-        self.size = size
+        self.size = Optional(size).metalSize ?? 16
         self.weight = weight
     }
 

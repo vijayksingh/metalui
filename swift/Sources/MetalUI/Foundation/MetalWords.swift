@@ -246,3 +246,50 @@ private struct MetalStripClip<S: Shape>: Shape {
         return path
     }
 }
+
+extension View {
+    /// Its own height, until that is more than `limit` or more than its place has: then it scrolls, and what is around
+    /// it stays put. `gap` is the space above it, which goes when there is nothing in it; `room` is what a focus ring
+    /// or a shadow may draw past its edges.
+    func metalScrollsWhenTall(atMost limit: CGFloat, gap: CGFloat = .zero, room: CGFloat = .zero) -> some View {
+        MetalTall(limit: limit, gap: gap, room: room, content: self)
+    }
+}
+
+private struct MetalTall<Content: View>: View {
+    let limit: CGFloat
+    let gap: CGFloat
+    let room: CGFloat
+    let content: Content
+    @Environment(\.metalSnapshot) private var snapshot
+
+    var body: some View {
+        MetalTallLayout(limit: limit, gap: gap) {
+            // A still can't draw what is inside a scroll view.
+            if snapshot { content }
+            else {
+                ScrollView { content.frame(maxWidth: .infinity, alignment: .leading) }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollClipDisabled()
+                    .clipShape(Rectangle().inset(by: -room))
+            }
+        }
+    }
+}
+
+private struct MetalTallLayout: Layout {
+    let limit: CGFloat
+    let gap: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let body = subviews.first else { return .zero }
+        let whole = body.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        guard whole.height > .zero else { return CGSize(width: whole.width, height: .zero) }
+        return CGSize(width: whole.width, height: min(whole.height + gap, limit, max(proposal.height ?? .infinity, .zero)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let height = max(bounds.height - gap, .zero)
+        subviews.first?.place(at: CGPoint(x: bounds.minX, y: bounds.maxY - height), proposal: ProposedViewSize(width: bounds.width, height: height))
+    }
+}

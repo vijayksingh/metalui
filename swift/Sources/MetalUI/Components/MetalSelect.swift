@@ -42,7 +42,8 @@ public struct MetalSelect<Value: Hashable>: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var open = false
     @State private var hovering = false
-    @State private var highlighted: Value?
+    /// The row under the pointer or the arrows; two rows may share a value, and only one is lit.
+    @State private var highlighted: MetalNth<Value>?
     @State private var arrived = false
     @FocusState private var listFocused: Bool
     @FocusState private var triggerFocused: Bool
@@ -65,7 +66,17 @@ public struct MetalSelect<Value: Hashable>: View {
     }
 
     private var allOptions: [MetalSelectOption<Value>] { groups.flatMap(\.options) }
-    private var enabledOptions: [MetalSelectOption<Value>] { allOptions.filter { !$0.disabled } }
+    private typealias Row = MetalApart<Value, MetalSelectOption<Value>>
+    private var rows: [Row] { allOptions.metalApart { $0.value } }
+    private var enabledRows: [Row] { rows.filter { !$0.element.disabled } }
+    /// The same rows, group by group.
+    private var groupedRows: [[Row]] {
+        var rest = rows[...]
+        return groups.map { group in
+            defer { rest = rest.dropFirst(group.options.count) }
+            return Array(rest.prefix(group.options.count))
+        }
+    }
     private var selectedOption: MetalSelectOption<Value>? { allOptions.first { $0.value == selection } }
 
     public var body: some View {
@@ -74,7 +85,7 @@ public struct MetalSelect<Value: Hashable>: View {
         let shape = RoundedRectangle(cornerRadius: recipe.points("\(key).radius"), style: .continuous)
         let button = MetalRecipes.button
         let part = size == .compact ? "compact" : "self"
-        Button { open = true; highlighted = selection ?? enabledOptions.first?.value } label: {
+        Button { open = true; highlighted = selection.map { MetalNth($0) } ?? enabledRows.first?.id } label: {
             HStack(spacing: recipe.points("\(key).gap")) {
                 if let lead = selectedOption?.lead {
                     MetalIcon(lead, size: MetalRecipes.menu.points("row.glyph"))
@@ -127,6 +138,7 @@ public struct MetalSelect<Value: Hashable>: View {
     var specimenList: some View {
         let recipe = MetalRecipes.menu
         let shape = RoundedRectangle(cornerRadius: recipe.points("self.radius"), style: .continuous)
+        let grouped = groupedRows
         return VStack(alignment: .leading, spacing: .zero) {
             ForEach(groups.indices, id: \.self) { groupIndex in
                 let group = groups[groupIndex]
@@ -143,7 +155,7 @@ public struct MetalSelect<Value: Hashable>: View {
                         .padding(.bottom, recipe.points("heading.pad-bottom"))
                         .accessibilityAddTraits(.isHeader)
                 }
-                ForEach(group.options) { option in row(option) }
+                ForEach(grouped[groupIndex]) { entry in row(entry) }
             }
         }
         .padding(recipe.points("self.pad"))
@@ -175,14 +187,14 @@ public struct MetalSelect<Value: Hashable>: View {
         }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
-        .onKeyPress(.home) { highlighted = enabledOptions.first?.value; return .handled }
-        .onKeyPress(.end) { highlighted = enabledOptions.metalFirsts { $0.value }.last?.value; return .handled }
+        .onKeyPress(.home) { highlighted = enabledRows.first?.id; return .handled }
+        .onKeyPress(.end) { highlighted = enabledRows.last?.id; return .handled }
         .onKeyPress(.return) { choose(); return .handled }
         .onKeyPress(.space) { choose(); return .handled }
         .onKeyPress(.escape) { open = false; return .handled }
         .onKeyPress { press in
             guard let character = press.characters.first, character.isLetter || character.isNumber else { return .ignored }
-            highlighted = enabledOptions.first { $0.label.localizedLowercase.hasPrefix(String(character).localizedLowercase) }?.value ?? highlighted
+            highlighted = enabledRows.first { $0.element.label.localizedLowercase.hasPrefix(String(character).localizedLowercase) }?.id ?? highlighted
             return .handled
         }
         .accessibilityElement(children: .contain)
@@ -191,12 +203,13 @@ public struct MetalSelect<Value: Hashable>: View {
 
     private var selectScale: CGFloat { CGFloat(MetalRecipes.select.scalar("pop.scale")) }
 
-    private func row(_ option: MetalSelectOption<Value>) -> some View {
+    private func row(_ entry: Row) -> some View {
+        let option = entry.element
         let recipe = MetalRecipes.menu
         let select = MetalRecipes.select
-        let on = highlighted == option.value
+        let on = highlighted == entry.id
         return Button {
-            highlighted = option.value
+            highlighted = entry.id
             choose()
         } label: {
             HStack(spacing: recipe.points("row.gap")) {
@@ -218,23 +231,23 @@ public struct MetalSelect<Value: Hashable>: View {
         .buttonStyle(.plain)
         .disabled(option.disabled)
         .opacity(option.disabled ? recipe.scalar("row.disabled") : .one)
-        .onHover { if $0 && !option.disabled { highlighted = option.value } }
+        .onHover { if $0 && !option.disabled { highlighted = entry.id } }
         .accessibilityAddTraits(selection == option.value ? [.isSelected] : [])
     }
 
     private func move(_ step: Int) {
-        let enabled = enabledOptions.metalFirsts { $0.value }
+        let enabled = enabledRows
         guard !enabled.isEmpty else { return }
-        guard let index = enabled.firstIndex(where: { $0.value == highlighted }) else {
-            highlighted = step > .zero ? enabled.first?.value : enabled.last?.value
+        guard let index = enabled.firstIndex(where: { $0.id == highlighted }) else {
+            highlighted = step > .zero ? enabled.first?.id : enabled.last?.id
             return
         }
-        highlighted = enabled[min(max(index + step, .zero), enabled.count - 1)].value
+        highlighted = enabled[min(max(index + step, .zero), enabled.count - 1)].id
     }
 
     private func choose() {
-        guard let highlighted, enabledOptions.contains(where: { $0.value == highlighted }) else { return }
-        selection = highlighted
+        guard let highlighted, enabledRows.contains(where: { $0.id == highlighted }) else { return }
+        selection = highlighted.value
         open = false
     }
 }

@@ -22,15 +22,16 @@ struct MetalSwitchTrack<Value: Hashable>: View {
     @Environment(\.isEnabled) private var isEnabled
     @MetalMotionPreference private var reduceMotion
     @Namespace private var thumb
-    @State private var hovering: Value?
-    @FocusState private var focused: Value?
+    @State private var hovering: MetalNth<Value>?
+    @FocusState private var focused: MetalNth<Value>?
 
     @ViewBuilder
     var body: some View {
         if role == .tab {
             track.accessibilityRepresentation {
                 TabView(selection: $selection) {
-                    ForEach(options, id: \.value) { option in
+                    ForEach(options.metalApart { $0.value }) { entry in
+                        let option = entry.element
                         Color.clear
                             .tabItem { Text(option.title) }
                             .tag(option.value)
@@ -51,15 +52,17 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         let radius = h / 2 + recipe.points("self.pad")
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let strip = MetalStripRow(inset: recipe.points("self.pad") * 2, vertical: vertical) {
-            ForEach(options, id: \.value) { option in
-                let on = option.value == selection
+            ForEach(options.metalApart { $0.value }) { entry in
+                let option = entry.element
+                // One cap: of two options with the chosen value, the first has it.
+                let on = entry.id == MetalNth(selection)
                 Button {
                     withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = option.value }
                 } label: {
                     Text(option.title).lineLimit(1)
                         .font(recipe.font("option.font"))
                         .tracking(recipe.tracking("option.tracking", size: recipe.fontSize("option.font")))
-                        .foregroundColor((recipe.color(on || hovering == option.value ? "option.ink-on" : "option.ink", colorway: cw) ?? colorway.tokens.ink).color)
+                        .foregroundColor((recipe.color(on || hovering == entry.id ? "option.ink-on" : "option.ink", colorway: cw) ?? colorway.tokens.ink).color)
                         .padding(.horizontal, recipe.points("option.pad-x"))
                         .frame(maxWidth: vertical ? .infinity : nil, alignment: .leading)
                         .frame(height: h)
@@ -72,16 +75,16 @@ struct MetalSwitchTrack<Value: Hashable>: View {
                         }
                         .contentShape(Capsule())
                         .overlay {
-                            if focused == option.value {
+                            if focused == entry.id {
                                 Capsule().strokeBorder(MetalShared.focus.color, lineWidth: recipe.points("option.focus-width"))
                             }
                         }
                 }
                 .buttonStyle(.plain)
                 .disabled(option.disabled)
-                .focused($focused, equals: option.value)
+                .focused($focused, equals: entry.id)
                 .focusEffectDisabled()
-                .onHover { hovering = $0 ? option.value : nil }
+                .onHover { hovering = $0 ? entry.id : nil }
                 .onKeyPress(.leftArrow) { guard !vertical else { return .ignored }; move(-1); return .handled }
                 .onKeyPress(.rightArrow) { guard !vertical else { return .ignored }; move(1); return .handled }
                 .onKeyPress(.upArrow) { guard vertical else { return .ignored }; move(-1); return .handled }
@@ -104,7 +107,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
     private func select(_ value: Value?) {
         guard let value else { return }
         withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = value }
-        focused = value
+        focused = MetalNth(value)
     }
 
     private func move(_ step: Int) {

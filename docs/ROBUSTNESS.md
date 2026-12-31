@@ -52,6 +52,9 @@ A total can divide by zero and a response can be missing a field, so a number is
 - A tree may hold one id in two places, or a node inside itself. Each row has its own key for the keyboard, and
   a node isn't drawn inside itself.
 - An empty list, and a chosen value that isn't in the list, are ordinary states.
+- One choice has one mark. When two entries share the chosen value, the travelling thumb or highlight belongs to
+  the first of them.
+- What opens over the page can hold more than the window does. It keeps to the window and scrolls.
 
 ## Links and pictures
 
@@ -84,7 +87,11 @@ For words, `Foundation/MetalWords.swift`:
 - `metalYields(floating:)` for a tip or readout that floats over its object. It isn't held to the object's width.
 - `metalYields(atMost:)` for a menu or a label with a limit of its own.
 - `metalScrollsWhenTight(in:)` for a row of controls that can have more than fits.
+- `metalScrollsWhenTall(atMost:)` for a dialog's body or a list that can be taller than its place.
 - They take one view. A slot a host fills may hold several or none, so leave its layout alone.
+
+For lists chosen by value, `metalApart(by:)` gives every entry a name of its own. A `ForEach` keyed by the value
+itself drops rows in a lazy stack without a word.
 
 `e2e/break/swift/` is the tool for these.
 

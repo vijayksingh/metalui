@@ -51,7 +51,7 @@ public struct MetalRadioKeys<Value: Hashable>: View {
     private let options: [Option]
     private let readOnly: Bool
     @Binding private var selection: Value
-    @FocusState private var focused: Value?
+    @FocusState private var focused: MetalNth<Value>?
     @Environment(\.isEnabled) private var enabled
 
     public init(_ label: String, selection: Binding<Value>, options: [Option], readOnly: Bool = false) {
@@ -60,7 +60,8 @@ public struct MetalRadioKeys<Value: Hashable>: View {
 
     public var body: some View {
         HStack(spacing: MetalRecipes.toggle.points("self.gap")) {
-            ForEach(options) { option in
+            ForEach(options.metalApart { $0.value }) { entry in
+                let option = entry.element
                 Button { choose(option.value) } label: {
                     HStack(spacing: MetalRecipes.button.points("self.gap")) {
                         MetalLED(selection == option.value ? .live : .off, size: .small)
@@ -72,7 +73,7 @@ public struct MetalRadioKeys<Value: Hashable>: View {
                     .environment(\.metalToggleTravel, true)
                     .disabled(option.disabled)
                     .focusable()
-                    .focused($focused, equals: option.value)
+                    .focused($focused, equals: entry.id)
                     .focusEffectDisabled()
                     .onKeyPress(.leftArrow) { move(-1) }
                     .onKeyPress(.upArrow) { move(-1) }
@@ -97,9 +98,9 @@ public struct MetalRadioKeys<Value: Hashable>: View {
         guard enabled, !readOnly else { return .ignored }
         let available = options.filter { !$0.disabled }.metalFirsts { $0.value }
         guard !available.isEmpty else { return .ignored }
-        let index = available.firstIndex { $0.value == (focused ?? selection) } ?? .zero
+        let index = available.firstIndex { $0.value == (focused?.value ?? selection) } ?? .zero
         let next = available[(index + delta + available.count) % available.count].value
-        selection = next; focused = next
+        selection = next; focused = MetalNth(next)
         return .handled
     }
 }

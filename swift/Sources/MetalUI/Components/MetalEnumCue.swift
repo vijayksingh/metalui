@@ -58,7 +58,8 @@ public struct MetalEnumCue: View {
     @ViewBuilder private var face: some View {
         ZStack(alignment: .leading) {
             if presentation == .surface || gesture != nil {
-                ForEach(choices, id: \.value) { choice in
+                ForEach(choices.metalApart { $0.value }) { entry in
+                    let choice = entry.element
                     Text(choice.value).hidden().accessibilityHidden(true)
                         .padding(.horizontal, presentation == .documentLine ? MetalCue.tagPadX : .zero)
                         .padding(.leading, presentation == .documentLine && choice.glyph != nil ? MetalRecipes.button.points("compact.glyph") + MetalCue.urlGap : .zero)

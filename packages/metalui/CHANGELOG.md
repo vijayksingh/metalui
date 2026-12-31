@@ -35,6 +35,10 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - [Calendar](https://metalui.dev/components/calendar): the grid no longer goes blank for a moment when the month changes.
 - [Passcode field](https://metalui.dev/components/passcode-field): a length over 32 counts as 32.
 - A person's mark in a sentence keeps to its row. The disc used to cover the first letter of the name.
+- [Dialog](https://metalui.dev/components/dialog), [Alert dialog](https://metalui.dev/components/alert-dialog) and [Popover](https://metalui.dev/components/popover): one with more in it than the window holds scrolls. It used to run off the bottom, with its buttons out of reach.
+- SwiftUI: a dialog with a long body scrolls between its title and its buttons, and it gives way in a place narrower than 360 points.
+- SwiftUI: rows that share an id or a value all show, each with its own words. The command palette drew one row of four, and the thumb of a switcher could cover a word.
+- SwiftUI: the recent tags picker shows which tag the arrow keys are on, and a long list scrolls.
 - SwiftUI: a long word stays inside its place, as on the web. Labels, badges, chips, menus and tips end it with an ellipsis, and tabs, toolbars and paths scroll sideways.
 - SwiftUI: a spinner or a perfect-shape preview with an endless time, page numbers at the largest count and a spatial field with a frame far away no longer stop the app.
 - SwiftUI: a calendar given a broken date opens on today, a readout with no number shows a dash, and a line, mark or lasso that isn't anywhere isn't drawn.

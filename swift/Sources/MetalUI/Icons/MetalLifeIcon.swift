@@ -40,14 +40,14 @@ public struct MetalLifeIcon: View {
     /// A life glyph with the tint its manifest names.
     public init(_ icon: MetalLifeIconName, size: CGFloat = 16) {
         self.icon = icon
-        self.size = size
+        self.size = Optional(size).metalSize ?? 16
         self.tint = icon.tint
     }
 
     /// A life glyph with an explicit tint, or `nil` for the surrounding ink.
     public init(_ icon: MetalLifeIconName, size: CGFloat = 16, tint: MetalTint?) {
         self.icon = icon
-        self.size = size
+        self.size = Optional(size).metalSize ?? 16
         self.tint = tint
     }
 

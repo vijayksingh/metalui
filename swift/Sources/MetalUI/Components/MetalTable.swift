@@ -17,8 +17,8 @@ public struct MetalTable<Row: Identifiable, Cells: View>: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            ForEach(rows) { row in
-                HStack { cells(row) }
+            ForEach(rows.metalApart { $0.id }) { entry in
+                HStack { cells(entry.element) }
                     .frame(height: MetalRecipes.table.points("row.height"))
                 Divider()
             }

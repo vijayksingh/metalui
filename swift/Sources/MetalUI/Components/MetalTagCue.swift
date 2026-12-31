@@ -34,9 +34,12 @@ private func recentTags(_ tags: [String]) -> [String] {
     private let onChoose: (String) -> Void
     @State private var query = ""
     @State private var highlight = 0
+    @Namespace private var glide
     @FocusState private var focused: Bool
     @Environment(\.isEnabled) private var enabled
     @Environment(\.metalColorway) private var colorway
+    /// How many rows show before the list scrolls.
+    private static let shown = 8
     public init(_ label: String, recentTags tags: [String], onChoose: @escaping (String) -> Void) {
         self.label = label; self.tags = recentTags(tags); self.onChoose = onChoose
     }
@@ -59,11 +62,31 @@ private func recentTags(_ tags: [String]) -> [String] {
                     }
             }
             if filtered.isEmpty { Text("No recent tags").font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink2.color) }
-            ForEach(Array(filtered.enumerated()), id: \.element) { index, tag in
-                Button { if enabled { onChoose(tag) } } label: { MetalCueTag(tag).frame(maxWidth: .infinity, alignment: .leading).frame(height: MetalRecipes.menu.points("row.height")) }
-                    .buttonStyle(.plain).accessibilityLabel(tag)
-                    .accessibilityHint(index == highlight ? "Current choice" : "Recent tag")
-            }
+            else { list }
         }.onAppear { focused = true }.onChange(of: query) { _, _ in highlight = 0 }
+    }
+    private var list: some View {
+        let recipe = MetalRecipes.menu
+        return ScrollViewReader { proxy in
+            VStack(alignment: .leading, spacing: .zero) {
+                ForEach(Array(filtered.enumerated()), id: \.element) { index, tag in
+                    Button { if enabled { onChoose(tag) } } label: {
+                        MetalCueTag(tag)
+                            .padding(.horizontal, recipe.points("row.pad"))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(height: recipe.points("row.height"))
+                            .background { if index == highlight { MetalListGlide().matchedGeometryEffect(id: "highlight", in: glide) } }
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .onHover { if $0 { highlight = index } }
+                    .accessibilityLabel(tag)
+                    .accessibilityHint(index == highlight ? "Current choice" : "Recent tag")
+                }
+            }
+            .metalAnimation(.chrome, value: highlight)
+            .metalScrollsWhenTall(atMost: recipe.points("row.height") * CGFloat(Self.shown), room: MetalSpace.s4)
+            .onChange(of: highlight) { _, now in if filtered.indices.contains(now) { proxy.scrollTo(filtered[now]) } }
+        }
     }
 }

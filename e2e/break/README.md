@@ -9,7 +9,8 @@ What a component has to survive is written in `docs/ROBUSTNESS.md`.
 
 - **Values** (`inputs.tsx`, `rest.tsx`): mounts each component in a 320 px place with hard values. Those are
   a 240-letter word, several sentences, emoji, right-to-left text, markup, nothing at all, numbers that
-  aren't numbers, limits the wrong way round, dates that don't exist, and the same id twice.
+  aren't numbers, limits the wrong way round, dates that don't exist, the same id twice, and layers taller than
+  the window.
 - **Use** (`gremlin.tsx`): clicks, types, drags, pastes, scrolls and re-renders each component at random.
   Some hosts keep each change, some refuse it, and some swap in a value nobody asked for. A seed
   always plays the same run, so a failure can be repeated.
@@ -53,7 +54,7 @@ hover or hold `:active`, so use a real mouse for those.
 
 `swift/` does the same for the SwiftUI components on a Mac. `Cases.swift` holds the hard values, one component
 to a line. `Break.swift` shows each one in a 320 point place off screen, measures it, takes its picture and then
-clicks and types in it at random. A try that crashes, hangs for ten seconds or takes two gigabytes is written
+clicks and types in it at random. A try that crashes, stops for ten seconds or takes two gigabytes is written
 down, and the run goes on from the next one.
 
 ```bash
@@ -72,6 +73,9 @@ e2e/break/swift/work/break test-results/break-swift
 
 `--sheets` puts the pictures on pages of twenty, with a red line at the edge of each place. Look at them. A label
 cut in the wrong place measures fine, and so does a meter with every lamp lit for a value that isn't a number.
+
+The "Alike" tries give rows with different names one id, and report a name that isn't in the picture. Add `shows:`
+to any try whose words have to be there: a dropped row looks tidy, and it was passed three times by eye.
 
 To see what a change did to ordinary words, build it before and after (`build.sh before`), run both with
 `--only "Ordinary /" --settle 0.8`, and add `--against <the other folder>`. It lists the pictures that differ.

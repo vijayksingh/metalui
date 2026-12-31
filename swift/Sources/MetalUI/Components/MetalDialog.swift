@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 /// The dialog's title, body and trailing actions in the layout owned by its recipe.
 /// This is also renderable without presenting a platform sheet for headless captures.
@@ -23,24 +26,45 @@ public struct MetalDialogPopup<Popup: View, Actions: View>: View {
     public var body: some View {
         let recipe = MetalRecipes.dialog
         MetalSurface(material, radius: radius) {
-            VStack(alignment: .leading, spacing: recipe.points("self.gap")) {
+            // The title and the buttons stay put; what is between them scrolls when it is taller than the place.
+            VStack(alignment: .leading, spacing: .zero) {
                 Text(title)
                     .font(.metal(MetalType.title))
                     .foregroundStyle(colorway.tokens.ink.color)
                     .accessibilityAddTraits(.isHeader)
-                popup
+                if Popup.self != EmptyView.self {
+                    popup.metalScrollsWhenTall(atMost: tallest, gap: recipe.points("self.gap"), room: ringRoom)
+                }
                 if Actions.self != EmptyView.self { HStack(spacing: recipe.points("actions.gap")) {
                     Spacer(minLength: .zero)
                     actions
-                } }
+                }.padding(.top, recipe.points("self.gap")) }
             }
             .padding(recipe.points("self.pad"))
-            .frame(width: recipe.points("self.width"))
+            // Its own width, or its place when that is narrower.
+            .frame(idealWidth: recipe.points("self.width"), maxWidth: recipe.points("self.width"), alignment: .leading)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isModal)
     }
+
+    /// A focused field at the body's edge draws its ring this far outside it.
+    private var ringRoom: CGFloat { MetalRing.focusWidth + MetalSpace.s4 }
+
+    /// A Mac sheet is as tall as what is in it, so it is held to the screen here; elsewhere the sheet has its own height.
+    private var tallest: CGFloat {
+        #if os(macOS)
+        (NSScreen.main?.visibleFrame.height).map { $0 * MetalDialogMetrics.bodyShare } ?? .infinity
+        #else
+        .infinity
+        #endif
+    }
+}
+
+private enum MetalDialogMetrics {
+    /// The part of the screen's height a dialog's body may take before it scrolls.
+    static let bodyShare: CGFloat = 0.6
 }
 
 /// A native modal sheet supplies focus containment, Escape, and focus restoration.

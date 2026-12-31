@@ -9,6 +9,7 @@
 //   break <folder> --sheets          only puts the pictures taken so far on pages, twenty to each
 //   break <folder> --against <old>   lists the pictures that differ from the ones in another folder
 //
+// The "Alike" tries give rows with different names one id or value, and report a name that isn't in the picture.
 // The "Keys" tries press the same keys every time. Their names say where the choice should end; the picture says where it did.
 //
 // Links go nowhere, and nothing here can open a file picker.
@@ -23,6 +24,8 @@ struct Try {
     /// Where to click before the picture, from the component's own corner, and the keys pressed after it, by code.
     let click: CGPoint?
     let keys: [UInt16]
+    /// Words that must be read off the picture: rows sharing an id were dropped once, and no picture looked wrong for it.
+    let shows: [String]
     let make: @MainActor () -> AnyView
 }
 
@@ -66,6 +69,11 @@ private struct Place: View {
     }
 }
 
+/// Tab reaches buttons here whatever the Mac is set to.
+private final class KeyedApp: NSApplication {
+    override var isFullKeyboardAccessEnabled: Bool { true }
+}
+
 private final class Desk: NSWindow {
     override var canBecomeKey: Bool { true }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
@@ -86,8 +94,8 @@ enum Break {
     nonisolated(unsafe) static var beat = Date()
     static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, settle = 0.12
 
-    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, keys: [UInt16] = [], @ViewBuilder _ make: @escaping @MainActor () -> V) {
-        tries.append(Try(name: "\(component) / \(what)", use: use, click: click, keys: keys, make: { AnyView(make()) }))
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, click: click, keys: keys, shows: shows, make: { AnyView(make()) }))
     }
 
     static func main() {
@@ -145,7 +153,7 @@ enum Break {
     // MARK: one program that shows them until one stops it
 
     private static func child(_ folder: URL, from: Int) {
-        let app = NSApplication.shared
+        let app = KeyedApp.shared
         app.setActivationPolicy(.prohibited)
         app.finishLaunching()
         watch()
@@ -159,7 +167,7 @@ enum Break {
         exit(0)
     }
 
-    /// Ends the program when one try takes over ten seconds or two gigabytes.
+    /// Ends the program when one step of a try takes over ten seconds, or a try two gigabytes.
     private static func watch() {
         Thread.detachNewThread {
             while true {
@@ -196,6 +204,8 @@ enum Break {
         for said in read where said.range(of: #"(?<![A-Za-z])(-?nan|-?inf|infinity|optional\(|nil)(?![A-Za-z])"#, options: [.regularExpression, .caseInsensitive]) != nil {
             faults.append("says “\(said.prefix(60))”"); break
         }
+        let said = read.joined(separator: " ").lowercased()
+        for word in one.shows where !said.contains(word.lowercased()) { faults.append("doesn't show “\(word)”") }
         if one.use, !after { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         for extra in NSApp.windows where extra !== desk { extra.close() }
         desk.contentView = nil; desk.close()
@@ -213,10 +223,11 @@ enum Break {
         }
         // Past the wait for a second click, so a key doesn't arrive before the click has counted.
         spin(NSEvent.doubleClickInterval + 0.1, hiding: desk)
+        let named: [UInt16: String] = [48: "\t"]
         let arrows: [UInt16: String] = [123: "\u{F702}", 124: "\u{F703}", 125: "\u{F701}", 126: "\u{F700}"]
         for key in keys {
             for type in [NSEvent.EventType.keyDown, .keyUp] {
-                let said = arrows[key] ?? ""
+                let said = arrows[key] ?? named[key] ?? ""
                 if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: arrows[key] == nil ? [] : [.numericPad, .function], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, characters: said, charactersIgnoringModifiers: said, isARepeat: false, keyCode: key) { desk.sendEvent(event) }
             }
             spin(0.05, hiding: desk)
@@ -233,6 +244,8 @@ enum Break {
         }
         let keys: [(String, UInt16)] = [("\t", 48), (" ", 49), ("\r", 36), ("\u{1B}", 53), ("\u{F702}", 123), ("\u{F703}", 124), ("\u{F701}", 125), ("\u{F700}", 126), ("a", 0), ("7", 26), ("é", 14), ("\u{7F}", 51), ("\u{F729}", 115), ("\u{F72B}", 119)]
         for _ in 0..<max(0, steps) {
+            // On a busy machine forty steps can take ten seconds without one of them being stuck.
+            beat = Date()
             switch dice.roll(5) {
             case 0, 1:
                 let at = spot(); mouse(.leftMouseDown, at); mouse(.leftMouseUp, at)

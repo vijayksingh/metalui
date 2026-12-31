@@ -20,11 +20,12 @@ public struct MetalCheckboxGroup: View {
         VStack(alignment: .leading) {
             if let all {
                 Toggle(all, isOn: Binding(
-                    get: { selection.count == options.count },
+                    get: { !options.isEmpty && options.allSatisfy { selection.contains($0.value) } },
                     set: { selection = $0 ? Set(options.map(\.value)) : [] }
                 ))
             }
-            ForEach(options, id: \.value) { option in
+            ForEach(options.metalApart { $0.value }) { entry in
+                let option = entry.element
                 Toggle(option.label, isOn: Binding(
                     get: { selection.contains(option.value) },
                     set: { if $0 { selection.insert(option.value) } else { selection.remove(option.value) } }
