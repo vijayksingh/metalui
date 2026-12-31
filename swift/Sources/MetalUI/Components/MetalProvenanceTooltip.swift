@@ -9,15 +9,18 @@ public struct MetalProvenanceTooltip: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     public init(source: String, detail: [String] = []) {
-        self.source = source
+        self.source = source.metalWords ?? ""
         self.detail = detail.compactMap(\.metalWords)
     }
 
-    public var body: some View {
+    /// Nothing to say, nothing shown.
+    public var body: some View { if !source.isEmpty || !detail.isEmpty { tag } }
+
+    private var tag: some View {
         let role = MetalType.readout
         let text = Text(source.uppercased()).foregroundColor(MetalProvenance.ink.color)
-            + Text(detail.isEmpty ? "" : " · " + detail.joined(separator: " · ").uppercased()).foregroundColor(MetalProvenance.dim.color)
-        text
+            + Text((source.isEmpty || detail.isEmpty ? "" : " · ") + detail.joined(separator: " · ").uppercased()).foregroundColor(MetalProvenance.dim.color)
+        return text
             .font(.metal(role))
             .tracking(MetalProvenance.tracking * role.size)
             .padding(.vertical, MetalProvenance.padY)

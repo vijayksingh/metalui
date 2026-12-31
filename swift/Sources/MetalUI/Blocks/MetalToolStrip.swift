@@ -139,7 +139,9 @@ public struct MetalToolStrip: View {
             return .handled
         }
         #endif
-        if let anchor, let viewport { strip.position(position(anchor, viewport)) } else { strip }
+        // With no tools and no count there is no strip: its empty plate would be a dot.
+        if keyed.isEmpty, count == nil { EmptyView() }
+        else if let anchor, let viewport { strip.position(position(anchor, viewport)) } else { strip }
     }
     private func moveFocus(_ step: Int) {
         let ids = visible.map(\.id) + (overflow.isEmpty ? [] : ["__more"]) + danger.map(\.id)

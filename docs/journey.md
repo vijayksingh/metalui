@@ -233,6 +233,8 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **What the pictures showed the second time:** settings rows lay across each other in a short place, because a minimum height lets SwiftUI make a row shorter than its words. A tab longer than its strip was cut at both ends, and so were crumbs and menu words. The two tags on a link card were printed on top of each other. A long name left the note beside it one sliver of a letter. A connector's line ran through its own label. The tool had passed all of these, because nothing left its box.
 - **What we chose and why:** a strip now tells its items how wide it is, so one that is too long ends in an ellipsis and only a row of many scrolls. Words that matter less than their neighbour's go away when less than about eight letters would be left. Both sit in the shared layout, so the next component gets them too.
 - **A second run in the dark, and a second reader:** 864 more tries in the dark theme, with more random use and the picture taken afterwards, crashed nothing. They showed a tree's closing branch crossing the row above it. An independent reader then found that a strip or a time bar beside a stretchy neighbour would have been given half the row, and scrolled with room to spare.
+- **The third run:** the second round compiled at 20:00, web and SwiftUI. 883 tries in light and 883 in dark, no crash, and 15 reports, all of them meant. The settings rows, tabs, crumbs, menu words and link card tags are right in the pictures. Of the 52 ordinary pictures, 46 are the same as at 18:00, and the other six are changes we meant to make.
+- **What the third look found:** one of our own fixes had gone too far. The view switcher in a lens bar now took the whole row, and in a narrow place the name of the lens was gone. The web bar shortens the name and keeps the count. SwiftUI now has an order too: the source goes first, then the count, the name keeps its first letters, and the views scroll in what is left. The same look found a tool strip with no tools drawn as a black dot, and empty bubbles for tooltips with no words.
 - **Media hooks:** the before and after picture pages from the tool.
 
 ### How it feels (31 December)
@@ -260,7 +262,7 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - The three new docs pages have no idle-performance budget yet.
 - Touch was tried in a simulated phone browser only. No MetalUI component from this week has been used on a real phone.
 - In a SwiftUI tree, two rows with the same id both show the focus ring, because the focus is kept by id.
-- A SwiftUI tooltip doesn't move to stay on the screen. Over something at the left edge, a long one is cut.
+- A SwiftUI tooltip stays in the window only when the app puts `metalTooltipHost()` on its root view. Without it, a long one near the edge is cut. The guide now says so; a host that sets itself up would be better.
 - Copying the three new components from the site needs a newer package than the site asks for. Raise the version named in `scripts/build-registry.mjs` (TOKENS_SINCE) at the next release, before the site deploys.
 - The SwiftUI morphs haven't been seen running: no one has opened them in an app or the simulator since they were redrawn.
 - In SwiftUI at 16 points, a few icons (pause, group, tidy, send away) have a drawing of their own for that size. A morph draws the large version and swaps when it lands, so pause widens by about a third of a point and the other three change shape. Read from the code, not seen running.

@@ -312,7 +312,8 @@ public struct MetalLinkFace: View {
     private var openFace: some View {
         MetalChip(.glassAction) {
             MetalChipLead { MetalIcon(.external, size: MetalRecipes.button.points("compact.glyph")) }
-            MetalChipText { Text(openLabel) }
+            // On a narrow card the glyph says it alone.
+            MetalChipText { Text(openLabel).metalYieldsOrGoes(under: metalFewestLetters) }
         }
     }
 

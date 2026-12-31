@@ -58,23 +58,33 @@ public struct MetalLensBar: View {
         let travel = MetalMotion.resolve(.surface, reduceMotion: reduceMotion).allowsTravel
         HStack(spacing: MetalLensBarMetrics.gap) {
             MetalIcon(.search, size: MetalLensBarMetrics.glyph).foregroundStyle(t.ink2.color)
-            Text(query).font(.metal(MetalType.title)).foregroundColor(t.ink.color).lineLimit(1).truncationMode(.tail)
-                .frame(maxWidth: MetalLensBarMetrics.queryMax, alignment: .leading)
-            if let count {
-                Text("\(count) \(count == 1 ? "MATCH" : "MATCHES")").font(.metal(label)).tracking(label.trackingPoints).foregroundColor(t.engrave.color)
-            }
-            if let source {
-                HStack(spacing: MetalLensBarMetrics.noteLedGap) {
-                    if source.waiting {
-                        Circle().fill(MetalShared.ledAmber.gradient(diameter: MetalCue.urgencyLed))
-                            .frame(width: MetalCue.urgencyLed, height: MetalCue.urgencyLed)
-                    }
-                    Text(source.label)
-                        .font(.metal(label)).tracking(label.trackingPoints).foregroundColor(t.engrave.color)
+            // In a narrow place the source goes first, then the count. The name keeps its first letters, and the views
+            // scroll in what is left. Each carries its own gap, so one that goes leaves no hole.
+            HStack(spacing: .zero) {
+                Text(query).font(.metal(MetalType.title)).foregroundColor(t.ink.color)
+                    .metalYields(atMost: MetalLensBarMetrics.queryMax, keeps: metalFewLetters)
+                if let count {
+                    Text("\(count) \(count == 1 ? "MATCH" : "MATCHES")").font(.metal(label)).tracking(label.trackingPoints).foregroundColor(t.engrave.color)
+                        .padding(.leading, MetalLensBarMetrics.gap)
+                        .metalWholeOrGoes()
                 }
-            }
-            if !modes.isEmpty {
-                MetalSegmented("View", selection: $mode, options: modes.map { ($0, $0.title) }, size: .compact)
+                if let source {
+                    HStack(spacing: MetalLensBarMetrics.noteLedGap) {
+                        if source.waiting {
+                            Circle().fill(MetalShared.ledAmber.gradient(diameter: MetalCue.urgencyLed))
+                                .frame(width: MetalCue.urgencyLed, height: MetalCue.urgencyLed)
+                        }
+                        Text(source.label)
+                            .font(.metal(label)).tracking(label.trackingPoints).foregroundColor(t.engrave.color)
+                    }
+                    .padding(.leading, MetalLensBarMetrics.gap)
+                    .metalYieldsOrGoes()
+                }
+                if !modes.isEmpty {
+                    MetalSwitcher("View", selection: $mode, options: modes.map { ($0, $0.title) }, size: .compact)
+                        .padding(.leading, MetalLensBarMetrics.gap)
+                        .layoutPriority(1)
+                }
             }
             if let onPin { MetalLensBarButton(icon: .pin, label: "Pin as a live region", action: onPin) }
             MetalLensBarButton(icon: .close, label: "Close lens", action: onClose)

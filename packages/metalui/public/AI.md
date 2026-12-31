@@ -5054,6 +5054,8 @@ Button(action: undo) { MetalIcon(.undo, size: 16) }
     .metalTooltip("Undo", shortcut: "⌘Z")
 ```
 
+In SwiftUI, put `.metalTooltipHost()` on the window's root view. Tooltips inside it stay in the window, move to the other side when there is no room, and are never covered by a neighbour. Without it a tooltip is drawn beside its control, and a long one near the edge of the window is cut.
+
 ## Rules
 
 - Every icon-only control has one, and its own accessible name; the tooltip is visual.

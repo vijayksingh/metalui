@@ -151,11 +151,15 @@ struct MetalTooltipChip: View {
     let shortcut: String?
     @Environment(\.metalColorway) private var colorway
 
-    var body: some View {
+    /// Nothing to say, nothing shown.
+    var body: some View { if label.metalWords != nil || shortcut?.metalWords != nil { chip } }
+
+    private var chip: some View {
         let recipe = MetalRecipes.tooltip
         let cw = MetalRecipeColorway(colorway)
-        return (Text(label.uppercased()).foregroundColor((recipe.color("self.ink", colorway: cw) ?? colorway.tokens.ink).color)
-            + Text(shortcut?.metalWords.map { " · \($0)" } ?? "").foregroundColor((recipe.color("key.ink", colorway: cw) ?? colorway.tokens.ink3).color))
+        let name = label.metalWords ?? "", key = shortcut?.metalWords ?? ""
+        return (Text(name.uppercased()).foregroundColor((recipe.color("self.ink", colorway: cw) ?? colorway.tokens.ink).color)
+            + Text(name.isEmpty || key.isEmpty ? key : " · \(key)").foregroundColor((recipe.color("key.ink", colorway: cw) ?? colorway.tokens.ink3).color))
             .font(.metal(MetalType.label))
             .tracking(MetalType.label.trackingPoints)
             .metalYields(floating: MetalRecipes.tooltip.points("self.max-width"))

@@ -30,19 +30,22 @@ public struct MetalHoverEngraving: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     public init(kind: String, details: [String] = [], tags: [String] = [], status: (MetalEngravingStatus, String)? = nil) {
-        self.kind = kind
+        self.kind = kind.metalWords ?? ""
         self.details = details.compactMap(\.metalWords)
         self.tags = tags.compactMap(\.metalWords)
         self.status = status
     }
 
-    public var body: some View {
+    /// Nothing to say, nothing shown.
+    public var body: some View { if !kind.isEmpty || !details.isEmpty || !tags.isEmpty || status != nil { engraving } }
+
+    @ViewBuilder private var engraving: some View {
         let t = colorway.tokens
         let recipe = MetalRecipes.hoverEngraving
         let lip = MetalRecipes.label.textShadows("engraved", colorway: MetalRecipeColorway(colorway)).first
         let role = MetalType.label
         HStack(spacing: recipe.points("self.gap")) {
-            (Text(kind).foregroundColor((recipe.color("emphasis.color", colorway: MetalRecipeColorway(colorway)) ?? t.engravingEmphasis).color) + Text(details.map { " · \($0)" }.joined()).foregroundColor(t.engrave.color))
+            (Text(kind).foregroundColor((recipe.color("emphasis.color", colorway: MetalRecipeColorway(colorway)) ?? t.engravingEmphasis).color) + Text((kind.isEmpty || details.isEmpty ? "" : " · ") + details.joined(separator: " · ")).foregroundColor(t.engrave.color))
                 .font(.metal(role)).tracking(role.trackingPoints)
                 .shadow(color: (lip?.color ?? t.lip).color, radius: lip?.blur ?? .zero, x: lip?.x ?? .zero, y: lip?.y ?? .zero)
             if !tags.isEmpty {

@@ -282,5 +282,11 @@ extension Break {
         add("Ordinary", "weather tile", use: false) { MetalWeatherTile(sky: MetalWeatherSky(), hour: 12, temp: "19°", name: "Lisbon", meta: "Feels 18°", running: false, accessibilityLabel: "Lisbon, 19°") }
         add("Ordinary", "region with a longer name", use: false) { MetalRegionView(name: "The plan for the week", rule: "Due before Friday", count: 3) { MetalRegionRow("Harbour plan", meta: "Friday") } }
         add("Ordinary", "settings in a short place", use: false) { MetalSettings { MetalSettings.Section("Canvas") { MetalSettings.Row("Snap to the grid while moving more than one thing at once", detail: "Objects land on the nearest line, and the ones beside them keep their distance from it") { MetalButton("Change", size: .compact) {} }; MetalSettings.Row("Show the size while resizing", detail: "Width and height, under the pointer") { MetalButton("Change", size: .compact) {} } } } }
+        add("Ordinary", "lens bar with its views", use: false) { Hold(MetalLensMode.allCases[0]) { m in MetalLensBar(query: "Notes about the tide", count: 12, source: MetalLensSource("VIA MODEL"), mode: m, onPin: {}) {} } }
+        add("Ordinary", "lens bar with some room", use: false) { Hold(MetalLensMode.allCases[0]) { m in MetalLensBar(query: "Notes about the tide", count: 12, source: MetalLensSource("VIA MODEL"), mode: m, onPin: {}) {} }.frame(width: 480, alignment: .leading).scaleEffect(0.6, anchor: .leading).frame(width: 300, alignment: .leading) }
+        add("Ordinary", "lens bar with all its room", use: false) { Hold(MetalLensMode.allCases[0]) { m in MetalLensBar(query: "Notes about the tide", count: 12, source: MetalLensSource("VIA MODEL"), mode: m, onPin: {}) {} }.frame(width: 800, alignment: .leading).scaleEffect(0.375, anchor: .leading).frame(width: 300, alignment: .leading) }
+        add("Ordinary", "narrow link card", use: false) { MetalLinkFace("https://example.com/plan", width: 140) }
+        add("Ordinary", "tool strip with nothing in it", use: false) { HStack { MetalToolStrip(label: "note", items: [], entrance: false); Text("aside") } }
+        add("Ordinary", "tooltip with a key and no name", use: false) { Color.gray.frame(width: 20, height: 20).metalTooltipChip("", shortcut: "⌘D").padding(60) }
     }
 }

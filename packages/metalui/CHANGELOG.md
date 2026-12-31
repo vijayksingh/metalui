@@ -41,6 +41,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - SwiftUI: the focus ring of a fully round control no longer has a small tick at each end, and in a button group or a split button it follows the bar's rounded ends.
 - SwiftUI: a tab, crumb or menu word longer than its row ends in an ellipsis. It used to be cut at both ends.
 - SwiftUI: settings rows, attachments, tag fields and drop zones keep their height in a short place, so their words don't lie across what comes next.
+- SwiftUI: in a narrow place a lens bar keeps the first letters of its name, and its views scroll. The count shows whole or not at all.
+- SwiftUI: a tool strip with no tools, and a tooltip with no words, draw nothing.
 - SwiftUI: the two tags of a link card share one row, the time scrubber and a link in a sentence shrink with their place, and a connector's label is a solid chip, as on the web. A colour a swatch can't read shows a clear chip where it used to show black.
 - SwiftUI: a long name no longer leaves the words beside it one sliver of a letter, in regions, rows and the search opener.
 - SwiftUI: a closing branch of a tree goes back under its row. Its words used to cross the row's.
