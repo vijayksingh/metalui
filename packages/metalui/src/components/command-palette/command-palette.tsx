@@ -5,6 +5,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Combobox } from '@base-ui/react/combobox';
 import { Kbd } from '../kbd/kbd';
 import { uniqueKeys } from '../../text/values';
+import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * COMMAND PALETTE (the reference's openPalette)
@@ -36,7 +37,7 @@ const ROW = 'mu-palette-row group/prow relative flex items-center gap-palette-ro
 const ROW_GLYPH = 'mu-palette-row-glyph inline-grid flex-none text-ink2 group-data-danger/prow:text-danger [&>svg]:size-palette-row-glyph';
 const ROW_TEXT = 'mu-palette-row-text min-w-0 overflow-clip text-ellipsis whitespace-nowrap';
 const ROW_HINT = 'mu-palette-row-hint flex max-w-1/2 shrink-0 items-center overflow-x-clip gap-palette-hint-gap ms-auto';
-const HINT_TEXT = 'mu-palette-eng palette-eng type-label';
+const HINT_TEXT = 'mu-palette-eng palette-eng type-label min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap';
 const MARK = 'mu-palette-mark palette-mark';
 const EMPTY = 'mu-palette-empty type-ui not-empty:py-palette-empty-pad-y not-empty:px-palette-row-pad not-empty:text-ink3';
 /* The footer: keys above an engraved rule. */
@@ -232,7 +233,7 @@ export function CommandPalette({
               <span className={FOOT_KEYS}><Kbd size="small">↑</Kbd><Kbd size="small">↓</Kbd><span className={ENG}>MOVE</span></span>
               <span className={FOOT_KEYS}><Kbd size="small">↩</Kbd><span className={ENG}>OPEN</span></span>
               {pinnable && <span className={FOOT_KEYS}><Kbd size="small">⇧↩</Kbd><span className={ENG}>PIN</span></span>}
-              {status && <span className={STATUS}>{status}</span>}
+              {status && <span className={STATUS}>{oneLine(status)}</span>}
             </div>
           </Combobox.Root>
         </Dialog.Popup>

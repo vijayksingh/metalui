@@ -7,7 +7,6 @@ import { cssMs } from '../../motion/duration';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import { motionReduced } from '../../motion/reduced';
 import { Spinner } from '../spinner/spinner';
-import { uniqueKeys } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * TREE, a nested list you open, close and choose from
@@ -82,23 +81,37 @@ export interface TreeProps {
   className?: string;
 }
 
-type Row = { node: TreeNode; parent: string | null };
+/**
+ * A row in its place. A host's list may hold one id twice, or a node inside itself. The key is the row's own, so the
+ * keyboard can tell two rows with one id apart; choosing and opening go by the id, so they do both alike.
+ */
+type Place = { node: TreeNode; key: string; kids: Place[] };
+type Row = Place & { parent: string | null };
+
+function settle(items: TreeNode[], taken = new Set<string>(), above: readonly TreeNode[] = []): Place[] {
+  return items.filter((node) => !above.includes(node)).map((node) => {
+    let key = node.id;
+    for (let n = 2; taken.has(key); n++) key = `${node.id} (${n})`;
+    taken.add(key);
+    return { node, key, kids: node.children ? settle(node.children, taken, [...above, node]) : [] };
+  });
+}
 
 const isBranch = (node: TreeNode) => !!node.branch || !!node.children?.length;
 
 /** The rows on screen, top to bottom. */
-function visible(items: TreeNode[], open: ReadonlySet<string>, parent: string | null = null): Row[] {
-  return items.flatMap((node) => [{ node, parent }, ...(open.has(node.id) && node.children ? visible(node.children, open, node.id) : [])]);
+function visible(places: Place[], open: ReadonlySet<string>, parent: string | null = null): Row[] {
+  return places.flatMap((place) => [{ ...place, parent }, ...(open.has(place.node.id) ? visible(place.kids, open, place.key) : [])]);
 }
 
 /** The branches that hold any of these ids, at any depth. */
-function holders(items: TreeNode[], ids: ReadonlySet<string>, found = new Set<string>()): Set<string> {
-  const visit = (node: TreeNode): boolean => {
-    const inside = (node.children ?? []).map(visit).some(Boolean);
-    if (inside) found.add(node.id);
+function holders(places: Place[], ids: ReadonlySet<string>, found = new Set<string>()): Set<string> {
+  const visit = ({ node, key, kids }: Place): boolean => {
+    const inside = kids.map(visit).some(Boolean);
+    if (inside) found.add(key);
     return inside || ids.has(node.id);
   };
-  items.forEach(visit);
+  places.forEach(visit);
   return found;
 }
 
@@ -186,8 +199,9 @@ export function Tree({
   const [ownExpanded, setOwnExpanded] = React.useState(defaultExpanded);
   const chosen = React.useMemo(() => new Set(value ?? ownValue), [value, ownValue]);
   const open = React.useMemo(() => new Set(expanded ?? ownExpanded), [expanded, ownExpanded]);
-  const rows = visible(items, open);
-  const holding = holders(items, chosen);
+  const places = React.useMemo(() => settle(items), [items]);
+  const rows = visible(places, open);
+  const holding = holders(places, chosen);
 
   // A branch keeps its rows until its drawer has shut.
   const [mounted, setMounted] = React.useState<ReadonlySet<string>>(open);
@@ -195,16 +209,16 @@ export function Tree({
 
   // One row is in the tab order: the last one focused, else the chosen one, else the first.
   const [focusId, setFocusId] = React.useState<string | null>(null);
-  const on = (id: string | null) => rows.some((r) => r.node.id === id);
-  const stop = on(focusId) ? focusId : rows.find((r) => chosen.has(r.node.id))?.node.id ?? rows[0]?.node.id ?? null;
+  const on = (key: string | null) => rows.some((r) => r.key === key);
+  const stop = on(focusId) ? focusId : rows.find((r) => chosen.has(r.node.id))?.key ?? rows[0]?.key ?? null;
 
   const landed = React.useRef(false);
   const [rtl, setRtl] = React.useState(false);
   useIsoLayoutEffect(() => { landed.current = true; if (root.current) setRtl(getComputedStyle(root.current).direction === 'rtl'); }, []);
   const treeId = React.useId();
 
-  const rowOf = (id: string) => [...(root.current?.querySelectorAll<HTMLElement>('.mu-tree-row') ?? [])].find((el) => el.dataset.id === id);
-  const focusRow = (id: string | undefined) => { if (id !== undefined) rowOf(id)?.focus(); };
+  const rowOf = (key: string) => [...(root.current?.querySelectorAll<HTMLElement>('.mu-tree-row') ?? [])].find((el) => el.dataset.id === key);
+  const focusRow = (key: string) => rowOf(key)?.focus();
 
   /* ── opening ─────────────────────────────────────────── */
   const setOpen = (ids: string[], to: boolean) => {
@@ -217,8 +231,9 @@ export function Tree({
 
   /* ── choosing ────────────────────────────────────────── */
   const anchor = React.useRef<string | null>(null);
-  const choose = (ids: string[]) => {
+  const choose = (picked: string[]) => {
     if (selection === 'none') return;
+    const ids = [...new Set(picked)];
     if (ids.length === chosen.size && ids.every((id) => chosen.has(id))) return;
     if (value === undefined) setOwnValue(ids);
     onValueChange?.(ids);
@@ -226,12 +241,12 @@ export function Tree({
   const pick = (row: Row, how: 'only' | 'toggle' | 'range') => {
     const { id, disabled } = row.node;
     if (how === 'range' && selection === 'multiple' && anchor.current !== null && on(anchor.current)) {
-      const ends = [anchor.current, id].map((end) => rows.findIndex((r) => r.node.id === end)).sort((a, b) => a - b);
+      const ends = [anchor.current, row.key].map((end) => rows.findIndex((r) => r.key === end)).sort((a, b) => a - b);
       choose(rows.slice(ends[0], ends[1] + 1).filter((r) => !r.node.disabled).map((r) => r.node.id));
       return;
     }
     if (disabled) return;
-    anchor.current = id;
+    anchor.current = row.key;
     if (how === 'toggle' && selection === 'multiple') choose(chosen.has(id) ? [...chosen].filter((c) => c !== id) : [...chosen, id]);
     else choose([id]);
   };
@@ -240,7 +255,7 @@ export function Tree({
   const typed = React.useRef({ text: '', at: 0 }); // a space inside a name being typed is part of the name
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return;
-    const at = rows.findIndex((r) => r.node.id === (event.target as HTMLElement).dataset.id);
+    const at = rows.findIndex((r) => r.key === (event.target as HTMLElement).dataset.id);
     if (at < 0) return;
     const row = rows[at];
     const { node } = row;
@@ -248,7 +263,7 @@ export function Tree({
     const command = event.metaKey || event.ctrlKey;
     const go = (to: number) => {
       const next = rows[Math.min(Math.max(to, 0), rows.length - 1)];
-      focusRow(next.node.id);
+      focusRow(next.key);
       // The choice follows the arrows; with ⌘ or Ctrl only the focus moves.
       if (selection !== 'none' && !(command && selection === 'multiple')) pick(next, event.shiftKey ? 'range' : 'only');
     };
@@ -259,10 +274,10 @@ export function Tree({
     else if (event.key === 'End') go(rows.length - 1);
     else if (event.key === inward) {
       if (isBranch(node) && !isOpen) setOpen([node.id], true);
-      else if (rows[at + 1]?.parent === node.id) go(at + 1);
+      else if (rows[at + 1]?.parent === row.key) go(at + 1);
     } else if (event.key === outward) {
       if (isBranch(node) && isOpen) setOpen([node.id], false);
-      else if (row.parent !== null) go(rows.findIndex((r) => r.node.id === row.parent));
+      else if (row.parent !== null) go(rows.findIndex((r) => r.key === row.parent));
     } else if (event.key === 'Enter') {
       if (isBranch(node)) setOpen([node.id], !isOpen);
       else if (!node.disabled) { pick(row, 'only'); onAction?.(node.id); }
@@ -277,37 +292,37 @@ export function Tree({
       const letter = [...text].every((c) => c === text[0]) ? text[0] : text;
       const from = letter.length === 1 ? at + 1 : at;
       const found = [...rows.slice(from), ...rows.slice(0, from)].find((r) => r.node.label.toLocaleLowerCase().startsWith(letter));
-      if (found) focusRow(found.node.id);
+      if (found) focusRow(found.key);
     } else return;
     event.preventDefault();
     event.stopPropagation();
   };
 
-  const list = (nodes: TreeNode[], level: number): React.ReactNode => { const keys = uniqueKeys(nodes, (n) => n.id); return nodes.map((node, index) => {
+  const list = (siblings: Place[], level: number): React.ReactNode => siblings.map((place, index) => {
+    const { node, key, kids } = place;
     const branch = isBranch(node);
     const isOpen = branch && open.has(node.id);
     const isChosen = chosen.has(node.id);
-    const kids = node.children ?? [];
-    const row: Row = { node, parent: null };
+    const row: Row = { ...place, parent: null };
     return (
-      <li key={keys[index]} role="none" className={NODE}>
+      <li key={key} role="none" className={NODE}>
         <div
           role="treeitem"
-          data-id={node.id}
+          data-id={key}
           data-selected={isChosen ? '' : undefined}
           data-disabled={node.disabled ? '' : undefined}
           aria-level={level + 1}
-          aria-setsize={nodes.length}
+          aria-setsize={siblings.length}
           aria-posinset={index + 1}
           aria-expanded={branch ? isOpen : undefined}
-          aria-owns={isOpen && kids.length > 0 ? `${treeId}-${node.id}` : undefined}
+          aria-owns={isOpen && kids.length > 0 ? `${treeId}-${key}` : undefined}
           aria-selected={selection === 'none' ? undefined : isChosen}
           aria-disabled={node.disabled || undefined}
           aria-busy={node.loading || undefined}
-          tabIndex={node.id === stop ? 0 : -1}
+          tabIndex={key === stop ? 0 : -1}
           className={ROW}
           style={{ '--mu-tree-level': Math.min(level, DEEPEST) } as React.CSSProperties}
-          onFocus={() => setFocusId(node.id)}
+          onFocus={() => setFocusId(key)}
           onClick={(event) => {
             if (selection === 'none') { if (branch) setOpen([node.id], !isOpen); return; }
             // A finger has no ⌘: where several rows can be chosen, a tap adds one or takes it away.
@@ -323,7 +338,7 @@ export function Tree({
             aria-hidden
             className={CHEVRON}
             // The chevron opens without choosing.
-            onClick={branch ? (event) => { event.stopPropagation(); focusRow(node.id); setOpen([node.id], !isOpen); } : undefined}
+            onClick={branch ? (event) => { event.stopPropagation(); focusRow(key); setOpen([node.id], !isOpen); } : undefined}
             onDoubleClick={branch ? (event) => event.stopPropagation() : undefined}
           >
             {branch && (node.loading && isOpen
@@ -332,12 +347,12 @@ export function Tree({
           </span>
           {node.icon != null && <span aria-hidden className={ICON}>{node.icon}</span>}
           <span className={LABEL}>{node.label}</span>
-          {branch && !isOpen && !mounted.has(node.id) && holding.has(node.id) && <span aria-hidden className={HOLDS} />}
+          {branch && !isOpen && !mounted.has(node.id) && holding.has(key) && <span aria-hidden className={HOLDS} />}
           {node.trail != null && <span className={TRAIL}>{node.trail}</span>}
         </div>
         {kids.length > 0 && (isOpen || mounted.has(node.id)) && (
           <Drawer open={isOpen} onShut={() => setMounted((now) => new Set([...now].filter((id) => id !== node.id)))}>
-            <ul role="group" id={`${treeId}-${node.id}`} className={GROUP}>
+            <ul role="group" id={`${treeId}-${key}`} className={GROUP}>
               <li role="none" aria-hidden className={RAIL} style={{ '--mu-tree-level': Math.min(level, DEEPEST) } as React.CSSProperties} />
               {list(kids, level + 1)}
             </ul>
@@ -345,7 +360,7 @@ export function Tree({
         )}
       </li>
     );
-  }); };
+  });
 
   return (
     <Landed.Provider value={landed}>
@@ -357,7 +372,7 @@ export function Tree({
         onKeyDown={onKeyDown}
         {...aria}
       >
-        {list(items, 0)}
+        {list(places, 0)}
       </ul>
     </Landed.Provider>
   );

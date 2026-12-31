@@ -6,6 +6,7 @@ const text = { long: LONG, words: WORDS, emoji: EMOJI, rtl: RTL, html: HTML, emp
 const each = (name: string, make: (t: string) => React.ReactNode): Case[] => Object.entries(text).map(([k, t]) => [`${name} ${k}`, () => make(t)]);
 const people = (n: number) => Array.from({ length: n }, (_, i) => ({ name: i % 3 ? `Person ${i}` : EMOJI }));
 export const cases: Case[] = [
+  ['NumberField min>max', () => <X.NumberField label="n" defaultValue={5} min={10} max={0} />], ['NumberField steps', () => <X.NumberField label="n" defaultValue={5} min={NaN} step={0} largeStep={-3} />],
   ...each('Button', (t) => <X.Button icon={<Icon name="save" />}>{t}</X.Button>),
   ...each('Button state', (t) => <X.Button state="waiting" showDelay={0} waitingLabel={t}>Save</X.Button>),
   ['Button hold 0', () => <X.Button hold={0}>Hold</X.Button>], ['Button hold -1', () => <X.Button hold={-1}>Hold</X.Button>], ['Button hold NaN', () => <X.Button hold={NaN}>Hold</X.Button>],

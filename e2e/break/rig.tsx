@@ -36,7 +36,30 @@ export function smells(scope: Element, width: number) {
     const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
     if (r.width > 1 && r.height > 1 && r.right > right + 3 && cs.position !== 'fixed' && cs.visibility !== 'hidden' && +cs.opacity > 0 && !clipped(el, scope)) found.add(`spills ${Math.round(r.right - right)}px: ${el.tagName.toLowerCase()}.${String((el as HTMLElement).className?.toString?.() ?? '').split(' ')[0]}`);
   }
+  bare(scope).forEach((x) => found.add(x));
   return [...found];
+}
+
+/** Words cut off with nothing to say so: no ellipsis, and nothing to scroll. */
+function bare(scope: Element) {
+  const found: string[] = [];
+  const walk = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const text = walk.currentNode, own = text.parentElement!;
+    if (!text.textContent!.trim() || own.closest('.sr-only,[hidden],svg,textarea,script,style,.mu-codecard-code')) continue;
+    // A label that is still rolling to a longer word is let out of its place a little at a time.
+    if ((own.closest('.mu-swap-text')?.querySelectorAll('.mu-swap-layer').length ?? 0) > 1) continue;
+    const range = document.createRange(); range.selectNodeContents(text); const r = range.getBoundingClientRect();
+    if (r.width < 2 || getComputedStyle(own).visibility === 'hidden') continue;
+    for (let p: Element | null = own; p && scope.contains(p); p = p.parentElement) {
+      const s = getComputedStyle(p); if (+s.opacity === 0 || s.textOverflow === 'ellipsis' && s.overflowX !== 'visible' || /auto|scroll/.test(s.overflowX)) break;
+      if (!/clip|hidden/.test(s.overflowX)) continue;
+      const b = p.getBoundingClientRect();
+      if (b.width > 1 && (r.left < b.left - 2 || r.right > b.right + 2)) found.push(`cut with no ellipsis: "${text.textContent!.trim().slice(0, 24)}" in ${String((p as HTMLElement).className).split(' ')[0]}`);
+      break;
+    }
+  }
+  return found;
 }
 
 export interface Live { host: HTMLElement; log: string[]; rerender: (el: React.ReactNode) => void; close: () => Promise<string[]>; }

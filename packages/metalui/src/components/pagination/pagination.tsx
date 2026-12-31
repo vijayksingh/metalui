@@ -37,7 +37,7 @@ export interface PaginationProps {
 
 /** The page numbers to show, with null for a gap. */
 export function pageWindow(at: number, total: number, around = 1): (number | null)[] {
-  const count = whole(total), page = within(whole(at, 1), 1, Math.max(1, count)), siblings = whole(around, 1);
+  const count = whole(total), page = within(whole(at, 1), 1, Math.max(1, count)), siblings = Math.min(20, whole(around, 1));
   const out: (number | null)[] = [];
   const lo = Math.max(2, page - siblings);
   const hi = Math.min(count - 1, page + siblings);

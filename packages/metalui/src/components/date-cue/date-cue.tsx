@@ -25,6 +25,7 @@ const fromLocal = (date: Date) => `${String(date.getFullYear()).padStart(4, '0')
 
 /** Default English source grammar; the explicit today snapshot makes nearby words unambiguous. */
 export function relativeDateWords(value: string, today: string): string {
+  if (!isDay(value) || !isDay(today)) return value;
   const delta = ordinal(value) - ordinal(today);
   if (delta === -1) return 'yesterday';
   if (delta === 0) return 'today';

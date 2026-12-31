@@ -17,6 +17,20 @@ export const oneLine = (children: React.ReactNode) => dress(children, ONE_LINE);
 /** The same for a row whose words may take more than one line. */
 export const wrapWords = (children: React.ReactNode) => dress(children, WRAP);
 
+/* Elements that are part of a sentence: they stay in its line, with its spaces. */
+const SPOKEN = new Set<unknown>(['strong', 'b', 'em', 'code', 'mark', 'small', 'sub', 'sup', 's', 'abbr', 'time', 'q', 'cite', 'var']);
+
+/** What `<>…</>` makes: a group with no element of its own. */
+const GROUP = (<></>).type;
+
+/** The children one by one, with the ones a bare group holds in its place. */
+function each(children: React.ReactNode): React.ReactNode[] {
+  return React.Children.toArray(children).flatMap((child) => {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child) || child.type !== GROUP) return [child];
+    return each(child.props.children).map((inner) => (React.isValidElement(inner) ? React.cloneElement(inner, { key: `${child.key}${inner.key}` }) : inner));
+  });
+}
+
 function dress(children: React.ReactNode, className: string): React.ReactNode {
   const out: React.ReactNode[] = [];
   let run: React.ReactNode[] = [];
@@ -24,8 +38,8 @@ function dress(children: React.ReactNode, className: string): React.ReactNode {
     if (run.length > 0) out.push(<span key={`words-${out.length}`} className={className}>{run}</span>);
     run = [];
   };
-  React.Children.toArray(children).forEach((child) => {
-    if (typeof child === 'string' || typeof child === 'number') { run.push(child); return; }
+  each(children).forEach((child) => {
+    if (typeof child === 'string' || typeof child === 'number' || (React.isValidElement(child) && SPOKEN.has(child.type))) { run.push(child); return; }
     close();
     out.push(child);
   });

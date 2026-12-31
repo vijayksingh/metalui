@@ -57,7 +57,8 @@ export const ColourCue = React.forwardRef<HTMLElement, ColourCueProps>(function 
 });
 
 /** The colour with all six digits: three stand for their doubles. */
-function sixDigits(value: string): string | null {
+function sixDigits(given: string | null | undefined): string | null {
+  const value = String(given ?? '');
   const digits = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim())?.[1];
   if (!digits) return null;
   return value.trim().length >= 7 ? value.trim() : `#${digits.length === 3 ? digits.replace(/./g, '$&$&') : digits}`;

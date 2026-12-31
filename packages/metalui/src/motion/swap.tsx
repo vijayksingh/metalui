@@ -81,7 +81,8 @@ const ICON = 'mu-swap-icon inline-grid align-top flex-none place-items-center';
 const LAYER = 'mu-swap-layer col-start-1 row-start-1 inline-flex swap-layer data-[state=enter]:swap-enter data-[state=out]:swap-out';
 /* A face of words is as wide as its words, or as its place when that is narrower: then it ends in an ellipsis. */
 const WORDS = 'mu-swap-layer col-start-1 row-start-1 block swap-layer data-[state=enter]:swap-enter data-[state=out]:swap-out';
-/* Only at rest: while the footprint is still growing to a longer word, that word is not cut. */
+/* At rest, or where the words can't have the room they need: while the footprint is still growing to a longer word
+ * that will fit, that word is not cut. */
 const YIELDS = 'max-w-full min-w-0 overflow-x-clip text-ellipsis';
 const MEASURE = 'mu-swap-text-measure absolute top-0 left-0 invisible pointer-events-none whitespace-nowrap';
 
@@ -102,9 +103,25 @@ export function SwapText({ value, className }: SwapTextProps) {
   const [width, setWidth] = React.useState<number>();
   const layers = useSwapLayers(value, value, root);
   const shrinkTimer = React.useRef(0);
+  /** The words are wider than their place will ever be. */
+  const [tight, setTight] = React.useState(false);
 
   // The laid-out width, not the drawn one: inside a scaled page (a thumbnail, a zoomed canvas) they differ.
   const target = () => (measure.current ? parseFloat(getComputedStyle(measure.current).width) || 0 : undefined);
+
+  /** Whether the place gives these words less than they need, asked of the layout with the footprint's travel left out. */
+  const short = (next: number) => {
+    const el = root.current;
+    if (!el) return false;
+    const { transition, width: was } = el.style;
+    el.style.transition = 'none';
+    el.style.width = `${next}px`;
+    const room = el.clientWidth;
+    el.style.width = was;
+    void el.offsetWidth;
+    el.style.transition = transition;
+    return room + 1 < next;
+  };
 
   // Size before first paint; follow late font loads and later value changes.
   useIsoLayoutEffect(() => {
@@ -114,6 +131,7 @@ export function SwapText({ value, className }: SwapTextProps) {
     const ro = new ResizeObserver(() => {
       const next = target();
       if (next === undefined) return;
+      setTight(short(next));
       clearTimeout(shrinkTimer.current);
       setWidth((cur) => {
         if (cur === undefined || next >= cur) return next; // growing: the surface moves first
@@ -128,7 +146,7 @@ export function SwapText({ value, className }: SwapTextProps) {
   return (
     <span ref={root} className={className ? `${TEXT} ${className}` : TEXT} style={{ width }}>
       {layers.map((l) => (
-        <span key={l.id} className={layers.length > 1 ? WORDS : `${WORDS} ${YIELDS}`} data-state={l.state} aria-hidden={l.state === 'out' || undefined}>
+        <span key={l.id} className={layers.length > 1 && !tight ? WORDS : `${WORDS} ${YIELDS}`} data-state={l.state} aria-hidden={l.state === 'out' || undefined}>
           {l.node}
         </span>
       ))}

@@ -39,7 +39,7 @@ function firstLetter(word = '') {
 
 /** The first letters of the first and last words: "Ana Rocha" → "AR". */
 export function initialsOf(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean);
   return (firstLetter(words[0]) + (words.length > 1 ? firstLetter(words[words.length - 1]) : '')).toUpperCase();
 }
 

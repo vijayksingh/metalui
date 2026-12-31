@@ -32,6 +32,12 @@ export function knownTimeZone(timeZone: string | undefined): string | undefined 
   try { new Intl.DateTimeFormat('en', { timeZone }); return timeZone; } catch { return undefined; }
 }
 
+/** The address, unless opening it would run code in this page (`javascript:`, `data:`). Links are often a person's own words. */
+export function openable(href: string | null | undefined): string | undefined {
+  if (!href) return undefined;
+  try { return /^(javascript|data|vbscript):$/.test(new URL(href, 'https://localhost').protocol) ? undefined : href; } catch { return href; }
+}
+
 /** A canvas zoom: anything that isn't a positive number is one. */
 export const zoomOf = (scale: number | undefined): number => (typeof scale === 'number' && Number.isFinite(scale) && scale > 0 ? scale : 1);
 

@@ -49,7 +49,12 @@ export interface NumberFieldProps extends Omit<BaseNumberField.Root.Props, 'clas
 }
 
 /** A number you step, scrub or type. */
-function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase', invalid, className, onValueChange, value, defaultValue, min, max, ...props }: NumberFieldProps) {
+function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase', invalid, className, onValueChange, value, defaultValue, min: hostMin, max: hostMax, step, smallStep, largeStep, ...props }: NumberFieldProps) {
+  // Limits in either order; one that isn't a number is no limit, and a step that moves nothing is the usual one.
+  const limit = (n: number | undefined) => (Number.isFinite(n) ? n : undefined);
+  const swapped = limit(hostMin) !== undefined && limit(hostMax) !== undefined && hostMin! > hostMax!;
+  const min = limit(swapped ? hostMax : hostMin), max = limit(swapped ? hostMin : hostMax);
+  const moves = <Step,>(n: Step) => (typeof n === 'number' && !(n > 0 && Number.isFinite(n)) ? undefined : n);
   const input = React.useRef<HTMLInputElement>(null);
   const drum = React.useRef<HTMLSpanElement>(null);
   const [current, setCurrent] = React.useState<number | null>(() => { const n = value ?? defaultValue ?? null; return n !== null && Number.isFinite(n) ? n : null; });
@@ -78,6 +83,9 @@ function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase',
       defaultValue={known(defaultValue) ?? undefined}
       min={min}
       max={max}
+      step={moves(step)}
+      smallStep={moves(smallStep)}
+      largeStep={moves(largeStep)}
       onValueChange={(next, details) => {
         const prev = shown;
         if (value === undefined) setCurrent(next);

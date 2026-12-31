@@ -64,12 +64,14 @@ export function SlidingIndicator({ activeSelector = activeItem, className, sprin
     place(false);
     const mo = new MutationObserver(() => place(true));
     // Items that come, go or change their words move the active one too; that isn't a choice, so the thumb is simply there.
-    const words = new MutationObserver(() => place(false));
+    // A label that rolls changes many times in a frame: it's measured once, before the next one is drawn.
+    let due = 0;
+    const words = new MutationObserver(() => { due ||= requestAnimationFrame(() => { due = 0; place(false); }); });
     mo.observe(el, { subtree: true, attributes: true, attributeFilter: watched.split(' ') });
     words.observe(el, { subtree: true, childList: true, characterData: true });
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => place(false)) : null;
     ro?.observe(el);
-    return () => { mo.disconnect(); words.disconnect(); ro?.disconnect(); };
+    return () => { mo.disconnect(); words.disconnect(); cancelAnimationFrame(due); ro?.disconnect(); };
   }, [activeSelector, watched]);
 
   return (

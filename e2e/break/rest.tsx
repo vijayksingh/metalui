@@ -8,6 +8,11 @@ const line = (n: React.ReactNode) => <X.MarkLine>Word {n} word.</X.MarkLine>;
 const glyphs = { filter: ic, pin: ic, close: ic, lens: ic };
 const num = (o: any = {}) => ({ value: { value: 5, unit: 'usd' }, units: [{ id: 'usd', label: 'Dollars', factor: 1, format: (n: number) => `$${n}`, source: (n: number) => `$${n}` }], footprint: ['$100'], min: 0, max: 100, label: 'Budget', onValueChange: noop, ...o });
 export const cases: Case[] = [
+  ['Tree holds itself', () => <X.Tree aria-label="t" items={(() => { const a: any = { id: 'a', label: 'A', children: [] }; a.children.push(a, { id: 'b', label: 'B' }); return [a]; })()} defaultExpanded={['a']} />],
+  ['Tree one id at two depths', () => <X.Tree aria-label="t" items={[{ id: 'a', label: 'A', children: [{ id: 'b', label: 'In' }] }, { id: 'b', label: 'Out' }]} defaultExpanded={['a']} defaultValue={['b']} />],
+  ['LinkCard long host', () => <X.LinkCard href={`https://${'very-long-name-'.repeat(12)}.example/${LONG}`} />], ['LinkCard script', () => <X.LinkCard href="javascript:alert(1)" host="x" />],
+  ['LinkCard lost pictures', () => <X.LinkCard href="https://a.example" preview={{ title: LONG, image: 'http://localhost:1/x.png', icon: 'http://localhost:1/i.png' }} />], ['LinkCard nothing', () => <X.LinkCard href={null as any} preview={{ title: null }} />],
+  ['Button inline words', () => <X.Button>Save <strong>{LONG}</strong><>and {'more'}</></X.Button>],
   ...each('Dialog', (t) => <X.Dialog open onOpenChange={noop}><X.Dialog.Popup><X.Dialog.Title>{t}</X.Dialog.Title>{t}<X.Dialog.Actions><X.Button>{t}</X.Button><X.Button>{t}</X.Button></X.Dialog.Actions></X.Dialog.Popup></X.Dialog>),
   ...each('AlertDialog', (t) => <X.AlertDialog open onOpenChange={noop}><X.AlertDialog.Popup><X.AlertDialog.Title>{t}</X.AlertDialog.Title><X.AlertDialog.Description>{t}</X.AlertDialog.Description><X.AlertDialog.Actions><X.AlertDialog.Cancel /><X.AlertDialog.Confirm onClick={noop} hold>{t}</X.AlertDialog.Confirm></X.AlertDialog.Actions></X.AlertDialog.Popup></X.AlertDialog>),
   ...each('Sheet', (t) => <X.Sheet side="bottom" defaultOpen><X.Sheet.Popup><X.Sheet.Title>{t}</X.Sheet.Title><X.Sheet.Description>{t}</X.Sheet.Description></X.Sheet.Popup></X.Sheet>),

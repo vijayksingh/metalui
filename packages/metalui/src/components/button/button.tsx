@@ -160,9 +160,9 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(function Button
       <span className={`col-start-1 row-start-1 inline-flex ${face === 'waiting' ? 'opacity-0' : 'opacity-100'}`}>{icon}</span>
       {face === 'waiting' && <ButtonWaitArc />}
     </span>
-    {!iconOnly && <span className="inline-grid min-w-0 place-items-center overflow-x-clip">
+    {!iconOnly && <span className="inline-grid grid-cols-1 min-w-0 max-w-full place-items-center overflow-x-clip">
       {[children, waitingLabel, doneLabel, errorLabel].map((value, i) => <span key={i} className="col-start-1 row-start-1 invisible pointer-events-none" aria-hidden>{value}</span>)}
-      <span className="col-start-1 row-start-1">{label ? <SwapText value={label} /> : children}</span>
+      <span className="col-start-1 row-start-1 min-w-0 max-w-full">{label ? <SwapText value={label} /> : oneLine(children)}</span>
     </span>}
   </>;
   const square = iconOnly ? ['strip', 'strip-danger'].includes(cap) ? 'w-button-strip-height px-0!' : cap === 'graphite' ? 'w-button-graphite-height px-0!' : size === 'compact' ? 'w-button-compact-height px-0!' : 'w-button-height px-0!' : '';

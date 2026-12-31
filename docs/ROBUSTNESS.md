@@ -19,6 +19,9 @@ A label is as wide as its words until its place is narrower, and then it gives w
   item into view.
 - A menu, popover or tip stays inside the window.
 - A rolling label is cut only at rest. While it grows, the longer word is allowed out.
+- A strip that scrolls also cuts what its items draw outside themselves. Leave room for the focus ring and the
+  shadow inside it.
+- Words are never cut without an ellipsis.
 - In this theme spacing steps are pixels: `max-w-24` is 24 px.
 
 ## Numbers
@@ -45,7 +48,14 @@ A total can divide by zero and a response can be missing a field, so a number is
 
 - Keys come from `uniqueKeys(items, idOf)`, so two entries with one id both show.
 - Where a repeat means the same choice (tags, chosen values) it's dropped with a `Set`.
+- A tree may hold one id in two places, or a node inside itself. Each row has its own key for the keyboard, and
+  a node isn't drawn inside itself.
 - An empty list, and a chosen value that isn't in the list, are ordinary states.
+
+## Links and pictures
+
+- An address that would run code in the page (`javascript:`, `data:`) isn't a link: `openable(href)`.
+- A picture that fails to load is left out, along with anything drawn for it.
 
 ## In use
 

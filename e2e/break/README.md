@@ -17,7 +17,8 @@ What a component has to survive is written in `docs/ROBUSTNESS.md`.
   eager shows up here.
 
 It reports crashes, React's warnings, `NaN` or `undefined` on the page, anything that runs past its place,
-and layers left behind.
+words cut without an ellipsis, and layers left behind. It can't judge meaning: a wrong label, lost focus or a
+picture that never loads looks fine to it. Read the component too.
 
 ## Running it
 

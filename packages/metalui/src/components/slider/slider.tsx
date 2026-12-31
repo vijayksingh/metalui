@@ -9,7 +9,7 @@ import { refuse } from '../../motion/refuse';
 import { haptic } from '../../motion/haptic';
 import { useReducedMotion } from '../../motion/reduced';
 import type { IconProps } from '../../icons/Icon';
-import { finite, within } from '../../text/values';
+import { finite, whole, within } from '../../text/values';
 import { ONE_LINE } from '../../text/words';
 
 export type SliderSize = 'compact' | 'regular' | 'large';
@@ -63,10 +63,11 @@ const MEASURE_ALL = 24;
 function glyph(node: React.ReactNode, sequence: number) {
   return React.isValidElement(node) && typeof node.type !== 'string' ? React.cloneElement(node as React.ReactElement<IconProps>, { act: sequence }) : node;
 }
-function Root<T extends Amount = number>({ value, defaultValue, min: hostMin = 0, max: hostMax = 100, step: hostStep = 1, largeStep = 10, onValueChange, size = 'regular', width, height, orientation = 'horizontal', startIcon, endIcon, knobIcon, showValue, valueBubble = false, format = String, marks, ticks, centered = false, tone = 'green', detents = false, thumbs, 'aria-label': label = 'Value', disabled: hostDisabled, className, children, style: ownStyle, ...props }: SliderRootProps<T>) {
+function Root<T extends Amount = number>({ value, defaultValue, min: hostMin = 0, max: hostMax = 100, step: hostStep = 1, largeStep: hostLargeStep = 10, onValueChange, size = 'regular', width, height, orientation = 'horizontal', startIcon, endIcon, knobIcon, showValue, valueBubble = false, format = String, marks, ticks, centered = false, tone = 'green', detents = false, thumbs, 'aria-label': label = 'Value', disabled: hostDisabled, className, children, style: ownStyle, ...props }: SliderRootProps<T>) {
   // Ends in either order; a step that moves nothing is one.
   const ends = [finite(hostMin, 0), finite(hostMax, 100)];
-  const min = Math.min(...ends), step = finite(hostStep, 1) > 0 ? hostStep : 1;
+  const min = Math.min(...ends), step = finite(hostStep, 1) > 0 ? hostStep : 1, largeStep = finite(hostLargeStep, 0) > 0 ? hostLargeStep : 10;
+  const apart = whole(props.minStepsBetweenValues), sized = (n: number | string | undefined) => typeof n === 'string' || Number.isFinite(n);
   // One possible value: the slider shows it and can't be moved.
   const fixed = ends[0] === ends[1];
   const max = fixed ? min + step : Math.max(...ends);
@@ -128,7 +129,7 @@ function Root<T extends Amount = number>({ value, defaultValue, min: hostMin = 0
     const reverse = orientation === 'horizontal' && rtl;
     const increase = (reverse && e.key === 'ArrowLeft') || (!reverse && e.key === 'ArrowRight') || ['ArrowUp', 'PageUp', 'End'].includes(e.key);
     const decrease = (reverse && e.key === 'ArrowRight') || (!reverse && e.key === 'ArrowLeft') || ['ArrowDown', 'PageDown', 'Home'].includes(e.key);
-    const gap = (props.minStepsBetweenValues ?? 0) * step;
+    const gap = apart * step;
     const ceiling = values[index + 1] == null ? max : values[index + 1] - gap;
     const floor = values[index - 1] == null ? min : values[index - 1] + gap;
     if (increase && values[index] >= ceiling || decrease && values[index] <= floor) {
@@ -138,7 +139,7 @@ function Root<T extends Amount = number>({ value, defaultValue, min: hostMin = 0
     }
   };
   const context: Context = { values, fraction, geometry, orientation, rtl, centered, format, bubble: valueBubble, knobIcon, label, disabled, thumbs, onKeyDown };
-  return <DirectionProvider direction={direction}><BaseSlider.Root {...props} thumbAlignment="edge" dir={direction} orientation={orientation} style={{ ...ownStyle, ...(width !== undefined ? { width } : null), ...(height !== undefined ? { height } : null) }} data-size={size} data-tone={tone} data-reduced={reduced ? '' : undefined} disabled={disabled} value={amount} min={min} max={max} step={step} largeStep={largeStep} onValueChange={(v, details) => { const next = v as T; if (detents && !disabled) haptic('detent'); if (value === undefined) setInternal(next); onValueChange?.(next, details); }} className={[ROOT, SIZES[size], ticks?.length ? 'slider-ticks-room' : '', className].filter(Boolean).join(' ')}>
+  return <DirectionProvider direction={direction}><BaseSlider.Root {...props} minStepsBetweenValues={apart} thumbAlignment="edge" dir={direction} orientation={orientation} style={{ ...ownStyle, ...(sized(width) ? { width } : null), ...(sized(height) ? { height } : null) }} data-size={size} data-tone={tone} data-reduced={reduced ? '' : undefined} disabled={disabled} value={amount} min={min} max={max} step={step} largeStep={largeStep} onValueChange={(v, details) => { const next = v as T; if (detents && !disabled) haptic('detent'); if (value === undefined) setInternal(next); onValueChange?.(next, details); }} className={[ROOT, SIZES[size], ticks?.length ? 'slider-ticks-room' : '', className].filter(Boolean).join(' ')}>
     {startIcon && <span className={GLYPH} data-disabled={disabled ? '' : undefined} data-end="start" aria-hidden>{glyph(startIcon, acts.start)}</span>}
     <BaseSlider.Control ref={setControl} className={CONTROL} onPointerDown={e => { if (!disabled && !e.defaultPrevented && !(e.target as Element).closest('[data-thumb-disabled]') && values.some((_, i) => !thumbs?.[i]?.disabled)) pointer.current = { id: e.pointerId, side: 0 }; }}>
       <SliderContext.Provider value={context}>{children ?? <><Track />{marks?.length ? <Marks at={marks.filter(inside).map(fraction)} /> : null}{ticks?.length ? <Ticks ticks={ticks.filter(t => inside(t.value)).map(t => ({ at: fraction(t.value), label: t.label }))} /> : null}{values.map((_, index) => <Knob key={index} index={index} aria-label={thumbs?.[index]?.label ?? (values.length > 1 ? `${label}, ${index === 0 ? 'lower' : 'upper'}` : label)} disabled={thumbs?.[index]?.disabled} getAriaValueText={(_, v) => format(v)} />)}</>}</SliderContext.Provider>

@@ -1242,6 +1242,7 @@
       "registryDependencies": [
         "https://metalui.dev/r/chip.json",
         "https://metalui.dev/r/glass-face.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -2455,7 +2456,6 @@
       "description": "A nested list you open, close and choose from, such as folders or an outline. Branches slide open like drawers.",
       "dependencies": [],
       "registryDependencies": [
-        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/spinner.json",
