@@ -59,7 +59,7 @@ function Place({ trigger, ...props }: BaseTooltip.Positioner.Props & { trigger: 
 
 /** Names an icon-only control and its key, one hover away. */
 function TooltipRoot({ label, shortcut, side = 'top', children, open, onOpenChange, disabled, wrap, delay, offset, className }: TooltipProps) {
-  const trigger = React.useRef<HTMLElement>(null);
+  const trigger = React.useRef<HTMLButtonElement>(null);
   return (
     <BaseTooltip.Root open={open} disabled={disabled} onOpenChange={(next, details) => {
       if (details.reason === 'escape-key') details.allowPropagation();

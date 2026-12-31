@@ -53,7 +53,7 @@ function Place({ trigger, ...props }: BaseCard.Positioner.Props & { trigger: Rea
 
 /** Shows what is behind a link after a steady hover. */
 export function PreviewCard({ children, preview, side = 'bottom' }: PreviewCardProps) {
-  const trigger = React.useRef<HTMLElement>(null);
+  const trigger = React.useRef<HTMLAnchorElement>(null);
   // A picture that doesn't load is left out, not shown broken.
   const [missing, setMissing] = React.useState<string | null>(null);
   return (
