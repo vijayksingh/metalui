@@ -62,8 +62,9 @@ public struct MetalPasscodeField: View {
                 onComplete: @escaping (String) -> Void = { _ in }) {
         self.label = label
         self._text = text
-        self.length = max(1, length)
-        self.split = max(0, split ?? (length == 6 || length == 8 ? length / 2 : 0))
+        // No code is longer than 32: a count past it is a mistake, and drawing it would stop the app.
+        self.length = min(32, max(1, length))
+        self.split = min(32, max(0, split ?? (length == 6 || length == 8 ? length / 2 : 0)))
         self.kind = kind
         self.size = size
         self.masked = masked

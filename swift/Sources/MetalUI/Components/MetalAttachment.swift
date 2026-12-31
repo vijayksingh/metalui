@@ -35,7 +35,7 @@ public struct MetalAttachment: View {
         let amount = progress.map { min(100, max(.zero, $0)) }
         let fraction = (amount ?? .zero) / 100
         let state = uploadState ?? (error != nil ? .error : progress != nil ? .uploading : .idle)
-        let bytes = size.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .decimal) } ?? ""
+        let bytes = size.flatMap { $0 < 0 ? nil : $0 }.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .decimal) } ?? ""
         let failure = error.flatMap { $0.isEmpty ? nil : $0 } ?? "Upload failed"
         let metadata = state == .error ? failure : state == .uploading ? (amount.map { "Uploading · \(Int($0.rounded())) %" } ?? "Uploading") : state == .complete ? "Uploaded\(bytes.isEmpty ? "" : " · " + bytes)" : bytes
         let receipt = state == .error || state == .complete ? metadata : ""

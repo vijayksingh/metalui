@@ -131,6 +131,7 @@ public enum MetalWeatherScene {
     /// One frame: a layer index per dot, row by row, `cols × rows`.
     public static func dots(cols: Int, rows: Int, horizon hz: Int, hour: Double, sky: MetalWeatherSky, tick: Int = 0) -> [UInt8] {
         guard cols > 0, rows > 0, hz > 4 else { return [] }
+        let tick = min(max(tick, -1_000_000_000), 1_000_000_000) // the drawing multiplies it
         var grid = [UInt8](repeating: Layer.off.rawValue, count: cols * rows)
         let big = cols > 30
         func put(_ x: Double, _ y: Double, _ layer: Layer) {
@@ -479,7 +480,9 @@ public struct MetalWeather: View {
                 now: Double? = nil, running: Bool = true, tick: Int? = nil) {
         self.place = place; self.summary = summary; self.live = live; self.clock = clock; self.hour = hour
         self.sky = sky; self.condition = condition; self.temp = temp; self.readout = readout; self.skyLabel = skyLabel
-        self.hours = hours; self.days = days; self.scale = scale; self.now = now; self.running = running; self.tick = tick
+        self.hours = hours; self.days = days; self.now = now; self.running = running; self.tick = tick
+        // Degrees past a thousand are a mistake, and a scale that wide would overflow.
+        self.scale = min(max(scale.lowerBound, -1_000), 1_000)...min(max(scale.upperBound, -1_000), 1_000)
     }
 
     public var body: some View {
