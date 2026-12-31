@@ -95,7 +95,8 @@ public struct MetalDimple: View {
     let label: String
 
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.isFocused) private var isFocused
+    // Its own: `isFocused` here is about what the checkbox sits in, never the checkbox.
+    @FocusState private var focused: Bool
     @MetalMotionPreference private var reduceMotion
     @State private var hovering = false
     /// The key stays dark while the shared pen takes the tick away.
@@ -160,11 +161,14 @@ public struct MetalDimple: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .metalKeyboardStop { isOn.toggle() }
+        .focused($focused)
+        .focusEffectDisabled()
         .onHover { hovering = $0 }
         .animation(reduceMotion ? nil : .easeInOut(duration: fade), value: hovering)
         .animation(reduceMotion ? nil : .easeInOut(duration: fade), value: dark)
         .overlay {
-            if isFocused && isEnabled {
+            if focused && isEnabled {
                 MetalRounded(radius: radius).inset(by: -(MetalButtonMetrics.focusOffset + MetalButtonMetrics.focusWidth / 2))
                     .stroke(MetalShared.focus.color, lineWidth: MetalButtonMetrics.focusWidth)
             }

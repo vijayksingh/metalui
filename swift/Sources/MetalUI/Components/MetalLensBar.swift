@@ -190,6 +190,7 @@ private struct MetalLensBarButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .metalKeyboardStop(press: action)
         .onHover { hovering = $0 }
         .metalAnimation(.settle, value: hovering)
         .help(label)

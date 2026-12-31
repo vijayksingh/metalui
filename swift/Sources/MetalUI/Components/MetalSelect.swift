@@ -79,13 +79,18 @@ public struct MetalSelect<Value: Hashable>: View {
     }
     private var selectedOption: MetalSelectOption<Value>? { allOptions.first { $0.value == selection } }
 
+    private func show() {
+        open = true
+        highlighted = selection.map { MetalNth($0) } ?? enabledRows.first?.id
+    }
+
     public var body: some View {
         let recipe = MetalRecipes.select
         let key = size == .compact ? "compact" : "regular"
         let shape = RoundedRectangle(cornerRadius: recipe.points("\(key).radius"), style: .continuous)
         let button = MetalRecipes.button
         let part = size == .compact ? "compact" : "self"
-        Button { open = true; highlighted = selection.map { MetalNth($0) } ?? enabledRows.first?.id } label: {
+        Button(action: show) {
             HStack(spacing: recipe.points("\(key).gap")) {
                 if let lead = selectedOption?.lead {
                     MetalIcon(lead, size: MetalRecipes.menu.points("row.glyph"))
@@ -107,6 +112,7 @@ public struct MetalSelect<Value: Hashable>: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .metalKeyboardStop(press: show)
         .focused($triggerFocused)
         .onHover { hovering = $0 }
         .background {

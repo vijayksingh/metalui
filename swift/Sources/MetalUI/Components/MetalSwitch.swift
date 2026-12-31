@@ -32,8 +32,23 @@ public struct MetalSwitchStyle: ToggleStyle {
     public init(size: MetalSwitchSize = .regular, showsLabel: Bool = false) { self.size = size; self.showsLabel = showsLabel }
 
     public func makeBody(configuration: Configuration) -> some View {
-        Button { configuration.isOn.toggle() } label: { configuration.label }
-            .buttonStyle(MetalSwitchButtonStyle(isOn: configuration.isOn, size: size, showsLabel: showsLabel))
+        MetalSwitchKey(isOn: configuration.$isOn, label: configuration.label, size: size, showsLabel: showsLabel)
+    }
+}
+
+private struct MetalSwitchKey<Label: View>: View {
+    @Binding var isOn: Bool
+    let label: Label
+    let size: MetalSwitchSize
+    let showsLabel: Bool
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        Button { isOn.toggle() } label: { label }
+            .buttonStyle(MetalSwitchButtonStyle(isOn: isOn, size: size, showsLabel: showsLabel))
+            .environment(\.metalButtonFocused, focused)
+            .metalKeyboardStop { isOn.toggle() }
+            .focused($focused)
             .focusEffectDisabled()
     }
 }
@@ -58,6 +73,7 @@ private struct MetalSwitchBody: View {
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.isFocused) private var isFocused
+    @Environment(\.metalButtonFocused) private var focused
 
     var body: some View {
         let recipe = MetalRecipes.`switch`
@@ -84,7 +100,7 @@ private struct MetalSwitchBody: View {
         .frame(width: width, height: height)
         .contentShape(shape)
         .overlay {
-            if isFocused && isEnabled {
+            if (isFocused || focused) && isEnabled {
                 MetalRounded(radius: MetalRadius.pill)
                     .inset(by: -(MetalRing.focusOffset + MetalRing.focusWidth / 2))
                     .stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)

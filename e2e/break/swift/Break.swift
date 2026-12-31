@@ -13,6 +13,8 @@
 //
 // The "Alike" tries give rows with different names one id or value, and report a name that isn't in the picture.
 // The "Keys" tries press the same keys every time. Their names say where the choice should end; the picture says where it did.
+// SwiftUI doesn't ask the program whether the Mac's Keyboard navigation is on, and this one can't pretend it is: a try
+// that needs Tab to reach a control sets `metalKeyboardStops`.
 //
 // Links go nowhere, and nothing here can open a file picker.
 import AppKit
@@ -24,7 +26,7 @@ struct Try {
     let name: String
     let use: Bool
     /// Where to click before the picture, from the component's own corner, and the keys pressed after it, by code.
-    let click: CGPoint?
+    let clicks: [CGPoint]
     let keys: [UInt16]
     /// Words that must be read off the picture: rows sharing an id were dropped once, and no picture looked wrong for it.
     let shows: [String]
@@ -75,11 +77,6 @@ private struct Place: View {
     }
 }
 
-/// Tab reaches buttons here whatever the Mac is set to.
-private final class KeyedApp: NSApplication {
-    override var isFullKeyboardAccessEnabled: Bool { true }
-}
-
 private final class Desk: NSWindow {
     override var canBecomeKey: Bool { true }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
@@ -98,10 +95,10 @@ enum Break {
     static let width: CGFloat = 320, inset: CGFloat = 40, sheet = CGSize(width: 700, height: 540)
     static var tries: [Try] = []
     nonisolated(unsafe) static var beat = Date()
-    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, settle = 0.12, tabs = 1
+    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, settle = 0.12
 
-    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, @ViewBuilder _ make: @escaping @MainActor () -> V) {
-        tries.append(Try(name: "\(component) / \(what)", use: use, click: click, keys: keys, shows: shows, lacks: lacks, within: within, make: { AnyView(make()) }))
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, keys: keys, shows: shows, lacks: lacks, within: within, make: { AnyView(make()) }))
     }
 
     static func main() {
@@ -121,7 +118,6 @@ enum Break {
         if words.contains("--layers") { layers = true }
         if words.contains("--screen") { screen = true }
         if let given = option("--settle").flatMap({ Double($0) }) { settle = given }
-        if let given = option("--tabs").flatMap({ Int($0) }) { tabs = given }
         if let old = option("--against") { compare(folder, URL(fileURLWithPath: old)); exit(0) }
         if words.contains("--sheets") { sheets(folder); exit(0) }
         if let from = option("--from").flatMap({ Int($0) }) { child(folder, from: from) } else { parent(folder, Array(words.dropFirst(2))) }
@@ -162,7 +158,7 @@ enum Break {
     // MARK: one program that shows them until one stops it
 
     private static func child(_ folder: URL, from: Int) {
-        let app = KeyedApp.shared
+        let app = NSApplication.shared
         app.setActivationPolicy(.prohibited)
         app.finishLaunching()
         watch()
@@ -198,7 +194,7 @@ enum Break {
         desk.contentView = host
         desk.orderBack(nil); desk.makeKey()
         spin(settle)
-        if let click = one.click { press(desk, click, one.keys) }
+        if !one.clicks.isEmpty { press(desk, one.clicks, one.keys) }
         if after, one.use { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         var faults: [String] = [], read: [String] = []
         let size = seen.size
@@ -253,20 +249,19 @@ enum Break {
 
     // MARK: use
 
-    /// One click and the keys after it, the same every time: for what the arrow keys should reach.
-    private static func press(_ desk: NSWindow, _ click: CGPoint, _ keys: [UInt16]) {
-        let at = CGPoint(x: inset + click.x, y: sheet.height - inset - click.y)
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
+    /// A click or two and the keys after them, the same every time: for what the keyboard should reach.
+    private static func press(_ desk: NSWindow, _ clicks: [CGPoint], _ keys: [UInt16]) {
+        for click in clicks {
+            let at = CGPoint(x: inset + click.x, y: sheet.height - inset - click.y)
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
+            }
+            // Past the wait for a second click, so what comes next doesn't arrive before the click has counted.
+            spin(NSEvent.doubleClickInterval + 0.1, hiding: desk)
         }
-        // Past the wait for a second click, so a key doesn't arrive before the click has counted.
-        spin(NSEvent.doubleClickInterval + 0.1, hiding: desk)
-        let named: [UInt16: String] = [48: "\t"]
+        let named: [UInt16: String] = [48: "\t", 49: " ", 31: "o", 40: "k"]
         let arrows: [UInt16: String] = [123: "\u{F702}", 124: "\u{F703}", 125: "\u{F701}", 126: "\u{F700}"]
         for key in keys {
-            // Until something has the keyboard, Tab goes to the window, which has nowhere to take it.
-            if key == 48, tabs > 0 { desk.makeFirstResponder(desk.contentView) }
-            if key == 48, tabs == 2 { desk.recalculateKeyViewLoop(); desk.selectNextKeyView(nil); spin(0.05, hiding: desk); continue }
             for type in [NSEvent.EventType.keyDown, .keyUp] {
                 let said = arrows[key] ?? named[key] ?? ""
                 if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: arrows[key] == nil ? [] : [.numericPad, .function], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, characters: said, charactersIgnoringModifiers: said, isARepeat: false, keyCode: key) { desk.sendEvent(event) }

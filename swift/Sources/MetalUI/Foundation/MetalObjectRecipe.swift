@@ -137,6 +137,11 @@ public struct MetalObjectRecipe: Equatable, Sendable {
         layers(part, state: state, colorway: colorway).compactMap { if case .textShadow(let s) = $0.value { return s.shadow() } else { return nil } }
     }
 
+    /// Whether the recipe names this part anywhere. A ghost button is bare at rest on purpose: it has a hover and a size.
+    func knows(_ part: String) -> Bool {
+        layers.contains { $0.part == part } || props.keys.contains { $0.hasPrefix(part + ".") }
+    }
+
     /// Zero, for a prop the recipe doesn't have. A debug build says so: a misspelt name used to draw nothing, in silence.
     private func absent(_ key: String) -> Double {
         metalWarn("the \(name) recipe has no number \(key)")
@@ -276,7 +281,7 @@ private struct MetalObjectRecipeModifier<S: InsettableShape>: ViewModifier {
         let fills = stateFills.isEmpty ? recipe.fills(part, colorway: cw) : stateFills
         let stateShadows = recipe.shadows(part, state: state, colorway: cw, self: own)
         let shadows = stateShadows.isEmpty ? recipe.shadows(part, colorway: cw, self: own) : stateShadows
-        let _ = fills.isEmpty && shadows.isEmpty ? metalWarn("the \(recipe.name) recipe draws nothing for \(part) \(state ?? "at rest")") : ()
+        let _ = fills.isEmpty && shadows.isEmpty && !recipe.knows(part) ? metalWarn("the \(recipe.name) recipe has no part \(part), so nothing is drawn") : ()
         content.background {
             ZStack {
                 MetalOuterShadows(layers: shadows.filter { !$0.inset }, shape: shape, excludesInterior: true)

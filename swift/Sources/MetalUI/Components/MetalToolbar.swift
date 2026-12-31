@@ -51,15 +51,6 @@ extension EnvironmentValues {
     }
 }
 
-private struct MetalKeyboardStopsKey: EnvironmentKey { static let defaultValue = false }
-extension EnvironmentValues {
-    /// A host whose tools the keyboard walks opts them in; elsewhere they are not focus stops.
-    public var metalKeyboardStops: Bool {
-        get { self[MetalKeyboardStopsKey.self] }
-        set { self[MetalKeyboardStopsKey.self] = newValue }
-    }
-}
-
 /// A host that moves the keyboard's ring itself names a stop inside a component it can't reach,
 /// such as the island's capsule: the component binds that focusable part to the host's state.
 public struct MetalStopFocus {

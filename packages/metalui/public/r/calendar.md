@@ -40,7 +40,7 @@ Reduce Motion: the grid arrives and the choice lands at once; the fades stay.
 
 ## Keyboard and accessibility
 
-- A `grid` named by its month. One day is in the tab order; arrows move by day and week, Page Up / Down by month (with Shift, by year), Home / End to the week's ends, Enter or Space chooses. Days are named in full ("Wednesday, 30 September 2026"); today says `aria-current="date"`; the chosen day is `aria-selected`.
+- A `grid` named by its month. One day is in the tab order; arrows move by day and week, the way they point on a page that reads right to left as well; Page Up / Down by month (with Shift, by year), Home / End to the week's ends, Enter or Space chooses. In SwiftUI the grid is the stop and the same keys move the day inside it. Days are named in full ("Wednesday, 30 September 2026"); today says `aria-current="date"`; the chosen day is `aria-selected`.
 - The picker combines a Base UI Field control, native date segments, and a calendar key naming the field and selection. FormField labels, descriptions, errors and disabled state reach the segmented entry; time-zone Select owns its own nested Field context so it cannot steal the date label or ID. The calendar opens focused on the chosen day (or today); Escape and selection return focus to its key.
 
 ## Rules

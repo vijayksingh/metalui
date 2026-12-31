@@ -164,6 +164,7 @@ public struct MetalButton<Icon: View>: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.metalButtonGroup) private var group
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.metalKeyboardStops) private var stops
     private let action: () -> Void
 
     public init(_ title: String, cap: MetalButtonCap = .standard, size: MetalButtonSize = .default, hold: Bool = false, iconOnly: Bool = false, state: MetalButtonState? = nil, waitingLabel: String = "Working…", doneLabel: String = "Done", errorLabel: String = "Try again", action: @escaping () -> Void) where Icon == EmptyView {
@@ -246,7 +247,8 @@ public struct MetalButton<Icon: View>: View {
                 holding = false
                 action()
             }))
-        .focusable(isEnabled)
+        // The rule of `metalKeyboardStop`, spelled out: a button reads its own keys, for the hold.
+        .focusable(isEnabled, interactions: stops ? .automatic : .activate)
         .focused($focused)
         .onChange(of: focused) { _, focused in if !focused { cancelPress() } }
         .onChange(of: isEnabled) { _, enabled in if !enabled { cancelPress() } }
@@ -425,8 +427,9 @@ private extension EnvironmentValues {
     }
 }
 
+/// The keyboard is on the control around a button style: the style itself sees only its own button.
 private struct MetalButtonFocusedKey: EnvironmentKey { static let defaultValue = false }
-private extension EnvironmentValues {
+extension EnvironmentValues {
     var metalButtonFocused: Bool {
         get { self[MetalButtonFocusedKey.self] }
         set { self[MetalButtonFocusedKey.self] = newValue }

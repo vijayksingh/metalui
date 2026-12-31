@@ -81,6 +81,7 @@ private struct MetalDrawPick: View {
         Button(action: action) { Color.clear }
             .buttonStyle(MetalDrawPickStyle(chosen: chosen, ink: ink, width: width))
             .disabled(disabled)
+            .metalKeyboardStop(!disabled, press: action)
             .focusEffectDisabled()
             .focused($focused)
             .overlay {

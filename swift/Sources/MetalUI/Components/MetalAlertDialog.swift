@@ -29,6 +29,8 @@ private struct MetalAlertQuestion: View {
                 isPresented = false
             }
         }
+        // A question holds the keyboard: Tab goes round its answers whatever the Mac is set to.
+        .environment(\.metalKeyboardStops, true)
         .onAppear { cancelFocused = true }
     }
 }

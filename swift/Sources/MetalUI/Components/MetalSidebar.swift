@@ -61,6 +61,7 @@ public struct MetalSidebarToggle: View {
             .contentShape(RoundedRectangle(cornerRadius: recipe.points("item.radius")))
         }
         .buttonStyle(.plain)
+        .metalKeyboardStop { collapsed.toggle() }
         .opacity(isEnabled ? Double.one : MetalRecipes.button.scalar("self.disabled"))
         .accessibilityLabel(collapsed ? "Expand the sidebar" : "Collapse to a rail")
         .accessibilityValue(collapsed ? "Collapsed" : "Expanded")

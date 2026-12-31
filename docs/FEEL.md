@@ -44,6 +44,18 @@ Springs and distances are named on the Transitions page. This page says when to 
 - The part spring's small bounce is for short, fixed travel with a stop: a switch, a key landing in its socket.
 - A chevron turns with what it opens, on the settle spring.
 
+## Who has the keyboard (SwiftUI)
+
+- A click on a button never takes the keyboard. Someone typing who clicks Bold keeps their caret. That goes for
+  everything that is pressed: buttons, toggles, switches, checkboxes, links, picks.
+- Tab reaches those when the Mac's Keyboard navigation is on, as it does Apple's. An app that wants Tab to reach them
+  always sets `.environment(\.metalKeyboardStops, true)`. An alert dialog sets it for its own buttons.
+- What Tab reaches shows a ring, and Space presses it. Use `metalKeyboardStop(press:)` from
+  `Foundation/MetalKeyboard.swift`: a bare `.focusable()` on a button puts the keyboard around the button, where the
+  button can't hear Space and its style can't see the focus.
+- A grid or a list is one stop with a cursor inside it (tree, calendar, menu). When each cell is a stop, the window
+  opens with the keyboard on the first one.
+
 ## Make sure it runs
 
 Three of the worst faults weren't choices. The motion was written and never played.

@@ -29,6 +29,7 @@ public struct MetalIconButton<Icon: View>: View {
     let accept: Bool
     let icon: Icon
     let action: () -> Void
+    @FocusState private var focused: Bool
 
     public init(_ label: String, variant: MetalIconButtonVariant = .ghost,
                 pressed: Bool = false, accept: Bool = false, action: @escaping () -> Void,
@@ -44,6 +45,9 @@ public struct MetalIconButton<Icon: View>: View {
     public var body: some View {
         Button(action: action) { icon }
             .buttonStyle(MetalIconButtonStyle(variant: variant, latched: pressed, accept: accept))
+            .environment(\.metalButtonFocused, focused)
+            .metalKeyboardStop(press: action)
+            .focused($focused)
             .focusEffectDisabled()
             .accessibilityLabel(label)
             .accessibilityAddTraits(pressed ? [.isSelected] : [])
@@ -66,6 +70,7 @@ private struct MetalIconButtonStyle: ButtonStyle {
     @Environment(\.metalColorway) private var colorway
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.isFocused) private var isFocused
+    @Environment(\.metalButtonFocused) private var focused
     @MetalMotionPreference private var reduceMotion
     @State private var hovering = false
 
@@ -116,7 +121,7 @@ private struct MetalIconButtonStyle: ButtonStyle {
                 }
             }
             .overlay {
-                if isFocused && isEnabled {
+                if (isFocused || focused) && isEnabled {
                     shape.strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)
                 }
             }

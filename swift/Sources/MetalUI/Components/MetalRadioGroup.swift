@@ -41,6 +41,7 @@ public struct MetalRadioGroup<Value: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(option.isDisabled)
+                .metalKeyboardStop(!option.isDisabled) { selection = option.value }
                 .accessibilityAddTraits(selection == option.value ? .isSelected : [])
             }
         }

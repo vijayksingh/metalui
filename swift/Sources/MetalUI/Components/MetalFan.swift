@@ -213,6 +213,7 @@ public struct MetalFanPicker<Value: Hashable>: View {
     @EnvironmentObject private var state: MetalFanState
     @MetalMotionPreference private var reduceMotion
     @Environment(\.metalFanReduceMotionOverride) private var reduceMotionOverride
+    @Environment(\.metalKeyboardStops) private var stops
     @FocusState private var focusedOption: Int?
     @FocusState private var capFocused: Bool
 
@@ -248,6 +249,8 @@ public struct MetalFanPicker<Value: Hashable>: View {
                     state.open = nil
                     capFocused = true
                 }
+                // Folded behind the cap a choice can't be seen, so Tab doesn't stop on it.
+                .environment(\.metalKeyboardStops, stops && open)
                 .focused($focusedOption, equals: index)
                 #if os(macOS)
                 .onMoveCommand { move in

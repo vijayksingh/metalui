@@ -38,11 +38,7 @@ public struct MetalLink: View {
         let quiet = kind == .quiet || (visited && followed)
         let emphasisHeight = r.points("underline.thickness") * 2
         let underline = quiet ? colorway.tokens.ink3.color : r.color("underline.ink", colorway: MetalRecipeColorway(colorway))?.color ?? ink
-        Button {
-            guard !disabled else { return }
-            followed = true
-            if let action { action() } else { openURL(destination) }
-        } label: {
+        Button(action: follow) {
             HStack(alignment: .firstTextBaseline, spacing: .zero) {
                 Text(title).foregroundStyle(ink)
                     .background { if hovering && !disabled && !current { colorway.tokens.menuRowHover.color } }
@@ -68,6 +64,7 @@ public struct MetalLink: View {
             }
         }
         .buttonStyle(MetalLinkPressStyle(disabled: disabled))
+        .metalKeyboardStop(press: follow)
         .focused($focused).focusEffectDisabled()
         .overlay { if focused { Rectangle().stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth).padding(-r.points("underline.offset")) } }
         .accessibilityLabel(title + (external && !download ? " (opens externally)" : "") + (disabled ? reason.map { " (\($0))" } ?? " (unavailable)" : ""))
@@ -77,6 +74,12 @@ public struct MetalLink: View {
         .onHover { hovering = $0 }
         .animation(MetalMotion.resolve(.settle, reduceMotion: reduceMotion).animation, value: hovering)
         .onAppear { visible = true }.onDisappear { visible = false }
+    }
+
+    private func follow() {
+        guard !disabled else { return }
+        followed = true
+        if let action { action() } else { openURL(destination) }
     }
 }
 private struct MetalLinkPressStyle: ButtonStyle {

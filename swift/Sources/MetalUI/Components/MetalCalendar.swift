@@ -32,7 +32,10 @@ public struct MetalCalendar: View {
     @State private var hovering: Date?
     @State private var jump = false
     @State private var later = true
-    @FocusState private var focused: Date?
+    /// The whole grid is one keyboard stop. This is the day the arrows are on.
+    @State private var cursor: Date?
+    @FocusState private var focused: Bool
+    @Environment(\.layoutDirection) private var direction
     @Environment(\.metalColorway) private var colorway
     @MetalMotionPreference private var reduceMotion
 
@@ -116,15 +119,15 @@ public struct MetalCalendar: View {
                 } else { binding.wrappedValue = MetalDateRange(start: date) }
             }
         }
-        preview = nil; moveFocus(date)
+        preview = nil; moveCursor(date); focused = true
     }
     private func show(_ date: Date) {
         let target = monthStart(date); guard target != month else { return }; later = target > month
         withMetalAnimation(.settle, reduceMotion: reduceMotion) { if let monthBinding { monthBinding.wrappedValue = target } else { ownMonth = target } }
     }
-    private func moveFocus(_ date: Date) {
+    private func moveCursor(_ date: Date) {
         let target = limits.map { min(max(calendar.startOfDay(for: date), calendar.startOfDay(for: $0.lowerBound)), calendar.startOfDay(for: $0.upperBound)) } ?? date
-        if target < month || target >= addMonths(month, months) { show(target) }; focused = target
+        if target < month || target >= addMonths(month, months) { show(target) }; cursor = target
         if currentRange?.start != nil && currentRange?.end == nil { preview = target }
     }
     private func formatted(_ date: Date, _ template: String) -> String {
@@ -152,20 +155,43 @@ public struct MetalCalendar: View {
                 HStack(alignment: .top, spacing: MetalLayout.gapGroup) { panels }
                 VStack(spacing: MetalLayout.gapGroup) { panels }
             }
+            .focusable().focusEffectDisabled().focused($focused)
+            .onKeyPress(phases: [.down, .repeat], action: key)
             if currentRange?.start != nil && currentRange?.end == nil { Text("Choose the end date").font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink3.color) }
         }
         .padding(recipe.points("self.pad"))
         .foregroundStyle(colorway.tokens.ink.color)
         .accessibilityElement(children: .contain).accessibilityLabel(label)
-        .defaultFocus($focused, firstFocus)
-        .onAppear { if let chosen = firstChosen, !outside(chosen), !isDateUnavailable(chosen) { focused = calendar.startOfDay(for: chosen) } }
+        .onAppear { if let chosen = firstChosen, !outside(chosen), !isDateUnavailable(chosen) { focused = true } }
         .onChange(of: firstChosen) { _, next in if let next, monthBinding == nil, next < month || next >= addMonths(month, months) { show(next) } }
     }
-    /// Where the keyboard lands: the chosen day, else today, else the first of the month. Left alone it takes the first
-    /// cell of the grid, which is often a day of the month before.
-    private var firstFocus: Date? {
-        let day = calendar.startOfDay(for: firstChosen ?? Date())
-        return day >= month && day < addMonths(month, months) && !outside(day) ? day : month
+    /// The keyboard's day: the last one it was on, else the chosen day, else today, else the first that can be chosen.
+    private var stop: Date {
+        let end = addMonths(month, months)
+        for case let date? in [cursor, firstChosen, Date()] {
+            let day = calendar.startOfDay(for: date)
+            if day >= month, day < end, !outside(day) { return day }
+        }
+        return limits.map { max(month, calendar.startOfDay(for: $0.lowerBound)) } ?? month
+    }
+    private func key(_ press: KeyPress) -> KeyPress.Result {
+        let at = stop
+        let column = (calendar.component(.weekday, from: at) - calendar.firstWeekday + 7) % 7
+        let right = direction.metalRight
+        let months = press.modifiers.contains(.shift) ? 12 : 1
+        switch press.key {
+        case .leftArrow: moveCursor(addDays(at, -right))
+        case .rightArrow: moveCursor(addDays(at, right))
+        case .upArrow: moveCursor(addDays(at, -7))
+        case .downArrow: moveCursor(addDays(at, 7))
+        case .pageUp: moveCursor(addMonths(at, -months))
+        case .pageDown: moveCursor(addMonths(at, months))
+        case .home: moveCursor(addDays(at, -column))
+        case .end: moveCursor(addDays(at, 6 - column))
+        case .return, .space: if press.phase == .down { choose(at) }
+        default: return .ignored
+        }
+        return .handled
     }
     @ViewBuilder private var panels: some View {
         ForEach(0..<months, id: \.self) { index in
@@ -226,16 +252,11 @@ public struct MetalCalendar: View {
                 }
                 .overlay(alignment: .bottom) { if calendar.isDateInToday(date) { Circle().fill(MetalShared.focus.color).frame(width: recipe.points("today.size"), height: recipe.points("today.size")).padding(.bottom, recipe.points("today.offset")) } }
                 .overlay(alignment: .topTrailing) { if mark != nil { Circle().fill(MetalShared.focus.color).frame(width: recipe.points("today.size"), height: recipe.points("today.size")).padding(recipe.points("today.offset")) } }
-                .overlay { if focused == date { shape.strokeBorder(MetalShared.focus.color, lineWidth: MetalRecipes.switcher.points("option.focus-width")) } }
+                .overlay { if focused && same(date, stop) { shape.strokeBorder(MetalShared.focus.color, lineWidth: MetalRecipes.switcher.points("option.focus-width")) } }
         }
         .buttonStyle(.plain).disabled(outside(date)).opacity(outside(date) || blocked ? recipe.scalar("self.disabled") : .one)
-        .focusable().focused($focused, equals: date).focusEffectDisabled()
+        .focusable(false)
         .onHover { hovering = $0 ? date : nil; if $0 && currentRange?.start != nil && currentRange?.end == nil { preview = date } else if !$0 { preview = nil } }
-        .onKeyPress(.return) { choose(date); return .handled }.onKeyPress(.space) { choose(date); return .handled }
-        .onKeyPress(.leftArrow) { moveFocus(addDays(date, -1)); return .handled }.onKeyPress(.rightArrow) { moveFocus(addDays(date, 1)); return .handled }
-        .onKeyPress(.upArrow) { moveFocus(addDays(date, -7)); return .handled }.onKeyPress(.downArrow) { moveFocus(addDays(date, 7)); return .handled }
-        .onKeyPress(.pageUp) { moveFocus(addMonths(date, -1)); return .handled }.onKeyPress(.pageDown) { moveFocus(addMonths(date, 1)); return .handled }
-        .onKeyPress(.home) { moveFocus(addDays(date, -(calendar.component(.weekday, from: date) - calendar.firstWeekday + 7) % 7)); return .handled }.onKeyPress(.end) { moveFocus(addDays(date, 6 - (calendar.component(.weekday, from: date) - calendar.firstWeekday + 7) % 7)); return .handled }
         .accessibilityLabel(full + (blocked ? ", \(unavailableLabel)" : "") + (mark.map { ", \($0)" } ?? ""))
         .accessibilityAddTraits(on ? [.isSelected] : [])
         .accessibilityHint(readOnly ? "Read only" : blocked ? unavailableLabel : calendar.isDateInToday(date) ? "Today" : "")

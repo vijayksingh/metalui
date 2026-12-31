@@ -37,6 +37,7 @@ public struct MetalPastBanner: View {
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .metalKeyboardStop(press: onBack)
                 .focusEffectDisabled()
                 .focused($backFocused)
                 .overlay {

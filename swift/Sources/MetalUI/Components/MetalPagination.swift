@@ -24,13 +24,16 @@ public struct MetalPagination: View {
 
     public var body: some View {
         HStack {
-            Button { previousActs += 1; page -= 1 } label: { MetalIcon(.chevron, size: MetalRecipes.pagination.points("arrow.size"), act: previousActs).rotationEffect(.degrees(90)) }.disabled(page <= 1).accessibilityElement(children: .ignore).accessibilityLabel("Previous page")
+            Button(action: previous) { MetalIcon(.chevron, size: MetalRecipes.pagination.points("arrow.size"), act: previousActs).rotationEffect(.degrees(90)) }.disabled(page <= 1).metalKeyboardStop(page > 1, press: previous).accessibilityElement(children: .ignore).accessibilityLabel("Previous page")
             ForEach(shown, id: \.self) { p in
                 if p > 1, !shown.contains(p - 1) { Text("…").accessibilityHidden(true) }
-                Button("\(p)") { page = p }.fontWeight(p == page ? .semibold : .regular).accessibilityLabel("Page \(p)")
+                Button("\(p)") { page = p }.metalKeyboardStop { page = p }.fontWeight(p == page ? .semibold : .regular).accessibilityLabel("Page \(p)")
             }
-            Button { nextActs += 1; page += 1 } label: { MetalIcon(.chevron, size: MetalRecipes.pagination.points("arrow.size"), act: nextActs).rotationEffect(.degrees(270)) }.disabled(page >= count).accessibilityElement(children: .ignore).accessibilityLabel("Next page")
+            Button(action: next) { MetalIcon(.chevron, size: MetalRecipes.pagination.points("arrow.size"), act: nextActs).rotationEffect(.degrees(270)) }.disabled(page >= count).metalKeyboardStop(page < count, press: next).accessibilityElement(children: .ignore).accessibilityLabel("Next page")
         }
         .buttonStyle(.plain)
     }
+
+    private func previous() { previousActs += 1; page -= 1 }
+    private func next() { nextActs += 1; page += 1 }
 }

@@ -62,9 +62,9 @@ private struct MetalFaceShell: ViewModifier {
     }
 }
 
-/// The bezel and screen every glass face shares; `screen` names the screen's fill part.
+/// The bezel and screen every glass face shares; `screen` names the screen's fill part, if the face has one there.
 private struct MetalGlassBody<Content: View>: View {
-    let screen: String
+    let screen: String?
     let own: MetalRGBA?
     let screenRecipe: MetalObjectRecipe?
     let underlay: Image?
@@ -73,7 +73,7 @@ private struct MetalGlassBody<Content: View>: View {
     @Environment(\.metalColorway) private var colorway
     @Environment(\.metalFaceFrame) private var frame
 
-    init(screen: String, own: MetalRGBA? = nil, screenRecipe: MetalObjectRecipe? = nil,
+    init(screen: String?, own: MetalRGBA? = nil, screenRecipe: MetalObjectRecipe? = nil,
          underlay: Image? = nil, underlayOpacity: Double = .one, @ViewBuilder content: () -> Content) {
         self.screen = screen
         self.own = own
@@ -87,7 +87,7 @@ private struct MetalGlassBody<Content: View>: View {
     /// horizontal radius over the screen's width, the recipe's `<screen>.reach`).
     private var glow: (stops: [MetalRecipeStop], center: UnitPoint, reach: CGFloat)? {
         let r = MetalRecipes.glassFace
-        guard let reach = r.number(screen + ".reach"),
+        guard let screen, let reach = r.number(screen + ".reach"),
               case .radial(let center, let stops)? = r.fills(screen).first else { return nil }
         return (stops, UnitPoint(x: center.x, y: center.y), CGFloat(reach))
     }
@@ -102,7 +102,7 @@ private struct MetalGlassBody<Content: View>: View {
                 screenShape.fill(EllipticalGradient(
                     stops: glow.stops.map { Gradient.Stop(color: $0.paint.resolved(self: own).color, location: $0.location) },
                     center: glow.center, startRadiusFraction: 0, endRadiusFraction: glow.reach))
-            } else {
+            } else if let screen {
                 Color.clear.metalObjectRecipe(r, part: screen, in: screenShape, self: own)
             }
             if let screenRecipe {
@@ -235,7 +235,7 @@ public struct MetalLinkFace: View {
         let bezel = glass.points("self.pad")
         let screenHeight = r.points(hasPreview ? "preview.height" : "screen.height")
         let fade = Animation.easeOut(duration: r.durationSeconds("preview.fade"))
-        MetalGlassBody(screen: "link-screen", own: hue ?? Self.hue(for: host, colorway: cw), screenRecipe: r,
+        MetalGlassBody(screen: nil, own: hue ?? Self.hue(for: host, colorway: cw), screenRecipe: r,
                        underlay: hasPreview ? preview?.image : nil,
                        underlayOpacity: r.scalar("preview.image-opacity")) {
             ZStack(alignment: .topLeading) {
@@ -299,6 +299,7 @@ public struct MetalLinkFace: View {
                 openFace
             }
                 .buttonStyle(MetalLinkFaceOpenStyle())
+                .metalKeyboardStop(press: open)
                 .accessibilityLabel("Open \(host)")
         } else if let url {
             Link(destination: url) {

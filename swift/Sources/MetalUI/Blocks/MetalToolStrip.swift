@@ -88,6 +88,7 @@ private struct MetalToolStripPlate: View {
     @State private var backingScale: CGFloat = 1
     @Namespace private var keys
     @FocusState private var focusedKey: String?
+    @Environment(\.layoutDirection) private var reading
     /// The key that holds what doesn't fit. No tool of an app's own is likely to have this id.
     private static let more = "\u{1F}more"
 
@@ -152,10 +153,10 @@ private struct MetalToolStripPlate: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tools for \(label)")
         #if os(macOS)
-        .onMoveCommand { direction in moveFocus(direction == .left ? -1 : direction == .right ? 1 : 0) }
+        .onMoveCommand { direction in moveFocus(direction == .left ? -reading.metalRight : direction == .right ? reading.metalRight : 0) }
         #else
         .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
-            moveFocus(press.key == .leftArrow ? -1 : 1)
+            moveFocus(press.key == .leftArrow ? -reading.metalRight : reading.metalRight)
             return .handled
         }
         #endif

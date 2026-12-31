@@ -89,6 +89,7 @@ public struct MetalDropZone: View {
             .transaction { if reduceMotion { $0.animation = nil; $0.disablesAnimations = true } }
         }
         .buttonStyle(.plain)
+        .metalKeyboardStop { picking = true }
         .accessibilityLabel(title)
         .accessibilityHint(description ?? "Choose files")
         .accessibilityValue(announcement)

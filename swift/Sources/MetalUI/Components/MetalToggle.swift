@@ -13,6 +13,7 @@ public struct MetalToggle: View {
     private let label: String
     @Binding private var isOn: Bool
     private let lamp: Bool
+    @FocusState private var focused: Bool
 
     public init(_ label: String, isOn: Binding<Bool>, lamp: Bool = true) {
         self.label = label; self._isOn = isOn; self.lamp = lamp
@@ -26,7 +27,9 @@ public struct MetalToggle: View {
             }
         }
         .buttonStyle(MetalButtonStyle())
-        .focusable()
+        .environment(\.metalButtonFocused, focused)
+        .metalKeyboardStop { isOn.toggle() }
+        .focused($focused)
         .focusEffectDisabled()
         .environment(\.metalButtonGroupLatched, isOn)
         .environment(\.metalToggleTravel, true)
@@ -52,6 +55,7 @@ public struct MetalRadioKeys<Value: Hashable>: View {
     private let readOnly: Bool
     @Binding private var selection: Value
     @FocusState private var focused: MetalNth<Value>?
+    @Environment(\.layoutDirection) private var direction
     @Environment(\.isEnabled) private var enabled
 
     public init(_ label: String, selection: Binding<Value>, options: [Option], readOnly: Bool = false) {
@@ -71,13 +75,14 @@ public struct MetalRadioKeys<Value: Hashable>: View {
                     .buttonStyle(MetalButtonStyle())
                     .environment(\.metalButtonGroupLatched, selection == option.value)
                     .environment(\.metalToggleTravel, true)
+                    .environment(\.metalButtonFocused, focused == entry.id)
                     .disabled(option.disabled)
-                    .focusable()
+                    .metalKeyboardStop(!option.disabled) { choose(option.value) }
                     .focused($focused, equals: entry.id)
                     .focusEffectDisabled()
-                    .onKeyPress(.leftArrow) { move(-1) }
+                    .onKeyPress(.leftArrow) { move(-direction.metalRight) }
                     .onKeyPress(.upArrow) { move(-1) }
-                    .onKeyPress(.rightArrow) { move(1) }
+                    .onKeyPress(.rightArrow) { move(direction.metalRight) }
                     .onKeyPress(.downArrow) { move(1) }
                     .accessibilityLabel(option.title)
                     .accessibilityAddTraits(selection == option.value ? [.isSelected] : [])

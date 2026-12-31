@@ -107,10 +107,7 @@ public struct MetalToast: View {
             .font(recipe.font("self.font"))
             .tracking(recipe.tracking("self.tracking", size: recipe.fontSize("self.font")))
             if model.undo != nil {
-                Button {
-                    model.undo?()
-                    onUndo()
-                } label: {
+                Button(action: undo) {
                     HStack(spacing: recipe.points("undo.gap")) {
                         Text(model.actionLabel).font(recipe.font("undo.font"))
                         if model.isUndo && model.undoShortcut { MetalKbd("⌘Z", surface: .sunk) }
@@ -122,7 +119,7 @@ public struct MetalToast: View {
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(model.isUndo && model.undoShortcut && bindsUndoShortcut ? KeyboardShortcut("z", modifiers: .command) : nil)
-                .focusable()
+                .metalKeyboardStop(press: undo)
                 .focused($focusedControl, equals: .undo)
             }
             if let onClose {
@@ -135,7 +132,7 @@ public struct MetalToast: View {
                 .buttonStyle(.plain)
                 .foregroundColor((recipe.color("close.ink", colorway: cw) ?? colorway.tokens.ink2).color)
                 .accessibilityLabel("Dismiss")
-                .focusable()
+                .metalKeyboardStop(press: onClose)
                 .focused($focusedControl, equals: .close)
             }
         }
@@ -151,6 +148,11 @@ public struct MetalToast: View {
         .accessibilityElement(children: .contain)
         .onChange(of: focusedControl) { onFocusChange?(focusedControl != nil) }
         .onDisappear { onFocusChange?(false) }
+    }
+
+    private func undo() {
+        model.undo?()
+        onUndo()
     }
 }
 

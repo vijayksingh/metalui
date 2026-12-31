@@ -239,8 +239,10 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
   }, [focused, visibleMonth]);
   const onKey = (e: React.KeyboardEvent) => {
     if (!active) return;
+    // A step to the right is a day later where the script reads that way.
+    const right = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
     const map: Record<string, () => Date> = {
-      ArrowLeft: () => addDays(active, -1), ArrowRight: () => addDays(active, 1),
+      ArrowLeft: () => addDays(active, -right), ArrowRight: () => addDays(active, right),
       ArrowUp: () => addDays(active, -7), ArrowDown: () => addDays(active, 7),
       PageUp: () => addMonths(active, e.shiftKey ? -12 : -1), PageDown: () => addMonths(active, e.shiftKey ? 12 : 1),
       Home: () => addDays(active, -((active.getDay() - first + 7) % 7)), End: () => addDays(active, 6 - ((active.getDay() - first + 7) % 7)),

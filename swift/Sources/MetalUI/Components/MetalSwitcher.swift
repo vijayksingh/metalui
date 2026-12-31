@@ -24,6 +24,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
     @Namespace private var thumb
     @State private var hovering: MetalNth<Value>?
     @FocusState private var focused: MetalNth<Value>?
+    @Environment(\.layoutDirection) private var direction
 
     @ViewBuilder
     var body: some View {
@@ -59,9 +60,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
                 let option = entry.element
                 // One cap: of two options with the chosen value, the first has it.
                 let on = entry.id == MetalNth(selection)
-                Button {
-                    withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = option.value }
-                } label: {
+                Button { choose(option.value) } label: {
                     Text(option.title).lineLimit(1)
                         .font(recipe.font("option.font"))
                         .tracking(recipe.tracking("option.tracking", size: recipe.fontSize("option.font")))
@@ -85,11 +84,12 @@ struct MetalSwitchTrack<Value: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(option.disabled)
+                .metalKeyboardStop(!option.disabled) { choose(option.value) }
                 .focused($focused, equals: entry.id)
                 .focusEffectDisabled()
                 .onHover { hovering = $0 ? entry.id : nil }
-                .onKeyPress(.leftArrow) { guard !vertical else { return .ignored }; move(-1); return .handled }
-                .onKeyPress(.rightArrow) { guard !vertical else { return .ignored }; move(1); return .handled }
+                .onKeyPress(.leftArrow) { guard !vertical else { return .ignored }; move(-direction.metalRight); return .handled }
+                .onKeyPress(.rightArrow) { guard !vertical else { return .ignored }; move(direction.metalRight); return .handled }
                 .onKeyPress(.upArrow) { guard vertical else { return .ignored }; move(-1); return .handled }
                 .onKeyPress(.downArrow) { guard vertical else { return .ignored }; move(1); return .handled }
                 .onKeyPress(.home) { select(options.first { !$0.disabled }?.value); return .handled }
@@ -107,9 +107,13 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         .accessibilityLabel(label)
     }
 
+    private func choose(_ value: Value) {
+        withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = value }
+    }
+
     private func select(_ value: Value?) {
         guard let value else { return }
-        withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = value }
+        choose(value)
         focused = MetalNth(value)
     }
 
