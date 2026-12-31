@@ -77,7 +77,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
                         }
                         .contentShape(Capsule())
                         .overlay {
-                            if focused && isEnabled && entry.id == cursor {
+                            if focused && isEnabled && entry.id == row.ringed {
                                 Capsule().strokeBorder(MetalShared.focus.color, lineWidth: recipe.points("option.focus-width"))
                             }
                         }
@@ -95,10 +95,12 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         }
         .metalObjectRecipe(recipe, part: "self", in: shape)
         .opacity(isEnabled ? Double.one : recipe.scalar("option.disabled"))
-        .metalKeyboardStop()
+        .metalKeyboardStop(!row.able.isEmpty)
         .focused($focused)
         .focusEffectDisabled()
-        .onKeyPress(phases: [.down, .repeat], action: key)
+        .onKeyPress(phases: [.down, .repeat]) { press in
+            row.key(press, reading: direction, along: vertical ? .vertical : .horizontal) { choose($0) }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
     }
@@ -107,18 +109,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = value }
     }
 
-    /// The option the ring is on: the chosen one, or the first that can be.
-    private var cursor: MetalNth<Value>? {
-        (options.first { $0.value == selection } ?? options.first { !$0.disabled }).map { MetalNth($0.value) }
-    }
-
-    private func key(_ press: KeyPress) -> KeyPress.Result {
-        if press.key == .space { if let cursor, cursor.value != selection { choose(cursor.value) }; return .handled }
-        let able = options.filter { !$0.disabled }.metalFirsts { $0.value }.map(\.value)
-        guard let next = press.metalChoice(among: able, from: selection, reading: direction, along: vertical ? .vertical : .horizontal) else { return .ignored }
-        choose(next)
-        return .handled
-    }
+    private var row: MetalChoiceRow<Value> { MetalChoiceRow(options, chosen: selection, value: { $0.value }, disabled: { $0.disabled }) }
 }
 
 /// A pill of pills: one of a few values. The thumb glides on the part spring.

@@ -244,7 +244,7 @@ public struct MetalFanPicker<Value: Hashable>: View {
                 let option = entry.element
                 let delay = Double(abs(index % 3 - 1) + abs(row(index))) * MetalMotionTokens.fanStagger
                 MetalIconButton(option.shortcut.map { "\(option.label) · \($0)" } ?? option.label,
-                                icon: option.icon, variant: .tool, pressed: option.value == value) {
+                                icon: option.icon, variant: .tool, pressed: entry.id == MetalNth(value)) {
                     value = option.value
                     state.open = nil
                     capFocused = true
@@ -267,7 +267,7 @@ public struct MetalFanPicker<Value: Hashable>: View {
                 // Each choice travels out of the cap on SwiftUI's own snappy motion (the chrome
                 // role): quick and exact like a system menu. Opening staggers by a beat; folding
                 // goes back together.
-                .accessibilityAddTraits(option.value == value ? [.isSelected] : [])
+                .accessibilityAddTraits(entry.id == MetalNth(value) ? [.isSelected] : [])
                 .offset(x: open ? Double(index % 3 - 1) * step : 0, y: open ? Double(row(index)) * step : 0)
                 .opacity(open ? .one : .zero)
                 .animation(still ? MetalSpringClass.crossfade.spring.animation
@@ -377,9 +377,7 @@ public struct MetalFanInk: View {
         }
         .metalKeyboardStop().focused($focused).focusEffectDisabled()
         .onKeyPress(phases: [.down, .repeat]) { press in
-            guard let next = press.metalChoice(among: MetalInk.allCases, from: value, reading: direction) else { return .ignored }
-            value = next
-            return .handled
+            MetalChoiceRow(MetalInk.allCases, chosen: value, value: { $0 }).key(press, reading: direction) { value = $0 }
         }
         .accessibilityElement(children: .contain).accessibilityLabel("Ink")
     }
@@ -396,9 +394,7 @@ public struct MetalFanWidth: View {
         }
         .metalKeyboardStop().focused($focused).focusEffectDisabled()
         .onKeyPress(phases: [.down, .repeat]) { press in
-            guard let next = press.metalChoice(among: MetalInkWidth.allCases, from: value, reading: direction) else { return .ignored }
-            value = next
-            return .handled
+            MetalChoiceRow(MetalInkWidth.allCases, chosen: value, value: { $0 }).key(press, reading: direction) { value = $0 }
         }
         .accessibilityElement(children: .contain).accessibilityLabel("Width")
     }

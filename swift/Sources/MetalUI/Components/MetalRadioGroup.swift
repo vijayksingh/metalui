@@ -23,6 +23,7 @@ public struct MetalRadioGroup<Value: Hashable>: View {
     private let options: [MetalRadioOption<Value>]
     private let axis: Axis
     @FocusState private var focused: Bool
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.layoutDirection) private var direction
 
     public init(selection: Binding<Value>, axis: Axis = .vertical, options: [MetalRadioOption<Value>]) {
@@ -44,26 +45,16 @@ public struct MetalRadioGroup<Value: Hashable>: View {
                 .buttonStyle(.plain)
                 .disabled(option.isDisabled)
                 .focusable(false)
-                .metalFocusRing(focused && entry.id == cursor, radius: MetalRadius.key)
+                .metalFocusRing(focused && isEnabled && entry.id == row.ringed, radius: MetalRadius.key)
                 .accessibilityAddTraits(selection == option.value ? .isSelected : [])
             }
         }
-        .metalKeyboardStop()
+        .metalKeyboardStop(!row.able.isEmpty)
         .focused($focused)
         .focusEffectDisabled()
-        .onKeyPress(phases: [.down, .repeat], action: key)
+        .onKeyPress(phases: [.down, .repeat]) { press in row.key(press, reading: direction) { selection = $0 } }
         .accessibilityElement(children: .contain)
     }
 
-    private var cursor: MetalNth<Value>? {
-        (options.first { $0.value == selection } ?? options.first { !$0.isDisabled }).map { MetalNth($0.value) }
-    }
-
-    private func key(_ press: KeyPress) -> KeyPress.Result {
-        if press.key == .space { if let cursor { selection = cursor.value }; return .handled }
-        let able = options.filter { !$0.isDisabled }.metalFirsts { $0.value }.map(\.value)
-        guard let next = press.metalChoice(among: able, from: selection, reading: direction) else { return .ignored }
-        selection = next
-        return .handled
-    }
+    private var row: MetalChoiceRow<Value> { MetalChoiceRow(options, chosen: selection, value: { $0.value }, disabled: { $0.isDisabled }) }
 }

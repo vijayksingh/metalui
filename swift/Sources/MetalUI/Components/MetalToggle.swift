@@ -71,7 +71,7 @@ public struct MetalRadioKeys<Value: Hashable>: View {
                     .buttonStyle(MetalButtonStyle())
                     .environment(\.metalButtonGroupLatched, selection == option.value)
                     .environment(\.metalToggleTravel, true)
-                    .environment(\.metalButtonFocused, focused && entry.id == cursor)
+                    .environment(\.metalButtonFocused, focused && entry.id == row.ringed)
                     .disabled(option.disabled)
                     .focusable(false)
                     .accessibilityLabel(option.title)
@@ -79,10 +79,10 @@ public struct MetalRadioKeys<Value: Hashable>: View {
                     .accessibilityValue(selection == option.value ? "Selected" : "Not selected")
             }
         }
-        .metalKeyboardStop()
+        .metalKeyboardStop(!row.able.isEmpty)
         .focused($focused)
         .focusEffectDisabled()
-        .onKeyPress(phases: [.down, .repeat], action: key)
+        .onKeyPress(phases: [.down, .repeat]) { press in row.key(press, reading: direction) { choose($0) } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
         .accessibilityValue(readOnly ? "Read only" : "")
@@ -93,16 +93,5 @@ public struct MetalRadioKeys<Value: Hashable>: View {
         selection = value
     }
 
-    /// The key the ring is on: the chosen one, or the first that can be.
-    private var cursor: MetalNth<Value>? {
-        (options.first { $0.value == selection } ?? options.first { !$0.disabled }).map { MetalNth($0.value) }
-    }
-
-    private func key(_ press: KeyPress) -> KeyPress.Result {
-        if press.key == .space { if let cursor { choose(cursor.value) }; return .handled }
-        let able = options.filter { !$0.disabled }.metalFirsts { $0.value }.map(\.value)
-        guard let next = press.metalChoice(among: able, from: selection, reading: direction) else { return .ignored }
-        choose(next)
-        return .handled
-    }
+    private var row: MetalChoiceRow<Value> { MetalChoiceRow(options, chosen: selection, value: { $0.value }, disabled: { $0.disabled }) }
 }

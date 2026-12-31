@@ -26,35 +26,37 @@ extension EnvironmentValues {
     }
 }
 
-/// What Tab lands on where the host asks for every control. A view that takes the keyboard takes it on a click as well,
-/// so the control doesn't: this empty one behind it does, and nothing can click it.
-private struct MetalStopPlace: View {
-    let enabled: Bool
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.metalKeyboardReach) private var reach
-    var body: some View {
-        Color.clear.focusable(enabled && isEnabled && reach).focusEffectDisabled()
-            .allowsHitTesting(false).accessibilityHidden(true)
-    }
-}
-
 private struct MetalKeyboardStop: ViewModifier {
     let enabled: Bool
     let holds: Bool
     let press: (() -> Void)?
     @Environment(\.metalKeyboardStops) private var stops
+    @Environment(\.metalKeyboardReach) private var reach
+    @Environment(\.isEnabled) private var isEnabled
 
     @ViewBuilder func body(content: Content) -> some View {
+        let on = enabled && isEnabled && reach
+        // The button inside gives up its own stop, so there is one, and the keys and the ring are the same either way.
+        let button = content.focusable(false)
         if stops {
-            let stop = content.focusable(false).background { MetalStopPlace(enabled: enabled) }
-            if let press {
-                // The keyboard is behind the button, so the button itself never hears Space.
-                stop.onKeyPress(keys: holds ? [.space] : [.space, .return], phases: .down) { _ in press(); return .handled }
-            } else {
-                stop
-            }
-        } else if press == nil {
-            content.focusable(false).focusable(enabled, interactions: .activate)
+            // A view that takes the keyboard always takes it on a click as well, so the control doesn't: this empty one
+            // behind it does, and nothing can click it.
+            button.background { Color.clear.focusable(on).focusEffectDisabled().allowsHitTesting(false).accessibilityHidden(true) }
+                .modifier(MetalStopKeys(holds: holds, press: press))
+        } else {
+            button.focusable(on, interactions: .activate)
+                .modifier(MetalStopKeys(holds: holds, press: press))
+        }
+    }
+}
+
+/// The keyboard is around the button or behind it, so the button itself never hears Space.
+private struct MetalStopKeys: ViewModifier {
+    let holds: Bool
+    let press: (() -> Void)?
+    @ViewBuilder func body(content: Content) -> some View {
+        if let press {
+            content.onKeyPress(keys: holds ? [.space] : [.space, .return], phases: .down) { _ in press(); return .handled }
         } else {
             content
         }
@@ -109,20 +111,45 @@ extension LayoutDirection {
     var metalRight: Int { self == .rightToLeft ? -1 : 1 }
 }
 
-extension KeyPress {
-    /// The choice this key moves to in a row that is one stop. It goes round at the ends.
-    func metalChoice<Value: Equatable>(among values: [Value], from current: Value, reading: LayoutDirection, along axes: Axis.Set = [.horizontal, .vertical]) -> Value? {
+/// A row of choices that is one keyboard stop: where its ring is, and where a key takes the choice.
+struct MetalChoiceRow<Value: Hashable> {
+    /// The values that can be chosen, each once.
+    let able: [Value]
+    /// The chosen value, or the first that can be when what is chosen isn't in the row.
+    let cursor: Value?
+    private let chosen: Value
+
+    init<Option>(_ options: [Option], chosen: Value, value: (Option) -> Value, disabled: (Option) -> Bool = { _ in false }) {
+        able = options.filter { !disabled($0) }.metalFirsts(by: value).map(value)
+        cursor = options.contains { value($0) == chosen } ? chosen : able.first
+        self.chosen = chosen
+    }
+
+    /// The entry the ring is on: of several with the value, the first.
+    var ringed: MetalNth<Value>? { cursor.map { MetalNth($0) } }
+
+    func key(_ press: KeyPress, reading: LayoutDirection, along axes: Axis.Set = [.horizontal, .vertical], choose: (Value) -> Void) -> KeyPress.Result {
         let step: Int
-        switch key {
+        switch press.key {
+        case .space:
+            if let cursor, cursor != chosen, able.contains(cursor) { choose(cursor) }
+            return .handled
         case .leftArrow where axes.contains(.horizontal): step = -reading.metalRight
         case .rightArrow where axes.contains(.horizontal): step = reading.metalRight
         case .upArrow where axes.contains(.vertical): step = -1
         case .downArrow where axes.contains(.vertical): step = 1
-        case .home: return values.first
-        case .end: return values.last
-        default: return nil
+        case .home:
+            if let first = able.first { choose(first) }
+            return .handled
+        case .end:
+            if let last = able.last { choose(last) }
+            return .handled
+        default: return .ignored
         }
-        guard let at = values.firstIndex(of: current) else { return step > 0 ? values.first : values.last }
-        return values[(at + step + values.count) % values.count]
+        guard !able.isEmpty else { return .ignored }
+        // It goes round at the ends.
+        if let at = able.firstIndex(where: { $0 == cursor }) { choose(able[(at + step + able.count) % able.count]) }
+        else { choose(step > 0 ? able[0] : able[able.count - 1]) }
+        return .handled
     }
 }

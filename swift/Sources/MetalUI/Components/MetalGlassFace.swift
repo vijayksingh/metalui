@@ -199,6 +199,7 @@ public struct MetalLinkFace: View {
     let width: CGFloat?
     @MetalMotionPreference private var reduceMotion
     @Environment(\.metalColorway) private var colorway
+    @Environment(\.openURL) private var openURL
 
     public init(_ href: String, host: String? = nil, path: String? = nil, hue: MetalRGBA? = nil,
                 tag: String = "LINK", openLabel: String = "OPEN", preview: MetalLinkPreview? = nil,
@@ -306,6 +307,7 @@ public struct MetalLinkFace: View {
                 openFace
             }
                 .buttonStyle(MetalLinkFaceOpenStyle())
+                .metalPressStop(ring: MetalRadius.key) { openURL(url) }
                 .accessibilityLabel("Open \(host)")
         }
     }

@@ -44,9 +44,7 @@ public struct MetalInkPicks: View {
         .focused($focused)
         .focusEffectDisabled()
         .onKeyPress(phases: [.down, .repeat]) { press in
-            guard let next = press.metalChoice(among: MetalInk.allCases, from: value, reading: direction) else { return .ignored }
-            value = next
-            return .handled
+            MetalChoiceRow(MetalInk.allCases, chosen: value, value: { $0 }).key(press, reading: direction) { value = $0 }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Ink")
@@ -79,9 +77,7 @@ public struct MetalWidthPicks: View {
         .focused($focused)
         .focusEffectDisabled()
         .onKeyPress(phases: [.down, .repeat]) { press in
-            guard let next = press.metalChoice(among: MetalInkWidth.allCases, from: value, reading: direction) else { return .ignored }
-            value = next
-            return .handled
+            MetalChoiceRow(MetalInkWidth.allCases, chosen: value, value: { $0 }).key(press, reading: direction) { value = $0 }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Width")
