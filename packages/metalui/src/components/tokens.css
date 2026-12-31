@@ -1131,6 +1131,21 @@
   --mu-r-combobox-self-max-rows: 7px;
   --mu-r-combobox-clear-size: 24px;
   --mu-r-combobox-clear-glyph: 10px;
+  /* tag-field: the field well (recipe well field); the compact button cap; the menu plate and rows; the textarea's growth; the refusal; Base UI Combobox (multiple) */
+  --mu-r-tag-field-self-gap: 4px;
+  --mu-r-tag-field-self-input-min: 72px;
+  --mu-r-tag-field-regular-min-height: 32px;
+  --mu-r-tag-field-regular-pad: 4px;
+  --mu-r-tag-field-regular-tag-height: 24px;
+  --mu-r-tag-field-regular-tag-radius: 7px;
+  --mu-r-tag-field-regular-tag-pad: 8px;
+  --mu-r-tag-field-compact-min-height: 28px;
+  --mu-r-tag-field-compact-pad: 3px;
+  --mu-r-tag-field-compact-tag-height: 22px;
+  --mu-r-tag-field-compact-tag-radius: 6px;
+  --mu-r-tag-field-compact-tag-pad: 7px;
+  --mu-r-tag-field-remove-width: 22px;
+  --mu-r-tag-field-remove-glyph: 10px;
   /* form-field: Base UI Field and Fieldset; the invalid foundation; the settle and release springs */
   --mu-r-form-field-self-gap: 6px;
   --mu-r-form-field-self-fieldset-gap: 16px;

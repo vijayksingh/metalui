@@ -6,7 +6,7 @@ import {
   Menu, MenuItem, Menubar, Meter, NavigationMenu, NumberField, NumericCue,
   Pagination, PasscodeField, PersonCue, Popover, PreviewCard, Progress, Radio, RadioGroup,
   RenameEditor, ScrollArea, Select, Settings, Sheet, Slider, Spinner, StatusBadge,
-  Switch, Switcher, TabList, TabPanel, Tabs, TagCue, Textarea, ToastProvider,
+  Switch, Switcher, TabList, TabPanel, Tabs, TagField, TagCue, Textarea, ToastProvider,
   Toggle, Toolbar, ToolButton, ToolStrip, Tooltip, TooltipProvider, useToast,
   type DrawTool, type NumericCueValue,
 } from '@unlocalhosted/metalui';
@@ -54,6 +54,7 @@ export default function LibrarySpecimen({ name, active }: { name: string; active
     case 'textarea': return full(<Textarea aria-label="Sample note" placeholder="Leave a little room for ideas…" />);
     case 'select': return <Select aria-label="Workspace" options={OPTIONS} defaultValue="personal" />;
     case 'combobox': return full(<Combobox aria-label="Find a workspace" items={['Personal', 'Team', 'Shared', 'Archive']} placeholder="Find a workspace…" />);
+    case 'tag-field': return full(<TagField aria-label="Tags" defaultValue={['harbour', 'reading']} suggestions={['harbour', 'reading', 'weather']} placeholder="Add a tag" />);
     case 'checkbox': return <div className="mu-stack gap-mu-related"><label className="mu-cluster gap-mu-space-8 type-ui"><Checkbox aria-label="Keep a local copy" checked={checked} onCheckedChange={on => setChecked(!!on)} />Keep a local copy</label><label className="mu-cluster gap-mu-space-8 type-ui"><Checkbox aria-label="Include attachments" defaultChecked={false} />Include attachments</label></div>;
     case 'checkbox-group': return <CheckboxGroup defaultValue={['notes']} allValues={['notes', 'images']}><CheckboxGroup.Item value="notes">Notes</CheckboxGroup.Item><CheckboxGroup.Item value="images">Images</CheckboxGroup.Item></CheckboxGroup>;
     case 'radio': return <RadioGroup aria-label="Export format" defaultValue="png"><Radio value="png">PNG</Radio><Radio value="svg">SVG</Radio></RadioGroup>;

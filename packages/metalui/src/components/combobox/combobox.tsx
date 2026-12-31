@@ -42,7 +42,7 @@ function offset() {
 }
 
 /** The plate's height follows its content on the settle spring. */
-function Fit({ children }: { children: React.ReactNode }) {
+export function ComboboxFit({ children }: { children: React.ReactNode }) {
   const inner = React.useRef<HTMLDivElement>(null);
   const [height, setHeight] = React.useState<number>();
   useIsoLayoutEffect(() => {
@@ -86,7 +86,7 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
   const group = `${GROUP} ${SIZE[size]}`;
   return (
     <BaseCombobox.Root<Item> items={items} defaultOpen={defaultOpen} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v as Item | null)} disabled={disabled}>
-      <BaseCombobox.InputGroup data-invalid={invalid ? '' : undefined} className={className ? `${group} ${className}` : group}>
+      <BaseCombobox.InputGroup {...(invalid ? { 'data-invalid': '' } : null)} className={className ? `${group} ${className}` : group}>
         <BaseCombobox.Input autoFocus={autoFocus} className={INPUT} placeholder={placeholder} aria-label={aria['aria-label']} aria-invalid={invalid || undefined} />
         <BaseCombobox.Clear className={CLEAR} aria-label="Clear">
           <Icon name="close" className="size-combobox-clear-glyph" />
@@ -95,7 +95,7 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner className={POSITIONER} sideOffset={offset()} collisionPadding={8}>
           <BaseCombobox.Popup className={POP}>
-            <Fit>
+            <ComboboxFit>
               <ListGlide />
               <BaseCombobox.Empty className={EMPTY}>{emptyText}</BaseCombobox.Empty>
               <BaseCombobox.List className={LIST} style={{ maxHeight: 'calc(var(--mu-r-combobox-self-max-rows) * var(--mu-r-menu-row-height))' }}>
@@ -105,7 +105,7 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
                   </BaseCombobox.Item>
                 )}
               </BaseCombobox.List>
-            </Fit>
+            </ComboboxFit>
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>
       </BaseCombobox.Portal>

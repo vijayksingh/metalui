@@ -70,6 +70,7 @@ export const routes: RouteObject[] = [
       { path: 'components/spinner', lazy: lazy(() => import('../pages/components/Spinner')) },
       { path: 'components/number-field', lazy: lazy(() => import('../pages/components/NumberField')) },
       { path: 'components/passcode-field', lazy: lazy(() => import('../pages/components/PasscodeField')) },
+      { path: 'components/tag-field', lazy: lazy(() => import('../pages/components/TagField')) },
       { path: 'components/toggle', lazy: lazy(() => import('../pages/components/Toggle')) },
       { path: 'components/accordion', lazy: lazy(() => import('../pages/components/Accordion')) },
       { path: 'components/meter', lazy: lazy(() => import('../pages/components/Meter')) },

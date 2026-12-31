@@ -2187,6 +2187,30 @@
       "docs": "Agent guide: https://metalui.dev/r/tag-cue.md. SwiftUI: MetalTagCue, MetalTagCuePicker in the MetalUI Swift package."
     },
     {
+      "name": "tag-field",
+      "type": "registry:ui",
+      "title": "Tag field",
+      "description": "Several tags or names in one field. Type a word and add it, pick from suggestions, or paste a whole list.",
+      "dependencies": [
+        "@base-ui/react@^1.8.0"
+      ],
+      "registryDependencies": [
+        "https://metalui.dev/r/combobox.json",
+        "https://metalui.dev/r/icons.json",
+        "https://metalui.dev/r/menu.json",
+        "https://metalui.dev/r/motion.json",
+        "https://metalui.dev/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/components/tag-field/tag-field.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/components/tag-field/tag-field.tsx"
+        }
+      ],
+      "docs": "Agent guide: https://metalui.dev/r/tag-field.md. SwiftUI: MetalTagField in the MetalUI Swift package."
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",

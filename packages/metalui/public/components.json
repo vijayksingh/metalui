@@ -1548,6 +1548,23 @@
       "agent": "https://metalui.dev/r/tag-cue.md"
     },
     {
+      "name": "tag-field",
+      "title": "Tag field",
+      "status": "alpha",
+      "description": "Several tags or names in one field. Type a word and add it, pick from suggestions, or paste a whole list.",
+      "react": {
+        "package": "@unlocalhosted/metalui",
+        "export": "TagField",
+        "base": "@base-ui/react/combobox (multiple)"
+      },
+      "swift": {
+        "package": "MetalUI",
+        "symbol": "MetalTagField"
+      },
+      "registry": "https://metalui.dev/r/tag-field.json",
+      "agent": "https://metalui.dev/r/tag-field.md"
+    },
+    {
       "name": "textarea",
       "title": "Textarea",
       "status": "alpha",

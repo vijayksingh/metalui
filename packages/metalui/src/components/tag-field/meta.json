@@ -1,0 +1,21 @@
+{
+  "name": "tag-field",
+  "title": "Tag field",
+  "status": "alpha",
+  "layer": "component",
+  "description": "Several tags or names in one field. Type a word and add it, pick from suggestions, or paste a whole list.",
+  "base": "@base-ui/react/combobox (multiple)",
+  "react": {
+    "export": "TagField",
+    "files": [
+      "tag-field.tsx"
+    ]
+  },
+  "swift": {
+    "symbol": "MetalTagField",
+    "file": "swift/Sources/MetalUI/Components/MetalTagField.swift",
+    "status": "alpha"
+  },
+  "agent": "tag-field.agent.md",
+  "page": "/components/tag-field"
+}

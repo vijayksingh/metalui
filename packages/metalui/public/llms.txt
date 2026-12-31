@@ -108,6 +108,7 @@
 - [Table](https://metalui.dev/r/table.md): A table with sorting and checkboxes. When you sort a column, each row travels to its new place.
 - [Tabs](https://metalui.dev/r/tabs.md): Tabs that switch between panels. The new panel slides in from the side you moved to.
 - [Tag cue](https://metalui.dev/r/tag-cue.md): A tag inside a sentence. Click through the recent ones, or type # to search for another.
+- [Tag field](https://metalui.dev/r/tag-field.md): Several tags or names in one field. Type a word and add it, pick from suggestions, or paste a whole list.
 - [Textarea](https://metalui.dev/r/textarea.md): A text box that grows as you write. Near the limit a counter fades in, and it shakes when you go over.
 - [Time scrubber](https://metalui.dev/r/time-scrubber.md): A timeline for going back through a canvas's history, with marks for days and moments and a link back to now.
 - [Toast](https://metalui.dev/r/toast.md): A short message at the bottom after you do something, with Undo. Several stack up, fan out on hover and swipe away.

@@ -3,7 +3,7 @@
 export const COMPONENT_TARGETS: Record<string, string> = {
   button: '.mu-button', 'icon-button': '.mu-icon-button', 'button-group': '.mu-button-group',
   toggle: '.mu-toggle', menu: '.mu-button', toolbar: '.mu-toolbar',
-  field: '.mu-field', textarea: '.mu-textarea', select: '.mu-select-trigger', combobox: '.mu-combobox',
+  field: '.mu-field', textarea: '.mu-textarea', select: '.mu-select-trigger', combobox: '.mu-combobox', 'tag-field': '.mu-tag-field',
   checkbox: '.mu-dimple', 'checkbox-group': '.mu-checkbox-group', radio: '.mu-radio',
   switch: '.mu-switch', slider: '.mu-slider', 'number-field': '.mu-number-field', 'passcode-field': '.mu-passcode-field', switcher: '.mu-switcher',
   calendar: '.mu-date-picker', 'form-field': '.mu-form-field', 'rename-editor': '.mu-button',

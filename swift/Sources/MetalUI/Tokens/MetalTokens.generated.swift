@@ -991,6 +991,30 @@ public enum MetalRecipes {
         ]
     )
 
+    /// Several short values in one field: each is a small raised key seated in the field well, with the caret after the last. The word being typed stays where it is when it becomes a tag; the key drops one grid step and seats under it on the part spring. A tag taken away lifts out on the release spring while the ones after it glide into its place, and the well grows or gives back a row, all on the settle spring. Suggestions open in the menu's plate. A tag that is already there rattles instead of being added twice. Reduce Motion: keys fade in place and nothing travels. (the field well (recipe well field); the compact button cap; the menu plate and rows; the textarea's growth; the refusal; Base UI Combobox (multiple))
+    public static let tagField = MetalObjectRecipe(
+        name: "tag-field",
+        layers: [
+
+        ],
+        props: [
+            "self.gap": .number(4.0),
+            "self.input-min": .number(72.0),
+            "regular.min-height": .number(32.0),
+            "regular.pad": .number(4.0),
+            "regular.tag-height": .number(24.0),
+            "regular.tag-radius": .number(7.0),
+            "regular.tag-pad": .number(8.0),
+            "compact.min-height": .number(28.0),
+            "compact.pad": .number(3.0),
+            "compact.tag-height": .number(22.0),
+            "compact.tag-radius": .number(6.0),
+            "compact.tag-pad": .number(7.0),
+            "remove.width": .number(22.0),
+            "remove.glyph": .number(10.0),
+        ]
+    )
+
     /// A control with its words: a label above (ui type, ink), an optional description below (meta type, ink3), and an error that says why a value is not accepted (meta type, red). The label, description and error are tied to the control for assistive tech, and the field's invalid and disabled states reach every control inside. The error comes out from under the control: its row grows open on the settle spring as it fades in, so the layout below moves rather than jumps; it leaves on the release spring. A fieldset groups fields under a legend; a form validates every field when it is submitted, moves focus to the first one that is not accepted, and takes errors back from a server by field name. Reduce Motion: the row snaps; the fade stays. (Base UI Field and Fieldset; the invalid foundation; the settle and release springs)
     public static let formField = MetalObjectRecipe(
         name: "form-field",

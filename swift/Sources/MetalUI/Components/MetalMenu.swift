@@ -252,9 +252,9 @@ private struct MetalMenuPresenter: ViewModifier {
     }
 }
 
-/// The menu's own plate: its recipe and the blur behind it; nothing when the rows are the
+/// The menu's own plate, shared with the tag field's suggestions: its recipe and the blur behind it; nothing when the rows are the
 /// contents of a shape that is painted already.
-private struct MetalMenuPlate<S: InsettableShape>: ViewModifier {
+struct MetalMenuPlate<S: InsettableShape>: ViewModifier {
     let plated: Bool
     let shape: S
     let recipe: MetalObjectRecipe

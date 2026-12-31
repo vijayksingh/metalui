@@ -548,6 +548,22 @@
   --spacing-combobox-max-rows: var(--mu-r-combobox-self-max-rows);
   --spacing-combobox-clear-size: var(--mu-r-combobox-clear-size);
   --spacing-combobox-clear-glyph: var(--mu-r-combobox-clear-glyph);
+  --spacing-tag-field-gap: var(--mu-r-tag-field-self-gap);
+  --spacing-tag-field-input-min: var(--mu-r-tag-field-self-input-min);
+  --spacing-tag-field-regular-min-height: var(--mu-r-tag-field-regular-min-height);
+  --spacing-tag-field-regular-pad: var(--mu-r-tag-field-regular-pad);
+  --spacing-tag-field-regular-tag-height: var(--mu-r-tag-field-regular-tag-height);
+  --spacing-tag-field-regular-tag-radius: var(--mu-r-tag-field-regular-tag-radius);
+  --radius-tag-field-regular-tag-radius: var(--mu-r-tag-field-regular-tag-radius);
+  --spacing-tag-field-regular-tag-pad: var(--mu-r-tag-field-regular-tag-pad);
+  --spacing-tag-field-compact-min-height: var(--mu-r-tag-field-compact-min-height);
+  --spacing-tag-field-compact-pad: var(--mu-r-tag-field-compact-pad);
+  --spacing-tag-field-compact-tag-height: var(--mu-r-tag-field-compact-tag-height);
+  --spacing-tag-field-compact-tag-radius: var(--mu-r-tag-field-compact-tag-radius);
+  --radius-tag-field-compact-tag-radius: var(--mu-r-tag-field-compact-tag-radius);
+  --spacing-tag-field-compact-tag-pad: var(--mu-r-tag-field-compact-tag-pad);
+  --spacing-tag-field-remove-width: var(--mu-r-tag-field-remove-width);
+  --spacing-tag-field-remove-glyph: var(--mu-r-tag-field-remove-glyph);
   --spacing-form-field-gap: var(--mu-r-form-field-self-gap);
   --spacing-form-field-fieldset-gap: var(--mu-r-form-field-self-fieldset-gap);
   --spacing-form-field-legend-gap: var(--mu-r-form-field-self-legend-gap);
@@ -1689,6 +1705,15 @@
 }
 @utility combobox-fit {
   overflow: hidden; transition: height calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle);
+}
+@utility tag-field-key {
+  position: absolute; inset: 0; border-radius: inherit; [data-new] > & { animation: mu-tag-seat var(--mu-spring-part-d) var(--mu-spring-part) both; } @media (prefers-reduced-motion: reduce) { [data-new] > & { animation: mu-tag-fade var(--mu-spring-settle-d) var(--mu-spring-settle) both; } } :is([data-mu-motion=reduce], .rm) [data-new] > & { animation: mu-tag-fade var(--mu-spring-settle-d) var(--mu-spring-settle) both; }
+}
+@utility tag-field-remove-enter {
+  [data-new] > & { animation: mu-tag-fade var(--mu-spring-settle-d) var(--mu-spring-settle) both; }
+}
+@utility stroke-width-tag-field-remove-width {
+  stroke-width: var(--mu-r-tag-field-remove-width);
 }
 @utility form-field-legend {
   margin-bottom: calc(var(--mu-r-form-field-self-legend-gap) - var(--mu-r-form-field-self-fieldset-gap));
@@ -3406,6 +3431,12 @@
 }
 @keyframes mu-waiting-check-fade {
   to { opacity: 0; }
+}
+@keyframes mu-tag-seat {
+  from { opacity: 0; transform: translateY(calc(var(--mu-motion-step) * -1)); }
+}
+@keyframes mu-tag-fade {
+  from { opacity: 0; }
 }
 @keyframes mu-skeleton-arrive {
   from { opacity: 0; } to { opacity: 1; }
