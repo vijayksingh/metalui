@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group';
 import { Checkbox } from '../checkbox/checkbox';
+import { WRAP } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * CHECKBOX GROUP, several independent choices in a form, on Base UI CheckboxGroup
@@ -24,7 +25,7 @@ import { Checkbox } from '../checkbox/checkbox';
  * ───────────────────────────────────────────────────────── */
 
 const ROOT = 'mu-checkbox-group grid gap-checkbox-group-gap';
-const ROW = 'mu-checkbox-group-row inline-flex items-center gap-checkbox-group-row-gap min-h-checkbox-group-row-height type-ui text-ink cursor-pointer select-none w-max checkbox-group-cascade checkbox-group-press has-data-disabled:opacity-checkbox-group-disabled has-data-disabled:cursor-default';
+const ROW = 'mu-checkbox-group-row inline-flex items-center gap-checkbox-group-row-gap min-h-checkbox-group-row-height type-ui text-ink cursor-pointer select-none w-fit checkbox-group-cascade checkbox-group-press has-data-disabled:opacity-checkbox-group-disabled has-data-disabled:cursor-default';
 const CHILD = 'ps-checkbox-group-indent';
 
 const CascadeCtx = React.createContext<{ step: (value: string) => number; hasParent: boolean }>({ step: () => 0, hasParent: false });
@@ -73,7 +74,7 @@ function Parent({ children, disabled }: { children: React.ReactNode; disabled?: 
   return (
     <label className={ROW}>
       <Checkbox size="row" parent disabled={disabled} />
-      <span className="mu-checkbox-group-label">{children}</span>
+      <span className={`mu-checkbox-group-label ${WRAP}`}>{children}</span>
     </label>
   );
 }
@@ -90,7 +91,7 @@ function Item({ value, children, disabled }: CheckboxGroupItemProps) {
   return (
     <label className={hasParent ? `${ROW} ${CHILD}` : ROW} style={{ '--mu-cascade-step': step(value) } as React.CSSProperties}>
       <Checkbox size="row" value={value} disabled={disabled} />
-      <span className="mu-checkbox-group-label">{children}</span>
+      <span className={`mu-checkbox-group-label ${WRAP}`}>{children}</span>
     </label>
   );
 }

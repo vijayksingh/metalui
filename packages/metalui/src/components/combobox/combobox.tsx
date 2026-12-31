@@ -84,8 +84,10 @@ export interface ComboboxProps<Item extends string = string> {
 /** Type to find one of many. */
 export function Combobox<Item extends string = string>({ items, value, defaultValue, onValueChange, placeholder, disabled, defaultOpen, autoFocus, renderItem, size = 'regular', invalid, emptyText = 'No matches', className, ...aria }: ComboboxProps<Item>) {
   const group = `${GROUP} ${SIZE[size]}`;
+  // An item is its own value, so a repeat in the host's list is the same choice.
+  const choices = React.useMemo(() => [...new Set(items)], [items]);
   return (
-    <BaseCombobox.Root<Item> items={items} defaultOpen={defaultOpen} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v as Item | null)} disabled={disabled}>
+    <BaseCombobox.Root<Item> items={choices} defaultOpen={defaultOpen} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v as Item | null)} disabled={disabled}>
       <BaseCombobox.InputGroup {...(invalid ? { 'data-invalid': '' } : null)} className={className ? `${group} ${className}` : group}>
         <BaseCombobox.Input autoFocus={autoFocus} className={INPUT} placeholder={placeholder} aria-label={aria['aria-label']} aria-invalid={invalid || undefined} />
         <BaseCombobox.Clear className={CLEAR} aria-label="Clear">

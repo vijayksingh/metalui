@@ -9,6 +9,7 @@ import { haptic } from '../../motion/haptic';
 import { refuse } from '../../motion/refuse';
 import { SwapText } from '../../motion/swap';
 import { useWaiting, type WaitingState } from '../../motion/waiting';
+import { whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * PASSCODE FIELD, a short code with a socket for each character, on Base UI OTPField
@@ -93,12 +94,14 @@ const halves = (length: number) => (length === 6 || length === 8 ? length / 2 : 
 
 /** A short code: the one you were sent, or a PIN. */
 export function PasscodeField({
-  length = 6, value, defaultValue = '', onValueChange, onValueComplete, kind = 'numeric', size = 'large', split = halves(length),
+  length: asked = 6, value, defaultValue = '', onValueChange, onValueComplete, kind = 'numeric', size = 'large', split: group,
   state, waitingLabel = 'Checking the code', doneLabel = 'Code accepted', errorLabel = 'Code not accepted', invalid,
   characterLabel = (index, of) => `Character ${index + 1} of ${of}`,
   mask, disabled, readOnly, normalizeValue, autoSubmit = false, className,
   'aria-label': label, 'aria-labelledby': labelledBy, ...props
 }: PasscodeFieldProps) {
+  const length = Math.max(1, whole(asked, 6));
+  const split = whole(group, halves(length));
   const root = React.useRef<HTMLDivElement>(null);
   const labelId = React.useId();
   const [own, setOwn] = React.useState(defaultValue);

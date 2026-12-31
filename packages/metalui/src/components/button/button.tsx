@@ -4,6 +4,7 @@ import * as React from 'react';
 import { SwapText } from '../../motion/swap';
 import { useAwake } from '../../motion/awake';
 import { useWaiting, type WaitingState } from '../../motion/waiting';
+import { oneLine } from '../../text/words';
 import { motionReduced } from '../../motion/reduced';
 import { Button as BaseButton } from '@base-ui/react/button';
 
@@ -46,7 +47,7 @@ export interface ButtonProps extends BaseButton.Props {
 /* Styled with the theme's utilities: the button recipe's sizes, type and layered looks
  * (recipe-button[-<part>][-pressed]). While held it sinks by the recipe's travel in the press time,
  * linear, into its pressed look; it springs back on release. */
-const BODY = 'box-border inline-flex items-center justify-center m-0 border-0 whitespace-nowrap cursor-pointer select-none antialiased tap-highlight-none [&>svg]:flex-none data-disabled:cursor-default data-disabled:opacity-button-disabled';
+const BODY = 'box-border inline-flex max-w-full items-center justify-center m-0 border-0 whitespace-nowrap cursor-pointer select-none antialiased tap-highlight-none [&>svg]:flex-none data-disabled:cursor-default data-disabled:opacity-button-disabled';
 /** The cap's own focus ring; a strip key shows focus as a fill instead (button-strip-focus). */
 const RING = 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-deep';
 const FRAME = `${BODY} ${RING}`;
@@ -154,12 +155,12 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(function Button
   React.useEffect(() => { if (props.disabled || blocked || !holdEnabled) cancel(); }, [props.disabled, blocked, holdEnabled, cancel]);
   const pressed = face === 'waiting' ? cap === 'standard' ? size === 'compact' ? 'recipe-button-compact-pressed' : 'recipe-button-pressed' : cap === 'primary' ? 'recipe-button-primary-pressed' : cap === 'destructive' ? 'recipe-button-destructive-pressed' : '' : '';
   const label = face === 'waiting' ? waitingLabel : face === 'done' ? doneLabel : face === 'error' ? errorLabel : typeof children === 'string' ? children : '';
-  const content = state === undefined ? <>{icon}{!iconOnly && children}</> : <>
+  const content = state === undefined ? <>{icon}{!iconOnly && oneLine(children)}</> : <>
     <span className={`relative inline-grid flex-none place-items-center ${size === 'compact' || ['link', 'graphite', 'strip', 'strip-danger'].includes(cap) ? 'size-button-compact-glyph [&_svg]:size-button-compact-glyph' : 'size-button-glyph [&_svg]:size-button-glyph'}`}>
       <span className={`col-start-1 row-start-1 inline-flex ${face === 'waiting' ? 'opacity-0' : 'opacity-100'}`}>{icon}</span>
       {face === 'waiting' && <ButtonWaitArc />}
     </span>
-    {!iconOnly && <span className="inline-grid place-items-center">
+    {!iconOnly && <span className="inline-grid min-w-0 place-items-center overflow-x-clip">
       {[children, waitingLabel, doneLabel, errorLabel].map((value, i) => <span key={i} className="col-start-1 row-start-1 invisible pointer-events-none" aria-hidden>{value}</span>)}
       <span className="col-start-1 row-start-1">{label ? <SwapText value={label} /> : children}</span>
     </span>}
@@ -208,7 +209,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(function Button
     >
       {holdEnabled ? <>
         <span ref={fill} aria-hidden style={{ transform: 'scaleX(0)' }} className="absolute inset-0 rounded-pill recipe-button-hold origin-left pointer-events-none" />
-        <span className={size === 'compact' ? 'relative inline-flex items-center gap-button-compact-gap [&>svg]:size-button-compact-glyph' : 'relative inline-flex items-center gap-button-gap [&>svg]:size-button-glyph'}>{content}</span>
+        <span className={size === 'compact' ? 'relative inline-flex min-w-0 items-center gap-button-compact-gap [&>svg]:size-button-compact-glyph' : 'relative inline-flex min-w-0 items-center gap-button-gap [&>svg]:size-button-glyph'}>{content}</span>
       </> : content}
     </BaseButton>
     {state !== undefined && <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{state === 'waiting' ? waitingLabel : state === 'done' ? doneLabel : state === 'error' ? errorLabel : ''}</span>}

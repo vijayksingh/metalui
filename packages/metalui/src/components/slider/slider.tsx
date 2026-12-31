@@ -9,6 +9,8 @@ import { refuse } from '../../motion/refuse';
 import { haptic } from '../../motion/haptic';
 import { useReducedMotion } from '../../motion/reduced';
 import type { IconProps } from '../../icons/Icon';
+import { finite, within } from '../../text/values';
+import { ONE_LINE } from '../../text/words';
 
 export type SliderSize = 'compact' | 'regular' | 'large';
 type Amount = number | readonly number[];
@@ -61,11 +63,23 @@ const MEASURE_ALL = 24;
 function glyph(node: React.ReactNode, sequence: number) {
   return React.isValidElement(node) && typeof node.type !== 'string' ? React.cloneElement(node as React.ReactElement<IconProps>, { act: sequence }) : node;
 }
-function Root<T extends Amount = number>({ value, defaultValue, min = 0, max = 100, step = 1, largeStep = 10, onValueChange, size = 'regular', width, height, orientation = 'horizontal', startIcon, endIcon, knobIcon, showValue, valueBubble = false, format = String, marks, ticks, centered = false, tone = 'green', detents = false, thumbs, 'aria-label': label = 'Value', disabled, className, children, style: ownStyle, ...props }: SliderRootProps<T>) {
+function Root<T extends Amount = number>({ value, defaultValue, min: hostMin = 0, max: hostMax = 100, step: hostStep = 1, largeStep = 10, onValueChange, size = 'regular', width, height, orientation = 'horizontal', startIcon, endIcon, knobIcon, showValue, valueBubble = false, format = String, marks, ticks, centered = false, tone = 'green', detents = false, thumbs, 'aria-label': label = 'Value', disabled: hostDisabled, className, children, style: ownStyle, ...props }: SliderRootProps<T>) {
+  // Ends in either order; a step that moves nothing is one.
+  const ends = [finite(hostMin, 0), finite(hostMax, 100)];
+  const min = Math.min(...ends), step = finite(hostStep, 1) > 0 ? hostStep : 1;
+  // One possible value: the slider shows it and can't be moved.
+  const fixed = ends[0] === ends[1];
+  const max = fixed ? min + step : Math.max(...ends);
+  const disabled = hostDisabled || fixed;
   const [internal, setInternal] = React.useState<T>(() => defaultValue ?? min as T);
-  const amount = value ?? internal;
-  const values: readonly number[] = Array.isArray(amount) ? amount : [amount as number];
+  const given = value ?? internal;
+  const held = (Array.isArray(given) ? given.length > 0 ? given : [min] : [given as number]).map((v) => within(finite(v, min), min, max)).sort((a, b) => a - b);
+  const heldKey = held.join();
+  // The same amounts keep the same array, so nothing below runs again for them.
+  const values: readonly number[] = React.useMemo(() => held, [heldKey]);
+  const amount = (Array.isArray(given) ? values : values[0]) as T;
   const fraction = (v: number) => Math.max(0, Math.min(1, (v - min) / Math.max(Number.EPSILON, max - min)));
+  const inside = (v: number) => v >= min && v <= max;
   const inheritedDirection = useDirection();
   const direction = props.dir === 'rtl' || props.dir === 'ltr' ? props.dir : inheritedDirection;
   const rtl = direction === 'rtl';
@@ -127,7 +141,7 @@ function Root<T extends Amount = number>({ value, defaultValue, min = 0, max = 1
   return <DirectionProvider direction={direction}><BaseSlider.Root {...props} thumbAlignment="edge" dir={direction} orientation={orientation} style={{ ...ownStyle, ...(width !== undefined ? { width } : null), ...(height !== undefined ? { height } : null) }} data-size={size} data-tone={tone} data-reduced={reduced ? '' : undefined} disabled={disabled} value={amount} min={min} max={max} step={step} largeStep={largeStep} onValueChange={(v, details) => { const next = v as T; if (detents && !disabled) haptic('detent'); if (value === undefined) setInternal(next); onValueChange?.(next, details); }} className={[ROOT, SIZES[size], ticks?.length ? 'slider-ticks-room' : '', className].filter(Boolean).join(' ')}>
     {startIcon && <span className={GLYPH} data-disabled={disabled ? '' : undefined} data-end="start" aria-hidden>{glyph(startIcon, acts.start)}</span>}
     <BaseSlider.Control ref={setControl} className={CONTROL} onPointerDown={e => { if (!disabled && !e.defaultPrevented && !(e.target as Element).closest('[data-thumb-disabled]') && values.some((_, i) => !thumbs?.[i]?.disabled)) pointer.current = { id: e.pointerId, side: 0 }; }}>
-      <SliderContext.Provider value={context}>{children ?? <><Track />{marks?.length ? <Marks at={marks.map(fraction)} /> : null}{ticks?.length ? <Ticks ticks={ticks.map(t => ({ at: fraction(t.value), label: t.label }))} /> : null}{values.map((_, index) => <Knob key={index} index={index} aria-label={thumbs?.[index]?.label ?? (values.length > 1 ? `${label}, ${index === 0 ? 'lower' : 'upper'}` : label)} disabled={thumbs?.[index]?.disabled} getAriaValueText={(_, v) => format(v)} />)}</>}</SliderContext.Provider>
+      <SliderContext.Provider value={context}>{children ?? <><Track />{marks?.length ? <Marks at={marks.filter(inside).map(fraction)} /> : null}{ticks?.length ? <Ticks ticks={ticks.filter(t => inside(t.value)).map(t => ({ at: fraction(t.value), label: t.label }))} /> : null}{values.map((_, index) => <Knob key={index} index={index} aria-label={thumbs?.[index]?.label ?? (values.length > 1 ? `${label}, ${index === 0 ? 'lower' : 'upper'}` : label)} disabled={thumbs?.[index]?.disabled} getAriaValueText={(_, v) => format(v)} />)}</>}</SliderContext.Provider>
     </BaseSlider.Control>
     {endIcon && <span className={GLYPH} data-disabled={disabled ? '' : undefined} data-end="end" aria-hidden>{glyph(endIcon, acts.end)}</span>}
     {showValue && <Value values={values} min={min} max={max} step={step} format={format} />}
@@ -136,7 +150,7 @@ function Root<T extends Amount = number>({ value, defaultValue, min = 0, max = 1
 function Value({ values, min, max, step, format }: { values: readonly number[]; min: number; max: number; step: number; format: (v: number) => string }) {
   const count = step > 0 ? Math.floor((max - min) / step) : 0;
   const sizes = count > 0 && count <= MEASURE_ALL ? Array.from({ length: count + 1 }, (_, i) => min + i * step) : [min, (min + max) / 2, max];
-  return <span className="mu-slider-value inline-grid flex-none justify-items-end type-figure tabular-nums text-ink" aria-hidden>{sizes.map(v => <span key={v} className="col-start-1 row-start-1 invisible">{Array(values.length).fill(format(v)).join(' – ')}</span>)}<SwapText className="col-start-1 row-start-1" value={values.map(format).join(' – ')} /></span>;
+  return <span className="mu-slider-value inline-grid flex-none justify-items-end type-figure tabular-nums text-ink" aria-hidden>{sizes.map((v, i) => <span key={i} className="col-start-1 row-start-1 invisible">{Array(values.length).fill(format(v)).join(' – ')}</span>)}<SwapText className="col-start-1 row-start-1" value={values.map(format).join(' – ')} /></span>;
 }
 function Track() {
   const c = useSlider();
@@ -159,7 +173,7 @@ function Marks({ at }: { at: number[] }) {
 }
 function Ticks({ ticks }: { ticks: { at: number; label: React.ReactNode }[] }) {
   const c = useSlider();
-  return <div className="mu-slider-ticks absolute slider-travel pointer-events-none slider-ticks-place" aria-hidden>{ticks.map((t, index) => <span key={index} className="absolute flex -translate-x-1/2 flex-col items-center gap-slider-tick-gap type-meta text-ink2 whitespace-nowrap mu-slider-tick" style={c.orientation === 'vertical' ? { bottom: `${t.at * 100}%` } : c.rtl ? { right: `${t.at * 100}%` } : { left: `${t.at * 100}%` }}><i className="block w-slider-tick-w h-slider-tick-h bg-slider-tick-color" />{t.label}</span>)}</div>;
+  return <div className="mu-slider-ticks absolute slider-travel pointer-events-none slider-ticks-place" aria-hidden>{ticks.map((t, index) => <span key={index} className="absolute flex -translate-x-1/2 flex-col items-center gap-slider-tick-gap type-meta text-ink2 whitespace-nowrap mu-slider-tick" style={c.orientation === 'vertical' ? { bottom: `${t.at * 100}%` } : c.rtl ? { right: `${t.at * 100}%` } : { left: `${t.at * 100}%` }}><i className="block w-slider-tick-w h-slider-tick-h bg-slider-tick-color" /><span className={`max-w-24 ${ONE_LINE}`}>{t.label}</span></span>)}</div>;
 }
 function Knob({ index = 0, className, style, onKeyDown, ...props }: BaseSlider.Thumb.Props) {
   const c = useSlider();

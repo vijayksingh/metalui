@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
+import { finite } from '../../text/values';
 import type { FieldSize } from '../field/field';
 
 /* ─────────────────────────────────────────────────────────
@@ -71,7 +72,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
   const [scrolls, setScrolls] = React.useState(false);
   const [refusals, setRefusals] = React.useState(0);
   const countId = React.useId();
-  const current = value !== undefined ? String(value) : text;
+  const current = value !== undefined ? String(value ?? '') : text;
 
   // Fit the well to the mirror, clamped to the rows; the settle spring carries the change.
   const fit = React.useCallback(() => {
@@ -82,8 +83,11 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
     setLocalThreshold(Number.isFinite(threshold) ? threshold : 0.8);
     const line = parseFloat(s.lineHeight) || readPx(s, '--mu-r-textarea-self-line');
     const pad = parseFloat(s.paddingTop) + parseFloat(s.paddingBottom);
-    const lo = (minRows ?? readPx(s, '--mu-r-textarea-self-min-rows')) * line + pad;
-    const hi = (maxRows ?? readPx(s, '--mu-r-textarea-self-max-rows')) * line + pad;
+    const least = Math.max(1, finite(minRows, readPx(s, '--mu-r-textarea-self-min-rows')));
+    // Infinity is a fair ask: grow for ever. The most is never less than the least.
+    const most = maxRows === Infinity ? Infinity : Math.max(least, finite(maxRows, readPx(s, '--mu-r-textarea-self-max-rows')));
+    const lo = least * line + pad;
+    const hi = most * line + pad;
     const natural = m.offsetHeight;
     setHeight(Math.min(hi, Math.max(lo, natural)));
     setScrolls(natural > hi);
@@ -108,7 +112,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         <TextareaControl
           render={<textarea />}
           ref={inner}
-          value={value}
+          value={value === null ? '' : value} // a host's empty field is often null
           defaultValue={defaultValue}
           maxLength={maxLength}
           disabled={disabled}

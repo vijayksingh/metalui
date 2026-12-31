@@ -153,6 +153,25 @@
       ]
     },
     {
+      "name": "guards",
+      "type": "registry:lib",
+      "title": "MetalUI guards",
+      "description": "Words that stay inside their control, and numbers, dates, languages and keys checked before they are drawn.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/metalui/src/text/words.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/text/words.tsx"
+        },
+        {
+          "path": "packages/metalui/src/text/values.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/text/values.ts"
+        }
+      ]
+    },
+    {
       "name": "life-icons",
       "type": "registry:lib",
       "title": "MetalUI life glyph runtime",
@@ -400,6 +419,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -442,6 +462,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/popover.json",
@@ -506,6 +527,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/checkbox.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -699,6 +721,7 @@
       "description": "A slider rolled up into a round knob. Turn it by dragging, scrolling or using the keyboard.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -895,6 +918,7 @@
       "description": "A text input with room for an icon in front and shortcut keys behind. SearchField is the version that opens search.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/kbd.json",
         "https://metalui.dev/r/tokens.json",
         "https://metalui.dev/r/well.json"
@@ -1434,6 +1458,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tick-glyph.json",
         "https://metalui.dev/r/tokens.json"
@@ -1615,6 +1640,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -1745,6 +1771,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/colorway.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/menu.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/tick-glyph.json",
@@ -1891,6 +1918,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json",
@@ -2088,6 +2116,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -2108,6 +2137,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -2150,6 +2180,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/switcher.json",
         "https://metalui.dev/r/tokens.json"
@@ -2218,6 +2249,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/field.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -2290,6 +2322,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/led.json",
         "https://metalui.dev/r/tokens.json"
       ],

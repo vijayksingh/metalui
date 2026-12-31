@@ -7,6 +7,7 @@ import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { buttonParts } from '../button/button';
 import { Led } from '../led/led';
+import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * TOGGLE and TOGGLE GROUP, latching push buttons, on Base UI Toggle and ToggleGroup
@@ -41,7 +42,7 @@ export const Toggle = React.forwardRef<HTMLButtonElement, ToggleProps>(function 
       render={(p, state) => (
         <button {...p}>
           {lamp && <Led kind={state.pressed ? 'live' : 'off'} size="small" />}
-          {children}
+          {oneLine(children)}
         </button>
       )}
       {...props}
@@ -57,9 +58,9 @@ export interface ToggleGroupProps extends Omit<BaseToggleGroup.Props, 'className
 
 /** Toggles in a row. `multiple` lets several latch at once; otherwise latching one releases the other. */
 export function ToggleGroup({ className, joined = false, children, ...props }: ToggleGroupProps) {
-  const own = joined ? 'mu-toggle-group mu-button-group inline-flex items-stretch rounded-pill recipe-button button-group-bar text-ink' : GROUP;
+  const own = joined ? 'mu-toggle-group mu-button-group inline-flex max-w-full items-stretch rounded-pill recipe-button button-group-bar text-ink' : GROUP;
   return <BaseToggleGroup className={className ? `${own} ${className}` : own} {...props}>
-    {joined ? <span className="inline-flex items-stretch rounded-pill overflow-clip">{React.Children.toArray(children).map((child, index) => <span key={index} className="inline-flex button-group-seam">{child}</span>)}</span> : children}
+    {joined ? <span className="inline-flex min-w-0 max-w-full items-stretch rounded-pill overflow-clip">{React.Children.toArray(children).map((child, index) => <span key={index} className="inline-flex min-w-0 button-group-seam">{child}</span>)}</span> : children}
   </BaseToggleGroup>;
 }
 
@@ -85,7 +86,7 @@ function RadioKey<Value = string>({ lamp = true, className, children, ...props }
     className={className ? `${KEY} ${className}` : KEY}
     render={(p, state) => <button {...p} data-pressed={state.checked ? '' : undefined}>
       {lamp && <Led kind={state.checked ? 'live' : 'off'} size="small" />}
-      {children}
+      {oneLine(children)}
     </button>}
     {...props}
   />;

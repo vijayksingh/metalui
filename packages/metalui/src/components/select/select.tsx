@@ -6,6 +6,8 @@ import { TickGlyph } from '../../icons/TickGlyph';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { menuParts, ListGlide } from '../menu/menu';
 import { usePortalColorway } from '../../theme/portal-colorway';
+import { oneLine } from '../../text/words';
+import { uniqueKeys } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SELECT on Base UI Select: one value from a list of named options
@@ -68,8 +70,8 @@ export interface SelectProps<V extends string = string> {
 
 const PRESS = 'not-data-disabled:active:translate-y-button-travel not-data-disabled:active:duration-button-press not-data-disabled:active:ease-linear';
 const TRIGGER = {
-  regular: `mu-select-trigger select-trigger select-regular recipe-button transition-button ${PRESS} not-data-disabled:active:recipe-button-pressed data-popup-open:recipe-button-pressed`,
-  compact: `mu-select-trigger select-trigger select-compact recipe-button-compact transition-button-compact ${PRESS} not-data-disabled:active:recipe-button-compact-pressed data-popup-open:recipe-button-compact-pressed`,
+  regular: `mu-select-trigger max-w-full select-trigger select-regular recipe-button transition-button ${PRESS} not-data-disabled:active:recipe-button-pressed data-popup-open:recipe-button-pressed`,
+  compact: `mu-select-trigger max-w-full select-trigger select-compact recipe-button-compact transition-button-compact ${PRESS} not-data-disabled:active:recipe-button-compact-pressed data-popup-open:recipe-button-compact-pressed`,
 };
 const VALUE = 'mu-select-value select-value';
 const CHEVRON = 'mu-select-chevron select-chevron';
@@ -101,6 +103,11 @@ function Row<V extends string>({ option }: { option: SelectOption<V> }) {
   );
 }
 
+const rows = <V extends string>(options: SelectOption<V>[]) => {
+  const keys = uniqueKeys(options, (o) => o.value);
+  return options.map((o, i) => <Row key={keys[i]} option={o} />);
+};
+
 /** One value from a list of named options: a raised cap that opens a frosted list. */
 export function Select<V extends string = string>({
   options, value, defaultValue, onValueChange, placeholder, size = 'regular', disabled, invalid, className, name, ...aria
@@ -128,8 +135,8 @@ export function Select<V extends string = string>({
         <BaseSelect.Value className={VALUE} placeholder={placeholder}>
           {(v: V | null) => {
             const o = v != null ? byValue.get(v) : undefined;
-            if (!o) return placeholder ?? '';
-            return <>{o.lead && <span aria-hidden className={menuParts.GLYPH}>{o.lead}</span>}{o.label}</>;
+            if (!o) return oneLine(placeholder ?? '');
+            return <>{o.lead && <span aria-hidden className={menuParts.GLYPH}>{o.lead}</span>}{oneLine(o.label)}</>;
           }}
         </BaseSelect.Value>
       </BaseSelect.Trigger>
@@ -139,13 +146,13 @@ export function Select<V extends string = string>({
             <ListGlide />
             {isGroups(options)
               ? options.flatMap((g, gi) => [
-                  gi > 0 ? <BaseSelect.Separator key={`${g.label}-sep`} className={SEP} /> : null,
-                  <BaseSelect.Group key={g.label}>
+                  gi > 0 ? <BaseSelect.Separator key={`${gi}-sep`} className={SEP} /> : null,
+                  <BaseSelect.Group key={gi}>
                     <BaseSelect.GroupLabel className={HEADING}>{g.label}</BaseSelect.GroupLabel>
-                    {g.options.map((o) => <Row key={o.value} option={o} />)}
+                    {rows(g.options)}
                   </BaseSelect.Group>,
                 ])
-              : options.map((o) => <Row key={o.value} option={o} />)}
+              : rows(options)}
           </BaseSelect.Popup>
         </BaseSelect.Positioner>
       </BaseSelect.Portal>

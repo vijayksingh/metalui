@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
+import { WRAP } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * SWITCH (the reference design's .tog) on Base UI Switch
@@ -50,7 +51,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(function 
   );
   return label == null ? control : (
     <label htmlFor={controlId} className="mu-switch-label mu-cluster gap-mu-space-8 type-ui text-ink cursor-pointer has-data-disabled:cursor-default">
-      {control}<span>{label}</span>
+      {control}<span className={WRAP}>{label}</span>
     </label>
   );
 });

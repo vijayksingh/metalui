@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
+import { WRAP } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * RADIO GROUP, one choice from a short list, on Base UI RadioGroup and Radio
@@ -38,7 +39,7 @@ const GROUP = {
   vertical: 'flex flex-col gap-radio-group-gap',
   horizontal: 'flex flex-row flex-wrap gap-x-radio-group-gap-across gap-y-radio-group-gap',
 };
-const ROW = 'mu-radio group/radio inline-flex items-center gap-radio-row-gap min-h-radio-row-height type-ui text-ink cursor-pointer tap-highlight-none select-none has-data-disabled:cursor-default has-data-disabled:opacity-radio-disabled';
+const ROW = 'mu-radio group/radio inline-flex max-w-full items-center gap-radio-row-gap min-h-radio-row-height type-ui text-ink cursor-pointer tap-highlight-none select-none has-data-disabled:cursor-default has-data-disabled:opacity-radio-disabled';
 const WELL = [
   'mu-radio-well relative box-border inline-flex flex-none items-center justify-center size-radio-size rounded-full p-0 border-0 outline-none',
   'recipe-checkbox transition-radio focus-visible:focus-ring',
@@ -62,7 +63,7 @@ const Item = React.forwardRef<HTMLSpanElement, RadioProps>(function Radio({ chil
       <BaseRadio.Root ref={ref} className={WELL} {...props}>
         <BaseRadio.Indicator keepMounted className={PIP} />
       </BaseRadio.Root>
-      {children != null && <span className="mu-radio-label">{children}</span>}
+      {children != null && <span className={`mu-radio-label ${WRAP}`}>{children}</span>}
     </label>
   );
 });

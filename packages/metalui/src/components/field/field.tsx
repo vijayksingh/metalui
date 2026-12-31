@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { Well } from '../well/well';
 import { Kbd } from '../kbd/kbd';
+import { ONE_LINE } from '../../text/words';
 
 /* FIELD: text input in a well, a leading glyph and trailing keycaps.
  *   large     44 (the palette's field): the caret is the focus, since a palette's field always has it
@@ -16,7 +17,7 @@ import { Kbd } from '../kbd/kbd';
 export type FieldSize = 'large' | 'regular' | 'compact';
 
 /* Styled with the theme's utilities (the field recipe on the well recipe). */
-const FRAME = 'mu-field relative flex items-center cursor-text data-disabled:opacity-field-state-disabled data-disabled:cursor-default data-invalid:invalid-ring has-[input[data-invalid]]:invalid-ring has-[input[data-disabled]]:opacity-field-state-disabled';
+const FRAME = 'mu-field relative box-border flex min-w-0 max-w-full items-center cursor-text data-disabled:opacity-field-state-disabled data-disabled:cursor-default data-invalid:invalid-ring has-[input[data-invalid]]:invalid-ring has-[input[data-disabled]]:opacity-field-state-disabled';
 const SIZES: Record<FieldSize, string> = {
   large: 'gap-field-field-gap h-field-field-height ps-field-field-pad-left pe-field-field-pad-right rounded-field-field-radius text-field-field-hint [&>.mu-field-icon>svg]:size-field-field-glyph',
   regular: 'gap-field-regular-gap h-field-regular-height ps-field-regular-pad-left pe-field-regular-pad-right rounded-field-regular-radius text-field-field-hint focus-within:focus-ring-flush [&>.mu-field-icon>svg]:size-field-regular-glyph',
@@ -27,10 +28,10 @@ const INPUT = {
   large: 'mu-field-input text-entry flex-1 min-w-0 p-0 border-0 outline-none bg-transparent type-field-field text-field-field-ink caret-field-field-caret placeholder:text-field-field-hint focus-visible:outline-none disabled:cursor-default',
   form: 'mu-field-input text-entry flex-1 min-w-0 h-full p-0 border-0 outline-none bg-transparent type-ui text-field-field-ink caret-field-field-caret placeholder:text-field-field-hint focus-visible:outline-none disabled:cursor-default',
 };
-const TRAIL = 'mu-field-trail inline-flex items-center ms-auto';
+const TRAIL = 'mu-field-trail inline-flex max-w-1/2 items-center ms-auto';
 const SEARCH = {
-  graphite: 'mu-search-field box-border flex items-center gap-field-search-gap h-field-search-height min-w-field-search-min-width ps-field-search-pad-left pe-field-search-pad-right border-0 rounded-field-search-radius type-field-search cursor-text [&>.mu-field-icon>svg]:size-field-search-glyph [&>.mu-kbd]:ms-auto focus-visible:focus-ring-flush text-field-search-ink recipe-well-graphite',
-  light: 'mu-search-field box-border flex items-center gap-field-search-gap h-field-search-height min-w-field-search-min-width ps-field-search-pad-left pe-field-search-pad-right border-0 rounded-field-search-radius type-field-search cursor-text [&>.mu-field-icon>svg]:size-field-search-glyph [&>.mu-kbd]:ms-auto focus-visible:focus-ring-flush text-field-field-hint recipe-well-field',
+  graphite: 'mu-search-field box-border flex max-w-full items-center gap-field-search-gap h-field-search-height min-w-field-search-min-width ps-field-search-pad-left pe-field-search-pad-right border-0 rounded-field-search-radius type-field-search cursor-text [&>.mu-field-icon>svg]:size-field-search-glyph [&>.mu-kbd]:ms-auto focus-visible:focus-ring-flush text-field-search-ink recipe-well-graphite',
+  light: 'mu-search-field box-border flex max-w-full items-center gap-field-search-gap h-field-search-height min-w-field-search-min-width ps-field-search-pad-left pe-field-search-pad-right border-0 rounded-field-search-radius type-field-search cursor-text [&>.mu-field-icon>svg]:size-field-search-glyph [&>.mu-kbd]:ms-auto focus-visible:focus-ring-flush text-field-field-hint recipe-well-field',
 };
 
 const FieldCtx = React.createContext<{ size: FieldSize; invalid?: boolean; disabled?: boolean }>({ size: 'large' });
@@ -81,7 +82,7 @@ export const SearchField = React.forwardRef<HTMLButtonElement, SearchFieldProps>
   return (
     <button ref={ref} type={type} data-tone={tone} aria-keyshortcuts={shortcut === '⌘K' ? 'Meta+K' : undefined} className={className ? `${SEARCH[tone]} ${className}` : SEARCH[tone]} {...props}>
       {icon && <span aria-hidden className={ICON}>{icon}</span>}
-      <span className="mu-search-field-text">{placeholder}</span>
+      <span className={`mu-search-field-text ${ONE_LINE}`}>{placeholder}</span>
       {shortcut && <Kbd surface={tone === 'graphite' ? 'strip' : 'default'} size="default">{shortcut}</Kbd>}
     </button>
   );

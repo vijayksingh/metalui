@@ -4,6 +4,8 @@ import * as React from 'react';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { Radio } from '@base-ui/react/radio';
 import { SlidingIndicator } from '../../motion/indicator';
+import { uniqueKeys } from '../../text/values';
+import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * SWITCHER (object sheet) on Base UI RadioGroup
@@ -39,11 +41,13 @@ export interface SwitcherProps<V extends string = string> {
 
 /* Styled with the theme's utilities (the switcher recipe): a track well, a raised thumb that glides
  * to the chosen option, and options that ink up on hover and when chosen. */
-const TRACK = 'mu-switcher relative inline-flex p-switcher-pad rounded-pill recipe-switcher data-disabled:opacity-switcher-option-disabled';
+/* Never wider than its place: with more options than fit, the track scrolls sideways under the thumb. It keeps its own width
+ * in a tight row, so words beside it wrap first. */
+const TRACK = 'mu-switcher relative inline-flex max-w-full shrink-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none p-switcher-pad rounded-pill recipe-switcher data-disabled:opacity-switcher-option-disabled';
 const THUMB = 'mu-switcher-thumb rounded-pill recipe-switcher-thumb';
 const OPTION = {
-  compact: 'mu-switcher-option relative z-1 inline-flex items-center gap-switcher-gap h-switcher-option-height px-switcher-option-pad-x m-0 border-0 rounded-pill bg-transparent whitespace-nowrap type-switcher-option text-switcher-option-ink cursor-pointer tap-highlight-none transition-switcher-option pointer-hover:text-switcher-option-ink-on data-checked:text-switcher-option-ink-on data-active:text-switcher-option-ink-on focus-visible:switcher-option-focus data-disabled:opacity-switcher-option-disabled data-disabled:cursor-default',
-  regular: 'mu-switcher-option relative z-1 inline-flex items-center gap-switcher-gap h-switcher-option-height-regular px-switcher-option-pad-x m-0 border-0 rounded-pill bg-transparent whitespace-nowrap type-switcher-option text-switcher-option-ink cursor-pointer tap-highlight-none transition-switcher-option pointer-hover:text-switcher-option-ink-on data-checked:text-switcher-option-ink-on data-active:text-switcher-option-ink-on focus-visible:switcher-option-focus data-disabled:opacity-switcher-option-disabled data-disabled:cursor-default',
+  compact: 'mu-switcher-option relative z-1 inline-flex max-w-full flex-none items-center gap-switcher-gap h-switcher-option-height px-switcher-option-pad-x m-0 border-0 rounded-pill bg-transparent whitespace-nowrap type-switcher-option text-switcher-option-ink cursor-pointer tap-highlight-none transition-switcher-option pointer-hover:text-switcher-option-ink-on data-checked:text-switcher-option-ink-on data-active:text-switcher-option-ink-on focus-visible:switcher-option-focus data-disabled:opacity-switcher-option-disabled data-disabled:cursor-default',
+  regular: 'mu-switcher-option relative z-1 inline-flex max-w-full flex-none items-center gap-switcher-gap h-switcher-option-height-regular px-switcher-option-pad-x m-0 border-0 rounded-pill bg-transparent whitespace-nowrap type-switcher-option text-switcher-option-ink cursor-pointer tap-highlight-none transition-switcher-option pointer-hover:text-switcher-option-ink-on data-checked:text-switcher-option-ink-on data-active:text-switcher-option-ink-on focus-visible:switcher-option-focus data-disabled:opacity-switcher-option-disabled data-disabled:cursor-default',
 };
 
 /** The track, thumb and option looks, shared with Tabs: one look for "one of a few", two behaviours. */
@@ -51,6 +55,7 @@ export const trackParts = { TRACK, THUMB, OPTION } as const;
 
 /** A pill of pills: one of a few views or modes, always visible. */
 export function Switcher<V extends string = string>({ options, value, defaultValue, onValueChange, size = 'regular', disabled, className, ...props }: SwitcherProps<V>) {
+  const keys = uniqueKeys(options, (o) => o.value);
   return (
     <RadioGroup
       value={value}
@@ -62,10 +67,10 @@ export function Switcher<V extends string = string>({ options, value, defaultVal
       className={className ? `${TRACK} ${className}` : TRACK}
     >
       <SlidingIndicator className={THUMB} />
-      {options.map((o) => (
-        <Radio.Root key={o.value} value={o.value} disabled={o.disabled} className={OPTION[size]}>
+      {options.map((o, i) => (
+        <Radio.Root key={keys[i]} value={o.value} disabled={o.disabled} className={OPTION[size]}>
           {o.icon}
-          {o.label}
+          {oneLine(o.label)}
         </Radio.Root>
       ))}
     </RadioGroup>

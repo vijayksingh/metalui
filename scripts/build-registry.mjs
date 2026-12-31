@@ -41,6 +41,12 @@ const shared = {
     dependsOn: [],
     files: ['text/cue-document.ts'],
   },
+  guards: {
+    title: 'MetalUI guards',
+    description: 'Words that stay inside their control, and numbers, dates, languages and keys checked before they are drawn.',
+    dependsOn: [],
+    files: ['text/words.tsx', 'text/values.ts'],
+  },
   'life-icons': {
     title: 'MetalUI life glyph runtime',
     description: 'Canonical life glyphs, tuned cuts and finite hover acts.',

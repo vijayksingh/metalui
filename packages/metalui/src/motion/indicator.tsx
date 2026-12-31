@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useIsoLayoutEffect } from './layout-effect';
+import { motionReduced } from './reduced';
 
 /* ─────────────────────────────────────────────────────────
  * SLIDING INDICATOR STORYBOARD (selection A → B in a group)
@@ -56,14 +57,19 @@ export function SlidingIndicator({ activeSelector = activeItem, className, sprin
       // offset* ignore transforms, so the measurement is stable mid-animation.
       let x = 0, y = 0, node: HTMLElement | null = active;
       while (node && node !== el) { x += node.offsetLeft; y += node.offsetTop; node = node.offsetParent as HTMLElement | null; }
+      // In a track with more items than fit, the active one is brought into view.
+      if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible') el.scrollTo({ left: x - (el.clientWidth - active.offsetWidth) / 2, behavior: animate && !motionReduced(el) ? 'smooth' : 'auto' });
       setBox((b) => ({ x, y, w: active.offsetWidth, h: active.offsetHeight, animate: animate && !!b?.shown, shown: true }));
     };
     place(false);
     const mo = new MutationObserver(() => place(true));
+    // Items that come, go or change their words move the active one too; that isn't a choice, so the thumb is simply there.
+    const words = new MutationObserver(() => place(false));
     mo.observe(el, { subtree: true, attributes: true, attributeFilter: watched.split(' ') });
+    words.observe(el, { subtree: true, childList: true, characterData: true });
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => place(false)) : null;
     ro?.observe(el);
-    return () => { mo.disconnect(); ro?.disconnect(); };
+    return () => { mo.disconnect(); words.disconnect(); ro?.disconnect(); };
   }, [activeSelector, watched]);
 
   return (

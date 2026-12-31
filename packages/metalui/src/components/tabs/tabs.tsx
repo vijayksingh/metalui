@@ -4,6 +4,8 @@ import * as React from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { SlidingIndicator } from '../../motion/indicator';
 import { trackParts } from '../switcher/switcher';
+import { uniqueKeys } from '../../text/values';
+import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * TABS on Base UI Tabs: switch which panel is shown
@@ -70,13 +72,14 @@ export function Tabs<V extends string = string>({ value, defaultValue, onValueCh
 
 /** The tabs, on the switcher track with its gliding thumb. */
 export function TabList<V extends string = string>({ items, size = 'regular', className, ...props }: TabListProps<V>) {
+  const keys = uniqueKeys(items, (t) => t.value);
   return (
     <BaseTabs.List activateOnFocus aria-label={props["aria-label"]} data-size={size} className={join(`${trackParts.TRACK} tabs-track`, className)}>
       <SlidingIndicator className={trackParts.THUMB} />
-      {items.map((t) => (
-        <BaseTabs.Tab key={t.value} value={t.value} disabled={t.disabled} aria-describedby={t['aria-describedby']} className={trackParts.OPTION[size]}>
+      {items.map((t, i) => (
+        <BaseTabs.Tab key={keys[i]} value={t.value} disabled={t.disabled} aria-describedby={t['aria-describedby']} className={trackParts.OPTION[size]}>
           {t.icon}
-          {t.label}
+          {oneLine(t.label)}
         </BaseTabs.Tab>
       ))}
     </BaseTabs.List>

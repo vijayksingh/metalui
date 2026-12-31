@@ -17,9 +17,9 @@ import { SwapText } from '../../motion/swap';
  * Reduced: no rocker tilt; chevron snaps; readout crossfades.
  * All physical values are shared recipe tokens; no frame loop runs at rest.
  * ───────────────────────────────────────────────────────── */
-const BAR = 'mu-button-group inline-flex items-stretch rounded-pill recipe-button button-group-bar text-ink';
-const SEGMENT = 'inline-flex button-group-seam';
-const CLIP = 'inline-flex items-stretch overflow-clip rounded-pill';
+const BAR = 'mu-button-group inline-flex max-w-full items-stretch rounded-pill recipe-button button-group-bar text-ink';
+const SEGMENT = 'inline-flex min-w-0 button-group-seam';
+const CLIP = 'inline-flex min-w-0 max-w-full items-stretch overflow-clip rounded-pill';
 const CHEVRON = 'size-button-group-chevron-glyph';
 
 export interface ButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {

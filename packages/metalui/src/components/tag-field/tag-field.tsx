@@ -121,7 +121,8 @@ export function TagField({
 }: TagFieldProps) {
   const say = { ...LABELS, ...labels };
   const [own, setOwn] = React.useState(defaultValue);
-  const tags = value ?? own;
+  // A repeat in the host's list is the same tag.
+  const tags = React.useMemo(() => [...new Set(value ?? own)], [value, own]);
   const [query, setQuery] = React.useState('');
   const [open, setOpen] = React.useState(false);
   const [said, setSaid] = React.useState('');

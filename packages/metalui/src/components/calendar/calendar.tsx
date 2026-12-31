@@ -7,6 +7,7 @@ import { Select } from '../select/select';
 import { SwapText } from '../../motion/swap';
 import { buttonClasses } from '../button/button';
 import { Popover } from '../popover/popover';
+import { knownLocale, knownTimeZone, realDate, whole, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * CALENDAR and DATE PICKER, a month to choose a day from
@@ -38,6 +39,23 @@ const addMonths = (d: Date, n: number) => {
 };
 const sameDay = (a: Date | null | undefined, b: Date | null | undefined) => !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const monthKey = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+
+/* The calendar's own span: years 1 to 9999. A date beyond it has no month to stand in. */
+const FIRST_MONTH = localDate(1, 0, 1), LAST_MONTH = localDate(9999, 11, 1);
+const inSpan = (d: Date) => (d < FIRST_MONTH ? FIRST_MONTH : d > LAST_MONTH ? LAST_MONTH : d);
+/** The longest range whose days are looked at one by one (a hundred years). */
+const MOST_DAYS = 36600;
+
+/** A host's value with what isn't a date left out, a backwards range put right, and the mode's empty for nothing. */
+function cleanValue<M extends CalendarMode>(mode: M, value: CalendarValue<M> | null | undefined): CalendarValue<M> {
+  if (mode === 'multiple') return (Array.isArray(value) ? value.filter((d) => realDate(d)) : []) as CalendarValue<M>;
+  if (mode === 'range') {
+    const { start, end } = (value ?? {}) as Partial<DateRange>;
+    const from = realDate(start), to = realDate(end);
+    return (from && to ? orderedRange(from, to) : { start: from, end: to }) as CalendarValue<M>;
+  }
+  return realDate(value as Date | null) as CalendarValue<M>;
+}
 
 /** The first day of the week for a locale, as a JS day (0 Sunday … 6 Saturday). */
 function weekStartOf(locale?: string) {
@@ -108,16 +126,18 @@ function isoWeek(date: Date) {
 }
 
 /** A calendar control for a single day, an inclusive range, or several independent days. */
-export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as M, value, defaultValue, onValueChange, month: controlledMonth, onMonthChange, defaultMonth, min, max, isDateUnavailable, unavailableLabel = 'Unavailable', minDays = 1, maxDays, locale, weekStartsOn, weekNumbers = false, months = 1, markedDays, readOnly = false, today: todayOverride, autoFocus, className, ...aria }: CalendarProps<M>) {
-  const empty = mode === 'multiple' ? [] : mode === 'range' ? { start: null, end: null } : null;
-  const [own, setOwn] = React.useState<CalendarValue<M>>((defaultValue ?? empty) as CalendarValue<M>);
-  const chosen = value !== undefined ? value : own;
+export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as M, value, defaultValue, onValueChange, month: hostMonth, onMonthChange, defaultMonth: hostDefaultMonth, min: hostMin, max: hostMax, isDateUnavailable, unavailableLabel = 'Unavailable', minDays = 1, maxDays, locale: hostLocale, weekStartsOn, weekNumbers = false, months = 1, markedDays, readOnly = false, today: todayOverride, autoFocus, className, ...aria }: CalendarProps<M>) {
+  const controlledMonth = realDate(hostMonth) ?? undefined, defaultMonth = realDate(hostDefaultMonth) ?? undefined;
+  const min = realDate(hostMin) ?? undefined, max = realDate(hostMax) ?? undefined;
+  const locale = knownLocale(hostLocale);
+  const [own, setOwn] = React.useState<CalendarValue<M>>(() => cleanValue(mode, defaultValue));
+  const chosen = value !== undefined ? cleanValue(mode, value) : own;
   const chosenDay = firstChosen(chosen);
   const range = mode === 'range' ? chosen as DateRange : null;
-  const today = startOfDay(todayOverride ?? new Date());
-  const count = Math.max(1, Math.trunc(months));
+  const today = startOfDay(realDate(todayOverride) ?? new Date());
+  const count = within(whole(months, 1), 1, 12);
   const [ownMonth, setOwnMonth] = React.useState(() => startOfMonth(controlledMonth ?? defaultMonth ?? chosenDay ?? today));
-  const month = startOfMonth(controlledMonth ?? ownMonth);
+  const month = startOfMonth(inSpan(controlledMonth ?? ownMonth));
   const [focused, setFocused] = React.useState<Date>(() => startOfDay(chosenDay ?? defaultMonth ?? today));
   const [preview, setPreview] = React.useState<Date | null>(null);
   const [dir, setDir] = React.useState<'later' | 'earlier' | null>(null);
@@ -135,7 +155,10 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
     if (!candidate.start || !candidate.end) return false;
     const length = dayCount(candidate.start, candidate.end);
     if (length < Math.max(1, minDays) || (maxDays != null && length > maxDays)) return false;
-    for (let d = candidate.start; d <= candidate.end; d = addDays(d, 1)) if (out(d) || unavailable(d)) return false;
+    if (out(candidate.start) || out(candidate.end)) return false;
+    if (!isDateUnavailable) return true;
+    if (length > MOST_DAYS) return false;
+    for (let d = candidate.start; d <= candidate.end; d = addDays(d, 1)) if (unavailable(d)) return false;
     return true;
   };
   const pending = range?.start && !range.end ? range.start : null;
@@ -155,7 +178,7 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
     ?? days.find((d) => !out(d));
 
   const showMonth = (next: Date) => {
-    const at = startOfMonth(next);
+    const at = startOfMonth(inSpan(next));
     if (monthKey(at) === visibleMonth) return;
     if (controlledMonth === undefined) setOwnMonth(at);
     onMonthChange?.(at);
@@ -229,7 +252,7 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
   const arrive = dir === 'later' ? 'calendar-arrive-later' : dir === 'earlier' ? 'calendar-arrive-earlier' : '';
   return <div className={className ? `${ROOT} ${className}` : ROOT} aria-label={aria['aria-label']} role="group">
     <div className={HEAD}>
-      <button type="button" className={STEP} aria-label="Previous month" onClick={() => stepMonth(-1)} disabled={min != null && month <= startOfMonth(min)}><Icon name="chevron" turn={90} className="size-calendar-step-glyph" /></button>
+      <button type="button" className={STEP} aria-label="Previous month" onClick={() => stepMonth(-1)} disabled={month <= FIRST_MONTH || min != null && month <= startOfMonth(min)}><Icon name="chevron" turn={90} className="size-calendar-step-glyph" /></button>
       <Popover open={jump} onOpenChange={setJump}>
         <Popover.Trigger><button type="button" aria-label={`Choose month and year: ${titleFormat.format(month)}`} className="border-0 bg-transparent p-0 cursor-pointer rounded-calendar-day-radius focus-visible:focus-ring"><span id={titleId} aria-live="polite" className={dir === 'earlier' ? `${TITLE} swap-down` : TITLE}><SwapText value={titleFormat.format(month)} /></span></button></Popover.Trigger>
         <Popover.Content><div className="mu-stack p-mu-space-12">
@@ -237,7 +260,7 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
           <div className="mu-auto-grid gap-mu-space-4">{Array.from({ length: 12 }, (_, i) => { const d = localDate(month.getFullYear(), i, 1); return <button type="button" className={buttonClasses('standard', 'compact')} key={i} disabled={!!min && monthKey(d) < monthKey(min) || !!max && monthKey(d) > monthKey(max)} onClick={() => { showMonth(d); setFocused(d); setJump(false); }}>{new Intl.DateTimeFormat(locale, { month: 'long' }).format(d)}</button>; })}</div>
         </div></Popover.Content>
       </Popover>
-      <button type="button" className={STEP} aria-label="Next month" onClick={() => stepMonth(1)} disabled={max != null && monthKey(month) + count - 1 >= monthKey(max)}><Icon name="chevron" turn={270} className="size-calendar-step-glyph" /></button>
+      <button type="button" className={STEP} aria-label="Next month" onClick={() => stepMonth(1)} disabled={month >= LAST_MONTH || max != null && monthKey(month) + count - 1 >= monthKey(max)}><Icon name="chevron" turn={270} className="size-calendar-step-glyph" /></button>
     </div>
     <div ref={grids} className="mu-cluster items-start gap-mu-group" onMouseLeave={() => setPreview(null)}>
       {panels.map(({ at, days }, index) => <div className={GRID_WRAP} key={monthKey(at)}>
@@ -265,7 +288,7 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
   </div>;
 }
 
-const PICKER = 'mu-date-picker relative inline-flex items-center gap-field-regular-gap min-h-field-regular-height min-w-calendar-picker-min-width ps-field-regular-pad-left pe-field-regular-pad-right rounded-field-regular-radius box-border border-0 recipe-well-field type-ui text-field-field-ink text-start focus-within:focus-ring-flush data-disabled:opacity-field-state-disabled data-invalid:invalid-ring';
+const PICKER = 'mu-date-picker relative inline-flex max-w-full items-center gap-field-regular-gap min-h-field-regular-height min-w-calendar-picker-min-width ps-field-regular-pad-left pe-field-regular-pad-right rounded-field-regular-radius box-border border-0 recipe-well-field type-ui text-field-field-ink text-start focus-within:focus-ring-flush data-disabled:opacity-field-state-disabled data-invalid:invalid-ring';
 const ENTRY = 'mu-date-picker-entry text-entry min-w-0 flex-1 p-0 h-field-regular-height border-0 outline-none bg-transparent type-ui text-field-field-ink caret-field-field-caret date-picker-entry';
 const PICKER_KEY = 'inline-grid place-items-center h-field-regular-height w-field-regular-height border-0 bg-transparent p-0 cursor-pointer rounded-calendar-day-radius focus-visible:focus-ring disabled:cursor-default';
 
@@ -323,12 +346,21 @@ function zonedDate(day: string, time: string, zone: string): Date | null {
   return candidates.sort((a, b) => a.getTime() - b.getTime())[0] ?? null;
 }
 
+const DAY_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+/** The host's format, or the plain one when it holds an option the browser doesn't know. */
+function dayFormatter(locale: string | undefined, format: Intl.DateTimeFormatOptions, time: Intl.DateTimeFormatOptions) {
+  try { return new Intl.DateTimeFormat(locale, { ...format, ...time }); } catch { return new Intl.DateTimeFormat(locale, { ...DAY_FORMAT, ...time }); }
+}
+
 /** Locale-aware segmented entry and a MetalUI calendar share one form value. */
-export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' as M, value, defaultValue, onValueChange, placeholder = 'Choose a day', invalid, disabled, required, name, readOnly = false, editable = true, format = { day: 'numeric', month: 'short', year: 'numeric' }, presets = [], showTime = false, timeZone: controlledZone, defaultTimeZone, onTimeZoneChange, timeZones, locale, className, ...rest }: DatePickerProps<M>) {
+export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' as M, value, defaultValue, onValueChange, placeholder = 'Choose a day', invalid, disabled, required, name, readOnly = false, editable = true, format = DAY_FORMAT, presets = [], showTime = false, timeZone: hostZone, defaultTimeZone, onTimeZoneChange, timeZones, locale: hostLocale, className, ...hostRest }: DatePickerProps<M>) {
+  const rest = { ...hostRest, min: realDate(hostRest.min) ?? undefined, max: realDate(hostRest.max) ?? undefined };
+  const locale = knownLocale(hostLocale);
+  const controlledZone = knownTimeZone(hostZone);
   const empty = (mode === 'multiple' ? [] : mode === 'range' ? { start: null, end: null } : null) as CalendarValue<M>;
-  const [own, setOwn] = React.useState<CalendarValue<M>>(defaultValue ?? empty);
-  const chosen = value !== undefined ? value : own;
-  const [ownZone, setOwnZone] = React.useState(defaultTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const [own, setOwn] = React.useState<CalendarValue<M>>(() => cleanValue(mode, defaultValue));
+  const chosen = value !== undefined ? cleanValue(mode, value) : own;
+  const [ownZone, setOwnZone] = React.useState(knownTimeZone(defaultTimeZone) ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
   const zone = controlledZone ?? ownZone;
   const timed = showTime && mode === 'single';
   const actual = firstChosen(chosen);
@@ -349,7 +381,7 @@ export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' 
     setError('');
   }, [chosenKey, zone]);
   React.useEffect(() => { input.current?.setCustomValidity(error || (required && mode === 'range' && draft[0] && !draft[1] ? 'Choose the end date' : '')); }, [error, required, mode, draft]);
-  const dateFormat = new Intl.DateTimeFormat(locale, { ...format, ...(timed ? { timeZone: zone, hour: 'numeric', minute: '2-digit' } : {}) });
+  const dateFormat = dayFormatter(locale, format, timed ? { timeZone: zone, hour: 'numeric', minute: '2-digit' } : {});
   const text = mode === 'range' ? `${chosenRange?.start ? dateFormat.format(chosenRange.start) : placeholder} – ${chosenRange?.end ? dateFormat.format(chosenRange.end) : 'End date'}` : mode === 'multiple' ? chosenDates!.length ? `${chosenDates!.length} days chosen` : placeholder : actual ? dateFormat.format(actual) : placeholder;
   const hasValue = !!actual;
   const low = rest.min && timed ? parseDay(zonedParts(rest.min, zone).day)! : rest.min;
@@ -368,7 +400,8 @@ export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' 
       if (range.end < range.start) return 'End date must follow the start date';
       const length = dayCount(range.start, range.end);
       if (length < Math.max(1, rest.minDays ?? 1) || rest.maxDays != null && length > rest.maxDays) return `Choose ${rest.minDays ?? 1}${rest.maxDays ? `–${rest.maxDays}` : ' or more'} days`;
-      for (let d = range.start; d <= range.end; d = addDays(d, 1)) if (rest.isDateUnavailable?.(d)) return rest.unavailableLabel ?? 'Range includes an unavailable date';
+      if (rest.isDateUnavailable && length > MOST_DAYS) return 'Choose a shorter range';
+      if (rest.isDateUnavailable) for (let d = range.start; d <= range.end; d = addDays(d, 1)) if (rest.isDateUnavailable(d)) return rest.unavailableLabel ?? 'Range includes an unavailable date';
     }
     return '';
   };
@@ -403,7 +436,7 @@ export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' 
   const label = rest['aria-label'];
   const trigger = <Popover.Trigger><button type="button" disabled={disabled || fieldDisabled || readOnly} aria-label={`${label}: ${hasValue ? text : 'none chosen'}`} aria-invalid={invalid || !!error || undefined} className={editable ? PICKER_KEY : 'inline-flex items-center gap-field-regular-gap h-field-regular-height border-0 bg-transparent p-0 cursor-pointer rounded-calendar-day-radius focus-visible:focus-ring'}>
     <Icon name="calendar" className="size-field-regular-glyph flex-none text-ink2" />
-    {!editable && <span><SwapText value={text} /></span>}
+    {!editable && <span className="min-w-0 overflow-x-clip"><SwapText value={text} /></span>}
   </button></Popover.Trigger>;
   return <div className="mu-stack gap-mu-space-8">
     <Popover open={open} onOpenChange={(next) => { if (!readOnly && !disabled && !fieldDisabled) setOpen(next); }}>
@@ -419,7 +452,7 @@ export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' 
           <Calendar {...rest} mode={mode} min={low} max={high} readOnly={readOnly} locale={locale} value={calendarValue as CalendarValue<M>} today={timed ? today : rest.today} autoFocus aria-label={label} onValueChange={(next) => choose(next as CalendarValue<M>)} />
           <div className="mu-cluster gap-mu-space-8">
             <button type="button" className={buttonClasses('standard', 'compact')} disabled={disabledToday || readOnly} onClick={() => choose(todayValue)}>Today</button>
-            {presets.map((preset) => { const next = typeof preset.value === 'function' ? preset.value() : preset.value; return <button type="button" className={buttonClasses('standard', 'compact')} key={preset.label} disabled={!!eligibilityError(next) || readOnly} onClick={() => choose(next)}>{preset.label}</button>; })}
+            {presets.map((preset, index) => { const next = cleanValue(mode, typeof preset.value === 'function' ? preset.value() : preset.value); return <button type="button" className={buttonClasses('standard', 'compact')} key={index} disabled={!!eligibilityError(next) || readOnly} onClick={() => choose(next)}>{preset.label}</button>; })}
             {mode === 'multiple' && <button type="button" className={buttonClasses('standard', 'compact')} onClick={() => setOpen(false)}>Done</button>}
           </div>
         </div>
@@ -427,7 +460,7 @@ export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' 
     </Popover>
     {timed && <div className="mu-cluster gap-mu-space-8">
       <input type="time" aria-label={`${label} time`} disabled={disabled || fieldDisabled} readOnly={readOnly} value={time} className={`${ENTRY} recipe-well-field rounded-field-regular-radius p-mu-space-8 text-entry`} onChange={(e) => { const next = e.currentTarget.value; setTime(next); if (draft[0]) { const instant = zonedDate(draft[0], next, zone); if (instant) apply(instant as CalendarValue<M>, false); else setError('This local time does not exist in the selected time zone'); } }} />
-      <BaseField.Root><Select aria-label={`${label} time zone`} size="compact" value={zone} disabled={disabled || fieldDisabled || readOnly} onValueChange={(next) => { if (controlledZone === undefined) setOwnZone(next); onTimeZoneChange?.(next); }} options={(timeZones ?? [...new Set([zone, 'UTC'])]).map((value) => ({ value, label: value.replaceAll('_', ' ') }))} /></BaseField.Root>
+      <BaseField.Root><Select aria-label={`${label} time zone`} size="compact" value={zone} disabled={disabled || fieldDisabled || readOnly} onValueChange={(next) => { if (controlledZone === undefined) setOwnZone(next); onTimeZoneChange?.(next); }} options={[...new Set([...(timeZones ?? ['UTC']).filter((z) => knownTimeZone(z)), zone])].map((value) => ({ value, label: value.replaceAll('_', ' ') }))} /></BaseField.Root>
       {name && <input type="hidden" name={`${name}.timeZone`} value={zone} disabled={disabled || fieldDisabled} />}
     </div>}
     {error && <span role="alert" className="type-meta text-form-field-error-ink">{error}</span>}

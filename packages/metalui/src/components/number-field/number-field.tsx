@@ -27,8 +27,8 @@ import { useIsoLayoutEffect } from '../../motion/layout-effect';
  * NumberField.Input, NumberField.Increment.
  * ───────────────────────────────────────────────────────── */
 
-const ROOT = 'mu-number-field inline-grid gap-number-field-gap';
-const LABEL = 'mu-number-field-label type-ui text-ink cursor-ew-resize select-none w-max';
+const ROOT = 'mu-number-field inline-grid max-w-full gap-number-field-gap';
+const LABEL = 'mu-number-field-label type-ui text-ink cursor-ew-resize select-none block w-fit max-w-full wrap-anywhere';
 const GROUP = 'mu-number-field-group group/nf inline-flex items-center h-number-field-height w-number-field-width p-number-field-pad box-border rounded-pill recipe-well-field focus-within:focus-ring-flush data-disabled:opacity-number-field-disabled relative data-invalid:invalid-ring';
 const KEY = `${buttonClasses('standard', 'compact')} mu-number-field-key flex-none size-number-field-key-size px-0! justify-center type-ui group-data-disabled/nf:opacity-100!`;
 const WINDOW = 'mu-number-field-window relative grid flex-1 min-w-0 h-full place-items-center overflow-clip';
@@ -52,10 +52,12 @@ export interface NumberFieldProps extends Omit<BaseNumberField.Root.Props, 'clas
 function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase', invalid, className, onValueChange, value, defaultValue, min, max, ...props }: NumberFieldProps) {
   const input = React.useRef<HTMLInputElement>(null);
   const drum = React.useRef<HTMLSpanElement>(null);
-  const [current, setCurrent] = React.useState<number | null>(value ?? defaultValue ?? null);
+  const [current, setCurrent] = React.useState<number | null>(() => { const n = value ?? defaultValue ?? null; return n !== null && Number.isFinite(n) ? n : null; });
   const [face, setFace] = React.useState('');
   const [turn, setTurn] = React.useState<{ n: number; dir: 'up' | 'down' } | null>(null);
-  const shown = value !== undefined ? value : current;
+  // A total that divided by zero is no number: the field shows empty, and can be typed into.
+  const known = (n: number | null | undefined) => (n == null || Number.isFinite(n) ? n : null);
+  const shown = value !== undefined ? known(value) ?? null : current;
   const labelId = React.useId();
 
   // The drum shows exactly what the input shows (its formatted text), read after each render.
@@ -72,8 +74,8 @@ function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase',
   return (
     <BaseNumberField.Root
       className={className ? `${ROOT} ${className}` : ROOT}
-      value={value}
-      defaultValue={defaultValue}
+      value={known(value)}
+      defaultValue={known(defaultValue) ?? undefined}
       min={min}
       max={max}
       onValueChange={(next, details) => {
@@ -87,7 +89,7 @@ function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase',
       {...props}
     >
       {label != null && (
-        <BaseNumberField.ScrubArea className="w-max">
+        <BaseNumberField.ScrubArea className="w-fit max-w-full">
           <span id={labelId} className={LABEL}>{label}</span>
         </BaseNumberField.ScrubArea>
       )}

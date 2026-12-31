@@ -1,0 +1,44 @@
+/* ─────────────────────────────────────────────────────────
+ * VALUES CHECKED BEFORE THEY ARE DRAWN
+ *
+ * Hosts pass what they have: a total that divided by zero, a date that failed to parse, a language tag from a
+ * settings file, a list with a repeat. None of these may stop a page or reach the screen as "NaN".
+ * ───────────────────────────────────────────────────────── */
+
+/** What a readout shows when there is no number to show. */
+export const NO_VALUE = '–';
+
+/** The number, or `fallback` for NaN, an infinity or anything that isn't a number. */
+export const finite = (n: unknown, fallback: number): number => (typeof n === 'number' && Number.isFinite(n) ? n : fallback);
+
+/** `n` held between two ends, given in either order. */
+export const within = (n: number, a: number, b: number): number => Math.min(Math.max(n, Math.min(a, b)), Math.max(a, b));
+
+/** A whole number of things: never negative, never a fraction. */
+export const whole = (n: unknown, fallback = 0): number => Math.max(0, Math.floor(finite(n, fallback)));
+
+/** The date, or null when it is missing or never was one (`new Date('nope')`). */
+export const realDate = (date: Date | null | undefined): Date | null => (date instanceof Date && !Number.isNaN(date.getTime()) ? date : null);
+
+/** The language tag if this browser accepts it, or undefined for the reader's own language. */
+export function knownLocale(locale: string | undefined): string | undefined {
+  if (!locale) return undefined;
+  try { return Intl.getCanonicalLocales(locale)[0]; } catch { return undefined; }
+}
+
+/** The time zone if it exists, or undefined for the reader's own. */
+export function knownTimeZone(timeZone: string | undefined): string | undefined {
+  if (!timeZone) return undefined;
+  try { new Intl.DateTimeFormat('en', { timeZone }); return timeZone; } catch { return undefined; }
+}
+
+/** One key for each item: its own, with a count added where a host's list repeats one. */
+export function uniqueKeys<Item>(items: readonly Item[], keyOf: (item: Item) => string): string[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const key = keyOf(item);
+    const times = seen.get(key) ?? 0;
+    seen.set(key, times + 1);
+    return times === 0 ? key : `${key} (${times + 1})`;
+  });
+}

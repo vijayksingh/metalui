@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { SPRINGS } from '../../motion/springs.generated';
 import { motionReduced } from '../../motion/reduced';
+import { finite, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * DIAL, a rotary knob: a knurled disc in a slim groove, for a value you turn
@@ -159,11 +160,19 @@ function useCurl(target: number, initial: number, host: React.RefObject<HTMLDivE
 
 /** A slider wound into a ring: drag round it, wheel it, or use the slider keys. */
 export function Dial({
-  value, min, max, onValueChange, step = 1, largeStep, curl: target, initialCurl, onCurlRest, barLength,
-  marks = [], ticks = [], className, ...aria
+  value: hostValue, min: hostMin, max: hostMax, onValueChange, step: hostStep = 1, largeStep, curl: hostCurl, initialCurl, onCurlRest, barLength: hostBar,
+  marks: hostMarks = [], ticks: hostTicks = [], className, ...aria
 }: DialProps) {
+  const ends = [finite(hostMin, 0), finite(hostMax, 100)];
+  const min = Math.min(...ends), max = Math.max(...ends);
+  const value = within(finite(hostValue, min), min, max);
+  const step = finite(hostStep, 1) > 0 ? hostStep : 1;
+  const target = within(finite(hostCurl, 0), 0, 1);
+  const barLength = hostBar === undefined ? undefined : Math.max(1, finite(hostBar, 1));
+  const onTrack = (at: number) => at >= 0 && at <= 1;
+  const marks = hostMarks.filter(onTrack), ticks = hostTicks.filter((t) => onTrack(t.at));
   const root = React.useRef<HTMLDivElement>(null);
-  const curl = useCurl(target, initialCurl ?? target, root, onCurlRest);
+  const curl = useCurl(target, within(finite(initialCurl, target), 0, 1), root, onCurlRest);
   const ring = cssPx(root.current, '--mu-r-dial-self-length', 200);
   const sweep = (cssPx(root.current, '--mu-r-dial-self-sweep', 320) * Math.PI) / 180;
   const bar = cssPx(root.current, '--mu-r-dial-self-track', 10);
