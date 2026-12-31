@@ -1,0 +1,369 @@
+import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
+
+/// One row of a tree, and what it holds.
+public struct MetalTreeNode: Identifiable, Sendable {
+    public let id: String
+    public let label: String
+    public let icon: MetalIconName?
+    /// A count or a time, at the end of the row.
+    public let trail: String?
+    public let children: [MetalTreeNode]
+    /// It holds rows that aren't here yet: it can be opened, and `children` come later.
+    public let branch: Bool
+    /// Its rows are on their way.
+    public let loading: Bool
+    /// It can be reached and opened, not chosen.
+    public let disabled: Bool
+
+    public init(_ id: String, _ label: String, icon: MetalIconName? = nil, trail: String? = nil, branch: Bool = false,
+                loading: Bool = false, disabled: Bool = false, children: [MetalTreeNode] = []) {
+        self.id = id
+        self.label = label
+        self.icon = icon
+        self.trail = trail
+        self.children = children
+        self.branch = branch
+        self.loading = loading
+        self.disabled = disabled
+    }
+
+    var isBranch: Bool { branch || !children.isEmpty }
+
+    /// Whether any of these ids is inside it, at any depth.
+    func holds(_ ids: Set<String>) -> Bool {
+        children.contains { ids.contains($0.id) || $0.holds(ids) }
+    }
+}
+
+public enum MetalTreeMode: Sendable { case single, multiple, none }
+
+/// A nested list you open, close and choose from: folders, an outline, a project's files.
+///
+/// A branch opens as a drawer: its rows slide out from under it and the rows below ride down on its
+/// edge. The chevron opens; the row chooses, and a double click on a branch opens it. With the keyboard,
+/// ↑ ↓ move and choose, → and ← open, close and step between levels, ↩ opens a branch or runs `onAction`,
+/// and typing a name goes to it. A closed branch that hides the chosen row shows a small green light.
+public struct MetalTree: View {
+    private let label: String
+    private let items: [MetalTreeNode]
+    @Binding private var selection: Set<String>
+    @Binding private var expanded: Set<String>
+    private let mode: MetalTreeMode
+    private let onAction: ((String) -> Void)?
+
+    /// The row the keyboard is on.
+    @State private var current: String?
+    @State private var anchor: String?
+    @State private var typed = ""
+    @State private var typedAt = Date.distantPast
+    @FocusState private var focused: Bool
+    @MetalMotionPreference private var reduceMotion
+
+    public init(_ label: String, items: [MetalTreeNode], selection: Binding<Set<String>>, expanded: Binding<Set<String>>,
+                mode: MetalTreeMode = .single, onAction: ((String) -> Void)? = nil) {
+        self.label = label
+        self.items = items
+        self._selection = selection
+        self._expanded = expanded
+        self.mode = mode
+        self.onAction = onAction
+    }
+
+    private struct Row { let node: MetalTreeNode; let parent: String? }
+
+    /// The rows on screen, top to bottom.
+    private var rows: [Row] {
+        func walk(_ nodes: [MetalTreeNode], _ parent: String?) -> [Row] {
+            nodes.flatMap { node in
+                [Row(node: node, parent: parent)] + (expanded.contains(node.id) ? walk(node.children, node.id) : [])
+            }
+        }
+        return walk(items, nil)
+    }
+
+    /// The keyboard's row: the last one used, else the chosen one, else the first.
+    private var stop: String? {
+        let ids = rows.map(\.node.id)
+        if let current, ids.contains(current) { return current }
+        return ids.first(where: selection.contains) ?? ids.first
+    }
+
+    public var body: some View {
+        MetalTreeList(nodes: items, level: 0, selection: selection, expanded: expanded, current: focused ? stop : nil,
+                      choosable: mode != .none, open: { setOpen([$0], $1) }, press: press, act: act)
+            .contentShape(Rectangle())
+            .focusable()
+            .focusEffectDisabled()
+            .focused($focused)
+            .onKeyPress(phases: [.down, .repeat], action: key)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(label)
+    }
+
+    // MARK: Opening and choosing
+
+    private func setOpen(_ ids: [String], _ to: Bool) {
+        withMetalAnimation(to ? .settle : .release, reduceMotion: reduceMotion) {
+            if to { expanded.formUnion(ids) } else { expanded.subtract(ids) }
+        }
+    }
+
+    private func press(_ node: MetalTreeNode) {
+        focused = true
+        current = node.id
+        guard mode != .none else {
+            if node.isBranch { setOpen([node.id], !expanded.contains(node.id)) }
+            return
+        }
+        #if os(macOS)
+        let flags = NSEvent.modifierFlags
+        pick(node, extend: flags.contains(.shift), toggle: flags.contains(.command) || flags.contains(.control))
+        #else
+        pick(node, extend: false, toggle: mode == .multiple)
+        #endif
+    }
+
+    private func act(_ node: MetalTreeNode) {
+        if node.isBranch { setOpen([node.id], !expanded.contains(node.id)) }
+        else if !node.disabled { onAction?(node.id) }
+    }
+
+    private func pick(_ node: MetalTreeNode, extend: Bool, toggle: Bool) {
+        guard mode != .none else { return }
+        let ids = rows.map(\.node.id)
+        if extend, mode == .multiple, let anchor, let from = ids.firstIndex(of: anchor), let to = ids.firstIndex(of: node.id) {
+            selection = Set(rows[min(from, to)...max(from, to)].map(\.node).filter { !$0.disabled }.map(\.id))
+            return
+        }
+        guard !node.disabled else { return }
+        anchor = node.id
+        if toggle, mode == .multiple {
+            if selection.contains(node.id) { selection.remove(node.id) } else { selection.insert(node.id) }
+        } else {
+            selection = [node.id]
+        }
+    }
+
+    // MARK: The keyboard
+
+    private func key(_ press: KeyPress) -> KeyPress.Result {
+        let rows = self.rows
+        guard let at = rows.firstIndex(where: { $0.node.id == stop }) else { return .ignored }
+        let row = rows[at], node = row.node
+        let isOpen = expanded.contains(node.id)
+        let command = press.modifiers.contains(.command) || press.modifiers.contains(.control)
+
+        func go(_ to: Int) {
+            let next = rows[min(max(to, 0), rows.count - 1)].node
+            current = next.id
+            // The choice follows the arrows; with ⌘ or Control only the keyboard's row moves.
+            if !(command && mode == .multiple) { pick(next, extend: press.modifiers.contains(.shift), toggle: false) }
+        }
+
+        switch press.key {
+        case .downArrow: go(at + 1)
+        case .upArrow: go(at - 1)
+        case .home: go(0)
+        case .end: go(rows.count - 1)
+        case .rightArrow:
+            if node.isBranch, !isOpen { setOpen([node.id], true) }
+            else if rows.indices.contains(at + 1), rows[at + 1].parent == node.id { go(at + 1) }
+        case .leftArrow:
+            if node.isBranch, isOpen { setOpen([node.id], false) }
+            else if let parent = row.parent, let above = rows.firstIndex(where: { $0.node.id == parent }) { go(above) }
+        case .return:
+            if !node.isBranch { pick(node, extend: false, toggle: false) }
+            act(node)
+        case .space: pick(node, extend: false, toggle: mode == .multiple)
+        default:
+            guard !command, let character = press.characters.first, !character.isNewline else {
+                if command, press.characters.lowercased() == "a", mode == .multiple {
+                    selection = Set(rows.map(\.node).filter { !$0.disabled }.map(\.id))
+                    return .handled
+                }
+                return .ignored
+            }
+            if character == "*" {
+                setOpen(rows.filter { $0.parent == row.parent && $0.node.isBranch }.map(\.node.id), true)
+                return .handled
+            }
+            guard character.isLetter || character.isNumber || (character == " " && !typed.isEmpty) else { return .ignored }
+            find(String(character), from: at, in: rows)
+        }
+        return .handled
+    }
+
+    /// Goes to the row whose name begins with what was typed; the same letter again goes to the next one.
+    private func find(_ character: String, from at: Int, in rows: [Row]) {
+        let now = Date()
+        typed = (now.timeIntervalSince(typedAt) < MetalTreeMetrics.typing ? typed : "") + character.localizedLowercase
+        typedAt = now
+        let text = Set(typed).count == 1 ? String(typed.prefix(1)) : typed
+        let start = text.count == 1 ? at + 1 : at
+        let order = rows[min(start, rows.count)...] + rows[..<min(start, rows.count)]
+        if let found = order.first(where: { $0.node.label.localizedLowercase.hasPrefix(text) }) { current = found.node.id }
+    }
+}
+
+private enum MetalTreeMetrics {
+    /// How long a typed name waits for its next letter, in seconds.
+    static let typing: TimeInterval = 0.6
+}
+
+/// The rows of one level, each with its drawer.
+private struct MetalTreeList: View {
+    let nodes: [MetalTreeNode]
+    let level: Int
+    let selection: Set<String>
+    let expanded: Set<String>
+    let current: String?
+    let choosable: Bool
+    let open: (String, Bool) -> Void
+    let press: (MetalTreeNode) -> Void
+    let act: (MetalTreeNode) -> Void
+    @MetalMotionPreference private var reduceMotion
+
+    var body: some View {
+        let recipe = MetalRecipes.tree
+        VStack(alignment: .leading, spacing: .zero) {
+            ForEach(nodes) { node in
+                let isOpen = node.isBranch && expanded.contains(node.id)
+                VStack(alignment: .leading, spacing: .zero) {
+                    MetalTreeRow(node: node, level: level, isOpen: isOpen, chosen: selection.contains(node.id),
+                                 holds: node.isBranch && !isOpen && node.holds(selection), current: current == node.id,
+                                 choosable: choosable, open: open, press: press, act: act)
+                        .padding(.bottom, recipe.points("self.gap"))
+                        .zIndex(Double.one)
+                    if isOpen, !node.children.isEmpty {
+                        // The drawer comes from under its row and goes back there.
+                        MetalTreeList(nodes: node.children, level: level + 1, selection: selection, expanded: expanded,
+                                      current: current, choosable: choosable, open: open, press: press, act: act)
+                            .background(alignment: .topLeading) { rail }
+                            .transition(reduceMotion ? .identity : .move(edge: .top))
+                    }
+                }
+                .clipShape(MetalTreeSlot(open: isOpen))
+            }
+        }
+    }
+
+    private var rail: some View {
+        let recipe = MetalRecipes.tree
+        let thickness = MetalRecipes.rule.points("self.thickness")
+        // Down the middle of the branch's own chevron.
+        let middle = (recipe.points("chevron.slot") - thickness) / 2
+        let start = recipe.points("row.pad") + CGFloat(level) * recipe.points("self.indent") + middle
+        return Color.clear
+            .frame(width: thickness)
+            .frame(maxHeight: .infinity)
+            .metalObjectRecipe(MetalRecipes.rule, part: "self", in: Rectangle())
+            .padding(.bottom, recipe.points("rail.end"))
+            .padding(.leading, start)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Clips a branch to its own height, so a drawer never shows above the row it comes from, and leaves the
+/// sides free for the row's focus ring and shadow.
+private struct MetalTreeSlot: Shape {
+    let open: Bool
+    func path(in rect: CGRect) -> Path {
+        let room = MetalRing.focusWidth + MetalSpace.s12
+        // The last row's shadow may fall below a closed branch; an open one ends where its rows do.
+        return Path(CGRect(x: rect.minX - room, y: rect.minY - room, width: rect.width + 2 * room,
+                           height: rect.height + room + (open ? .zero : room)))
+    }
+}
+
+private struct MetalTreeRow: View {
+    let node: MetalTreeNode
+    let level: Int
+    let isOpen: Bool
+    let chosen: Bool
+    let holds: Bool
+    let current: Bool
+    let choosable: Bool
+    let open: (String, Bool) -> Void
+    let press: (MetalTreeNode) -> Void
+    let act: (MetalTreeNode) -> Void
+    @State private var hovering = false
+    @Environment(\.metalColorway) private var colorway
+
+    var body: some View {
+        let recipe = MetalRecipes.tree
+        let ink = chosen || (hovering && !node.disabled) ? colorway.tokens.ink : colorway.tokens.ink2
+        let shape = RoundedRectangle(cornerRadius: recipe.points("row.radius"), style: .continuous)
+        HStack(spacing: recipe.points("row.gap")) {
+            chevron
+            if let icon = node.icon {
+                MetalIcon(icon, size: recipe.points("icon.glyph")).foregroundStyle(ink.color)
+            }
+            Text(node.label)
+                .metalType(MetalType.ui)
+                .foregroundStyle(ink.color)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            if holds {
+                Circle().fill(MetalShared.greenDeep.color)
+                    .frame(width: recipe.points("holds.size"), height: recipe.points("holds.size"))
+                    .transition(.opacity)
+            }
+            Spacer(minLength: .zero)
+            if let trail = node.trail {
+                Text(trail).metalType(MetalType.meta).monospacedDigit().foregroundStyle(colorway.tokens.ink3.color)
+            }
+        }
+        .padding(.leading, recipe.points("row.pad") + CGFloat(level) * recipe.points("self.indent"))
+        .padding(.trailing, recipe.points("row.pad"))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: recipe.points("row.height"))
+        .background {
+            if chosen { Color.clear.metalObjectRecipe(MetalRecipes.row, part: "list", state: "hover", in: shape) }
+            else if hovering && !node.disabled { Color.clear.metalObjectRecipe(MetalRecipes.iconButton, part: "ghost", state: "hover", in: shape) }
+        }
+        .overlay {
+            if current {
+                RoundedRectangle(cornerRadius: recipe.points("row.radius") + MetalRing.focusWidth, style: .continuous)
+                    .strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)
+                    .padding(-MetalRing.focusWidth)
+            }
+        }
+        .contentShape(Rectangle())
+        .opacity(node.disabled ? recipe.scalar("self.disabled") : Double.one)
+        .onHover { hovering = $0 }
+        .simultaneousGesture(TapGesture(count: 2).onEnded { if choosable || !node.isBranch { act(node) } })
+        .simultaneousGesture(TapGesture().onEnded { press(node) })
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(node.label)
+        .accessibilityValue([node.isBranch ? (isOpen ? "Open" : "Closed") : nil, node.trail].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityHint("Level \(level + 1)")
+        .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { press(node) }
+        .accessibilityAction(named: isOpen ? "Close" : "Open") { act(node) }
+    }
+
+    @ViewBuilder private var chevron: some View {
+        let recipe = MetalRecipes.tree
+        let slot = recipe.points("chevron.slot")
+        Group {
+            if node.loading && isOpen {
+                MetalSpinner(size: .small, announce: false)
+            } else if node.isBranch {
+                MetalIcon(.chevron, size: recipe.points("chevron.glyph"))
+                    .rotationEffect(.degrees(isOpen ? .zero : -90))
+            } else {
+                Color.clear
+            }
+        }
+        .foregroundStyle(colorway.tokens.ink3.color)
+        .frame(width: slot, height: slot)
+        .contentShape(Rectangle())
+        // The chevron opens without choosing.
+        .highPriorityGesture(TapGesture().onEnded { open(node.id, !isOpen) }, including: node.isBranch ? .all : .none)
+        .accessibilityHidden(true)
+    }
+}

@@ -116,5 +116,6 @@
 - [Tool strip](https://metalui.dev/r/tool-strip.md): The bar of actions that appears next to what you've selected. It shows the actions that all of it shares.
 - [Toolbar and tool button](https://metalui.dev/r/toolbar.md): A floating strip of round tool buttons, with separators, a search field, and tooltips that show shortcuts.
 - [Tooltip](https://metalui.dev/r/tooltip.md): Names an icon button and its shortcut. Move along a row of buttons and the next one shows right away.
+- [Tree](https://metalui.dev/r/tree.md): A nested list you open, close and choose from, such as folders or an outline. Branches slide open like drawers.
 - [Weather](https://metalui.dev/r/weather.md): The weather as a small object: a dot-matrix sky that follows the time of day, the temperature, and the next hours and week.
 - [Well](https://metalui.dev/r/well.md): The recessed shape behind inputs, slider tracks, dark strips and drop areas.

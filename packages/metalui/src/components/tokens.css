@@ -1301,6 +1301,19 @@
   --mu-r-sidebar-item-glyph: 16px;
   --mu-r-sidebar-section-gap: 2px;
   --mu-r-sidebar-section-title-pad: 10px;
+  /* tree: the row recipe (list hover); the ghost key's hover; the rule recipe; the shared chevron and its turn; the WAI-ARIA tree view pattern */
+  --mu-r-tree-self-indent: 16px;
+  --mu-r-tree-self-gap: 1px;
+  --mu-r-tree-self-disabled: 0.4;
+  --mu-r-tree-row-height: 28px;
+  --mu-r-tree-row-pad: 6px;
+  --mu-r-tree-row-radius: 9px;
+  --mu-r-tree-row-gap: 6px;
+  --mu-r-tree-chevron-slot: 16px;
+  --mu-r-tree-chevron-glyph: 10px;
+  --mu-r-tree-icon-glyph: 14px;
+  --mu-r-tree-rail-end: 6px;
+  --mu-r-tree-holds-size: 5px;
   /* drop-zone: the well (recipe well field); the invalid ring (foundations); the drum (motion/swap); the refusal (motion/refuse); the part, settle and object springs */
   --mu-r-drop-zone-result-pause: 1600ms;
   --mu-r-drop-zone-self-pad: 24px;

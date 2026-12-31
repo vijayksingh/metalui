@@ -2374,6 +2374,27 @@
       "docs": "Agent guide: https://metalui.dev/r/tooltip.md. SwiftUI: View.metalTooltip(_:shortcut:edge:) in the MetalUI Swift package."
     },
     {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "A nested list you open, close and choose from, such as folders or an outline. Branches slide open like drawers.",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://metalui.dev/r/morph-icons.json",
+        "https://metalui.dev/r/motion.json",
+        "https://metalui.dev/r/spinner.json",
+        "https://metalui.dev/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/components/tree/tree.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/components/tree/tree.tsx"
+        }
+      ],
+      "docs": "Agent guide: https://metalui.dev/r/tree.md. SwiftUI: MetalTree in the MetalUI Swift package."
+    },
+    {
       "name": "weather",
       "type": "registry:ui",
       "title": "Weather",

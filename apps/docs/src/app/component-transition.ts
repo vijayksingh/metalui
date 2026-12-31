@@ -7,7 +7,7 @@ export const COMPONENT_TARGETS: Record<string, string> = {
   checkbox: '.mu-dimple', 'checkbox-group': '.mu-checkbox-group', radio: '.mu-radio',
   switch: '.mu-switch', slider: '.mu-slider', 'number-field': '.mu-number-field', 'passcode-field': '.mu-passcode-field', switcher: '.mu-switcher',
   calendar: '.mu-date-picker', 'form-field': '.mu-form-field', 'rename-editor': '.mu-button',
-  tabs: '.mu-tabs', accordion: '.mu-accordion', link: '.mu-link', breadcrumbs: '.mu-breadcrumbs',
+  tabs: '.mu-tabs', accordion: '.mu-accordion', tree: '.mu-tree', link: '.mu-link', breadcrumbs: '.mu-breadcrumbs',
   pagination: '.mu-pagination', menubar: '.mu-menubar', 'navigation-menu': '.mu-navigation-menu',
   'scroll-area': '.mu-scroll-area', dialog: '.mu-button', 'alert-dialog': '.mu-button', sheet: '.mu-button',
   popover: '.mu-button', tooltip: '.mu-icon-button', 'preview-card': '.mu-link',

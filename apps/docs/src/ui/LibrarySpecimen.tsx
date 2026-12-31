@@ -7,7 +7,7 @@ import {
   Pagination, PasscodeField, PersonCue, Popover, PreviewCard, Progress, Radio, RadioGroup,
   RenameEditor, ScrollArea, Select, Settings, Sheet, Slider, Spinner, StatusBadge,
   Switch, Switcher, TabList, TabPanel, Tabs, TagField, TagCue, Textarea, ToastProvider,
-  Toggle, Toolbar, ToolButton, ToolStrip, Tooltip, TooltipProvider, useToast,
+  Toggle, Toolbar, ToolButton, ToolStrip, Tooltip, TooltipProvider, Tree, useToast,
   type DrawTool, type NumericCueValue,
 } from '@unlocalhosted/metalui';
 import { Icon } from '@unlocalhosted/metalui/icons';
@@ -54,6 +54,7 @@ export default function LibrarySpecimen({ name, active }: { name: string; active
     case 'textarea': return full(<Textarea aria-label="Sample note" placeholder="Leave a little room for ideas…" />);
     case 'select': return <Select aria-label="Workspace" options={OPTIONS} defaultValue="personal" />;
     case 'combobox': return full(<Combobox aria-label="Find a workspace" items={['Personal', 'Team', 'Shared', 'Archive']} placeholder="Find a workspace…" />);
+    case 'tree': return full(<Tree aria-label="Outline" defaultExpanded={['walk']} defaultValue={['jetty']} items={[{ id: 'walk', label: 'Morning walk', children: [{ id: 'jetty', label: 'North jetty' }, { id: 'slip', label: 'The slip' }] }, { id: 'boat', label: 'The boat', children: [{ id: 'rope', label: 'New rope' }] }]} />);
     case 'tag-field': return full(<TagField aria-label="Tags" defaultValue={['harbour', 'reading']} suggestions={['harbour', 'reading', 'weather']} placeholder="Add a tag" />);
     case 'checkbox': return <div className="mu-stack gap-mu-related"><label className="mu-cluster gap-mu-space-8 type-ui"><Checkbox aria-label="Keep a local copy" checked={checked} onCheckedChange={on => setChecked(!!on)} />Keep a local copy</label><label className="mu-cluster gap-mu-space-8 type-ui"><Checkbox aria-label="Include attachments" defaultChecked={false} />Include attachments</label></div>;
     case 'checkbox-group': return <CheckboxGroup defaultValue={['notes']} allValues={['notes', 'images']}><CheckboxGroup.Item value="notes">Notes</CheckboxGroup.Item><CheckboxGroup.Item value="images">Images</CheckboxGroup.Item></CheckboxGroup>;

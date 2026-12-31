@@ -1,0 +1,21 @@
+{
+  "name": "tree",
+  "title": "Tree",
+  "status": "alpha",
+  "layer": "component",
+  "description": "A nested list you open, close and choose from, such as folders or an outline. Branches slide open like drawers.",
+  "base": "none (the WAI-ARIA tree view pattern; Base UI has no tree)",
+  "react": {
+    "export": "Tree",
+    "files": [
+      "tree.tsx"
+    ]
+  },
+  "swift": {
+    "symbol": "MetalTree",
+    "file": "swift/Sources/MetalUI/Components/MetalTree.swift",
+    "status": "alpha"
+  },
+  "agent": "tree.agent.md",
+  "page": "/components/tree"
+}

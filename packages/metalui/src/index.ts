@@ -16,6 +16,7 @@ export { FormField, Fieldset, Form, type FormFieldRootProps, type FormProps } fr
 export { NumberField, type NumberFieldProps } from './components/number-field/number-field';
 export { PasscodeField, type PasscodeFieldProps, type PasscodeKind, type PasscodeSize } from './components/passcode-field/passcode-field';
 export { TagField, type TagFieldProps, type TagFieldLabels } from './components/tag-field/tag-field';
+export { Tree, type TreeProps, type TreeNode } from './components/tree/tree';
 export { Calendar, DatePicker, type CalendarProps, type DatePickerProps, type DatePickerPreset, type DateRange, type CalendarMode, type CalendarValue } from './components/calendar/calendar';
 export { Avatar, AvatarGroup, initialsOf, type AvatarProps, type AvatarGroupProps, type AvatarSize } from './components/avatar/avatar';
 export { Card, type CardRootProps, type CardTitleProps } from './components/card/card';
