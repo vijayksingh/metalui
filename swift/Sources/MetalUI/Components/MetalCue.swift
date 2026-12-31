@@ -95,8 +95,6 @@ public struct MetalDimple: View {
     let label: String
 
     @Environment(\.isEnabled) private var isEnabled
-    // Its own: `isFocused` here is about what the checkbox sits in, never the checkbox.
-    @FocusState private var focused: Bool
     @MetalMotionPreference private var reduceMotion
     @State private var hovering = false
     /// The key stays dark while the shared pen takes the tick away.
@@ -161,18 +159,10 @@ public struct MetalDimple: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
-        .metalKeyboardStop { isOn.toggle() }
-        .focused($focused)
-        .focusEffectDisabled()
+        .metalPressStop(ring: radius, holds: true) { isOn.toggle() }
         .onHover { hovering = $0 }
         .animation(reduceMotion ? nil : .easeInOut(duration: fade), value: hovering)
         .animation(reduceMotion ? nil : .easeInOut(duration: fade), value: dark)
-        .overlay {
-            if focused && isEnabled {
-                MetalRounded(radius: radius).inset(by: -(MetalButtonMetrics.focusOffset + MetalButtonMetrics.focusWidth / 2))
-                    .stroke(MetalShared.focus.color, lineWidth: MetalButtonMetrics.focusWidth)
-            }
-        }
         .opacity(isEnabled ? .one : MetalButtonMetrics.disabled)
         .accessibilityLabel(label)
         .accessibilityValue(isOn ? "done" : doing || mixed ? "mixed" : "open")
@@ -219,6 +209,7 @@ public struct MetalCueURLPill: View {
             .metalAnimation(.settle, value: hovering)
         }
         .buttonStyle(.plain)
+        .metalPressStop(ring: MetalCue.urlHeight / 2, press: action)
         .onHover { hovering = $0 }
         .accessibilityLabel("Link, \(host)")
     }
@@ -230,7 +221,6 @@ public struct MetalCueInferred: View {
     let confirmed: Bool
     let onConfirm: (() -> Void)?
     @Environment(\.metalColorway) private var colorway
-    @FocusState private var focused: Bool
     @State private var act = 0
     @State private var stamped = false
     @MetalMotionPreference private var reduceMotion
@@ -256,8 +246,7 @@ public struct MetalCueInferred: View {
     public var body: some View {
         Group {
             if let onConfirm {
-                Button(action: onConfirm) { face }.buttonStyle(.plain).focused($focused)
-                    .onChange(of: focused) { _, isFocused in if isFocused && !confirmed { onConfirm() } }
+                Button(action: onConfirm) { face }.buttonStyle(.plain).metalPressStop(ring: MetalCue.inferredHeight / 2, press: onConfirm)
             } else { face }
         }
         .offset(y: stamped && !reduceMotion ? MetalRecipes.button.points("self.travel") : .zero)

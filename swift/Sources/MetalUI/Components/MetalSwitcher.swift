@@ -23,7 +23,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
     @MetalMotionPreference private var reduceMotion
     @Namespace private var thumb
     @State private var hovering: MetalNth<Value>?
-    @FocusState private var focused: MetalNth<Value>?
+    @FocusState private var focused: Bool
     @Environment(\.layoutDirection) private var direction
 
     @ViewBuilder
@@ -77,23 +77,15 @@ struct MetalSwitchTrack<Value: Hashable>: View {
                         }
                         .contentShape(Capsule())
                         .overlay {
-                            if focused == entry.id {
+                            if focused && isEnabled && entry.id == cursor {
                                 Capsule().strokeBorder(MetalShared.focus.color, lineWidth: recipe.points("option.focus-width"))
                             }
                         }
                 }
                 .buttonStyle(.plain)
                 .disabled(option.disabled)
-                .metalKeyboardStop(!option.disabled) { choose(option.value) }
-                .focused($focused, equals: entry.id)
-                .focusEffectDisabled()
+                .focusable(false)
                 .onHover { hovering = $0 ? entry.id : nil }
-                .onKeyPress(.leftArrow) { guard !vertical else { return .ignored }; move(-direction.metalRight); return .handled }
-                .onKeyPress(.rightArrow) { guard !vertical else { return .ignored }; move(direction.metalRight); return .handled }
-                .onKeyPress(.upArrow) { guard vertical else { return .ignored }; move(-1); return .handled }
-                .onKeyPress(.downArrow) { guard vertical else { return .ignored }; move(1); return .handled }
-                .onKeyPress(.home) { select(options.first { !$0.disabled }?.value); return .handled }
-                .onKeyPress(.end) { select(options.filter { !$0.disabled }.metalFirsts { $0.value }.last?.value); return .handled }
                 .accessibilityAddTraits(on ? [.isSelected] : [])
             }
         }
@@ -103,6 +95,10 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         }
         .metalObjectRecipe(recipe, part: "self", in: shape)
         .opacity(isEnabled ? Double.one : recipe.scalar("option.disabled"))
+        .metalKeyboardStop()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(phases: [.down, .repeat], action: key)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
     }
@@ -111,18 +107,17 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         withMetalAnimation(.chrome, reduceMotion: reduceMotion) { selection = value }
     }
 
-    private func select(_ value: Value?) {
-        guard let value else { return }
-        choose(value)
-        focused = MetalNth(value)
+    /// The option the ring is on: the chosen one, or the first that can be.
+    private var cursor: MetalNth<Value>? {
+        (options.first { $0.value == selection } ?? options.first { !$0.disabled }).map { MetalNth($0.value) }
     }
 
-    private func move(_ step: Int) {
-        let enabled = options.filter { !$0.disabled }.metalFirsts { $0.value }
-        guard !enabled.isEmpty else { return }
-        let index = enabled.firstIndex { $0.value == selection } ?? .zero
-        let next = (index + step + enabled.count) % enabled.count
-        select(enabled[next].value)
+    private func key(_ press: KeyPress) -> KeyPress.Result {
+        if press.key == .space { if let cursor, cursor.value != selection { choose(cursor.value) }; return .handled }
+        let able = options.filter { !$0.disabled }.metalFirsts { $0.value }.map(\.value)
+        guard let next = press.metalChoice(among: able, from: selection, reading: direction, along: vertical ? .vertical : .horizontal) else { return .ignored }
+        choose(next)
+        return .handled
     }
 }
 

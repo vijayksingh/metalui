@@ -20,7 +20,7 @@ public struct MetalBreadcrumbs: View {
                 if i == path.count - 1 {
                     Text(name).lineLimit(1).accessibilityAddTraits(.isHeader)
                 } else {
-                    Button(name) { onSelect(i) }.lineLimit(1).buttonStyle(.plain).metalKeyboardStop { onSelect(i) }.foregroundStyle(.secondary)
+                    Button(name) { onSelect(i) }.lineLimit(1).buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { onSelect(i) }.foregroundStyle(.secondary)
                     MetalIcon(.chevron, size: MetalRecipes.breadcrumbs.points("sep.size"), interaction: MetalIconInteraction())
                         .rotationEffect(.degrees(270)).foregroundStyle(.tertiary)
                 }

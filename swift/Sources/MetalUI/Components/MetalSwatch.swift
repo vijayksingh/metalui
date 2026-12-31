@@ -57,7 +57,7 @@ public struct MetalSwatch: View {
         .accessibilityLabel("Colour \(hex)")
 
         if let action {
-            Button(action: action) { chip }.buttonStyle(.plain).metalKeyboardStop(press: action)
+            Button(action: action) { chip }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key, press: action)
         } else {
             chip
         }

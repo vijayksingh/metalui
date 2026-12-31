@@ -33,6 +33,8 @@ struct Try {
     /// Words that must not be there, and the most height it may take.
     let lacks: [String]
     let within: CGFloat
+    /// Whether a focus ring must be in the picture, or must not.
+    let ring: Bool?
     let make: @MainActor () -> AnyView
 }
 
@@ -97,8 +99,8 @@ enum Break {
     nonisolated(unsafe) static var beat = Date()
     static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, settle = 0.12
 
-    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, @ViewBuilder _ make: @escaping @MainActor () -> V) {
-        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, keys: keys, shows: shows, lacks: lacks, within: within, make: { AnyView(make()) }))
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, ring: Bool? = nil, @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, keys: keys, shows: shows, lacks: lacks, within: within, ring: ring, make: { AnyView(make()) }))
     }
 
     static func main() {
@@ -204,6 +206,7 @@ enum Break {
         if let picture = screen ? shot(desk) : host.bitmapImageRepForCachingDisplay(in: host.bounds) {
             if screen { } else if layers { draw(host, in: picture); clips(host) } else { host.cacheDisplay(in: host.bounds, to: picture) }
             read = words(in: picture, carefully: !one.shows.isEmpty || !one.lacks.isEmpty)
+            if let ring = one.ring, ringed(picture) != ring { faults.append(ring ? "no focus ring" : "a focus ring") }
             if let far = ink(picture), far > Int(inset + width) + 6 { faults.append("drawn \(far - Int(inset + width)) past its place") }
             try? picture.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(String(format: "%04d.png", index)))
         }
@@ -325,6 +328,20 @@ enum Break {
             x -= 1
         }
         return nil
+    }
+
+    /// Enough of the ring's own green for a ring. A lamp or a caret has less.
+    private static func ringed(_ picture: NSBitmapImageRep) -> Bool {
+        guard let data = picture.bitmapData, picture.bitsPerPixel == 32 else { return false }
+        var green = 0
+        for y in 0..<picture.pixelsHigh {
+            for x in 0..<picture.pixelsWide {
+                let p = data + y * picture.bytesPerRow + x * 4
+                let other = (Int(min(p[0], p[2])), Int(max(p[0], p[2])))
+                if p[1] > 160, Int(p[1]) - other.0 > 80, Int(p[1]) - other.1 > 30 { green += 1 }
+            }
+        }
+        return green > 300
     }
 
     /// The words in the picture, read off it. A screen reader's tree isn't built for a program nobody is asking.

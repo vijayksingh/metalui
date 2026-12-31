@@ -87,7 +87,7 @@ public struct MetalLinkCue: View {
         Group {
             if let destination {
                 SwiftUI.Link(destination: destination) { destinationLabel }
-                    .buttonStyle(.plain).disabled(!enabled).focusable(enabled).focused($navigationFocused).focusEffectDisabled()
+                    .buttonStyle(.plain).disabled(!enabled).metalKeyboardStop(enabled) { openURL(destination) }.focused($navigationFocused).focusEffectDisabled()
                     .onKeyPress(.return) { guard enabled else { return .ignored }; openURL(destination); return .handled }
                     .overlay { if navigationFocused { MetalRounded(radius: MetalCue.urlHeight / 2).inset(by: MetalRing.focusWidth / 2 - MetalButtonMetrics.focusOffset).stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
             } else { destinationLabel.accessibilityAddTraits(.isLink) }
@@ -99,7 +99,7 @@ public struct MetalLinkCue: View {
     }
     private var editKey: some View {
             Button(action: begin) { MetalIcon(.pen, size: glyph) }
-                .buttonStyle(.plain).disabled(!mutable).focusable(enabled).focused($editFocused).focusEffectDisabled()
+                .buttonStyle(.plain).disabled(!mutable).metalKeyboardStop(mutable, press: begin).focused($editFocused).focusEffectDisabled()
                 .onKeyPress(.return) { guard mutable else { return .ignored }; begin(); return .handled }
                 .foregroundStyle((hovering || editFocused ? colorway.tokens.ink2 : colorway.tokens.ink3).color)
                 .opacity(presentation == .documentLine || hovering || navigationFocused || editFocused || presented ? .one : .zero)

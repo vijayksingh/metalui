@@ -126,7 +126,7 @@ public struct MetalDateCue: View {
                 .accessibilityHint("Arrow keys change days. Shift changes weeks. Hold, Option Down, Return or Space opens Calendar.")
         } content: {
             MetalCalendar("\(label) calendar", selection: selection, in: metalRange(MetalCivilDay.date(bounds.lowerBound), MetalCivilDay.date(bounds.upperBound)))
-                .calendarTimeZone(MetalCivilDay.calendar.timeZone).calendarLocale(locale)
+                .calendarTimeZone(MetalCivilDay.calendar.timeZone).calendarLocale(locale).calendarTakesKeyboard()
         }
         .onChange(of: enabled) { _, next in if !next { open = false } }
         .onChange(of: readOnly) { _, next in if next { open = false } }

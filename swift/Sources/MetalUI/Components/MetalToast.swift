@@ -121,6 +121,8 @@ public struct MetalToast: View {
                 .keyboardShortcut(model.isUndo && model.undoShortcut && bindsUndoShortcut ? KeyboardShortcut("z", modifiers: .command) : nil)
                 .metalKeyboardStop(press: undo)
                 .focused($focusedControl, equals: .undo)
+                .focusEffectDisabled()
+                .metalFocusRing(focusedControl == .undo, radius: recipe.points("undo.height") / 2)
             }
             if let onClose {
                 Button(action: onClose) {
@@ -134,6 +136,8 @@ public struct MetalToast: View {
                 .accessibilityLabel("Dismiss")
                 .metalKeyboardStop(press: onClose)
                 .focused($focusedControl, equals: .close)
+                .focusEffectDisabled()
+                .metalFocusRing(focusedControl == .close, radius: recipe.points("close.size") / 2)
             }
         }
         .opacity(concealed ? Double.zero : .one)

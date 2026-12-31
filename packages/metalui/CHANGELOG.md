@@ -22,8 +22,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - [Sidebar](https://metalui.dev/components/sidebar): it folds at once. Its words are gone in 100 ms and are never cut on the way back.
 - A label that changes again before it has finished rolling shows the new words at once, so a value can be read while a key is held.
 - [Morphing icons](https://metalui.dev/icons/morph): the three dots go round the middle one and land on the tips of the cross, so the icon keeps its size on the way. The plus or minus of a zoom icon is drawn out of the lens's rim. A tick reads as a tick about 30 ms sooner, and the night reaches the sun sooner.
-- SwiftUI: a click on a button, toggle, radio key or a toast's key no longer takes the keyboard from the field someone is typing in. Tab reaches these controls when the Mac's Keyboard navigation is on, as it does Apple's own. To have Tab reach them always, set `.environment(\.metalKeyboardStops, true)`. It now covers buttons, icon buttons, toggles, switches, checkboxes, links, switchers, tabs, selects and ink picks, as well as tool buttons and the Island.
-- SwiftUI `MetalCalendar` is one keyboard stop. It was 42, and opened with the keyboard on a day of the month before.
+- SwiftUI: a click on a button, toggle, radio key, link or person cue no longer takes the keyboard from the field someone is typing in. Tab reaches what is pressed when the Mac's Keyboard navigation is on, as it does Apple's own. To have Tab reach all of it always, set `.environment(\.metalKeyboardStops, true)`. That used to cover tool buttons and the Island only.
+- SwiftUI: a switcher, tabs, radio keys, a radio group, ink picks and a calendar are one keyboard stop each, on what is chosen, and the arrow keys move the choice. A calendar was 42 stops, and opened with the keyboard on a day of the month before.
 - SwiftUI `MetalMorphIcon` performs the new icon's act as soon as the change is over, about 0.4 s after it starts instead of 0.8 s.
 
 ### Fixed
@@ -41,9 +41,12 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - SwiftUI: a dialog with a long body scrolls between its title and its buttons, and it gives way in a place narrower than 360 points.
 - SwiftUI: rows that share an id or a value all show, each with its own words. The command palette drew one row of four, and the thumb of a switcher could cover a word.
 - SwiftUI: a tag field with tags in it no longer shows its label as if it had been typed. Tabs and a switcher with no options draw nothing.
-- SwiftUI: a toggle and radio keys show the focus ring when the keyboard is on them, and Space presses them. Checkboxes, links and ink picks have their green ring too. Theirs was never drawn.
-- [Calendar](https://metalui.dev/components/calendar): on a page that reads right to left, the left and right arrow keys move the way they point. In SwiftUI so do a switcher's, radio keys' and a tool strip's.
+- SwiftUI: whatever Tab reaches shows the green ring, and Space presses it. A toggle and a person or colour cue ignored Space, radio keys showed no ring, and links, ink picks and checkboxes had one that was never drawn.
+- SwiftUI: a suggested word in a sentence is accepted when it's pressed. Reaching it with Tab used to be enough.
+- [Calendar](https://metalui.dev/components/calendar): on a page that reads right to left, the left and right arrow keys move the way they point. In SwiftUI so do a switcher's, radio keys', a fan's and a tool strip's.
 - SwiftUI: the shape that holds a place while something loads is drawn. It was an empty box. So are the sunk fields of a button group's readout and the date picker.
+- SwiftUI `MetalDatePicker` with no date says "Choose a day". It said today's date, as if someone had chosen it. Several days read "3 days chosen", as on the web.
+- SwiftUI `MetalCalendar` on a page no longer takes the keyboard when it appears. One that opens from a date field still does.
 - SwiftUI: a menu bar or a strip that scrolls no longer cuts the shadows under its buttons flat.
 - SwiftUI: the recent tags picker shows which tag the arrow keys are on, and a long list scrolls.
 - SwiftUI: a long word stays inside its place, as on the web. Labels, badges, chips, menus and tips end it with an ellipsis, and tabs, toolbars and paths scroll sideways.

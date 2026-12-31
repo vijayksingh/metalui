@@ -397,6 +397,8 @@ private struct MetalTagKey: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            // The arrows and Backspace reach a tag from the field, so Tab doesn't stop on every cross.
+            .focusable(false)
             .onHover { hovering = $0 }
             .opacity(seated ? Double.one : Double.zero)
             .accessibilityLabel("Remove \(tag)")

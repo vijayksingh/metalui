@@ -71,37 +71,6 @@ extension EnvironmentValues {
     }
 }
 
-/// An opted-in tool takes focus, wears the button's ring, and Space or Return presses it.
-private struct MetalToolFocus: ViewModifier {
-    let action: () -> Void
-    @Environment(\.metalKeyboardStops) private var stops
-    @Environment(\.metalToolbarVariant) private var graphite
-    @Environment(\.isEnabled) private var isEnabled
-    @FocusState private var focused: Bool
-
-    @ViewBuilder func body(content: Content) -> some View {
-        if stops {
-            let button = MetalRecipes.button
-            let radius = graphite ? MetalRecipes.toolbar.points("tool.radius") : MetalToolbarMetrics.tool / 2
-            content
-                .focusable(isEnabled)
-                .focusEffectDisabled()
-                .focused($focused)
-                .overlay {
-                    if focused {
-                        MetalRounded(radius: radius)
-                            .inset(by: -(button.points("self.focus-offset") + button.points("self.focus-width") / 2))
-                            .stroke(MetalShared.focus.color, lineWidth: button.points("self.focus-width"))
-                            .allowsHitTesting(false)
-                    }
-                }
-                .onKeyPress(keys: [.space, .return], phases: .down) { _ in action(); return .handled }
-        } else {
-            content
-        }
-    }
-}
-
 /// A circular 36 tool cap with a 16 glyph. Latched tools sit pressed with a 4 pt green LED.
 public struct MetalToolButton: View {
     let label: String
@@ -111,6 +80,7 @@ public struct MetalToolButton: View {
     /// The key its tooltip names when the key is bound elsewhere (a menu's ⌘C): shown, not bound.
     let keyHint: String?
     let action: () -> Void
+    @Environment(\.metalToolbarVariant) private var graphite
 
     public init(_ label: String, icon: MetalIconName, shortcut: KeyEquivalent? = nil, latched: Bool = false,
                 keyHint: String? = nil, action: @escaping () -> Void) {
@@ -136,7 +106,7 @@ public struct MetalToolButton: View {
     public var body: some View {
         let button = Button(action: action) { iconView }
             .buttonStyle(MetalToolButtonStyle(latched: latched))
-            .modifier(MetalToolFocus(action: action))
+            .metalPressStop(ring: graphite ? MetalRecipes.toolbar.points("tool.radius") : MetalToolbarMetrics.tool / 2, press: action)
             .metalTooltip(label, shortcut: shortcut.map { String($0.character).uppercased() } ?? keyHint)
             .accessibilityLabel(label)
             .accessibilityAddTraits(latched ? [.isSelected] : [])
@@ -258,6 +228,7 @@ public struct MetalToolbarSearch: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .metalPressStop(ring: r.points("search.radius"), press: onOpen)
         .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
         .accessibilityLabel(placeholder)
         .keyboardShortcut("k", modifiers: .command)

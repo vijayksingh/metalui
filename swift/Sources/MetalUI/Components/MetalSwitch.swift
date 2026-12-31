@@ -32,24 +32,9 @@ public struct MetalSwitchStyle: ToggleStyle {
     public init(size: MetalSwitchSize = .regular, showsLabel: Bool = false) { self.size = size; self.showsLabel = showsLabel }
 
     public func makeBody(configuration: Configuration) -> some View {
-        MetalSwitchKey(isOn: configuration.$isOn, label: configuration.label, size: size, showsLabel: showsLabel)
-    }
-}
-
-private struct MetalSwitchKey<Label: View>: View {
-    @Binding var isOn: Bool
-    let label: Label
-    let size: MetalSwitchSize
-    let showsLabel: Bool
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        Button { isOn.toggle() } label: { label }
-            .buttonStyle(MetalSwitchButtonStyle(isOn: isOn, size: size, showsLabel: showsLabel))
-            .environment(\.metalButtonFocused, focused)
-            .metalKeyboardStop { isOn.toggle() }
-            .focused($focused)
-            .focusEffectDisabled()
+        Button { configuration.isOn.toggle() } label: { configuration.label }
+            .buttonStyle(MetalSwitchButtonStyle(isOn: configuration.isOn, size: size, showsLabel: showsLabel))
+            .metalPressStop(holds: true) { configuration.isOn.toggle() }
     }
 }
 

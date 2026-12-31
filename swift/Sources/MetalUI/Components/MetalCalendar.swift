@@ -27,6 +27,7 @@ public struct MetalCalendar: View {
     private var unavailableLabel = "Unavailable"
     private var markedDays: (Date) -> String? = { _ in nil }
     private var readOnly = false
+    private var takesKeyboard = false
     @State private var ownMonth: Date
     @State private var preview: Date?
     @State private var hovering: Date?
@@ -61,6 +62,8 @@ public struct MetalCalendar: View {
     }
     public func calendarMarks(_ marks: @escaping (Date) -> String?) -> Self { var view = self; view.markedDays = marks; return view }
     public func calendarReadOnly(_ value: Bool = true) -> Self { var view = self; view.readOnly = value; return view }
+    /// For a calendar that opens over the page: the arrow keys work at once. One that sits on the page leaves the keyboard where it is.
+    func calendarTakesKeyboard() -> Self { var view = self; view.takesKeyboard = true; return view }
 
     private var calendar: Foundation.Calendar {
         var value = Foundation.Calendar(identifier: .gregorian); value.locale = locale; value.timeZone = timeZone
@@ -137,19 +140,19 @@ public struct MetalCalendar: View {
         let recipe = MetalRecipes.calendar
         VStack(spacing: recipe.points("head.gap")) {
             HStack(spacing: recipe.points("head.gap")) {
-                Button { show(addMonths(month, -1)) } label: { MetalMorphIcon(.chevron, size: recipe.points("step.glyph"), turn: .left) }.buttonStyle(MetalButtonStyle(size: .compact)).accessibilityLabel("Previous month").disabled(limits.map { month <= monthStart($0.lowerBound) } ?? false)
+                stepKey(-1, turn: .left).disabled(limits.map { month <= monthStart($0.lowerBound) } ?? false)
                 Spacer(minLength: .zero)
-                Button { jump = true } label: { Text(formatted(month, "MMMM yyyy")).font(.metal(MetalType.title)).contentTransition(.numericText(countsDown: !later)) }.buttonStyle(.plain).accessibilityLabel("Choose month and year: \(formatted(month, "MMMM yyyy"))").popover(isPresented: $jump) {
+                Button { jump = true } label: { Text(formatted(month, "MMMM yyyy")).font(.metal(MetalType.title)).contentTransition(.numericText(countsDown: !later)) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { jump = true }.accessibilityLabel("Choose month and year: \(formatted(month, "MMMM yyyy"))").popover(isPresented: $jump) {
                     VStack(spacing: MetalLayout.gapRelated) {
                         Stepper("Year \(calendar.component(.year, from: month))", value: Binding(get: { calendar.component(.year, from: month) }, set: { year in if let date = calendar.date(from: DateComponents(year: year, month: calendar.component(.month, from: month), day: 1)) { show(date) } }), in: metalRange(limits.map { calendar.component(.year, from: $0.lowerBound) } ?? 1, limits.map { calendar.component(.year, from: $0.upperBound) } ?? 9999))
                         ForEach(1...12, id: \.self) { number in
                             let date = calendar.date(from: DateComponents(year: calendar.component(.year, from: month), month: number, day: 1)) ?? month
-                            Button(formatted(date, "MMMM")) { show(date); jump = false }.buttonStyle(MetalButtonStyle(size: .compact)).disabled(limits.map { date < monthStart($0.lowerBound) || date > monthStart($0.upperBound) } ?? false)
+                            Button(formatted(date, "MMMM")) { show(date); jump = false }.buttonStyle(MetalButtonStyle(size: .compact)).metalPressStop { show(date); jump = false }.disabled(limits.map { date < monthStart($0.lowerBound) || date > monthStart($0.upperBound) } ?? false)
                         }
                     }.padding(MetalLayout.gapRelated)
                 }
                 Spacer(minLength: .zero)
-                Button { show(addMonths(month, 1)) } label: { MetalMorphIcon(.chevron, size: recipe.points("step.glyph"), turn: .right) }.buttonStyle(MetalButtonStyle(size: .compact)).accessibilityLabel("Next month").disabled(limits.map { addMonths(month, months - 1) >= monthStart($0.upperBound) } ?? false)
+                stepKey(1, turn: .right).disabled(limits.map { addMonths(month, months - 1) >= monthStart($0.upperBound) } ?? false)
             }.frame(height: recipe.points("head.height"))
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: MetalLayout.gapGroup) { panels }
@@ -162,8 +165,14 @@ public struct MetalCalendar: View {
         .padding(recipe.points("self.pad"))
         .foregroundStyle(colorway.tokens.ink.color)
         .accessibilityElement(children: .contain).accessibilityLabel(label)
-        .onAppear { if let chosen = firstChosen, !outside(chosen), !isDateUnavailable(chosen) { focused = true } }
+        .onAppear { if takesKeyboard { focused = true } }
         .onChange(of: firstChosen) { _, next in if let next, monthBinding == nil, next < month || next >= addMonths(month, months) { show(next) } }
+    }
+    private func stepKey(_ by: Int, turn: MetalMorphTurn) -> some View {
+        Button { show(addMonths(month, by)) } label: { MetalMorphIcon(.chevron, size: MetalRecipes.calendar.points("step.glyph"), turn: turn) }
+            .buttonStyle(MetalButtonStyle(size: .compact))
+            .metalPressStop { show(addMonths(month, by)) }
+            .accessibilityLabel(by < 0 ? "Previous month" : "Next month")
     }
     /// The keyboard's day: the last one it was on, else the chosen day, else today, else the first that can be chosen.
     private var stop: Date {
@@ -172,7 +181,9 @@ public struct MetalCalendar: View {
             let day = calendar.startOfDay(for: date)
             if day >= month, day < end, !outside(day) { return day }
         }
-        return limits.map { max(month, calendar.startOfDay(for: $0.lowerBound)) } ?? month
+        // The month's first day, or the limits' when they begin inside it.
+        let first = limits.map { max(month, calendar.startOfDay(for: $0.lowerBound)) } ?? month
+        return first < end ? first : month
     }
     private func key(_ press: KeyPress) -> KeyPress.Result {
         let at = stop
@@ -348,10 +359,10 @@ public struct MetalDatePicker: View {
         let shape = RoundedRectangle(cornerRadius: recipe.points("regular.radius"), style: .continuous)
         let disabledOpacity: Double = isEnabled ? .one : recipe.scalar("state.disabled")
         return HStack(spacing: recipe.points("regular.gap")) {
-            nativeEntry(end: false)
-            if isRange { Text("–"); nativeEntry(end: true) }
-            Button { open = true } label: { MetalMorphIcon(.calendar, size: recipe.points("regular.glyph")) }.buttonStyle(.plain).accessibilityLabel("Choose \(label)").disabled(readOnly)
-            if chosen != nil && !readOnly { Button { clear() } label: { MetalMorphIcon(.close, size: recipe.points("regular.glyph")) }.buttonStyle(.plain).accessibilityLabel("Clear \(label)") }
+            entry(end: false)
+            if isRange { Text("–"); entry(end: true) }
+            Button { open = true } label: { MetalMorphIcon(.calendar, size: recipe.points("regular.glyph")) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { open = true }.accessibilityLabel("Choose \(label)").disabled(readOnly)
+            if chosen != nil && !readOnly { Button { clear() } label: { MetalMorphIcon(.close, size: recipe.points("regular.glyph")) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key, press: clear).accessibilityLabel("Clear \(label)") }
         }
         .padding(.leading, recipe.points("regular.pad-left")).padding(.trailing, recipe.points("regular.pad-right"))
         .frame(minHeight: recipe.points("regular.height"))
@@ -366,6 +377,25 @@ public struct MetalDatePicker: View {
         let options: [MetalSelectOption<TimeZone>] = choices.map { MetalSelectOption($0, label: $0.identifier.replacingOccurrences(of: "_", with: " ")) }
         return MetalSelect("\(label) time zone", selection: selection, options: options, size: .compact).disabled(readOnly)
     }
+    /// The Mac's field can't be empty. Given no date it says today, as if someone had chosen it, so it waits for a date.
+    @ViewBuilder private func entry(end: Bool) -> some View {
+        if case .multiple(let binding) = selection {
+            let count = binding.wrappedValue.count
+            words(count == 0 ? "Choose a day" : count == 1 ? "1 day chosen" : "\(count) days chosen", quiet: count == 0)
+        } else if (end ? self.end : chosen) == nil {
+            words(end ? "End date" : "Choose a day", quiet: true)
+        } else {
+            nativeEntry(end: end)
+        }
+    }
+    private func words(_ text: String, quiet: Bool) -> some View {
+        Button { open = true } label: {
+            Text(text).font(.metal(MetalType.ui)).foregroundStyle((quiet ? colorway.tokens.ink3 : colorway.tokens.ink).color)
+                .metalYields().contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { open = true }.disabled(readOnly)
+        .accessibilityValue(quiet ? "No date chosen" : "")
+    }
     @ViewBuilder private func nativeEntry(end: Bool) -> some View {
         let binding = Binding<Date>(get: { (end ? self.end : chosen) ?? calendar.startOfDay(for: Date()) }, set: { set($0, end: end) })
         Group {
@@ -374,7 +404,7 @@ public struct MetalDatePicker: View {
         }
         .labelsHidden().disabled(readOnly)
         .font(.metal(MetalType.ui))
-        .accessibilityValue((end ? self.end : chosen) == nil ? "No date chosen" : (end ? self.end : chosen)!.formatted(date: .abbreviated, time: showTime ? .shortened : .omitted))
+        .accessibilityValue(((end ? self.end : chosen) ?? Date()).formatted(date: .abbreviated, time: showTime ? .shortened : .omitted))
         #if os(macOS)
         .datePickerStyle(.field)
         #else
@@ -383,33 +413,35 @@ public struct MetalDatePicker: View {
     }
     @ViewBuilder private var pickerContent: some View {
         VStack(spacing: MetalRecipes.calendar.points("head.gap")) {
-            calendarControl
+            calendarControl.calendarTakesKeyboard()
             HStack(spacing: MetalRecipes.calendar.points("head.gap")) {
-                Button("Today") { selectToday() }.buttonStyle(MetalButtonStyle(size: .compact)).disabled(readOnly || unavailable(Date()) || limits.map { !calendar.isDate(Date(), inSameDayAs: $0.lowerBound) && Date() < $0.lowerBound || !calendar.isDate(Date(), inSameDayAs: $0.upperBound) && Date() > $0.upperBound } == true)
+                Button("Today") { selectToday() }.buttonStyle(MetalButtonStyle(size: .compact)).metalPressStop(press: selectToday).disabled(readOnly || unavailable(Date()) || limits.map { !calendar.isDate(Date(), inSameDayAs: $0.lowerBound) && Date() < $0.lowerBound || !calendar.isDate(Date(), inSameDayAs: $0.upperBound) && Date() > $0.upperBound } == true)
                 ForEach(presets.indices, id: \.self) { index in
                     let preset = presets[index]
-                    Button(preset.label) {
-                        if isRange, case .range(let binding) = selection { if valid(preset.range) { binding.wrappedValue = preset.range; open = false } }
-                        else if let date = preset.range.start { set(date); open = false }
-                    }.buttonStyle(MetalButtonStyle(size: .compact)).disabled(readOnly)
+                    Button(preset.label) { take(preset) }.buttonStyle(MetalButtonStyle(size: .compact)).metalPressStop { take(preset) }.disabled(readOnly)
                 }
-                if isMultiple { Button("Done") { open = false }.buttonStyle(MetalButtonStyle(size: .compact)) }
+                if isMultiple { Button("Done") { open = false }.buttonStyle(MetalButtonStyle(size: .compact)).metalPressStop { open = false } }
             }
         }
     }
-    @ViewBuilder private var calendarControl: some View {
+    private var calendarControl: MetalCalendar {
         switch selection {
         case .single(let binding):
-            MetalCalendar(label, selection: Binding(get: { binding.wrappedValue ?? Date() }, set: { date in
+            // A date that isn't one: the calendar opens on today with nothing chosen.
+            return MetalCalendar(label, selection: Binding(get: { binding.wrappedValue ?? Date(timeIntervalSince1970: .nan) }, set: { date in
                 if showTime {
                     let time = calendar.dateComponents([.hour, .minute], from: binding.wrappedValue ?? calendar.startOfDay(for: Date()))
                     if let combined = calendar.date(bySettingHour: time.hour ?? .zero, minute: time.minute ?? .zero, second: .zero, of: date, matchingPolicy: .strict, repeatedTimePolicy: .first, direction: .forward), calendar.isDate(combined, inSameDayAs: date) { set(combined); open = false } else { error = "This local time does not exist in the selected time zone" }
                 } else { set(date); open = false }
             }), in: limits).calendarLocale(locale).calendarTimeZone(zone).calendarUnavailable(unavailableLabel, predicate: unavailable)
         case .range(let binding):
-            MetalCalendar(label, range: Binding(get: { binding.wrappedValue }, set: { candidate in if valid(candidate) { binding.wrappedValue = candidate; if candidate.end != nil { open = false } } }), in: limits, minDays: minDays, maxDays: maxDays).calendarMonths(2).calendarLocale(locale).calendarTimeZone(zone).calendarUnavailable(unavailableLabel, predicate: unavailable)
-        case .multiple(let binding): MetalCalendar(label, dates: binding, in: limits).calendarLocale(locale).calendarTimeZone(zone).calendarUnavailable(unavailableLabel, predicate: unavailable)
+            return MetalCalendar(label, range: Binding(get: { binding.wrappedValue }, set: { candidate in if valid(candidate) { binding.wrappedValue = candidate; if candidate.end != nil { open = false } } }), in: limits, minDays: minDays, maxDays: maxDays).calendarMonths(2).calendarLocale(locale).calendarTimeZone(zone).calendarUnavailable(unavailableLabel, predicate: unavailable)
+        case .multiple(let binding): return MetalCalendar(label, dates: binding, in: limits).calendarLocale(locale).calendarTimeZone(zone).calendarUnavailable(unavailableLabel, predicate: unavailable)
         }
+    }
+    private func take(_ preset: MetalDatePreset) {
+        if isRange, case .range(let binding) = selection { if valid(preset.range) { binding.wrappedValue = preset.range; open = false } }
+        else if let date = preset.range.start { set(date); open = false }
     }
     private func selectToday() {
         let today = calendar.startOfDay(for: Date())

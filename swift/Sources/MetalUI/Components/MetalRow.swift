@@ -173,7 +173,7 @@ public struct MetalRegionResultRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .metalKeyboardStop(press: onFocus)
+            .metalPressStop(ring: MetalRadius.key, press: onFocus)
             .accessibilityLabel("Focus \(text)")
         }
         .padding(.vertical, MetalRegion.rowPadY)

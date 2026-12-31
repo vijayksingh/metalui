@@ -175,9 +175,7 @@ public struct MetalTimeScrubber: View {
                     .transition(.opacity)
                 }
                 if chosen != nil {
-                    Button {
-                        withMetalAnimation(.part, reduceMotion: reduceMotion) { selection = nil }
-                    } label: {
+                    Button(action: now) {
                         HStack(spacing: MetalScrubberMetrics.glyphGap) {
                             MetalIcon(.clock, size: MetalRecipes.button.points("compact.glyph"))
                                 .foregroundStyle((MetalRecipes.label.color("accent.color", colorway: MetalRecipeColorway(colorway))?.color) ?? .primary)
@@ -185,9 +183,14 @@ public struct MetalTimeScrubber: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .metalPressStop(ring: MetalRadius.key, press: now)
                     .accessibilityLabel("Back to Now")
                 }
         }
+    }
+
+    private func now() {
+        withMetalAnimation(.part, reduceMotion: reduceMotion) { selection = nil }
     }
 }
 

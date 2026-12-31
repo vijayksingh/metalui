@@ -213,7 +213,7 @@ public struct MetalFanPicker<Value: Hashable>: View {
     @EnvironmentObject private var state: MetalFanState
     @MetalMotionPreference private var reduceMotion
     @Environment(\.metalFanReduceMotionOverride) private var reduceMotionOverride
-    @Environment(\.metalKeyboardStops) private var stops
+    @Environment(\.layoutDirection) private var reading
     @FocusState private var focusedOption: Int?
     @FocusState private var capFocused: Bool
 
@@ -250,17 +250,17 @@ public struct MetalFanPicker<Value: Hashable>: View {
                     capFocused = true
                 }
                 // Folded behind the cap a choice can't be seen, so Tab doesn't stop on it.
-                .environment(\.metalKeyboardStops, stops && open)
+                .environment(\.metalKeyboardReach, open)
                 .focused($focusedOption, equals: index)
                 #if os(macOS)
                 .onMoveCommand { move in
-                    moveFocus(from: index, by: move == .up ? -3 : move == .down ? 3 : move == .left ? -1 : move == .right ? 1 : 0)
+                    moveFocus(from: index, by: move == .up ? -3 : move == .down ? 3 : move == .left ? -reading.metalRight : move == .right ? reading.metalRight : 0)
                 }
                 #else
                 .onKeyPress(.upArrow) { moveFocus(from: index, by: -3); return .handled }
                 .onKeyPress(.downArrow) { moveFocus(from: index, by: 3); return .handled }
-                .onKeyPress(.leftArrow) { moveFocus(from: index, by: -1); return .handled }
-                .onKeyPress(.rightArrow) { moveFocus(from: index, by: 1); return .handled }
+                .onKeyPress(.leftArrow) { moveFocus(from: index, by: -reading.metalRight); return .handled }
+                .onKeyPress(.rightArrow) { moveFocus(from: index, by: reading.metalRight); return .handled }
                 #endif
                 // Before the offset: the reported frame moves with the drawn option.
                 .metalHitRegion(open)
@@ -288,7 +288,7 @@ public struct MetalFanPicker<Value: Hashable>: View {
         }
         .frame(width: MetalRecipes.iconButton.points("tool.size"), height: MetalRecipes.iconButton.points("tool.size"))
         .onChange(of: state.open) { old, new in
-            if new == .picker { focusedOption = others.isEmpty ? nil : 0 }
+            if new == .picker { focusedOption = others.firstIndex { $0.value == value } ?? (others.isEmpty ? nil : 0) }
             else if old == .picker && new == nil { capFocused = true }
         }
         .onAppear {
@@ -368,26 +368,45 @@ public struct MetalFanAction: View {
 
 public struct MetalFanInk: View {
     @Binding private var value: MetalInk
+    @FocusState private var focused: Bool
+    @Environment(\.layoutDirection) private var direction
     public init(value: Binding<MetalInk>) { _value = value }
     public var body: some View {
         HStack(spacing: MetalRecipes.draw.points("self.gap")) {
-            ForEach(MetalInk.allCases) { ink in MetalFanDrawKey(label: "Ink: \(ink.rawValue)", chosen: value == ink, ink: ink) { value = ink } }
-        }.accessibilityElement(children: .contain).accessibilityLabel("Ink")
+            ForEach(MetalInk.allCases) { ink in MetalFanDrawKey(label: "Ink: \(ink.rawValue)", chosen: value == ink, ringed: focused && value == ink, ink: ink) { value = ink } }
+        }
+        .metalKeyboardStop().focused($focused).focusEffectDisabled()
+        .onKeyPress(phases: [.down, .repeat]) { press in
+            guard let next = press.metalChoice(among: MetalInk.allCases, from: value, reading: direction) else { return .ignored }
+            value = next
+            return .handled
+        }
+        .accessibilityElement(children: .contain).accessibilityLabel("Ink")
     }
 }
 public struct MetalFanWidth: View {
     @Binding private var value: MetalInkWidth
     private let ink: MetalInk
+    @FocusState private var focused: Bool
+    @Environment(\.layoutDirection) private var direction
     public init(value: Binding<MetalInkWidth>, ink: MetalInk = .ink) { _value = value; self.ink = ink }
     public var body: some View {
         HStack(spacing: MetalRecipes.draw.points("self.gap")) {
-            ForEach(MetalInkWidth.allCases) { width in MetalFanDrawKey(label: "Width: \(width.rawValue)", chosen: value == width, ink: ink, width: width) { value = width } }
-        }.accessibilityElement(children: .contain).accessibilityLabel("Width")
+            ForEach(MetalInkWidth.allCases) { width in MetalFanDrawKey(label: "Width: \(width.rawValue)", chosen: value == width, ringed: focused && value == width, ink: ink, width: width) { value = width } }
+        }
+        .metalKeyboardStop().focused($focused).focusEffectDisabled()
+        .onKeyPress(phases: [.down, .repeat]) { press in
+            guard let next = press.metalChoice(among: MetalInkWidth.allCases, from: value, reading: direction) else { return .ignored }
+            value = next
+            return .handled
+        }
+        .accessibilityElement(children: .contain).accessibilityLabel("Width")
     }
 }
 private struct MetalFanDrawKey: View {
     let label: String
     let chosen: Bool
+    let ringed: Bool
     let ink: MetalInk
     var width: MetalInkWidth? = nil
     let action: () -> Void
@@ -400,6 +419,8 @@ private struct MetalFanDrawKey: View {
                 else { Circle().fill(ink.color(in: colorway, graphiteStrip: true).color).metalRecipe(MetalDrawGloss.recipe(ink: ink.color(in: colorway, graphiteStrip: true), colorway: colorway), in: Circle()).frame(width: r.points("self.bead"), height: r.points("self.bead")) }
             }.frame(width: r.points("self.size"), height: r.points("self.size"))
                 .background { if chosen { Color.clear.metalRecipe(MetalRecipe(fill: colorway.tokens.pressedBg, shadows: colorway.tokens.pressedSh), in: Circle()) } }
-        }.buttonStyle(.plain).metalTooltip(label).accessibilityLabel(label).accessibilityAddTraits(chosen ? [.isSelected] : [])
+        }.buttonStyle(.plain).focusable(false)
+            .overlay { if ringed { Circle().stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth).allowsHitTesting(false) } }
+            .metalTooltip(label).accessibilityLabel(label).accessibilityAddTraits(chosen ? [.isSelected] : [])
     }
 }

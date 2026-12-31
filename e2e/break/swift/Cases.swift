@@ -185,7 +185,9 @@ extension Break {
         for (what, d) in dates { add("Calendar range", what) { Hold(MetalDateRange(start: d, end: now)) { v in MetalCalendar("Days", range: v, minDays: 9, maxDays: 2) } } }
         add("Calendar limits", "the whole of time") { Hold(now) { v in MetalCalendar("Day", selection: v, in: Date.distantPast...Date.distantFuture) } }
         for (what, d) in dates { add("Date picker", what) { Hold(Optional(d)) { v in MetalDatePicker("Day", selection: v, showTime: true) } } }
-        add("Date picker", "nothing chosen") { Hold(Date?.none) { v in MetalDatePicker("Day", selection: v, required: true) } }
+        add("Date picker", "nothing chosen", shows: ["Choose a day"]) { Hold(Date?.none) { v in MetalDatePicker("Day", selection: v, required: true) } }
+        add("Date picker", "a range with nothing chosen", shows: ["Choose a day", "End date"]) { Hold(MetalDateRange()) { v in MetalDatePicker("Days", range: v) } }
+        add("Date picker", "three days", shows: ["3 days chosen"]) { Hold(Set((1...3).map { Date(timeIntervalSince1970: Double($0) * 86_400) })) { v in MetalDatePicker("Days", dates: v) } }
         for day in days { add("Date cue", day.isEmpty ? "no day" : day) { Hold(day) { v in MetalDateCue("Due", value: v, today: "2026-12-31", in: "2026-01-01"..."2027-01-01", footprint: [day]) } } }
         for day in days { add("Date cue today", day.isEmpty ? "no day" : day) { Hold("2026-12-30") { v in MetalDateCue("Due", value: v, today: day, in: min(day, "zz")...max(day, "zz"), footprint: []) } } }
         for (what, d) in dates { add("Time scrubber", what) { Hold(Optional(d)) { v in MetalTimeScrubber(range: now.addingTimeInterval(-9e5)...now, selection: v, marks: [d]) } } }
@@ -337,49 +339,73 @@ extension Break {
         }
     }
 
-    /// How a control that is pressed takes the keyboard: not on a click, and on Tab where the host asks for it.
+    /// How a control that is pressed takes the keyboard: never on a click, and on Tab where the host asks for it.
+    /// Each one starts in a text field, so the keyboard is somewhere known.
     static func taking() {
-        let aside = CGPoint(x: 300, y: 180), field = CGPoint(x: 60, y: 12), control = CGPoint(x: 14, y: 46)
-        func every(_ what: String, clicked: Bool = true, _ make: @escaping @MainActor (@escaping () -> Void) -> some View) {
-            if clicked { add("Typing", "a click on \(what) leaves the caret in the field", use: false, click: field, then: control, keys: [31, 40], shows: ["pressed 1", "typed ok"]) { Pressed(typing: true) { make($0) } } }
-            add("Tab", "\(what), then Space: a green ring", use: false, click: aside, keys: [48, 49], shows: ["pressed 1"]) { Pressed { make($0) }.environment(\.metalKeyboardStops, true) }
+        let field = CGPoint(x: 60, y: 12), control = CGPoint(x: 14, y: 46)
+        func every<V: View>(_ what: String, clicked: Bool = true, by key: UInt16 = 49, _ make: @escaping (@escaping () -> Void) -> V) {
+            if clicked {
+                add("Typing", "a click on \(what) leaves the caret in the field", use: false, click: field, then: control, keys: [31, 40], shows: ["pressed 1", "typed ok"], ring: false) { Pressed { make($0) } }
+                add("Typing", "the same with every stop on, \(what)", use: false, click: field, then: control, keys: [31, 40], shows: ["pressed 1", "typed ok"], ring: false) { Pressed { make($0) }.environment(\.metalKeyboardStops, true) }
+            }
+            add("Tab", "\(what), then its key", use: false, click: field, keys: [48, key], shows: ["pressed 1"], ring: true) { Pressed { make($0) }.environment(\.metalKeyboardStops, true) }
         }
+        let right: UInt16 = 124
         every("a button") { hit in MetalButton("Save") { hit() } }
         every("a toggle") { hit in MetalToggle("Grid", isOn: Binding(get: { false }, set: { _ in hit() })) }
-        every("radio keys") { hit in MetalRadioKeys("Time", selection: Binding(get: { 1 }, set: { _ in hit() }), options: [.init(0, "Ten"), .init(1, "Eleven")]) }
+        every("radio keys", by: right) { hit in MetalRadioKeys("Time", selection: Binding(get: { 1 }, set: { _ in hit() }), options: [.init(0, "Ten"), .init(1, "Eleven")]) }
         every("a group's toggle") { hit in MetalButtonGroup("View") { MetalButtonGroupToggle("Grid", isOn: Binding(get: { false }, set: { _ in hit() })) } }
         every("an icon button") { hit in MetalIconButton("Close", icon: .close) { hit() } }
         every("a tool") { hit in MetalToolButton("Close", icon: .close) { hit() } }
         every("a switch") { hit in MetalSwitch("Grid", isOn: Binding(get: { false }, set: { _ in hit() })) }
         every("a checkbox") { hit in MetalDimple(isOn: Binding(get: { false }, set: { _ in hit() }), label: "Done") }
-        every("a switcher") { hit in MetalSwitcher("Zoom", selection: Binding(get: { 1 }, set: { _ in hit() }), options: [(value: 0, title: "Day"), (value: 1, title: "Week")]) }
+        every("a switcher", by: right) { hit in MetalSwitcher("Zoom", selection: Binding(get: { 1 }, set: { _ in hit() }), options: [(value: 0, title: "Day"), (value: 1, title: "Week")]) }
+        every("a radio group", by: right) { hit in MetalRadioGroup(selection: Binding(get: { 1 }, set: { _ in hit() }), options: [MetalRadioOption(0, "Ten"), MetalRadioOption(1, "Eleven")]) }
         every("a link") { hit in MetalLink("The harbour plan", destination: URL(string: "https://example.com")!) { hit() } }
-        every("ink picks") { hit in MetalInkPicks(value: Binding(get: { .red }, set: { _ in hit() })) }
+        every("width picks", by: right) { hit in MetalWidthPicks(value: Binding(get: { .regular }, set: { _ in hit() })) }
         every("a toast's key", clicked: false) { hit in MetalToast(MetalToastModel("Moved", undo: {}, undoShortcut: false), onUndo: { hit() }) }
-        add("Tab", "radio keys, then right: Eleven", use: false, click: aside, keys: [48, 124], shows: ["chosen 1"]) {
-            Hold(0) { v in VStack(alignment: .leading, spacing: 12) { MetalRadioKeys("Time", selection: v, options: [.init(0, "Ten"), .init(1, "Eleven")]); Text("chosen \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true)
+        // A row of choices, or a month, is one stop: the next Tab is on the button after it.
+        add("Tab", "past a switcher: one stop", use: false, click: field, keys: [48, 48, 49], shows: ["pressed 1"], ring: true) {
+            Pressed { hit in HStack { MetalSwitcher("Zoom", selection: .constant(1), options: [(value: 0, title: "Day"), (value: 1, title: "Week"), (value: 2, title: "Month")]); MetalButton("Save") { hit() } } }.environment(\.metalKeyboardStops, true)
         }
-        add("Tab", "switcher read from right to left, then left: Week", use: false, click: aside, keys: [48, 123], shows: ["chosen 1"]) {
-            Hold(0) { v in VStack(alignment: .leading, spacing: 12) { MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 1, title: "Week"), (value: 2, title: "Month")]).environment(\.layoutDirection, .rightToLeft); Text("chosen \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true)
+        add("Tab", "past radio keys: one stop", use: false, click: field, keys: [48, 48, 49], shows: ["pressed 1"], ring: true) {
+            Pressed { hit in HStack { MetalRadioKeys("Time", selection: .constant(1), options: [.init(0, "Ten"), .init(1, "Eleven")]); MetalButton("Save") { hit() } } }.environment(\.metalKeyboardStops, true)
         }
-        add("Tab", "a fan, Space, right, Space: the second", use: false, click: aside, keys: [48, 49, 124, 49], shows: ["chosen 1"]) {
-            Hold(0) { v in VStack(alignment: .leading, spacing: 12) { MetalFan("Shape") { MetalFanPicker("Shape", value: v, options: [MetalFanOption(0, "Harbour", icon: .document), MetalFanOption(1, "Crane", icon: .search), MetalFanOption(2, "Anchor", icon: .close)]) }.padding(60); Text("chosen \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true)
+        add("Tab", "past a calendar: its three keys, the month, then the button", use: false, click: field, keys: [48, 48, 48, 48, 48, 49], shows: ["pressed 1"], ring: true) {
+            Pressed { hit in MetalButton("Save") { hit() } } above: { MetalCalendar("Day", selection: .constant(Date(timeIntervalSince1970: 1_798_700_000))) }.environment(\.metalKeyboardStops, true)
         }
-        add("Tab", "a button, then a shut fan, Space: the second Tab is on its cap", use: false, click: aside, keys: [48, 48, 49], shows: ["fan open"]) {
-            Hold(MetalFanCell?.none) { o in Hold(0) { v in VStack(alignment: .leading, spacing: 12) {
+        // The Mac as it comes: Tab goes past the keys to the month, which holds a value.
+        for (what, way, ends) in [("a day later", LayoutDirection.leftToRight, "later by 1"), ("right to left, a day earlier", LayoutDirection.rightToLeft, "earlier by 1")] {
+            add("Tab", "calendar with nothing chosen, right, Space: \(what)", use: false, click: field, keys: [48, 124, 49], shows: [ends], ring: true) {
+                Hold(Date(timeIntervalSince1970: .nan)) { v in UnderAField { Text(fromToday(v.wrappedValue)); MetalCalendar("Day", selection: v).environment(\.layoutDirection, way) } }
+            }
+        }
+        add("Tab", "radio keys, then right: Eleven", use: false, click: field, keys: [48, 124], shows: ["chosen 1"], ring: true) {
+            Hold(0) { v in UnderAField { MetalRadioKeys("Time", selection: v, options: [.init(0, "Ten"), .init(1, "Eleven")]); Text("chosen \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true)
+        }
+        add("Tab", "switcher read from right to left, then left: Week", use: false, click: field, keys: [48, 123], shows: ["chosen 1"], ring: true) {
+            Hold(0) { v in UnderAField { MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 1, title: "Week"), (value: 2, title: "Month")]).environment(\.layoutDirection, .rightToLeft); Text("chosen \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true)
+        }
+        for (what, way, ends) in [("the third", LayoutDirection.leftToRight, "chosen 2"), ("right to left, the first", LayoutDirection.rightToLeft, "chosen 0")] {
+            add("Tab", "a fan on its second, Space, right, Space: \(what)", use: false, click: field, keys: [48, 49, 124, 49], shows: [ends]) {
+                Hold(1) { v in UnderAField { MetalFan("Shape") { MetalFanPicker("Shape", value: v, options: [MetalFanOption(0, "Harbour", icon: .document), MetalFanOption(1, "Crane", icon: .search), MetalFanOption(2, "Anchor", icon: .close)]) }.padding(60).environment(\.layoutDirection, way); Text("chosen \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true)
+            }
+        }
+        // The order the open choices stand in: document, search, cross from the left, or from the right.
+        for (what, way) in [("", LayoutDirection.leftToRight), (" read from right to left", LayoutDirection.rightToLeft)] {
+            add("Ordinary", "fan open\(what)", use: false) { Hold(1) { v in MetalFan("Shape", initialOpen: .picker) { MetalFanPicker("Shape", value: v, options: [MetalFanOption(0, "Harbour", icon: .document), MetalFanOption(1, "Crane", icon: .search), MetalFanOption(2, "Anchor", icon: .close)]) }.padding(60).environment(\.layoutDirection, way) } }
+        }
+        add("Tab", "a button, then a shut fan, Space: the second Tab is on its cap", use: false, click: field, keys: [48, 48, 49], shows: ["fan open"]) {
+            Hold(MetalFanCell?.none) { o in Hold(0) { v in UnderAField {
                 MetalButton("Save") {}
                 Text(o.wrappedValue == nil ? "fan shut" : "fan open")
                 MetalFan("Shape", open: o) { MetalFanPicker("Shape", value: v, options: [MetalFanOption(0, "Harbour", icon: .document), MetalFanOption(1, "Crane", icon: .search)]) }.padding(60)
             } } }.environment(\.metalKeyboardStops, true)
         }
-        // Nothing is chosen, so the keyboard is on today when the calendar opens.
-        for (what, way, ends) in [("a day later", LayoutDirection.leftToRight, "later by 1"), ("right to left, a day earlier", LayoutDirection.rightToLeft, "earlier by 1")] {
-            add("Keys", "calendar with nothing chosen, right, Space: \(what)", use: false, click: CGPoint(x: 500, y: 300), keys: [124, 49], shows: [ends]) {
-                Hold(Date(timeIntervalSince1970: .nan)) { v in VStack(alignment: .leading, spacing: 0) { Text(fromToday(v.wrappedValue)); MetalCalendar("Day", selection: v).environment(\.layoutDirection, way) } }
-            }
-        }
         // The question an alert dialog asks: Cancel has the keyboard as it opens, and a ring to say so.
-        add("Tab", "a question: Cancel ringed, Space presses it", use: false, click: aside, keys: [49], shows: ["pressed 1"]) { Pressed { hit in Asked(hit: hit) } }
+        add("Tab", "a question: Cancel ringed, Space presses it", use: false, click: CGPoint(x: 500, y: 300), keys: [49], shows: ["pressed 1"], ring: true) { Pressed(typing: false) { hit in Asked(hit: hit) } }
+        // Nothing is opened, clicked or pressed: a page doesn't start with a ring on it.
+        add("Typing", "a page as it opens", use: false, ring: false) { VStack(alignment: .leading) { MetalButton("Save") {}; MetalToggle("Grid", isOn: .constant(false)); MetalSwitcher("Zoom", selection: .constant(1), options: [(value: 0, title: "Day"), (value: 1, title: "Week")]) } }
     }
 
     /// Different names under one id: each has to be there.
@@ -452,18 +478,36 @@ extension Break {
 }
 
 /// Counts what a control's press does, under a field to type in.
-private struct Pressed<C: View>: View {
-    var typing = false
+private struct Pressed<C: View, A: View>: View {
+    let typing: Bool
     let control: (@escaping () -> Void) -> C
+    let above: A
     @State private var text = ""
     @State private var hits = 0
-    init(typing: Bool = false, @ViewBuilder control: @escaping (@escaping () -> Void) -> C) { self.typing = typing; self.control = control }
+    init(typing: Bool = true, @ViewBuilder control: @escaping (@escaping () -> Void) -> C, @ViewBuilder above: () -> A) { self.typing = typing; self.control = control; self.above = above() }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if typing { TextField("Name", text: $text).textFieldStyle(.plain).frame(width: 200, height: 24) }
+            above
             control { hits += 1 }
             Text("pressed \(hits)")
             if typing { Text("typed \(text)") }
+        }
+    }
+}
+
+extension Pressed where A == EmptyView {
+    init(typing: Bool = true, @ViewBuilder control: @escaping (@escaping () -> Void) -> C) { self.init(typing: typing, control: control, above: { EmptyView() }) }
+}
+
+private struct UnderAField<C: View>: View {
+    let content: C
+    @State private var text = ""
+    init(@ViewBuilder content: () -> C) { self.content = content() }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField("Name", text: $text).textFieldStyle(.plain).frame(width: 200, height: 24)
+            content
         }
     }
 }
@@ -477,6 +521,7 @@ private func fromToday(_ date: Date) -> String {
 private struct Asked: View {
     let hit: () -> Void
     @FocusState private var focused: Bool
+    init(hit: @escaping () -> Void) { self.hit = hit }
     var body: some View {
         MetalDialogPopup("Delete it?") { Text("It can't be brought back.") } actions: { MetalButton("Cancel") { hit() }.focused($focused); MetalButton("Delete", cap: .destructive) {} }
             .environment(\.metalKeyboardStops, true)

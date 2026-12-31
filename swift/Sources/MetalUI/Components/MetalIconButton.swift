@@ -29,7 +29,6 @@ public struct MetalIconButton<Icon: View>: View {
     let accept: Bool
     let icon: Icon
     let action: () -> Void
-    @FocusState private var focused: Bool
 
     public init(_ label: String, variant: MetalIconButtonVariant = .ghost,
                 pressed: Bool = false, accept: Bool = false, action: @escaping () -> Void,
@@ -45,10 +44,7 @@ public struct MetalIconButton<Icon: View>: View {
     public var body: some View {
         Button(action: action) { icon }
             .buttonStyle(MetalIconButtonStyle(variant: variant, latched: pressed, accept: accept))
-            .environment(\.metalButtonFocused, focused)
-            .metalKeyboardStop(press: action)
-            .focused($focused)
-            .focusEffectDisabled()
+            .metalPressStop(press: action)
             .accessibilityLabel(label)
             .accessibilityAddTraits(pressed ? [.isSelected] : [])
     }

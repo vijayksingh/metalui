@@ -24,6 +24,8 @@ public enum MetalInkWidth: String, CaseIterable, Sendable, Identifiable {
 public struct MetalInkPicks: View {
     @Binding private var value: MetalInk
     private let disabled: Bool
+    @FocusState private var focused: Bool
+    @Environment(\.layoutDirection) private var direction
 
     public init(value: Binding<MetalInk>, disabled: Bool = false) {
         _value = value
@@ -33,10 +35,18 @@ public struct MetalInkPicks: View {
     public var body: some View {
         HStack(spacing: MetalRecipes.draw.points("self.gap")) {
             ForEach(MetalInk.allCases) { ink in
-                MetalDrawPick(label: ink.label, chosen: value == ink, disabled: disabled, ink: ink, width: nil) {
+                MetalDrawPick(label: ink.label, chosen: value == ink, ringed: focused && value == ink, disabled: disabled, ink: ink, width: nil) {
                     value = ink
                 }
             }
+        }
+        .metalKeyboardStop(!disabled)
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(phases: [.down, .repeat]) { press in
+            guard let next = press.metalChoice(among: MetalInk.allCases, from: value, reading: direction) else { return .ignored }
+            value = next
+            return .handled
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Ink")
@@ -48,6 +58,8 @@ public struct MetalWidthPicks: View {
     @Binding private var value: MetalInkWidth
     private let ink: MetalInk
     private let disabled: Bool
+    @FocusState private var focused: Bool
+    @Environment(\.layoutDirection) private var direction
 
     public init(value: Binding<MetalInkWidth>, ink: MetalInk = .ink, disabled: Bool = false) {
         _value = value
@@ -58,10 +70,18 @@ public struct MetalWidthPicks: View {
     public var body: some View {
         HStack(spacing: MetalRecipes.draw.points("self.gap")) {
             ForEach(MetalInkWidth.allCases) { width in
-                MetalDrawPick(label: width.label, chosen: value == width, disabled: disabled, ink: ink, width: width) {
+                MetalDrawPick(label: width.label, chosen: value == width, ringed: focused && value == width, disabled: disabled, ink: ink, width: width) {
                     value = width
                 }
             }
+        }
+        .metalKeyboardStop(!disabled)
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(phases: [.down, .repeat]) { press in
+            guard let next = press.metalChoice(among: MetalInkWidth.allCases, from: value, reading: direction) else { return .ignored }
+            value = next
+            return .handled
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Width")
@@ -71,21 +91,19 @@ public struct MetalWidthPicks: View {
 private struct MetalDrawPick: View {
     let label: String
     let chosen: Bool
+    let ringed: Bool
     let disabled: Bool
     let ink: MetalInk
     let width: MetalInkWidth?
     let action: () -> Void
-    @FocusState private var focused: Bool
 
     var body: some View {
         Button(action: action) { Color.clear }
             .buttonStyle(MetalDrawPickStyle(chosen: chosen, ink: ink, width: width))
             .disabled(disabled)
-            .metalKeyboardStop(!disabled, press: action)
-            .focusEffectDisabled()
-            .focused($focused)
+            .focusable(false)
             .overlay {
-                if focused {
+                if ringed {
                     Circle().stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)
                         .allowsHitTesting(false)
                 }

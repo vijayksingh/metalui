@@ -47,14 +47,17 @@ Springs and distances are named on the Transitions page. This page says when to 
 ## Who has the keyboard (SwiftUI)
 
 - A click on a button never takes the keyboard. Someone typing who clicks Bold keeps their caret. That goes for
-  everything that is pressed: buttons, toggles, switches, checkboxes, links, picks.
+  everything that is pressed: buttons, toggles, switches, checkboxes, links, choices.
 - Tab reaches those when the Mac's Keyboard navigation is on, as it does Apple's. An app that wants Tab to reach them
   always sets `.environment(\.metalKeyboardStops, true)`. An alert dialog sets it for its own buttons.
-- What Tab reaches shows a ring, and Space presses it. Use `metalKeyboardStop(press:)` from
-  `Foundation/MetalKeyboard.swift`: a bare `.focusable()` on a button puts the keyboard around the button, where the
-  button can't hear Space and its style can't see the focus.
-- A grid or a list is one stop with a cursor inside it (tree, calendar, menu). When each cell is a stop, the window
-  opens with the keyboard on the first one.
+- What Tab reaches shows a ring, and Space presses it. Return does too, except on a control that holds a value: there
+  it belongs to the form's own button. Use `metalPressStop(ring:press:)` from `Foundation/MetalKeyboard.swift`, or
+  `metalKeyboardStop(press:)` where the control draws its own ring. A bare `.focusable()` on a button takes every click,
+  can't hear Space, and hides the focus from the button's style.
+- A row of choices, a grid or a list is one stop with a cursor inside it (switcher, radio keys, picks, tree, calendar,
+  menu). When each cell is a stop, the window opens with the keyboard on the first one.
+- What opens over the page has the keyboard at once. What sits on the page never takes it by appearing.
+- Landing on something never presses it.
 
 ## Make sure it runs
 

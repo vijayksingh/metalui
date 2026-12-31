@@ -44,7 +44,7 @@ public struct MetalColourCue: View {
             .accessibilityHidden(true)
     }
     private var trigger: some View {
-        Button { if !readOnly && isEnabled { presented.toggle() } } label: {
+        Button(action: toggle) {
             if presentation == .documentLine {
                 HStack(alignment: .firstTextBaseline, spacing: MetalCue.urlGap) {
                     MetalCueInlineGlyph(side: MetalRecipes.button.points("compact.glyph")) { swatch }.opacity(raw ? .zero : .one)
@@ -60,7 +60,7 @@ public struct MetalColourCue: View {
                 }.metalYields().padding(.top, MetalRecipes.button.points("compact.glyph") + MetalSpace.s2)
             }
         }
-        .buttonStyle(.plain).disabled(readOnly).focusable(isEnabled).focused($focused)
+        .buttonStyle(.plain).disabled(readOnly).metalKeyboardStop(!readOnly, press: toggle).focused($focused).focusEffectDisabled()
         .overlay {
             if focused && isEnabled {
                 MetalRounded(radius: MetalRecipes.well.points("radius.field"))
@@ -72,6 +72,7 @@ public struct MetalColourCue: View {
         .accessibilityLabel("\(label), \(value)\(readOnly ? ", read only" : "")")
         .help(readOnly ? "Read only" : "Open colour well; drag hue or use arrow keys")
     }
+    private func toggle() { if !readOnly && isEnabled { presented.toggle() } }
     /// Words that name no colour are shown as they are, with no well to open.
     public var body: some View {
         if Self.valid(value) { cue } else { Text(value).font(.metal(MetalType.content)) }

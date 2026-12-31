@@ -77,7 +77,7 @@ public struct MetalPersonCue: View {
         }
         .buttonStyle(.plain).onHover { hovering = $0 }
         .disabled(!enabled || !valid || readOnly)
-        .focusable(enabled && valid).focused($focused).focusEffectDisabled()
+        .metalKeyboardStop(enabled && valid && !readOnly, press: begin).focused($focused).focusEffectDisabled()
         .overlay { if focused { Rectangle().strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
         .opacity(enabled ? Double.one : MetalRecipes.field.scalar("state.disabled"))
         .accessibilityLabel(label).accessibilityValue(value)

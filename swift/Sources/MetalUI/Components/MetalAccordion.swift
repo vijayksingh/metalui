@@ -40,7 +40,7 @@ private struct MetalAccordionDisclosureStyle: DisclosureGroupStyle {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .metalKeyboardStop { configuration.isExpanded.toggle() }
+            .metalPressStop(ring: MetalRadius.key) { configuration.isExpanded.toggle() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(title)
             .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")

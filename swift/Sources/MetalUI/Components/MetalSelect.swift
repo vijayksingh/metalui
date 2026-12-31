@@ -114,6 +114,7 @@ public struct MetalSelect<Value: Hashable>: View {
         .buttonStyle(.plain)
         .metalKeyboardStop(press: show)
         .focused($triggerFocused)
+        .focusEffectDisabled()
         .onHover { hovering = $0 }
         .background {
             ZStack {

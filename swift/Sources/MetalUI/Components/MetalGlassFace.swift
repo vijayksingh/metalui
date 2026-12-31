@@ -299,7 +299,7 @@ public struct MetalLinkFace: View {
                 openFace
             }
                 .buttonStyle(MetalLinkFaceOpenStyle())
-                .metalKeyboardStop(press: open)
+                .metalPressStop(ring: MetalRadius.key, press: open)
                 .accessibilityLabel("Open \(host)")
         } else if let url {
             Link(destination: url) {

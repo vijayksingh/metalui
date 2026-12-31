@@ -194,7 +194,7 @@ private struct MetalIslandFocus: ViewModifier {
                 // A host that walks its own ring binds it alone: two bindings on the capsule left
                 // the host's set and the capsule's own unset, so no ring showed.
                 if let stop {
-                    // Its own focus beside the host's, as a tool's (MetalToolFocus): the ring reads it.
+                    // Its own focus beside the host's: the ring reads it.
                     content.focusable().focusEffectDisabled().focused($mine).focused(stop.binding, equals: stop.id)
                         .preference(key: MetalIslandRingKey.self, value: mine)
                         .onKeyPress(keys: [.space, .return], phases: .down) { _ in action(); return .handled }

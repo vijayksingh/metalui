@@ -115,7 +115,6 @@ public struct MetalButtonGroupReadout: View {
 public struct MetalButtonGroupToggle: View {
     private let label: String
     @Binding private var isOn: Bool
-    @FocusState private var focused: Bool
     @Environment(\.metalButtonGroup) private var group
     public init(_ label: String, isOn: Binding<Bool>) { self.label = label; self._isOn = isOn }
     public var body: some View {
@@ -124,10 +123,7 @@ public struct MetalButtonGroupToggle: View {
         }
         .buttonStyle(MetalButtonStyle(cap: group?.cap ?? .standard, size: group?.size ?? .default))
         .environment(\.metalButtonGroupLatched, isOn)
-        .environment(\.metalButtonFocused, focused)
-        .metalKeyboardStop { isOn.toggle() }
-        .focused($focused)
-        .focusEffectDisabled()
+        .metalPressStop(holds: true) { isOn.toggle() }
         .accessibilityLabel(label)
         .accessibilityValue(isOn ? "On" : "Off")
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
