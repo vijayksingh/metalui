@@ -43,7 +43,8 @@ struct Later<C: View>: View {
     private let next: String
     private let content: (String) -> C
     init(_ first: String, _ next: String, @ViewBuilder _ content: @escaping (String) -> C) { _words = State(initialValue: first); self.next = next; self.content = content }
-    var body: some View { content(words).task { try? await Task.sleep(for: .milliseconds(60)); words = next } }
+    // In a stack of its own: a task on something that draws nothing never starts.
+    var body: some View { VStack(alignment: .leading) { content(words) }.task { try? await Task.sleep(for: .milliseconds(60)); words = next } }
 }
 
 @MainActor final class Seen: ObservableObject { var size = CGSize.zero }
