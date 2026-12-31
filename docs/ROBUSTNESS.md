@@ -119,6 +119,9 @@ For words, `Foundation/MetalWords.swift`:
   while everything shows. A `List` or a `TextEditor` inside it needs a height of its own.
 - They take one view. A slot a host fills may hold several or none, so leave its layout alone.
 
+A recipe answers zero or nothing for a name it doesn't have. Three sunk fields and two focus rings were never drawn
+because of that. A debug build now prints the name, so read what the tool prints as well as its pictures.
+
 For lists chosen by value, `metalApart(by:)` gives every entry a name of its own. A `ForEach` keyed by the value
 itself drops rows in a lazy stack without a word.
 

@@ -7,6 +7,7 @@
 //   break <folder> --seed 7 --steps 60 --graphite     other clicks, more of them, the dark colourway
 //   break <folder> --after           takes the picture after the random use instead of before it
 //   break <folder> --layers          draws the picture from the layers, and prints which scrollers cut what is past their edge
+//   break <folder> --screen          asks macOS for the window as it is composited, which is what a person would see
 //   break <folder> --sheets          only puts the pictures taken so far on pages, twenty to each
 //   break <folder> --against <old>   lists the pictures that differ from the ones in another folder
 //
@@ -97,7 +98,7 @@ enum Break {
     static let width: CGFloat = 320, inset: CGFloat = 40, sheet = CGSize(width: 700, height: 540)
     static var tries: [Try] = []
     nonisolated(unsafe) static var beat = Date()
-    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, settle = 0.12
+    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, settle = 0.12, tabs = 1
 
     static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, @ViewBuilder _ make: @escaping @MainActor () -> V) {
         tries.append(Try(name: "\(component) / \(what)", use: use, click: click, keys: keys, shows: shows, lacks: lacks, within: within, make: { AnyView(make()) }))
@@ -118,7 +119,9 @@ enum Break {
         if words.contains("--graphite") { colorway = .graphite }
         if words.contains("--after") { after = true }
         if words.contains("--layers") { layers = true }
+        if words.contains("--screen") { screen = true }
         if let given = option("--settle").flatMap({ Double($0) }) { settle = given }
+        if let given = option("--tabs").flatMap({ Int($0) }) { tabs = given }
         if let old = option("--against") { compare(folder, URL(fileURLWithPath: old)); exit(0) }
         if words.contains("--sheets") { sheets(folder); exit(0) }
         if let from = option("--from").flatMap({ Int($0) }) { child(folder, from: from) } else { parent(folder, Array(words.dropFirst(2))) }
@@ -201,9 +204,10 @@ enum Break {
         let size = seen.size
         if size.width > width + 1 { faults.append("wider by \(Int((min(size.width, 99_999) - width).rounded()))") }
         if !size.width.isFinite || !size.height.isFinite { faults.append("size isn't a number") }
-        if let picture = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
-            if layers { draw(host, in: picture); clips(host) } else { host.cacheDisplay(in: host.bounds, to: picture) }
-            read = words(in: picture)
+        if screen, shot(desk) == nil { faults.append("no picture of the window") }
+        if let picture = screen ? shot(desk) : host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+            if screen { } else if layers { draw(host, in: picture); clips(host) } else { host.cacheDisplay(in: host.bounds, to: picture) }
+            read = words(in: picture, carefully: !one.shows.isEmpty || !one.lacks.isEmpty)
             if let far = ink(picture), far > Int(inset + width) + 6 { faults.append("drawn \(far - Int(inset + width)) past its place") }
             try? picture.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(String(format: "%04d.png", index)))
         }
@@ -221,6 +225,16 @@ enum Break {
         desk.contentView = nil; desk.close()
         spin(0.02)
         return (faults.isEmpty ? "ok" : "LOOK") + "\t\(one.name)\t\(faults.joined(separator: "; "))"
+    }
+
+    /// The window server's own picture of the window. The call is gone from the SDK and still in the system.
+    private static func shot(_ desk: NSWindow) -> NSBitmapImageRep? {
+        typealias Shot = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        guard let found = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return nil }
+        CATransaction.flush(); spin(0.05)
+        // This window alone (8), without its frame (1), at its best (8).
+        guard let image = unsafeBitCast(found, to: Shot.self)(.null, 8, UInt32(desk.windowNumber), 9)?.takeRetainedValue(), image.width > 1 else { return nil }
+        return NSBitmapImageRep(cgImage: image)
     }
 
     /// The usual picture asks each view to draw itself, and a scroll view cuts that at its edge whatever it does on a screen.
@@ -250,6 +264,9 @@ enum Break {
         let named: [UInt16: String] = [48: "\t"]
         let arrows: [UInt16: String] = [123: "\u{F702}", 124: "\u{F703}", 125: "\u{F701}", 126: "\u{F700}"]
         for key in keys {
+            // Until something has the keyboard, Tab goes to the window, which has nowhere to take it.
+            if key == 48, tabs > 0 { desk.makeFirstResponder(desk.contentView) }
+            if key == 48, tabs == 2 { desk.recalculateKeyViewLoop(); desk.selectNextKeyView(nil); spin(0.05, hiding: desk); continue }
             for type in [NSEvent.EventType.keyDown, .keyUp] {
                 let said = arrows[key] ?? named[key] ?? ""
                 if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: arrows[key] == nil ? [] : [.numericPad, .function], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, characters: said, charactersIgnoringModifiers: said, isARepeat: false, keyCode: key) { desk.sendEvent(event) }
@@ -316,10 +333,10 @@ enum Break {
     }
 
     /// The words in the picture, read off it. A screen reader's tree isn't built for a program nobody is asking.
-    private static func words(in picture: NSBitmapImageRep) -> [String] {
+    private static func words(in picture: NSBitmapImageRep, carefully: Bool) -> [String] {
         guard let image = picture.cgImage else { return [] }
         let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .fast
+        request.recognitionLevel = carefully ? .accurate : .fast
         request.usesLanguageCorrection = false
         try? VNImageRequestHandler(cgImage: image).perform([request])
         return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }

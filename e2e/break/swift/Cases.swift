@@ -319,6 +319,10 @@ extension Break {
                     Text("chosen \(v.wrappedValue)") } }
             }
         }
+        let aside = CGPoint(x: 300, y: 180)
+        add("Keys", "a button, Tab: a green ring", use: false, click: aside, keys: [48]) { MetalButton("Save") {} }
+        add("Keys", "a link, Tab: a green ring", use: false, click: aside, keys: [48]) { MetalLink("The harbour plan", destination: URL(string: "https://example.com")!) }
+        add("Keys", "ink picks, Tab: a green ring", use: false, click: aside, keys: [48]) { Hold(MetalInk.red) { ink in MetalInkPicks(value: ink) } }
         add("Keys", "switcher, two right past two alike: 2", use: false, click: CGPoint(x: 26, y: 16), keys: [48, 124, 124]) {
             Hold(5) { v in VStack(alignment: .leading, spacing: 12) {
                 MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 0, title: "Day too"), (value: 1, title: "Week"), (value: 2, title: "Month")])
@@ -338,7 +342,7 @@ extension Break {
 
     /// Different names under one id: each has to be there.
     static func rowsAlike() {
-        let alike = ["Harbour", "Crane", "Tide"]
+        let alike = ["Harbour", "Crane", "Anchor"]
         add("Alike", "tabs", shows: alike) { Hold(1) { v in MetalTabs("Tabs", selection: v, options: alike.map { MetalTab(1, title: $0) }) { _ in Text("panel") } } }
         add("Alike", "switcher", shows: alike) { Hold(1) { v in MetalSwitcher("Switcher", selection: v, options: alike.map { (value: 1, title: $0) }) } }
         add("Alike", "radio keys", shows: alike) { Hold(1) { v in MetalRadioKeys("Keys", selection: v, options: alike.map { .init(1, $0) }) } }
@@ -359,6 +363,7 @@ extension Break {
         add("Dialog", "three lines", shows: ["Rename", "Line 3", "Save"]) { MetalDialogPopup("Rename") { Lines(count: 3) } actions: { MetalButton("Save", cap: .primary) {} } }
         add("Dialog", "a title of three lines over sixty", shows: ["Rename", "together", "Save"]) { MetalDialogPopup("Rename the harbour plan, the tide table and the crane schedule for the spring season all together") { Lines(count: 60) } actions: { MetalButton("Save", cap: .primary) {} } }
         add("Dialog", "nothing inside", shows: ["Rename", "Save"], within: 112) { MetalDialogPopup("Rename") { Lines(count: 0) } actions: { MetalButton("Save", cap: .primary) {} } }
+        add("Dialog", "a dot half past the edge of the body: a whole circle") { MetalDialogPopup("Rename") { Circle().fill(.red).frame(width: 24, height: 24).offset(x: -12) } actions: { MetalButton("Save", cap: .primary) {} } }
         add("Dialog", "only a title", shows: ["Rename"]) { MetalDialogPopup("Rename") { EmptyView() } actions: { EmptyView() } }
         for (what, s) in texts { add("Recent tag cue", what) { MetalTagCue(s, recentTags: [s, s, "#harbour"], label: s, onChange: { _ in }) } }
         for (what, s) in texts { add("Recent tags", what, shows: ["harbour"]) { MetalTagCuePicker(s, recentTags: [s, "#" + word, "#harbour", "#harbour"], onChoose: { _ in }) } }
@@ -375,7 +380,7 @@ extension Break {
 
     /// The smaller pieces a host puts together itself.
     static func parts() {
-        for (what, s) in texts { add("Chip with a lead", what) { MetalChip(.suggestion) { MetalChipLead(led: .link) { EmptyView() }; MetalChipText { Text(s) }; MetalChipActions { MetalButton(s, size: .compact) {} } } } }
+        for (what, s) in texts { add("Chip with a lead", what) { MetalChip(.suggestion) { MetalChipLead(led: .link) { EmptyView() }; MetalChipText { Text(s) }; MetalChipActions { MetalIconButton(s, icon: .check, variant: .mini) {} } } } }
         for (what, s) in texts { add("Group with a latch", what) { Hold(true) { v in MetalButtonGroup(s) { MetalButtonGroupToggle(s, isOn: v); MetalButton("Next") {} } } } }
         for (what, s) in texts { add("Fan tray", what) { MetalFan(s, initialOpen: .tray) { MetalFanTray(s) { MetalIcon(.document) } content: { MetalFanAction(s, icon: .document) {}; MetalFanAction(s, icon: .document) {} } } } }
         add("Fan tray", "ink and width") { Hold(MetalInk.red) { ink in Hold(MetalInkWidth.regular) { width in MetalFan("Draw", initialOpen: .tray) { MetalFanTray("Ink") { MetalIcon(.document) } content: { MetalFanInk(value: ink); MetalFanWidth(value: width, ink: ink.wrappedValue) } } } } }

@@ -157,8 +157,15 @@ public struct MetalCalendar: View {
         .padding(recipe.points("self.pad"))
         .foregroundStyle(colorway.tokens.ink.color)
         .accessibilityElement(children: .contain).accessibilityLabel(label)
+        .defaultFocus($focused, firstFocus)
         .onAppear { if let chosen = firstChosen, !outside(chosen), !isDateUnavailable(chosen) { focused = calendar.startOfDay(for: chosen) } }
         .onChange(of: firstChosen) { _, next in if let next, monthBinding == nil, next < month || next >= addMonths(month, months) { show(next) } }
+    }
+    /// Where the keyboard lands: the chosen day, else today, else the first of the month. Left alone it takes the first
+    /// cell of the grid, which is often a day of the month before.
+    private var firstFocus: Date? {
+        let day = calendar.startOfDay(for: firstChosen ?? Date())
+        return day >= month && day < addMonths(month, months) && !outside(day) ? day : month
     }
     @ViewBuilder private var panels: some View {
         ForEach(0..<months, id: \.self) { index in
@@ -327,7 +334,7 @@ public struct MetalDatePicker: View {
         }
         .padding(.leading, recipe.points("regular.pad-left")).padding(.trailing, recipe.points("regular.pad-right"))
         .frame(minHeight: recipe.points("regular.height"))
-        .metalObjectRecipe(MetalRecipes.well, part: "field", in: shape)
+        .metalObjectRecipe(MetalRecipes.well, part: "self", state: "field", in: shape)
         .opacity(disabledOpacity)
         .accessibilityIdentifier(name ?? label)
         .popover(isPresented: $open) { pickerContent.padding(MetalRecipes.calendar.points("self.pad")) }

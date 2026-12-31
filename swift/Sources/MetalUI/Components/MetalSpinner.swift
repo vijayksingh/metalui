@@ -116,7 +116,7 @@ public struct MetalWaitingShape: View {
     public var body: some View {
         Color.clear
             .frame(width: width, height: height)
-            .metalObjectRecipe(MetalRecipes.well, part: "field",
+            .metalObjectRecipe(MetalRecipes.well, part: "self", state: "field",
                                in: RoundedRectangle(cornerRadius: MetalRecipes.skeleton.points("self.radius"), style: .continuous))
             .accessibilityHidden(true)
     }

@@ -20,7 +20,10 @@ extension MetalObjectRecipe {
 
     /// A color prop written as CSS (`rgba(r,g,b,a)` or `#RRGGBB`).
     public func color(_ key: String, colorway: MetalRecipeColorway = .bone) -> MetalRGBA? {
-        guard let raw = text(key, colorway: colorway)?.replacingOccurrences(of: " ", with: "") else { return nil }
+        guard let raw = text(key, colorway: colorway)?.replacingOccurrences(of: " ", with: "") else {
+            metalWarn("the \(name) recipe has no colour \(key)")
+            return nil
+        }
         if raw.hasPrefix("#") { return MetalRGBA(hex: raw) }
         guard raw.hasPrefix("rgb"), let open = raw.firstIndex(of: "("), let close = raw.lastIndex(of: ")") else { return nil }
         let values = raw[raw.index(after: open)..<close].split(separator: ",").compactMap { Double($0) }

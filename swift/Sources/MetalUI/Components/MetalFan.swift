@@ -265,7 +265,6 @@ public struct MetalFanPicker<Value: Hashable>: View {
                 // role): quick and exact like a system menu. Opening staggers by a beat; folding
                 // goes back together.
                 .accessibilityAddTraits(option.value == value ? [.isSelected] : [])
-                .overlay { if option.value == value { RoundedRectangle(cornerRadius: MetalRecipes.iconButton.points("tool.radius")).stroke(MetalTokens.graphite.ink.color, lineWidth: MetalRecipes.switcher.points("self.focus-width")).allowsHitTesting(false) } }
                 .offset(x: open ? Double(index % 3 - 1) * step : 0, y: open ? Double(row(index)) * step : 0)
                 .opacity(open ? .one : .zero)
                 .animation(still ? MetalSpringClass.crossfade.spring.animation

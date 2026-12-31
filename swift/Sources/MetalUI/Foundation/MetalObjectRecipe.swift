@@ -137,13 +137,19 @@ public struct MetalObjectRecipe: Equatable, Sendable {
         layers(part, state: state, colorway: colorway).compactMap { if case .textShadow(let s) = $0.value { return s.shadow() } else { return nil } }
     }
 
+    /// Zero, for a prop the recipe doesn't have. A debug build says so: a misspelt name used to draw nothing, in silence.
+    private func absent(_ key: String) -> Double {
+        metalWarn("the \(name) recipe has no number \(key)")
+        return .zero
+    }
+
     /// A number prop in points; zero when the recipe has none.
-    public func points(_ key: String) -> Double { number(key) ?? .zero }
+    public func points(_ key: String) -> Double { number(key) ?? absent(key) }
 
     /// A unitless prop (an opacity, a scale) written as text or number; zero when absent.
     public func scalar(_ key: String) -> Double {
         if let n = number(key) { return n }
-        return Double(text(key) ?? "") ?? .zero
+        return text(key).flatMap { Double($0) } ?? absent(key)
     }
 
     public func number(_ key: String) -> Double? {
@@ -270,6 +276,7 @@ private struct MetalObjectRecipeModifier<S: InsettableShape>: ViewModifier {
         let fills = stateFills.isEmpty ? recipe.fills(part, colorway: cw) : stateFills
         let stateShadows = recipe.shadows(part, state: state, colorway: cw, self: own)
         let shadows = stateShadows.isEmpty ? recipe.shadows(part, colorway: cw, self: own) : stateShadows
+        let _ = fills.isEmpty && shadows.isEmpty ? metalWarn("the \(recipe.name) recipe draws nothing for \(part) \(state ?? "at rest")") : ()
         content.background {
             ZStack {
                 MetalOuterShadows(layers: shadows.filter { !$0.inset }, shape: shape, excludesInterior: true)

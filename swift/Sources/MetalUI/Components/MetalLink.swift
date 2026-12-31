@@ -69,7 +69,7 @@ public struct MetalLink: View {
         }
         .buttonStyle(MetalLinkPressStyle(disabled: disabled))
         .focused($focused).focusEffectDisabled()
-        .overlay { if focused { RoundedRectangle(cornerRadius: MetalRecipes.button.points("self.radius")).stroke(MetalShared.focus.color, lineWidth: MetalRecipes.switcher.points("self.focus-width")).padding(-r.points("underline.offset")) } }
+        .overlay { if focused { Rectangle().stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth).padding(-r.points("underline.offset")) } }
         .accessibilityLabel(title + (external && !download ? " (opens externally)" : "") + (disabled ? reason.map { " (\($0))" } ?? " (unavailable)" : ""))
         .accessibilityAddTraits(.isLink)
         .accessibilityValue(current ? "Current page" : loading ? "Loading" : disabled ? "Unavailable" : "")

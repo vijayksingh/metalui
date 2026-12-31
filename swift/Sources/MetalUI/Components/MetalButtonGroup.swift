@@ -102,7 +102,7 @@ public struct MetalButtonGroupReadout: View {
             .foregroundStyle(colorway.tokens.ink2.color)
             .padding(.horizontal, MetalRecipes.button.points("self.pad"))
             .frame(height: MetalRecipes.button.points(group?.size == .compact ? "compact.height" : "self.height"))
-            .background { Color.clear.metalObjectRecipe(MetalRecipes.well, part: "field", in: Rectangle()) }
+            .background { Color.clear.metalObjectRecipe(MetalRecipes.well, part: "self", state: "field", in: Rectangle()) }
             .contentTransition(.numericText())
             .metalAnimation(.settle, value: value)
             .anchorPreference(key: MetalButtonGroupAnchors.self, value: .bounds) { [id: $0] }

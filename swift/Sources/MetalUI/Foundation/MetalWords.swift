@@ -186,14 +186,17 @@ private struct MetalStripScroll<S: Shape, Chosen: Hashable>: ViewModifier {
     @State private var own = CGSize.zero
     @State private var room = CGFloat.infinity
     @MetalMotionPreference private var reduceMotion
+    /// Room inside the scroller for what an item draws around itself: its shadow, its focus ring. The scroller's own picture ends at its edge.
+    private let edge = CGFloat(MetalSpace.s8)
 
     func body(content: Content) -> some View {
         let tight = own.width > room + 0.5
         MetalStripRoom(own: tight ? own : nil, words: words) {
             if tight {
                 ScrollViewReader { reader in
-                    ScrollView(.horizontal, showsIndicators: false) { measured(content).environment(\.metalStripWidth, room) }
+                    ScrollView(.horizontal, showsIndicators: false) { measured(content).environment(\.metalStripWidth, room).padding(.vertical, edge) }
                         .scrollClipDisabled()
+                        .padding(.vertical, -edge)
                         .clipShape(MetalStripClip(shape: shape))
                         .onAppear { if let chosen { reader.scrollTo(chosen, anchor: .center) } }
                         .onChange(of: chosen) { _, now in
