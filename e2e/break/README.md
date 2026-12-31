@@ -36,6 +36,19 @@ The tab has to be in front, or the browser slows its timers down.
 It never holds Alt. On the docs site Alt and a double click open the style editor, which writes to source
 files. While the random part runs, only GET requests leave the page. Look at `git status` afterwards anyway.
 
+## How it feels
+
+`feel.tsx` uses components one step at a time and writes down everything that moves: when it starts, how long it is felt
+and how far it swings past its place. The rules it checks against are in `docs/FEEL.md`.
+
+```js
+const f = await import('/@fs/<path to this repo>/e2e/break/feel.tsx');
+f.table(await f.feel(/^Menu/));   // one line for each step
+```
+
+Run it in a window that is in view. A hidden tab draws about once a second and every start time comes out wrong. It can't
+hover or hold `:active`, so use a real mouse for those.
+
 ## SwiftUI
 
 `swift/` does the same for the SwiftUI components on a Mac. `Cases.swift` holds the hard values, one component

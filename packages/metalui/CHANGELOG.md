@@ -13,11 +13,25 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Changed
 
+- Menus, [Select](https://metalui.dev/components/select), [Combobox](https://metalui.dev/components/combobox), [Popover](https://metalui.dev/components/popover), dialogs, the command palette and the navigation menu open quicker. They grow from their trigger, can be read in 140 ms and are gone in 100 ms. A menu or popover opened by a key is there at once. React and SwiftUI.
+- [Button](https://metalui.dev/components/button): under the pointer a cap gains light on its face and shadow under it. React and SwiftUI.
+- The thumb of [Tabs](https://metalui.dev/components/tabs), [Switcher](https://metalui.dev/components/switcher) and [Pagination](https://metalui.dev/components/pagination) lands exactly where it's going. It used to run past the end of its track on a long jump. `SlidingIndicator`'s `spring` prop does nothing now and is deprecated.
+- [Checkbox](https://metalui.dev/components/checkbox): the tick is drawn in about 200 ms, down from about 300 ms.
+- A chevron turns in about 200 ms, together with what it opens.
+- A label that changes again before it has finished rolling shows the new words at once, so a value can be read while a key is held.
 - [Morphing icons](https://metalui.dev/icons/morph): the three dots go round the middle one and land on the tips of the cross, so the icon keeps its size on the way. The plus or minus of a zoom icon is drawn out of the lens's rim. A tick reads as a tick about 30 ms sooner, and the night reaches the sun sooner.
 - SwiftUI `MetalMorphIcon` performs the new icon's act as soon as the change is over, about 0.4 s after it starts instead of 0.8 s.
 
 ### Fixed
 
+- [Toast](https://metalui.dev/components/toast): a toast rises into place and the ones behind it step back. The motion was written and never played.
+- [Calendar](https://metalui.dev/components/calendar): the grid no longer goes blank for a moment when the month changes.
+- [Passcode field](https://metalui.dev/components/passcode-field): a length over 32 counts as 32.
+- A person's mark in a sentence keeps to its row. The disc used to cover the first letter of the name.
+- SwiftUI: a long word stays inside its place, as on the web. Labels, badges, chips, menus and tips end it with an ellipsis, and tabs, toolbars and paths scroll sideways.
+- SwiftUI: a spinner or a perfect-shape preview with an endless time, page numbers at the largest count and a spatial field with a frame far away no longer stop the app.
+- SwiftUI: a calendar given a broken date opens on today, a readout with no number shows a dash, and a line, mark or lasso that isn't anywhere isn't drawn.
+- SwiftUI: the focus ring of a fully round control no longer has a small tick at each end.
 - A long word stays inside its place in every component. Buttons, tabs and keys end it with an ellipsis, and titles, errors and descriptions wrap. Tabs, toolbars and page numbers with too many items scroll sideways, and menus stay inside the window.
 - A number that isn't one no longer reaches the page as `NaN`. A readout shows a dash, a slider or a dial starts at its lower end, and limits work in either order.
 - A bad date, language, time zone, colour or unit no longer takes the page down in [Calendar](https://metalui.dev/components/calendar), Date picker, Day, Weather and the inline cues. A cue shows the words it was given and warns once in the console. Colour, date and number cues used to throw.

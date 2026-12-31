@@ -221,6 +221,27 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **Proof:** the tool now makes 600 mounts and reports 21, all explained in its guide: six are the warnings we added, and the rest are meant or belong to the tool. The random part finishes with nothing to report. No test suites were run. The web half compiled clean at 14:00. The SwiftUI side had the same faults, some of which stop an app. Those fixes were written from reading the code, one of them didn't compile the first time, and none has been seen running.
 - **Media hooks:** one long word in every component, before and after. The random run playing at full speed.
 
+### SwiftUI broken on purpose too (31 December)
+
+- **The itch:** the owner: "fix the remaining issues". The report had one big one left. The SwiftUI fixes were written by reading, and nobody had seen them run.
+- **How we found the faults:** the breaking tool got a SwiftUI half. It shows each component off screen in a 320 point place, clicks and types in it at random, takes its picture, and steps over a crash. The library compiled in full for the first time at 16:00. The first run made 812 tries.
+- **What it found:** 10 crashes from four causes that reading had missed: a spinner told to wait for ever, a preview with an endless hold, page numbers at the largest count, and a spatial field with a frame far away. Long words ran out of their place in most labelled components, because about 35 places told the text never to shrink.
+- **What only the pictures showed:** a meter with every lamp lit for a value that isn't a number, a chip that said "NAN", a calendar that opened in January 4713 BC, a dial that came out as a scribble, a region that cut its own placeholder with half the row free, and a small tick at each end of every round focus ring. The tool passed all of them. It reads the words in its pictures now.
+- **What we chose and why:** one layout that measures like `fixedSize()` while there is room and gives way when there isn't. An independent reader took the first version apart before it reached the library: it shortened labels beside a stretchy neighbour, and it would have stuck the island at the width of its shortest message.
+- **On the way:** the same class of mistake turned up on the web. A person's mark was drawn at 24 px in a 14 px slot because another class won.
+- **Media hooks:** the before and after picture pages from the tool.
+
+### How it feels (31 December)
+
+- **The itch:** the owner: "also fix the behaviour of our lot of component better right now lot of them just feels very bad". The old feedback list was no help: every entry on it was done.
+- **How we found the faults:** we used each component with a real mouse, played at a fifth of its speed, and photographed nine moments of every movement. A second tool lists what moves, for how long and how far it swings past its place.
+- **What felt bad:** menus, selects and popovers ghosted in for 250 to 350 ms with nothing moving, and left as slowly, so choosing an option showed the old and new words on top of each other. Buttons did nothing under the pointer. The thumb of tabs ran 13 px past the end of its track on a long jump and was cut off there. The calendar went blank at every month change. A held number key showed only blur.
+- **The system behind it:** the springs were chosen by what a thing is made of. Nobody had written down how long a person will wait. A bounce is a share of the distance, so it looks right on a switch and wrong across four tabs. And three of the worst faults weren't choices: the motion was written and never played. The toast's entrance read a variable the page can't see, and the browser drops such a value without a word. The select's opening lost to another class on the same element.
+- **What we chose and why:** a page of rules, `docs/FEEL.md`, and one arrival and one departure shared by every surface. The token generator stops on a value nobody has set.
+- **A trick that fooled us:** slowed down, chevrons seemed to turn twice. The icons run on their own clock, so the slow film was wrong. Photographs at real speed showed one clean turn. The first hover shade was a mistake as well: it made a light button sink into the page.
+- **Proof:** the strips before and after. A menu can be read at 80 ms where it was still see-through at 120. Sliders, split panes and the time scrubber stay within 2 px of the pointer. No test suites were run.
+- **Media hooks:** the slow-motion strips, one pair for each component.
+
 ## Open gaps
 
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
@@ -242,13 +263,10 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - npm doesn't yet let GitHub publish `@unlocalhosted/metalui-icons`. Until the owner allows it, the next release will stop at the icons package, after MetalUI itself has gone out. The command is in `docs/RELEASING.md`.
 - The Island has no docs page, though every component should have one. Most of November's SwiftUI additions (menu sections, tooltip edges, palette keys, keyboard stops) have no React twin yet.
 - React Plumber's ledgers hold 3,657 places of known drift in the library and 1,259 in the docs site; 29 are paid down by hand. Since 0.11 (ledgers re-recorded on 2026-12-11: 1,259 in the site, 3,657 in the library) Plumber can fix recorded debt once a person picks the token. The configs don't yet name the site's component folders or the library's `mu-` part names, which 0.11 proposes.
-- Two styles read variables that have no value anywhere, so the browser drops them: the numeric cue's held-value scale sets `z-index: var(--mu-tooltip-z)`, and the person mark sets `font: var(--mu-type-badge)` (both in `tokens/tokens.json`, the `utilities` entries for `numeric-cue` and `mark-person`). On the page both variables read empty (computed style, 2026-12-11). So the scale stacks at its default z-index and the person mark loses its font. Found by React Plumber 0.12.0-rc.6 in a blind first-run review, run on a throwaway copy of the repo.
-- The token generator writes an empty value when a recipe part has a bone layer and no graphite one (`scripts/lib/recipes.mjs`, the per-colorway loop). Today that hits only the file card: in graphite, `--mu-r-file-card-tile-background:` has no value, so the browser takes the next line as its value, and `--mu-r-file-card-tag-ink` is never set. Nothing renders the file-card recipe yet, so it isn't visible. React Plumber's dev build reported it on 2026-12-11; I first took it for a Plumber parse slip.
 - The docs build bakes in the live GitHub star count, so two builds of one commit differ on every page.
 - `AI.md` is 201 kB, about 50,000 tokens for an agent to read.
 The November host fixes (chapter 7) are partly unseen in a running app.
 - Every test run rewrites the committed captures byte-differently, which is how the repository got heavy.
-- About 18 sections of component feedback (calendar, checkbox, slider and button group redesigns, spinner, status, toast, cues, lasso demo, snap-guide haptics on the web, SwiftUI on iOS). Which of them are done hasn't been checked against the code.
 - A decision on what the web does in place of a haptic is still open (backlog, "Snap guides").
 
 ---
