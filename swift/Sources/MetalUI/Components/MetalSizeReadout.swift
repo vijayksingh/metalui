@@ -21,8 +21,11 @@ public struct MetalSizeReadout: View {
         self.led = led
     }
 
+    /// A side that has no length is a dash. It isn't zero.
+    private static func words(_ side: CGFloat) -> String { side.isFinite ? Int(whole: Double(side)).formatted() : "–" }
+
     public var body: some View {
-        let w = Int(whole: Double(size.width)), h = Int(whole: Double(size.height))
+        let w = Self.words(size.width), h = Self.words(size.height)
         let labels = MetalRecipes.label, cw = MetalRecipeColorway(colorway)
         let ink = labels.color("readout.color", colorway: cw)?.color ?? .clear
         let dim = labels.color("readout-dim.color", colorway: cw)?.color ?? .clear
@@ -47,12 +50,11 @@ public struct MetalSizeReadout: View {
                 .monospacedDigit()
                 .foregroundColor(ink)
                 .lineLimit(1)
-                .fixedSize()
         }
         .padding(.leading, MetalPresence.readoutPadStart)
         .padding(.trailing, MetalPresence.readoutPadEnd)
         .frame(height: MetalPresence.readoutHeight)
         .metalObjectRecipe(MetalRecipes.surface, part: "self", state: MetalSurfaceMaterial.chrome.rawValue, in: Capsule(style: .continuous))
-        .fixedSize()
+        .metalYields(floating: MetalRecipes.tooltip.points("self.max-width"))
     }
 }

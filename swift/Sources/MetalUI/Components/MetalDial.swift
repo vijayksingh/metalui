@@ -29,12 +29,14 @@ public struct MetalDial: View {
                 onFocusChange: ((Bool) -> Void)? = nil, onDragChange: ((Bool) -> Void)? = nil) {
         // A value that isn't a number sits at the start of the reel.
         _value = Binding(get: { value.wrappedValue.finite(or: range.lowerBound) }, set: { value.wrappedValue = $0 })
-        self.range = range; self.step = step; self.largeStep = largeStep ?? step * 10
-        self.curl = min(.one, max(.zero, curl)); self.barLength = barLength
-        self.marks = marks; self.ticks = ticks; self.tickStyle = tickStyle
+        self.range = range; self.step = step.finite(or: .zero); self.largeStep = (largeStep ?? step * 10).finite(or: .zero)
+        // The bar it unwinds into has a length, and the curl runs from a bar (0) to a reel (1).
+        let curl = curl.finite(or: .one).within(.zero, .one)
+        self.curl = curl; self.barLength = barLength.metalSize.map { min(10_000, max(1, $0)) }
+        self.marks = marks.filter(range.contains); self.ticks = ticks.filter { range.contains($0.at) }; self.tickStyle = tickStyle
         self.label = label; self.valueText = valueText; self.onCurlRest = onCurlRest
         self.onFocusChange = onFocusChange; self.onDragChange = onDragChange
-        _shownCurl = State(initialValue: min(.one, max(.zero, initialCurl ?? curl)))
+        _shownCurl = State(initialValue: (initialCurl ?? curl).finite(or: curl).within(.zero, .one))
     }
 
     public var body: some View {
@@ -134,7 +136,7 @@ private struct MetalDialBody: View, Animatable {
                     if tickStyle == .engraved { MetalLabel(tick.label, style: .engraved) }
                     else { Text(tick.label).font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink2.color) }
                 }
-                .fixedSize().frame(width: .zero, height: .zero, alignment: .top)
+                .metalYields(floating: MetalRecipes.tooltip.points("self.max-width")).frame(width: .zero, height: .zero, alignment: .top)
                 .position(x: point.x, y: point.y + geometry.track / 2 + recipe.points("self.tick-out") + recipe.points("self.tick") + MetalRecipes.slider.points("mark.w"))
                 .opacity(geometry.labelOpacity)
                 .allowsHitTesting(false).accessibilityHidden(true)

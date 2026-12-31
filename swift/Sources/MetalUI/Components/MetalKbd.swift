@@ -41,7 +41,7 @@ public struct MetalKbd: View {
             if let recipe { cap.metalRecipe(recipe, in: shape) }
             else { cap.metalObjectRecipe(MetalRecipes.kbd, part: "sunk", in: shape) }
         }
-        .fixedSize()
+        .metalYields()
         .accessibilityLabel(label ?? key)
     }
 }

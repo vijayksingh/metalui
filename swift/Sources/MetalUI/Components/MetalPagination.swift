@@ -19,7 +19,7 @@ public struct MetalPagination: View {
     /// The first page, the last, and the ones beside this one: a thousand pages take no more room than ten.
     private var shown: [Int] {
         let last = max(count, 1), here = min(max(page, 1), last)
-        return Set([1, last] + Array(max(1, here - 2)...min(last, here + 2))).sorted()
+        return Set([1, last] + Array(max(1, here - 2)...(here > last - 2 ? last : here + 2))).sorted()
     }
 
     public var body: some View {

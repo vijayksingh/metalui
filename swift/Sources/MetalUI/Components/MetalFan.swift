@@ -187,7 +187,7 @@ public struct MetalFanLabel: View {
             .padding(.horizontal, MetalRecipes.toolbar.points("self.pad"))
             .frame(height: r.points("tool.size"))
             .metalObjectRecipe(r, part: "tool", in: RoundedRectangle(cornerRadius: r.points("tool.radius"), style: .continuous))
-            .fixedSize()
+            .metalYields()
     }
 }
 

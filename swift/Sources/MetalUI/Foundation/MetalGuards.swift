@@ -17,11 +17,32 @@ extension BinaryFloatingPoint {
     }
 }
 
+extension Optional where Wrapped: BinaryFloatingPoint {
+    /// A size a host asked for, or nil, which is the component's own, when it is no size at all.
+    var metalSize: Wrapped? { flatMap { $0.isFinite && $0 > 0 ? $0 : nil } }
+}
+
+extension Date {
+    /// This date, or nil when it isn't one. A failed parse can leave a time that isn't a number, and outside the
+    /// years 1 to 9999 the calendar starts repeating days.
+    var metalReal: Date? {
+        self >= .distantPast && self <= Date(timeIntervalSince1970: 253_402_300_799) ? self : nil
+    }
+}
+
 extension Int {
     /// A count from a measurement. `Int(_:)` traps on a number that isn't one or is out of range: the first is the
     /// fallback here, and the second stops at a thousand million million, which arithmetic can still add to.
     init(whole value: Double, fallback: Int = 0) {
         self = value.isFinite ? Int(Swift.min(Swift.max(value.rounded(), -1e15), 1e15)) : fallback
+    }
+}
+
+extension Duration {
+    /// A wait a host asked for. `.seconds(_:)` traps on a number that isn't one or is too large: the first is no
+    /// wait here, and the second stops at a year.
+    static func metalWait(_ seconds: Double) -> Duration {
+        .seconds(seconds.isNaN ? 0 : Swift.min(Swift.max(seconds, 0), 31_536_000))
     }
 }
 
@@ -31,6 +52,24 @@ func metalRange<Bound: Comparable>(_ a: Bound, _ b: Bound) -> ClosedRange<Bound>
 #if DEBUG
 private let metalSaid = OSAllocatedUnfairLock(initialState: Set<String>())
 #endif
+
+/// A rounded rectangle whose corners may meet, for an outline.
+///
+/// SwiftUI's own folds back on itself once a continuous corner reaches half the side, and a stroke shows the fold
+/// as a small tick at each end.
+struct MetalRounded: InsettableShape {
+    let radius: CGFloat
+    var inset = CGFloat.zero
+
+    func path(in rect: CGRect) -> Path {
+        let rect = rect.insetBy(dx: inset, dy: inset)
+        guard !rect.isNull, rect.width > 0, rect.height > 0 else { return Path() }
+        let half = min(rect.width, rect.height) / 2, corner = max(.zero, radius.finite(or: .zero) - inset)
+        return corner < half - 0.5 ? Path(roundedRect: rect, cornerRadius: corner, style: .continuous)
+            : Path(roundedRect: rect, cornerRadius: half, style: .circular)
+    }
+    func inset(by amount: CGFloat) -> MetalRounded { MetalRounded(radius: radius, inset: inset + amount) }
+}
 
 /// Says once, in a debug build, what a component was given and what it shows instead. It never stops the app.
 func metalWarn(_ message: @autoclosure () -> String) {

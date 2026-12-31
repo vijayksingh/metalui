@@ -203,7 +203,7 @@ public struct MetalLinkFace: View {
     public init(_ href: String, host: String? = nil, path: String? = nil, hue: MetalRGBA? = nil,
                 tag: String = "LINK", openLabel: String = "OPEN", preview: MetalLinkPreview? = nil,
                 width: CGFloat? = nil, open: (() -> Void)? = nil) {
-        self.width = width
+        self.width = width.metalSize
         self.raw = href
         self.url = URL(string: href)
         self.suppliedHost = host

@@ -20,11 +20,9 @@ public struct MetalProvenanceTooltip: View {
         text
             .font(.metal(role))
             .tracking(MetalProvenance.tracking * role.size)
-            .lineLimit(1)
             .padding(.vertical, MetalProvenance.padY)
             .padding(.horizontal, MetalProvenance.padX)
-            .frame(maxWidth: MetalProvenance.maxWidth)
-            .fixedSize()
+            .metalYields(floating: MetalProvenance.maxWidth)
             .metalFrost(.graphite, in: RoundedRectangle(cornerRadius: MetalProvenance.radius, style: .continuous))
             .allowsHitTesting(false)
     }

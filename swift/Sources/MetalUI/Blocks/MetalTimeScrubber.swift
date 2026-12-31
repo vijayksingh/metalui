@@ -47,6 +47,10 @@ public struct MetalTimeScrubber: View {
         return formatter.string(from: date).uppercased()
     }
 
+    /// The chosen moment, held inside the range. A time that isn't one is Now.
+    private var chosen: Date? { selection?.metalReal.map { min(max($0, range.lowerBound), range.upperBound) } }
+    private var real: [Double] { marks.filter(range.contains).map(fraction) }
+
     private var span: TimeInterval {
         max(.leastNonzeroMagnitude, range.upperBound.timeIntervalSince(range.lowerBound))
     }
@@ -71,7 +75,7 @@ public struct MetalTimeScrubber: View {
         let earlier = starts.filter { !calendar.isDate($0, inSameDayAs: range.upperBound) }
         let step = max(1, Int((Double(earlier.count) / 6).rounded(.up)))
         // One earlier day is only the range's margin, not history: no lone "SAT" on a new canvas.
-        guard earlier.count >= 2 || selection != nil else { return [] }
+        guard earlier.count >= 2 || chosen != nil else { return [] }
         let labels = earlier.enumerated().compactMap { offset, date -> MetalSliderTick? in
             guard offset % step == 0 else { return nil }
             let formatter = DateFormatter()
@@ -80,14 +84,14 @@ public struct MetalTimeScrubber: View {
             return MetalSliderTick(at: fraction(noon), label: formatter.string(from: date).uppercased())
         }
         // At Now the knob is the today mark and would cover the label; in the past it shows the way back.
-        return labels + (selection == nil ? [] : [MetalSliderTick(at: 1, label: "TODAY")])
+        return labels + (chosen == nil ? [] : [MetalSliderTick(at: 1, label: "TODAY")])
     }
 
     public var body: some View {
-        let readout = selection.map(format) ?? "NOW"
+        let readout = chosen.map(format) ?? "NOW"
         let named = title.map { "\($0.uppercased()) · \(readout)" } ?? readout
         let value = Binding<Double>(
-            get: { (selection ?? range.upperBound).timeIntervalSince1970 },
+            get: { (chosen ?? range.upperBound).timeIntervalSince1970 },
             set: { next in
                 let date = Date(timeIntervalSince1970: next)
                 selection = range.upperBound.timeIntervalSince(date) < span * MetalScrubberMetrics.snap
@@ -109,7 +113,7 @@ public struct MetalTimeScrubber: View {
                         curl: shape == .dial ? .one : .zero,
                         initialCurl: initialCurl,
                         barLength: MetalScrubberMetrics.width - MetalRecipes.dial.points("self.knob"),
-                        marks: marks.map(fraction), ticks: dayTicks, tickStyle: .engraved,
+                        marks: real, ticks: dayTicks, tickStyle: .engraved,
                         label: title ?? "Time", valueText: { _ in named },
                         onCurlRest: { curl in
                             if curl == .zero && shape == .bar { wound = false; initialCurl = nil }
@@ -122,7 +126,7 @@ public struct MetalTimeScrubber: View {
                         in: range.lowerBound.timeIntervalSince1970...range.upperBound.timeIntervalSince1970,
                         step: MetalScrubberMetrics.stepMs / 1000,
                         largeStep: MetalScrubberMetrics.largeStepMs / 1000,
-                        marks: marks.map(fraction), ticks: dayTicks, tickStyle: .engraved,
+                        marks: real, ticks: dayTicks, tickStyle: .engraved,
                         label: title ?? "Time", valueText: { _ in named },
                         onFocusChange: onFocusChange, onDragChange: onScrubChange,
                         isExternallyDragging: isScrubbing)
@@ -161,7 +165,7 @@ public struct MetalTimeScrubber: View {
                     .allowsHitTesting(false)
                     .transition(.opacity)
                 }
-                if selection != nil {
+                if chosen != nil {
                     Button {
                         withMetalAnimation(.part, reduceMotion: reduceMotion) { selection = nil }
                     } label: {

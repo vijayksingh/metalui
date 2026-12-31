@@ -58,14 +58,14 @@ public struct MetalLED: View {
     public var body: some View {
         let recipe = MetalRecipes.status
         let bezel = recipe.points("lamp.bezel")
-        let d: CGFloat = diameter ?? CGFloat(recipe.points(size == .small ? "lamp.size-small" : "lamp.size") + bezel * 2)
+        let d: CGFloat = diameter.metalSize ?? CGFloat(recipe.points(size == .small ? "lamp.size-small" : "lamp.size") + bezel * 2)
         let lensSize = max(CGFloat.zero, d - bezel * 2)
         let ink = recipe.color("ink.\(kind.recipeState)", colorway: MetalRecipeColorway(colorway)) ?? colorway.tokens.ink
         let still = motion.duration == 0 || reduceMotion || finished
         TimelineView(.animation(paused: still || phase != nil || !visible || scenePhase != .active)) { context in
             let progress: Double = {
                 if reduceMotion { return 1 }
-                if let phase { return phase }
+                if let phase { return phase.finite(or: 1) }
                 if still { return 1 }
                 let t = context.date.timeIntervalSince(start) / motion.duration
                 return motion.loops ? t.truncatingRemainder(dividingBy: 1) : min(1, t)
@@ -155,7 +155,7 @@ public struct MetalStatusBadge: View {
             }
           }
         }
-        .fixedSize()
+        .metalYields()
         .help(hint ?? "")
         .accessibilityElement(children: .combine)
         .accessibilityLabel(text)

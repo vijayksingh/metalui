@@ -62,7 +62,7 @@ public struct MetalSettings: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                control.fixedSize()
+                control
             }
             .padding(.horizontal, MetalSettingsMetrics.rowPadX)
             .padding(.vertical, MetalSettingsMetrics.rowPadY)

@@ -76,7 +76,7 @@ public struct MetalEmptyState<Icon: View, Action: View>: View {
             Text(description.map { "\(title) · \($0)" } ?? title)
                 .metalType(MetalType.body)
                 .foregroundStyle(colorway.tokens.ink3.color)
-                .fixedSize()
+                .metalYields()
             action
         }
         .padding(.vertical, recipe.points("self.gap"))

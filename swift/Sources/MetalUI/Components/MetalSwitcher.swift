@@ -50,13 +50,14 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         let h = recipe.points(size == .compact ? "option.height" : "option.height-regular")
         let layout = vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: .zero)) : AnyLayout(HStackLayout(spacing: .zero))
         let radius = h / 2 + recipe.points("self.pad")
-        return layout {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let strip = layout {
             ForEach(options, id: \.value) { option in
                 let on = option.value == selection
                 Button {
                     withMetalAnimation(.part, reduceMotion: reduceMotion) { selection = option.value }
                 } label: {
-                    Text(option.title)
+                    Text(option.title).lineLimit(1)
                         .font(recipe.font("option.font"))
                         .tracking(recipe.tracking("option.tracking", size: recipe.fontSize("option.font")))
                         .foregroundColor((recipe.color(on || hovering == option.value ? "option.ink-on" : "option.ink", colorway: cw) ?? colorway.tokens.ink).color)
@@ -92,8 +93,10 @@ struct MetalSwitchTrack<Value: Hashable>: View {
             }
         }
         .padding(recipe.points("self.pad"))
-        .metalObjectRecipe(recipe, part: "self", in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .fixedSize(horizontal: vertical, vertical: false)
+        return Group {
+            if vertical { strip.metalYields(ownHeight: false) } else { strip.metalScrollsWhenTight(in: shape, showing: selection) }
+        }
+        .metalObjectRecipe(recipe, part: "self", in: shape)
         .opacity(isEnabled ? Double.one : recipe.scalar("option.disabled"))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)

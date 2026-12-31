@@ -81,7 +81,7 @@ public struct MetalHoverEngraving: View {
                 }
             }
         }
-        .fixedSize()
+        .metalYields(floating: MetalRecipes.tooltip.points("self.max-width"))
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
     }

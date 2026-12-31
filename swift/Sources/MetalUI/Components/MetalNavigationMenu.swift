@@ -15,6 +15,7 @@ public struct MetalNavigationMenu<Content: View>: View {
 
     public var body: some View {
         HStack(spacing: MetalRecipes.menubar.points("self.gap")) { content }
+            .metalScrollsWhenTight(in: Rectangle())
             .accessibilityElement(children: .contain)
     }
 }

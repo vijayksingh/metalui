@@ -25,12 +25,12 @@ public struct MetalToolbar<Content: View>: View {
                 // The graphite dock: every value is the toolbar recipe (the reference's #toolbar).
                 HStack(spacing: r.points("self.gap")) { content }
                     .padding(r.points("self.pad"))
-                    .fixedSize()
+                    .metalScrollsWhenTight(in: RoundedRectangle(cornerRadius: r.points("self.radius"), style: .continuous))
                     .metalObjectRecipe(r, part: "self", in: RoundedRectangle(cornerRadius: r.points("self.radius"), style: .continuous))
             } else {
                 HStack(spacing: MetalToolbarMetrics.gap) { content }
                     .padding(MetalToolbarMetrics.pad)
-                    .fixedSize()
+                    .metalScrollsWhenTight(in: RoundedRectangle(cornerRadius: MetalRadius.card, style: .continuous))
                     .metalFrost(.strip, in: RoundedRectangle(cornerRadius: MetalRadius.card, style: .continuous))
             }
         }
@@ -98,7 +98,7 @@ private struct MetalToolFocus: ViewModifier {
                 .focused($focused)
                 .overlay {
                     if focused {
-                        RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        MetalRounded(radius: radius)
                             .inset(by: -(button.points("self.focus-offset") + button.points("self.focus-width") / 2))
                             .stroke(MetalShared.focus.color, lineWidth: button.points("self.focus-width"))
                             .allowsHitTesting(false)
@@ -266,7 +266,7 @@ public struct MetalToolbarSearch: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .fixedSize()
+        .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
         .accessibilityLabel(placeholder)
         .keyboardShortcut("k", modifiers: .command)
     }

@@ -39,13 +39,17 @@ public struct MetalConnector: View {
                 onEndPress: @escaping (Side) -> Void = { _ in },
                 onHoverChange: @escaping (Bool) -> Void = { _ in }) {
         self.from = from; self.to = to; self.look = look; self.flow = flow
-        self.ink = ink; self.width = width; self.state = state
+        self.ink = ink; self.width = max(.zero, width.finite(or: 2)); self.state = state
         self.label = label; self.scale = scale
         self.showsPath = showsPath
         self.onPress = onPress; self.onEndPress = onEndPress; self.onHoverChange = onHoverChange
     }
 
+    /// A line needs both of its ends to be somewhere.
     public var body: some View {
+        if [from.point.x, from.point.y, to.point.x, to.point.y].allSatisfy(\.isFinite) { line }
+    }
+    @ViewBuilder private var line: some View {
         let recipe = MetalRecipes.connector
         let zoom = scale.isFinite && scale > 0 ? scale : 1
         let centre = CGPoint(x: (from.point.x + to.point.x) / 2, y: (from.point.y + to.point.y) / 2)
@@ -88,6 +92,7 @@ public struct MetalConnector: View {
             if let label, !label.isEmpty {
                 Text(label)
                     .font(.system(size: recipe.points("label.font-size") / zoom))
+                    .metalYields(atMost: MetalRecipes.tooltip.points("self.max-width") / zoom)
                     .padding(.horizontal, recipe.points("label.pad-x") / zoom)
                     .padding(.vertical, recipe.points("label.pad-y") / zoom)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: recipe.points("label.radius") / zoom))

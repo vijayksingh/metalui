@@ -390,7 +390,7 @@ private struct WeatherNow: View {
     var body: some View {
         let r = MetalRecipes.weather, t = colorway.tokens
         HStack(alignment: .bottom, spacing: tile ? .zero : r.points("self.gap")) {
-            Text(temp).font(.metal(MetalType.pixel)).foregroundColor(t.ink.color)
+            Text(temp).lineLimit(1).font(.metal(MetalType.pixel)).foregroundColor(t.ink.color)
             Spacer(minLength: .zero)
             VStack(alignment: .trailing, spacing: r.points("header.gap")) {
                 if tile {
@@ -551,7 +551,7 @@ public struct MetalWeather: View {
                     MetalDotDisplay(cols: 7, rows: 7, dots: MetalWeatherScene.glyph(slot.kind, hour: slot.hour),
                                     inks: MetalWeatherScene.glyphInks, size: .mini)
                         .frame(width: r.points("hour.glyph"), height: r.points("hour.glyph"))
-                    Text(slot.temp).font(.metal(MetalType.pixelSmall)).foregroundColor(t.ink.color)
+                    Text(slot.temp).lineLimit(1).font(.metal(MetalType.pixelSmall)).foregroundColor(t.ink.color)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityElement(children: .ignore).accessibilityLabel(slot.accessibilityLabel)

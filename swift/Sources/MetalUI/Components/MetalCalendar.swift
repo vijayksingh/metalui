@@ -5,6 +5,8 @@ public struct MetalDateRange: Equatable {
     public var start: Date?
     public var end: Date?
     public init(start: Date? = nil, end: Date? = nil) { self.start = start; self.end = end }
+    /// The ends that are dates.
+    var real: MetalDateRange { MetalDateRange(start: start?.metalReal, end: end?.metalReal) }
 }
 
 /// The shared month grid: single, range, or independent dates, with one roving keyboard focus.
@@ -36,16 +38,16 @@ public struct MetalCalendar: View {
 
     public init(_ label: String, selection: Binding<Date>, in range: ClosedRange<Date>? = nil, month: Binding<Date>? = nil) {
         self.label = label; self.selection = .single(selection); limits = range; monthBinding = month
-        _ownMonth = State(initialValue: Self.monthStart(month?.wrappedValue ?? selection.wrappedValue))
+        _ownMonth = State(initialValue: Self.monthStart(month?.wrappedValue.metalReal ?? selection.wrappedValue.metalReal ?? Date()))
     }
     public init(_ label: String, range: Binding<MetalDateRange>, in limits: ClosedRange<Date>? = nil, month: Binding<Date>? = nil, minDays: Int = 1, maxDays: Int? = nil) {
         self.label = label; selection = .range(range); self.limits = limits; monthBinding = month
         self.minDays = max(1, minDays); self.maxDays = maxDays
-        _ownMonth = State(initialValue: Self.monthStart(month?.wrappedValue ?? range.wrappedValue.start ?? Date()))
+        _ownMonth = State(initialValue: Self.monthStart(month?.wrappedValue.metalReal ?? range.wrappedValue.real.start ?? Date()))
     }
     public init(_ label: String, dates: Binding<Set<Date>>, in limits: ClosedRange<Date>? = nil, month: Binding<Date>? = nil) {
         self.label = label; selection = .multiple(dates); self.limits = limits; monthBinding = month
-        _ownMonth = State(initialValue: Self.monthStart(month?.wrappedValue ?? dates.wrappedValue.sorted().first ?? Date()))
+        _ownMonth = State(initialValue: Self.monthStart(month?.wrappedValue.metalReal ?? dates.wrappedValue.compactMap(\.metalReal).min() ?? Date()))
     }
     public func calendarLocale(_ locale: Locale, weekStartsOn: Int? = nil, weekNumbers: Bool = false) -> Self {
         var view = self; view.locale = locale; view.weekStartsOn = weekStartsOn; view.weekNumbers = weekNumbers; return view
@@ -62,11 +64,11 @@ public struct MetalCalendar: View {
         if let weekStartsOn { value.firstWeekday = (weekStartsOn % 7 + 7) % 7 + 1 }
         return value
     }
-    private var month: Date { monthStart(monthBinding?.wrappedValue ?? ownMonth) }
+    private var month: Date { monthStart(monthBinding?.wrappedValue.metalReal ?? ownMonth) }
     private func monthStart(_ date: Date) -> Date { calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date }
     public func calendarTimeZone(_ zone: TimeZone) -> Self {
         var view = self; view.timeZone = zone
-        view._ownMonth = State(initialValue: view.monthStart(monthBinding?.wrappedValue ?? firstChosen ?? Date()))
+        view._ownMonth = State(initialValue: view.monthStart(monthBinding?.wrappedValue.metalReal ?? firstChosen ?? Date()))
         return view
     }
     private static func monthStart(_ date: Date) -> Date { Foundation.Calendar.current.date(from: Foundation.Calendar.current.dateComponents([.year, .month], from: date)) ?? date }
@@ -78,18 +80,18 @@ public struct MetalCalendar: View {
         guard let limits else { return false }; return calendar.startOfDay(for: date) < calendar.startOfDay(for: limits.lowerBound) || calendar.startOfDay(for: date) > calendar.startOfDay(for: limits.upperBound)
     }
     private var firstChosen: Date? {
-        switch selection { case .single(let binding): binding.wrappedValue; case .range(let binding): binding.wrappedValue.start; case .multiple(let binding): binding.wrappedValue.sorted().first }
+        switch selection { case .single(let binding): binding.wrappedValue.metalReal; case .range(let binding): binding.wrappedValue.real.start; case .multiple(let binding): binding.wrappedValue.compactMap(\.metalReal).min() }
     }
-    private var currentRange: MetalDateRange? { if case .range(let binding) = selection { return binding.wrappedValue }; return nil }
+    private var currentRange: MetalDateRange? { if case .range(let binding) = selection { return binding.wrappedValue.real }; return nil }
     private var shownRange: MetalDateRange? {
         guard let range = currentRange, let start = range.start, range.end == nil, let preview else { return currentRange }
         let candidate = MetalDateRange(start: min(start, preview), end: max(start, preview)); return valid(candidate) ? candidate : range
     }
     private func selected(_ date: Date) -> Bool {
         switch selection {
-        case .single(let binding): return same(date, binding.wrappedValue)
-        case .multiple(let binding): return binding.wrappedValue.contains { same(date, $0) }
-        case .range(let binding): let range = binding.wrappedValue; guard let start = range.start else { return false }; return same(date, start) || range.end.map { date >= start && date <= $0 } == true
+        case .single(let binding): return same(date, binding.wrappedValue.metalReal)
+        case .multiple(let binding): return binding.wrappedValue.contains { same(date, $0.metalReal) }
+        case .range(let binding): let range = binding.wrappedValue.real; guard let start = range.start else { return false }; return same(date, start) || range.end.map { date >= start && date <= $0 } == true
         }
     }
     private func valid(_ range: MetalDateRange) -> Bool {
@@ -108,7 +110,8 @@ public struct MetalCalendar: View {
             case .multiple(let binding):
                 if let existing = binding.wrappedValue.first(where: { same(date, $0) }) { binding.wrappedValue.remove(existing) } else { binding.wrappedValue.insert(date) }
             case .range(let binding):
-                if let start = binding.wrappedValue.start, binding.wrappedValue.end == nil {
+                let chosen = binding.wrappedValue.real
+                if let start = chosen.start, chosen.end == nil {
                     let candidate = MetalDateRange(start: min(start, date), end: max(start, date)); guard valid(candidate) else { return }; binding.wrappedValue = candidate
                 } else { binding.wrappedValue = MetalDateRange(start: date) }
             }
@@ -273,8 +276,8 @@ public struct MetalDatePicker: View {
     }
     private var zone: TimeZone { zoneBinding?.wrappedValue ?? .current }
     private var calendar: Foundation.Calendar { var value = Foundation.Calendar(identifier: .gregorian); value.timeZone = zone; value.locale = locale; return value }
-    private var chosen: Date? { switch selection { case .single(let binding): binding.wrappedValue; case .range(let binding): binding.wrappedValue.start; case .multiple(let binding): binding.wrappedValue.sorted().first } }
-    private var end: Date? { if case .range(let binding) = selection { return binding.wrappedValue.end }; return nil }
+    private var chosen: Date? { switch selection { case .single(let binding): binding.wrappedValue?.metalReal; case .range(let binding): binding.wrappedValue.real.start; case .multiple(let binding): binding.wrappedValue.compactMap(\.metalReal).min() } }
+    private var end: Date? { if case .range(let binding) = selection { return binding.wrappedValue.real.end }; return nil }
     private var isRange: Bool { if case .range = selection { return true }; return false }
     private var isMultiple: Bool { if case .multiple = selection { return true }; return false }
     private func eligible(_ date: Date) -> Bool {
@@ -295,7 +298,7 @@ public struct MetalDatePicker: View {
         case .single(let binding): binding.wrappedValue = date
         case .multiple(let binding): binding.wrappedValue.insert(calendar.startOfDay(for: date))
         case .range(let binding):
-            let candidate = end ? MetalDateRange(start: binding.wrappedValue.start, end: date) : MetalDateRange(start: date, end: binding.wrappedValue.end)
+            let current = binding.wrappedValue.real, candidate = end ? MetalDateRange(start: current.start, end: date) : MetalDateRange(start: date, end: current.end)
             if valid(candidate) { binding.wrappedValue = candidate }
         }
     }

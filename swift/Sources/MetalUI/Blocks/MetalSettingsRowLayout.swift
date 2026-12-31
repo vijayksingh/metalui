@@ -16,7 +16,9 @@ struct MetalSettingsRowLayout: Layout {
     }
 
     private func measure(_ proposal: ProposedViewSize, _ subviews: Subviews) -> Measurement {
-        let control = subviews[1].sizeThatFits(.unspecified)
+        let own = subviews[1].sizeThatFits(.unspecified)
+        // A control wider than the row is offered the row, so its words can give way.
+        let control = proposal.width.flatMap { $0.isFinite && own.width > $0 ? subviews[1].sizeThatFits(ProposedViewSize(width: $0, height: nil)) : nil } ?? own
         let ideal = subviews[0].sizeThatFits(.unspecified)
         let gap = CGFloat(MetalSettingsMetrics.rowGap)
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }

@@ -30,15 +30,15 @@ public struct MetalWaitingPresentation<Content: View>: View {
                     let started = Date()
                     if visibleAt == nil {
                         phase = .idle
-                        try? await Task.sleep(for: .seconds(showDelay))
+                        try? await Task.sleep(for: .metalWait(showDelay))
                         guard !Task.isCancelled else { return }
                         visibleAt = Date(); phase = .waiting
                     }
-                    try? await Task.sleep(for: .seconds(max(.zero, longAfter - Date().timeIntervalSince(started))))
+                    try? await Task.sleep(for: .metalWait(longAfter - Date().timeIntervalSince(started)))
                     guard !Task.isCancelled else { return }; long = true
                 } else {
                     let remaining = state == .idle ? .zero : visibleAt.map { max(.zero, minVisible - Date().timeIntervalSince($0)) } ?? .zero
-                    try? await Task.sleep(for: .seconds(remaining))
+                    try? await Task.sleep(for: .metalWait(remaining))
                     guard !Task.isCancelled else { return }
                     visibleAt = nil; long = false; phase = state
                 }
@@ -64,7 +64,7 @@ public struct MetalSpinner: View {
     }
 
     public var body: some View {
-        let d = diameter ?? MetalRecipes.spinner.points(size == .small ? "self.small" : "self.size")
+        let d = diameter.metalSize ?? MetalRecipes.spinner.points(size == .small ? "self.small" : "self.size")
         MetalWaitingPresentation(state: active ? .waiting : .done, showDelay: showDelay, minVisible: minVisible) { phase, _ in
             Group {
                 if phase == .waiting { MetalWaitingArc().transition(.opacity) }

@@ -328,7 +328,7 @@ public struct MetalIcon: View {
 
     public init(_ icon: MetalIconName, size: CGFloat = 16, weight: Font.Weight = .regular, interaction: MetalIconInteraction? = nil, act: Int = 0) {
         self.icon = icon
-        self.size = size
+        self.size = Optional(size).metalSize ?? 16
         self.weight = weight
         self.interaction = interaction
         self.actTrigger = act

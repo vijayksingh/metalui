@@ -32,7 +32,7 @@ public struct MetalAttachment: View {
         let shape = RoundedRectangle(cornerRadius: recipe.points("self.radius"), style: .continuous)
         let ext = (name as NSString).pathExtension
         let retryGap = MetalSpace.s4
-        let amount = progress.map { min(100, max(.zero, $0)) }
+        let amount = progress.flatMap { $0.isFinite ? min(100, max(.zero, $0)) : nil }
         let fraction = (amount ?? .zero) / 100
         let state = uploadState ?? (error != nil ? .error : progress != nil ? .uploading : .idle)
         let bytes = size.flatMap { $0 < 0 ? nil : $0 }.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .decimal) } ?? ""

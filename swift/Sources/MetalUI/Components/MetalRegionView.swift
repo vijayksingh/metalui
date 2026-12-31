@@ -99,7 +99,7 @@ public struct MetalRegionView<Rows: View>: View {
                     .font(.metal(MetalType.display))
                     .foregroundColor(t.ink.color)
                     .focused($nameFocused)
-                    .fixedSize()
+                    .metalYields()
                     .onAppear { draft = name; nameFocused = true }
                     .onSubmit { onRename(draft.trimmingCharacters(in: .whitespaces)); renaming = false }
                     #if os(macOS)

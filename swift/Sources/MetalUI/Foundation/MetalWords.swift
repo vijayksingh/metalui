@@ -1,0 +1,152 @@
+import SwiftUI
+
+/// One view, as wide as its words until its place is narrower. Then the words end in an ellipsis.
+///
+/// `fixedSize()` measures the same way but never gives way, so a long word lies across whatever comes next.
+/// With room to spare the two draw the same thing.
+struct MetalYield: Layout {
+    enum Room: Equatable {
+        /// The width it is offered.
+        case offered
+        /// The width it is offered, and never more than this.
+        case atMost(CGFloat)
+        /// For something that floats over its object and may be wider than it: this much, whatever is offered.
+        case floating(CGFloat)
+    }
+    var room = Room.offered
+    /// Whether the height is the content's own, or the one it is offered.
+    var ownHeight = true
+    /// False takes the width it is offered, like any other view.
+    var hugs = true
+
+    /// The content's own width, by the height it was asked at.
+    typealias Cache = [CGFloat: CGFloat]
+    func makeCache(subviews: Subviews) -> Cache { [:] }
+    func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = [:] }
+
+    private func offer(_ proposal: ProposedViewSize, to content: LayoutSubview, _ cache: inout Cache) -> ProposedViewSize {
+        let height = ownHeight ? nil : proposal.height
+        guard hugs else { return ProposedViewSize(width: proposal.width, height: height) }
+        let hugged = ProposedViewSize(width: nil, height: height)
+        let most: CGFloat?
+        switch room {
+        case .offered: most = proposal.width
+        case .atMost(let limit): most = min(limit, proposal.width ?? limit)
+        case .floating(let limit): most = limit
+        }
+        guard let most, most.isFinite else { return hugged }
+        let own = cache[height ?? -1] ?? content.sizeThatFits(hugged).width
+        cache[height ?? -1] = own
+        return own > most ? ProposedViewSize(width: max(.zero, most), height: height) : hugged
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        guard let content = subviews.first else { return .zero }
+        return content.sizeThatFits(offer(proposal, to: content, &cache))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        guard let content = subviews.first else { return }
+        content.place(at: bounds.origin, proposal: offer(proposal, to: content, &cache))
+    }
+
+    // A label keeps its baseline, so a row can still line up on it.
+    func explicitAlignment(of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGFloat? {
+        guard let content = subviews.first, let at = content.dimensions(in: offer(proposal, to: content, &cache))[explicit: guide] else { return nil }
+        return bounds.minY + at
+    }
+
+    func explicitAlignment(of guide: HorizontalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGFloat? {
+        guard let content = subviews.first, let at = content.dimensions(in: offer(proposal, to: content, &cache))[explicit: guide] else { return nil }
+        return bounds.minX + at
+    }
+}
+
+extension View {
+    /// One line that ends in an ellipsis when its place is narrower than its words. For one view: a slot that may
+    /// hold several, or none, keeps its own layout.
+    ///
+    /// It asks before its stretchy neighbours do. Otherwise a row splits its width evenly and shortens words that fit.
+    func metalYields(ownHeight: Bool = true, hugs: Bool = true) -> some View {
+        MetalYield(ownHeight: ownHeight, hugs: hugs) { lineLimit(1) }.layoutPriority(hugs ? 1 : 0)
+    }
+
+    /// The same, never wider than `most`.
+    func metalYields(atMost most: CGFloat) -> some View {
+        MetalYield(room: .atMost(most)) { lineLimit(1) }.layoutPriority(1)
+    }
+
+    /// The same for something that floats over its object: it may be wider than the object, but no wider than `most`.
+    func metalYields(floating most: CGFloat) -> some View {
+        MetalYield(room: .floating(most)) { lineLimit(1) }
+    }
+
+    /// A row of controls that scrolls sideways when it has more than fits, inside the shape that holds it.
+    func metalScrollsWhenTight<S: Shape>(in shape: S) -> some View {
+        modifier(MetalStripScroll(shape: shape, chosen: Int?.none))
+    }
+
+    /// The same, bringing the chosen item into view.
+    func metalScrollsWhenTight<S: Shape, Chosen: Hashable>(in shape: S, showing chosen: Chosen) -> some View {
+        modifier(MetalStripScroll(shape: shape, chosen: Optional(chosen)))
+    }
+}
+
+/// The row is drawn as it is while it fits. It moves into a scroller only when it doesn't, so an ordinary row
+/// keeps its focus, its motion and its place in a rendered picture.
+private struct MetalStripScroll<S: Shape, Chosen: Hashable>: ViewModifier {
+    let shape: S
+    let chosen: Chosen?
+    @State private var own = CGSize.zero
+    @State private var room = CGFloat.infinity
+    @MetalMotionPreference private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let tight = own.width > room + 0.5
+        MetalStripRoom(own: tight ? own : nil) {
+            if tight {
+                ScrollViewReader { reader in
+                    ScrollView(.horizontal, showsIndicators: false) { measured(content) }
+                        .scrollClipDisabled()
+                        .clipShape(MetalStripClip(shape: shape))
+                        .onAppear { if let chosen { reader.scrollTo(chosen, anchor: .center) } }
+                        .onChange(of: chosen) { _, now in
+                            guard let now else { return }
+                            withMetalAnimation(.part, reduceMotion: reduceMotion) { reader.scrollTo(now, anchor: .center) }
+                        }
+                }
+            } else { measured(content) }
+        }
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { room = $0 }
+    }
+
+    private func measured(_ content: Content) -> some View {
+        content.fixedSize().onGeometryChange(for: CGSize.self, of: { $0.size }) { own = $0 }
+    }
+}
+
+/// As wide as the row, or its place if that is narrower.
+private struct MetalStripRoom: Layout {
+    /// The row's own size, once it is inside a scroller and can't say.
+    let own: CGSize?
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = own ?? subviews.first?.sizeThatFits(.unspecified) ?? .zero
+        return CGSize(width: min(size.width, max(.zero, proposal.width ?? size.width)), height: size.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: own == nil ? .unspecified : ProposedViewSize(bounds.size))
+    }
+}
+
+/// Cuts at the row's own ends and nothing above or below, where names and focus rings are drawn.
+private struct MetalStripClip<S: Shape>: Shape {
+    let shape: S
+    func path(in rect: CGRect) -> Path {
+        var path = shape.path(in: rect)
+        path.addRect(CGRect(x: rect.minX, y: rect.minY - 400, width: rect.width, height: 400))
+        path.addRect(CGRect(x: rect.minX, y: rect.maxY, width: rect.width, height: 400))
+        return path
+    }
+}

@@ -28,7 +28,8 @@ public struct MetalLasso: View {
     }
 
     public var body: some View {
-        let active = rect.map { Drawing(rect: $0, count: count) }
+        // A rectangle that isn't anywhere isn't drawn.
+        let active = rect.flatMap { [$0.minX, $0.minY, $0.width, $0.height].allSatisfy(\.isFinite) ? Drawing(rect: $0, count: count) : nil }
         let draw = active ?? last
         let zoom = scale.isFinite && scale > 0 ? scale : 1
 

@@ -88,7 +88,7 @@ public struct MetalLabel: View {
             .shadow(color: lip?.color.color ?? .clear,
                     radius: lip?.blur ?? .zero, x: lip?.x ?? .zero, y: lip?.y ?? .zero)
             .lineLimit(style.wraps ? nil : 1)
-            .fixedSize(horizontal: !style.wraps, vertical: true)
+            .metalYields(hugs: !style.wraps)
             .frame(height: style.wraps ? nil : ceil(recipe.lineHeight("\(part).font")))
             .metalAnimation(.settle, value: tone == .accent)
             .accessibilityLabel(raw)
@@ -122,7 +122,7 @@ public struct MetalEditableLabel: View {
             .tracking(recipe.tracking("\(part).tracking", size: recipe.fontSize("\(part).font")))
             .foregroundColor(recipe.color("\(style.colorPart).color", colorway: finish)?.color ?? .clear)
             .tint(MetalShared.greenDeep.color)
-            .fixedSize(horizontal: true, vertical: false)
+            .metalYields(ownHeight: false)
             .frame(height: ceil(recipe.lineHeight("\(part).font")))
             .accessibilityLabel(name)
     }

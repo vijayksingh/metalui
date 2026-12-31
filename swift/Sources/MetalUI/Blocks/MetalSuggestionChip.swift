@@ -28,7 +28,7 @@ public struct MetalSuggestionChip: View {
     }
 
     public var body: some View {
-        let conf = String(format: "%.2f", confidence)
+        let conf = confidence.isFinite ? String(format: "%.2f", confidence.within(0, 1)) : "–"
         let travel = MetalMotion.resolve(.settle, reduceMotion: reduceMotion).allowsTravel
         MetalChip(.suggestion) {
             MetalChipText { Text(label) }
@@ -52,6 +52,6 @@ public struct MetalSuggestionChip: View {
         .metalAnimation(.settle, value: hovering || hostHovered || focusedAction != nil)
         .onAppear { withMetalAnimation(.settle, reduceMotion: reduceMotion) { arrived = true } }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Suggestion: \(label) Confidence \(conf)")
+        .accessibilityLabel(confidence.isFinite ? "Suggestion: \(label) Confidence \(conf)" : "Suggestion: \(label)")
     }
 }

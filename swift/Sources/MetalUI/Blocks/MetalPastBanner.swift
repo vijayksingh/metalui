@@ -52,7 +52,7 @@ public struct MetalPastBanner: View {
             .padding(.leading, MetalPastBannerMetrics.padStart)
             .padding(.trailing, MetalPastBannerMetrics.padEnd)
             .frame(height: MetalPastBannerMetrics.height)
-            .fixedSize()
+            .metalYields()
         }
         .opacity(arrived ? .one : .zero)
         .offset(y: arrived || !travel ? .zero : -MetalRadius.nest)

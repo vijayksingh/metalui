@@ -110,7 +110,11 @@ public struct MetalNumericCue: View {
         formatter.maximumFractionDigits = 16
         return formatter
     }
+    /// With no number there is nothing to turn or type over, so a dash stands in the sentence.
     public var body: some View {
+        if value.value.isFinite { cue } else { Text("–").font(.metal(MetalType.content)).accessibilityLabel("\(label), no value") }
+    }
+    private var cue: some View {
         ZStack(alignment: .leading) {
             // Real font metrics establish the maximum once per layout; no per-frame geometry reads.
             if presentation == .surface || initial != nil {
@@ -131,7 +135,7 @@ public struct MetalNumericCue: View {
                     .onEnded { _ in if !blockedDrag { commit() }; blockedDrag = false })
             if typing { editor }
         }
-        .fixedSize(horizontal: presentation == .documentLine, vertical: false)
+        .metalYields(ownHeight: false, hugs: presentation == .documentLine)
         .foregroundStyle(colorway.tokens.ink.color)
         .overlay(alignment: .topLeading) {
             if held {

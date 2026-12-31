@@ -112,7 +112,8 @@ public struct MetalSlider: View {
         }, set: { values.wrappedValue = $0 })
         self.range = range; self.step = step.finite(or: .zero); self.largeStep = largeStep.finite(or: .zero)
         self.minStepsBetweenValues = minStepsBetweenValues; self.disabledThumbs = disabledThumbs; self.thumbLabels = thumbLabels
-        self.marks = marks; self.ticks = ticks; self.tickStyle = tickStyle; self.size = size
+        // A mark outside the range, or at no number, has no place on the track.
+        self.marks = marks.filter(range.contains); self.ticks = ticks.filter { range.contains($0.at) }; self.tickStyle = tickStyle; self.size = size
         self.startIcon = startIcon; self.endIcon = endIcon; self.knobIcon = knobIcon
         self.showsValue = showsValue; self.valueBubble = valueBubble; self.orientation = orientation; self.tone = tone
         self.centered = centered; self.detents = detents; self.label = label; self.valueText = valueText
@@ -241,7 +242,7 @@ public struct MetalSlider: View {
                             .frame(width: recipe.points(vertical ? "tick.h" : "tick.w"), height: recipe.points(vertical ? "tick.w" : "tick.h"))
                         if tickStyle == .meta { Text(tick.label).font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink2.color) }
                         else { MetalLabel(tick.label, style: .engraved) }
-                    }.fixedSize().frame(width: .zero, height: .zero, alignment: vertical ? .leading : .top)
+                    }.metalYields(floating: MetalRecipes.tooltip.points("self.max-width")).frame(width: .zero, height: .zero, alignment: vertical ? .leading : .top)
                         .position(x: vertical ? crossPosition : along(tick.at), y: vertical ? along(tick.at) : crossPosition)
                         .accessibilityHidden(true)
                 }
@@ -273,7 +274,7 @@ public struct MetalSlider: View {
                                         .padding(.horizontal, MetalRecipes.tooltip.points("self.pad-x"))
                                         .padding(.vertical, MetalRecipes.tooltip.points("self.pad-y"))
                                         .metalObjectRecipe(MetalRecipes.tooltip, part: "self", in: RoundedRectangle(cornerRadius: MetalRecipes.tooltip.points("self.radius")))
-                                        .fixedSize().offset(x: vertical ? knob + metric("gap") : .zero, y: vertical ? .zero : -(knob + metric("gap")))
+                                        .metalYields(floating: MetalRecipes.tooltip.points("self.max-width")).offset(x: vertical ? knob + metric("gap") : .zero, y: vertical ? .zero : -(knob + metric("gap")))
                                         .accessibilityHidden(true)
                                 }
                             }

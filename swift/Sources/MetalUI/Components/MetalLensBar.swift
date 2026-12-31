@@ -82,7 +82,7 @@ public struct MetalLensBar: View {
         .padding(.leading, MetalLensBarMetrics.padStart)
         .padding(.trailing, MetalLensBarMetrics.padEnd)
         .frame(height: MetalLensBarMetrics.height)
-        .fixedSize()
+        .metalYields()
         .metalFrost(.plate, in: Capsule(style: .continuous))
         .opacity(arrived ? .one : .zero)
         .offset(y: arrived || !travel ? 0 : -MetalLensBarMetrics.enterDrop)

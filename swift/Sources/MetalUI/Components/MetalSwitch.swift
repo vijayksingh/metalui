@@ -85,7 +85,7 @@ private struct MetalSwitchBody: View {
         .contentShape(shape)
         .overlay {
             if isFocused && isEnabled {
-                shape
+                MetalRounded(radius: MetalRadius.pill)
                     .inset(by: -(MetalRing.focusOffset + MetalRing.focusWidth / 2))
                     .stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)
             }

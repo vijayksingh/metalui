@@ -25,7 +25,7 @@ public struct MetalMorphIcon: View {
 
     public init(_ icon: MetalIconName, size: CGFloat = 16, weight: Font.Weight = .regular,
                 turn: MetalMorphTurn = .down, interaction: MetalIconInteraction? = nil, act: Int = 0) {
-        self.icon = icon; self.size = size; self.weight = weight; self.turn = turn
+        self.icon = icon; self.size = Optional(size).metalSize ?? 16; self.weight = weight; self.turn = turn
         self.interaction = interaction; self.act = act
         _landed = State(initialValue: MetalMorphTarget(name: icon.rawValue, turn: turn.rawValue,
             line: Double(MetalIconMetrics.strokeUnits(for: weight, regular: size <= 16 ? icon.smallStrokeUnits : 1.7))))

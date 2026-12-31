@@ -121,7 +121,7 @@ public struct MetalMenuPanel: View {
         .padding(recipe.points("self.pad"))
         .metalAnimation(.settle, value: highlighted)
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
-        .fixedSize()
+        .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
         .modifier(MetalMenuPlate(plated: plated, shape: shape, recipe: recipe, opaque: t.frostOpaque,
                                  reduceTransparency: reduceTransparency, dark: colorway == .graphite))
         .focusable()

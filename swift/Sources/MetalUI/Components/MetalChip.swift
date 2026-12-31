@@ -76,7 +76,7 @@ public struct MetalChip<Content: View>: View {
                 }
             }
             .onHover { hovering = $0 }
-            .fixedSize()
+            .metalYields()
             .accessibilityElement(children: .contain)
     }
 }

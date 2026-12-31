@@ -45,10 +45,10 @@ enum MetalSpatialFieldSamples {
         var covered = [Bool](repeating: false, count: columns * rows)
         func cover(_ rect: CGRect, pad: CGFloat, region: Bool) {
             guard rect.minX.isFinite, rect.minY.isFinite, rect.maxX.isFinite, rect.maxY.isFinite else { return }
-            let x0 = max(0, Int(ceil((rect.minX - pad) / spacing - 0.5)))
-            let y0 = max(0, Int(ceil((rect.minY - pad) / spacing - 0.5)))
-            let x1 = min(columns - 1, Int(floor((rect.maxX + pad) / spacing - 0.5)))
-            let y1 = min(rows - 1, Int(floor((rect.maxY + pad) / spacing - 0.5)))
+            let x0 = max(0, Int(whole: Double(ceil((rect.minX - pad) / spacing - 0.5))))
+            let y0 = max(0, Int(whole: Double(ceil((rect.minY - pad) / spacing - 0.5))))
+            let x1 = min(columns - 1, Int(whole: Double(floor((rect.maxX + pad) / spacing - 0.5))))
+            let y1 = min(rows - 1, Int(whole: Double(floor((rect.maxY + pad) / spacing - 0.5))))
             guard x0 <= x1, y0 <= y1 else { return }
             for row in y0...y1 { for col in x0...x1 {
                 let point = CGPoint(x: (CGFloat(col) + 0.5) * spacing, y: (CGFloat(row) + 0.5) * spacing)

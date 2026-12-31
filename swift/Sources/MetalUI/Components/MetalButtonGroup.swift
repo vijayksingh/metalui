@@ -88,7 +88,7 @@ public struct MetalButtonGroupReadout: View {
     @Environment(\.metalColorway) private var colorway
     public init(_ value: String, label: String) { self.value = value; self.label = label }
     public var body: some View {
-        Text(value).font(.metal(MetalType.meta)).monospacedDigit()
+        Text(value).font(.metal(MetalType.meta)).monospacedDigit().lineLimit(1)
             .foregroundStyle(colorway.tokens.ink2.color)
             .padding(.horizontal, MetalRecipes.button.points("self.pad"))
             .frame(height: MetalRecipes.button.points(group?.size == .compact ? "compact.height" : "self.height"))

@@ -49,7 +49,7 @@ public struct MetalColourCue: View {
                 HStack(alignment: .firstTextBaseline, spacing: MetalCue.urlGap) {
                     MetalCueInlineGlyph(side: MetalRecipes.button.points("compact.glyph")) { swatch }.opacity(raw ? .zero : .one)
                     wordsFace
-                }.fixedSize()
+                }.metalYields()
             } else {
                 ZStack(alignment: .leading) {
                     Text(Self.footprint).font(.metal(MetalType.readout)).hidden().accessibilityHidden(true)
@@ -57,13 +57,13 @@ public struct MetalColourCue: View {
                         swatch.offset(y: -(MetalRecipes.button.points("compact.glyph") + MetalSpace.s2))
                             .opacity(raw ? .zero : .one)
                     }
-                }.fixedSize().padding(.top, MetalRecipes.button.points("compact.glyph") + MetalSpace.s2)
+                }.metalYields().padding(.top, MetalRecipes.button.points("compact.glyph") + MetalSpace.s2)
             }
         }
         .buttonStyle(.plain).disabled(readOnly).focusable(isEnabled).focused($focused)
         .overlay {
             if focused && isEnabled {
-                RoundedRectangle(cornerRadius: MetalRecipes.well.points("radius.field"))
+                MetalRounded(radius: MetalRecipes.well.points("radius.field"))
                     .inset(by: -(MetalButtonMetrics.focusOffset + MetalButtonMetrics.focusWidth / 2))
                     .stroke(MetalShared.focus.color, lineWidth: MetalButtonMetrics.focusWidth)
             }

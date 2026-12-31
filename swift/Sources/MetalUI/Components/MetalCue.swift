@@ -51,6 +51,7 @@ public struct MetalCueTag: View {
     public var body: some View {
         tagText
             .font(.metal(MetalType.content))
+            .lineLimit(1)
             .padding(.horizontal, MetalCue.tagPadX)
             .padding(.vertical, MetalCue.tagPadY)
             .background {
@@ -165,7 +166,7 @@ public struct MetalDimple: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: fade), value: dark)
         .overlay {
             if isFocused && isEnabled {
-                shape.inset(by: -(MetalButtonMetrics.focusOffset + MetalButtonMetrics.focusWidth / 2))
+                MetalRounded(radius: radius).inset(by: -(MetalButtonMetrics.focusOffset + MetalButtonMetrics.focusWidth / 2))
                     .stroke(MetalShared.focus.color, lineWidth: MetalButtonMetrics.focusWidth)
             }
         }
@@ -205,7 +206,7 @@ public struct MetalCueURLPill: View {
         Button(action: action) {
             HStack(spacing: MetalCue.urlGap) {
                 MetalIcon(.link, size: MetalCue.urlGlyph)
-                Text(host).font(.metal(MetalType.ui))
+                Text(host).font(.metal(MetalType.ui)).lineLimit(1)
             }
             .foregroundColor(colorway.tokens.cueUrlInk.color)
             .padding(.leading, MetalCue.urlPadStart)
@@ -236,6 +237,7 @@ public struct MetalCueInferred: View {
     }
     private var face: some View {
         Text(text.uppercased())
+            .lineLimit(1)
             .font(.metal(MetalType.readout))
             .tracking(MetalType.readout.trackingPoints)
             .foregroundColor((confirmed ? colorway.tokens.ink : colorway.tokens.ink2).color)
@@ -365,7 +367,7 @@ public struct MetalCueText: View {
             HStack(alignment: .firstTextBaseline, spacing: MetalCue.urlGap) {
                 if meaning != nil { MetalCueInlineGlyph(side: side) { meaningFace }.opacity(raw ? .zero : .one) }
                 textFace
-            }.fixedSize(horizontal: true, vertical: false)
+            }.metalYields(ownHeight: false)
         } else { textFace }
     }
     public var body: some View {
@@ -396,7 +398,7 @@ public struct MetalCueText: View {
                     .tracking(MetalRecipes.mark.tracking("chip.tracking", size: MetalRecipes.mark.fontSize("chip.font")))
                     .foregroundStyle(MetalCue.chipInk.color)
                     .padding(.horizontal, MetalCue.chipPadX).padding(.vertical, MetalCue.chipPadY)
-                    .fixedSize().metalFrost(.graphite, in: Capsule())
+                    .metalYields(floating: MetalRecipes.tooltip.points("self.max-width")).metalFrost(.graphite, in: Capsule())
                     .offset(y: -(MetalRecipes.mark.fontSize("chip.font") + MetalCue.chipPadY * 2 + MetalCue.chipGap + (meaning == nil ? .zero : clearance)))
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: MetalCue.chipRise)))
                     .allowsHitTesting(false).accessibilityHidden(true)

@@ -67,7 +67,7 @@ public struct MetalPersonCue: View {
             }
             .id(reduceMotion)
             .font(.metal(MetalType.content)).foregroundStyle(colorway.tokens.ink.color)
-            .fixedSize().metalAnimation(.settle, value: value)
+            .metalYields().metalAnimation(.settle, value: value)
             .transaction { transaction in
                 if reduceMotion { transaction.animation = nil; transaction.disablesAnimations = true }
             }

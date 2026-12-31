@@ -18,13 +18,15 @@ public struct MetalBreadcrumbs: View {
         HStack(spacing: MetalRecipes.breadcrumbs.points("self.gap")) {
             ForEach(Array(path.enumerated()), id: \.offset) { i, name in
                 if i == path.count - 1 {
-                    Text(name).accessibilityAddTraits(.isHeader)
+                    Text(name).lineLimit(1).accessibilityAddTraits(.isHeader)
                 } else {
-                    Button(name) { onSelect(i) }.buttonStyle(.plain).foregroundStyle(.secondary)
+                    Button(name) { onSelect(i) }.lineLimit(1).buttonStyle(.plain).foregroundStyle(.secondary)
                     MetalIcon(.chevron, size: MetalRecipes.breadcrumbs.points("sep.size"), interaction: MetalIconInteraction())
                         .rotationEffect(.degrees(270)).foregroundStyle(.tertiary)
                 }
             }
         }
+        // The place you are in is the last one: a path too long for its row opens there.
+        .metalScrollsWhenTight(in: Rectangle(), showing: path.count - 1)
     }
 }

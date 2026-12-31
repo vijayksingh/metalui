@@ -109,7 +109,7 @@ public struct MetalToolStrip: View {
             }
         }
         .padding(MetalToolStripMetrics.pad)
-        .fixedSize()
+        .metalScrollsWhenTight(in: RoundedRectangle(cornerRadius: MetalRecipes.surface.points("radius.strip"), style: .continuous))
         // Graphite in both colorways: its strip keys read the graphite finish.
         .metalColorway(.graphite)
         .background { MetalSurface(.graphiteStrip, radius: .strip) { Color.clear }.scaleEffect(x: backingScale, anchor: .leading) }

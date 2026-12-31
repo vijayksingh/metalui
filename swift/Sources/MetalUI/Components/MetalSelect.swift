@@ -110,7 +110,7 @@ public struct MetalSelect<Value: Hashable>: View {
                 shape.strokeBorder(colorway.tokens.invalid.color, lineWidth: MetalRing.invalidWidth)
             }
             if triggerFocused && isEnabled {
-                shape.inset(by: -(button.points("self.focus-offset") + button.points("self.focus-width") / 2))
+                MetalRounded(radius: recipe.points("\(key).radius")).inset(by: -(button.points("self.focus-offset") + button.points("self.focus-width") / 2))
                     .stroke(MetalShared.focus.color, lineWidth: button.points("self.focus-width"))
             }
         }
@@ -148,6 +148,7 @@ public struct MetalSelect<Value: Hashable>: View {
         }
         .padding(recipe.points("self.pad"))
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
+        .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
         .metalObjectRecipe(recipe, part: "self", in: shape)
         .background {
             if reduceTransparency { shape.fill(colorway.tokens.frostOpaque.color) }
@@ -203,7 +204,7 @@ public struct MetalSelect<Value: Hashable>: View {
                                color: colorway.tokens.ink.color)
                     .frame(width: select.points("mark.slot"))
                 if let lead = option.lead { MetalIcon(lead, size: recipe.points("row.glyph")) }
-                Text(option.label).frame(maxWidth: .infinity, alignment: .leading)
+                Text(option.label).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(recipe.font("row.font"))
             .foregroundColor(colorway.tokens.ink.color)

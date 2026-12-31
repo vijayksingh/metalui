@@ -76,9 +76,8 @@ private struct MetalButtonBody: View {
             .metalIconInteraction(MetalIconInteraction(isHovered: !holdEnabled && !waiting && hovering && isEnabled, isPressed: !holdEnabled && !waiting && isDown, holdDuration: holding ? recipe.durationSeconds("hold.duration") : nil))
             .font(strip ? recipe.font("strip.font") : compact ? recipe.font("compact.font") : .metal(MetalType.ui))
             .tracking(compact ? recipe.tracking("compact.tracking", size: recipe.fontSize("compact.font")) : MetalType.ui.trackingPoints)
-            .lineLimit(1)
-            // A button is as wide as its label: it never truncates it.
-            .fixedSize(horizontal: true, vertical: false)
+            // A button is as wide as its label until its place is narrower. Then the label ends in an ellipsis.
+            .metalYields(ownHeight: false)
             .foregroundStyle(foreground(colorway.tokens))
             .padding(.horizontal, iconOnly || groupWidth != nil ? .zero : recipe.points(strip ? "strip.pad" : compact ? "compact.pad" : "self.pad"))
             .frame(width: width)
@@ -102,7 +101,7 @@ private struct MetalButtonBody: View {
             }
             .overlay {
                 if (isFocused || focused) && isEnabled {
-                    shape
+                    MetalRounded(radius: group != nil ? .zero : strip ? recipe.points("strip.radius") : height / 2)
                         .inset(by: group != nil ? recipe.points("self.focus-width") / 2 : -(recipe.points("self.focus-offset") + recipe.points("self.focus-width") / 2))
                         .stroke(MetalShared.focus.color, lineWidth: recipe.points("self.focus-width"))
                 }

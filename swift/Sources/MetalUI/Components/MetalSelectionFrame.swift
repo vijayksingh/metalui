@@ -109,7 +109,7 @@ private struct MetalSelectionFrameModifier: ViewModifier {
     }
 
     private func ring(_ size: CGSize) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius + offset, style: .continuous)
+        let shape = MetalRounded(radius: max(.zero, radius.finite(or: .zero)) + offset)
         let rect = CGRect(x: -offset, y: -offset, width: size.width + 2 * offset, height: size.height + 2 * offset)
         let lite = variant == .lite
         return ZStack {

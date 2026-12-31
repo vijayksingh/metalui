@@ -82,7 +82,7 @@ public struct MetalIsland: View {
         .overlayPreferenceValue(MetalIslandRingKey.self) { stopFocused in
             if !snapshot, !out, stopFocused {
                 let button = MetalRecipes.button
-                Capsule(style: .continuous)
+                MetalRounded(radius: MetalRadius.pill)
                     .inset(by: -(button.points("self.focus-offset") + button.points("self.focus-width") / 2))
                     .stroke(MetalShared.focus.color, lineWidth: button.points("self.focus-width"))
                     .allowsHitTesting(false)
@@ -114,13 +114,11 @@ public struct MetalIsland: View {
                 // width on the same spring. Side by side, the outline took the new width in one
                 // frame and its clip cut the leaving words at both ends.
                 MetalIslandNested(key: title, transition: nested, reduceMotion: reduceMotion) {
-                    Text(title).lineLimit(1).truncationMode(.tail)
-                        .frame(maxWidth: recipe.points("self.title-max"), alignment: .leading)
-                        .fixedSize(horizontal: true, vertical: false)
+                    Text(title).metalYields(atMost: recipe.points("self.title-max"))
                 }
                 if let shown = passing ?? detail, !shown.isEmpty {
                     MetalIslandNested(key: shown, transition: nested, reduceMotion: reduceMotion) {
-                        MetalLabel(shown, style: .readoutDim).fixedSize()
+                        MetalLabel(shown, style: .readoutDim).metalYields(atMost: MetalRecipes.tooltip.points("self.max-width"))
                     }
                     .transition(.opacity)
                 }
@@ -234,17 +232,41 @@ private struct MetalIslandNested<Content: View>: View {
     @State private var width: CGFloat?
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            content().id(key).transition(transition)
+        MetalIslandWidth(width: width) {
+            ZStack(alignment: .leading) {
+                content().id(key).transition(transition)
+            }
         }
-        .frame(width: width, alignment: .leading)
         .background(alignment: .leading) {
-            content().hidden().onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { next in
+            // Measured at its own size, not at the width the last words left.
+            content().fixedSize().hidden().onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { next in
                 guard let width, !reduceMotion else { self.width = next; return }
                 guard next != width else { return }
                 withAnimation(MetalMotion.resolve(.settle, reduceMotion: reduceMotion).animation) { self.width = next }
             }
         }
+    }
+}
+
+/// The width the words settle through. Growing words keep their full length. They end in an ellipsis only when the
+/// island's place is narrower than they are.
+private struct MetalIslandWidth: Layout {
+    var width: CGFloat?
+    var animatableData: CGFloat {
+        get { width ?? .zero }
+        set { if width != nil { width = newValue } }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let own = subviews.first?.sizeThatFits(.unspecified) ?? .zero
+        let wide = width ?? own.width
+        return CGSize(width: min(wide, max(.zero, proposal.width ?? wide)), height: own.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let words = subviews.first else { return }
+        let wide = width ?? words.sizeThatFits(.unspecified).width
+        words.place(at: bounds.origin, proposal: bounds.width < wide - 0.5 ? ProposedViewSize(width: bounds.width, height: nil) : .unspecified)
     }
 }
 
@@ -265,7 +287,7 @@ private struct MetalIslandCapBody: View {
             .foregroundStyle(recipe.color("graphite.ink", colorway: MetalRecipeColorway(colorway))?.color ?? .clear)
             .padding(.horizontal, recipe.points("graphite.pad"))
             .frame(height: recipe.points("graphite.height"))
-            .fixedSize(horizontal: true, vertical: false)
+            .metalYields(ownHeight: false)
             .contentShape(shape)
             .background {
                 Color.clear.metalObjectRecipe(recipe, part: "graphite", in: shape)
@@ -275,7 +297,7 @@ private struct MetalIslandCapBody: View {
             .onHover { hovering = $0 }
             .overlay {
                 if focused {
-                    shape.inset(by: -(recipe.points("self.focus-offset") + recipe.points("self.focus-width") / 2))
+                    MetalRounded(radius: MetalRadius.pill).inset(by: -(recipe.points("self.focus-offset") + recipe.points("self.focus-width") / 2))
                         .stroke(MetalShared.focus.color, lineWidth: recipe.points("self.focus-width"))
                 }
             }

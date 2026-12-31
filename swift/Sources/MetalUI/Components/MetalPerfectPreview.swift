@@ -74,9 +74,9 @@ public struct MetalPerfectPreview: View {
             guard phase == .holding else { trace = 0; return }
             trace = reduceMotion ? 1 : 0
             if !reduceMotion {
-                withAnimation(.linear(duration: holdDuration)) { trace = 1 }
+                withAnimation(.linear(duration: holdDuration.finite(or: .zero))) { trace = 1 }
             }
-            try? await Task.sleep(for: .seconds(holdDuration))
+            try? await Task.sleep(for: .metalWait(holdDuration))
             if !Task.isCancelled { onHeld() }
         }
     }

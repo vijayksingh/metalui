@@ -113,7 +113,7 @@ public struct MetalLinkCue: View {
             HStack(alignment: .firstTextBaseline, spacing: MetalCue.urlGap) {
                 navigation
                 editKey.modifier(MetalCueGlyphBaseline(side: glyph))
-            }.fixedSize(horizontal: true, vertical: false)
+            }.metalYields(ownHeight: false)
         } else {
             navigation.frame(width: reserved, alignment: .leading)
                 .overlay(alignment: .topTrailing) { editKey.offset(y: -(glyph + MetalSpace.s2)) }

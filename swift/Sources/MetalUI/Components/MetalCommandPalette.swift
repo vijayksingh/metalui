@@ -146,11 +146,8 @@ public struct MetalCommandPalette: View {
             footer(t)
         }
         .padding(MetalPaletteMetrics.pad)
-        #if os(macOS)
-        .frame(width: MetalPaletteMetrics.width)
-        #else
-        .frame(maxWidth: MetalPaletteMetrics.width)
-        #endif
+        // Its own width, or its place when that is narrower.
+        .frame(idealWidth: MetalPaletteMetrics.width, maxWidth: MetalPaletteMetrics.width)
         .metalFrost(.plate, in: RoundedRectangle(cornerRadius: MetalRadius.card, style: .continuous))
         // Asked once the field is in the window: in `onAppear` the field has no
         // window yet and the request is dropped (audit F-063).

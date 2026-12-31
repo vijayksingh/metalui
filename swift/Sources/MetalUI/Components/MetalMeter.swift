@@ -30,7 +30,7 @@ public struct MetalMeter: View {
         let lamp = MetalRecipes.status
         let count = min(64, max(1, segments ?? Int(whole: recipe.scalar("self.segments"))))
         let span = range.upperBound - range.lowerBound
-        let share = min(1, max(0, (value - range.lowerBound) / (span > 0 ? span : 1)))
+        let share = value.isFinite ? min(1, max(0, (value - range.lowerBound) / (span > 0 ? span : 1))) : 0
         let target = Int((share * Double(count)).rounded())
         let lit = presented ?? target
         let warning = warn ?? recipe.scalar("zone.warn")

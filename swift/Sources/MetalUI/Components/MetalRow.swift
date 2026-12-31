@@ -48,7 +48,8 @@ public struct MetalRow<Lead: View, Content: View, Trail: View>: View {
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .environment(\.metalRowChecked, checked)
-            trail.fixedSize()
+            // Any number of views, or none: each keeps to one line and asks for its room before the text does.
+            trail.lineLimit(1).layoutPriority(1)
         }
         .font(recipe.font("\(part).font"))
         .foregroundColor(colorway.tokens.ink.color)
