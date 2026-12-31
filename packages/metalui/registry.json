@@ -1605,6 +1605,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/popover.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -2438,6 +2439,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
       ],

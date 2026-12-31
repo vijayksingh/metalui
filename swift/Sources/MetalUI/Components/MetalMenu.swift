@@ -241,12 +241,15 @@ private struct MetalMenuPresenter: ViewModifier {
         content
             .overlay(alignment: .topLeading) {
                 GeometryReader { geo in
-                    if isPresented {
-                        MetalMenuPanel(heading: heading, items: items) { isPresented = false }
-                            // Before the offset: it grows from its own corner, wherever the pointer put it.
-                            .transition(.metalSurface(rise: -MetalMotionTokens.nest, reduceMotion: reduceMotion))
-                            .offset(x: point?.x ?? 0, y: point?.y ?? geo.size.height + MetalMenuMetrics.offset)
+                    // The place is moved, not the panel: a transition would scale the offset with it, and the menu would come in askew.
+                    ZStack(alignment: .topLeading) {
+                        if isPresented {
+                            MetalMenuPanel(heading: heading, items: items) { isPresented = false }
+                                .transition(.metalSurface(rise: -MetalMotionTokens.nest, reduceMotion: reduceMotion))
+                        }
                     }
+                    .allowsHitTesting(isPresented)
+                    .offset(x: point?.x ?? 0, y: point?.y ?? geo.size.height + MetalMenuMetrics.offset)
                 }
             }
             .zIndex(isPresented ? 1 : 0)

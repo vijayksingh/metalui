@@ -72,8 +72,8 @@ export const buttonParts = { FRAME, REGULAR } as const;
 export function buttonClasses(cap: ButtonCap = 'standard', size: 'default' | 'compact' = 'default') {
   const compact = size === 'compact' && ['standard', 'primary', 'destructive'].includes(cap);
   if (compact && cap !== 'standard') {
-    const dimensions = 'gap-button-compact-gap h-button-compact-height px-button-compact-pad rounded-pill type-button-compact [&>svg]:size-button-compact-glyph transition-button button-light button-light-dark';
-    return `${FRAME} ${dimensions} ${cap === 'primary' ? 'text-button-primary-ink recipe-button-primary not-data-disabled:active:recipe-button-primary-pressed' : 'text-button-destructive-ink recipe-button-destructive not-data-disabled:active:recipe-button-destructive-pressed'} ${PRESS}`;
+    const dimensions = 'gap-button-compact-gap h-button-compact-height px-button-compact-pad rounded-pill type-button-compact [&>svg]:size-button-compact-glyph transition-button button-light';
+    return `${FRAME} ${dimensions} ${cap === 'primary' ? 'button-light-primary text-button-primary-ink recipe-button-primary not-data-disabled:active:recipe-button-primary-pressed' : 'button-light-dark text-button-destructive-ink recipe-button-destructive not-data-disabled:active:recipe-button-destructive-pressed'} ${PRESS}`;
   }
   return `${cap === 'strip' || cap === 'strip-danger' ? BODY : FRAME} ${compact ? COMPACT : CAPS[cap]}`;
 }

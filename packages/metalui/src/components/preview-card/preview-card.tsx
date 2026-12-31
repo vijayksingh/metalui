@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { PreviewCard as BaseCard } from '@base-ui/react/preview-card';
 import { popoverParts } from '../popover/popover';
+import { usePortalScopeOf } from '../../theme/portal-colorway';
 
 /* ─────────────────────────────────────────────────────────
  * PREVIEW CARD, what is behind a link, seen by resting on it, on Base UI Preview Card
@@ -45,22 +46,28 @@ function timing(name: 'delay' | 'close', fallback: number) {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--mu-r-preview-card-self-${name}`)) || fallback;
 }
 
+/** The card's place, in the colorway and motion of the link. */
+function Place({ trigger, ...props }: BaseCard.Positioner.Props & { trigger: React.RefObject<HTMLElement | null> }) {
+  return <BaseCard.Positioner {...usePortalScopeOf(trigger)} {...props} />;
+}
+
 /** Shows what is behind a link after a steady hover. */
 export function PreviewCard({ children, preview, side = 'bottom' }: PreviewCardProps) {
+  const trigger = React.useRef<HTMLElement>(null);
   // A picture that doesn't load is left out, not shown broken.
   const [missing, setMissing] = React.useState<string | null>(null);
   return (
     <BaseCard.Root>
-      <BaseCard.Trigger render={children} delay={timing('delay', 600)} closeDelay={timing('close', 300)} />
+      <BaseCard.Trigger ref={trigger} render={children} delay={timing('delay', 600)} closeDelay={timing('close', 300)} />
       <BaseCard.Portal>
-        <BaseCard.Positioner className={POSITIONER} side={side} sideOffset={6} collisionPadding={8}>
+        <Place trigger={trigger} className={POSITIONER} side={side} sideOffset={6} collisionPadding={8}>
           <BaseCard.Popup className={PLATE}>
             {preview.image && preview.image !== missing && <img src={preview.image} alt="" className={IMAGE} onError={() => setMissing(preview.image!)} />}
             <p className={popoverParts.TITLE}>{preview.title}</p>
             {preview.description && <p className={DESCRIPTION}>{preview.description}</p>}
             {preview.host && <span className={HOST}>{preview.host}</span>}
           </BaseCard.Popup>
-        </BaseCard.Positioner>
+        </Place>
       </BaseCard.Portal>
     </BaseCard.Root>
   );

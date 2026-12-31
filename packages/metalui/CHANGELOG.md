@@ -29,8 +29,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - [Sheet](https://metalui.dev/components/sheet): a dragged sheet stays under the finger. It moved twice as far.
 - [Attachment](https://metalui.dev/components/attachment): the card no longer jumps when its status changes. The new words wrapped to the width of the old ones. [Tag field](https://metalui.dev/components/tag-field): a removed tag is gone before the next one takes its place.
 - [Dialog](https://metalui.dev/components/dialog), [Sheet](https://metalui.dev/components/sheet) and [Command palette](https://metalui.dev/components/command-palette): a click right after closing reaches the page. The fading scrim used to take it.
-- [Navigation menu](https://metalui.dev/components/navigation-menu): its panel takes the colorway of the place it opens from. Menus, selects and comboboxes take its reduced-motion setting too.
-- [Switch](https://metalui.dev/components/switch): a disabled switch no longer stretches when pressed. [Checkbox](https://metalui.dev/components/checkbox): pressing a ticked box dims the tick.
+- [Navigation menu](https://metalui.dev/components/navigation-menu): its panel takes the colorway of the place it opens from. So do tooltips and [preview cards](https://metalui.dev/components/preview-card). Everything that opens from a control takes its reduced-motion setting too.
+- [Switch](https://metalui.dev/components/switch): a disabled switch no longer stretches when pressed. [Checkbox](https://metalui.dev/components/checkbox): pressing a ticked box, or its label, dims the tick. A half-ticked box stays dark under the pointer; its white dash used to vanish on bone.
 - [Toast](https://metalui.dev/components/toast): a toast rises into place and the ones behind it step back. The motion was written and never played.
 - [Calendar](https://metalui.dev/components/calendar): the grid no longer goes blank for a moment when the month changes.
 - [Passcode field](https://metalui.dev/components/passcode-field): a length over 32 counts as 32.

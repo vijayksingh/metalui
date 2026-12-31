@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { cssMs } from '../../motion/duration';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
+import { usePortalScopeOf } from '../../theme/portal-colorway';
 
 /* ─────────────────────────────────────────────────────────
  * TOOLTIP (the brief; the reference design's #tip and .tb[data-tip]) on Base UI Tooltip
@@ -51,21 +52,27 @@ const POSITIONER = 'mu-tooltip-positioner z-tooltip-z';
 const POPUP = 'mu-tooltip box-border wrap-anywhere overflow-x-clip text-ellipsis max-w-tooltip-max-width py-tooltip-pad-y px-tooltip-pad-x rounded-tooltip-radius pointer-events-none type-tooltip text-tooltip-ink recipe-tooltip transition-tooltip data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none';
 const KEY = 'mu-tooltip-key text-tooltip-key-ink';
 
+/** The chip's place, in the colorway and motion of its trigger. */
+function Place({ trigger, ...props }: BaseTooltip.Positioner.Props & { trigger: React.RefObject<HTMLElement | null> }) {
+  return <BaseTooltip.Positioner {...usePortalScopeOf(trigger)} {...props} />;
+}
+
 /** Names an icon-only control and its key, one hover away. */
 function TooltipRoot({ label, shortcut, side = 'top', children, open, onOpenChange, disabled, wrap, delay, offset, className }: TooltipProps) {
+  const trigger = React.useRef<HTMLElement>(null);
   return (
     <BaseTooltip.Root open={open} disabled={disabled} onOpenChange={(next, details) => {
       if (details.reason === 'escape-key') details.allowPropagation();
       onOpenChange?.(next, details);
     }}>
-      <BaseTooltip.Trigger delay={delay} render={children} />
+      <BaseTooltip.Trigger ref={trigger} delay={delay} render={children} />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner className={POSITIONER} side={side} sideOffset={offset ?? gap()} collisionPadding={8}>
+        <Place trigger={trigger} className={POSITIONER} side={side} sideOffset={offset ?? gap()} collisionPadding={8}>
           <BaseTooltip.Popup className={`${POPUP} ${wrap ? 'whitespace-normal' : 'whitespace-nowrap'}${className ? ` ${className}` : ''}`} data-wrap={wrap ? '' : undefined}>
             {label}
             {shortcut && <span className={KEY}> · {shortcut}</span>}
           </BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
+        </Place>
       </BaseTooltip.Portal>
     </BaseTooltip.Root>
   );

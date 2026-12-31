@@ -51,6 +51,7 @@ private struct MetalButtonBody: View {
     @Environment(\.metalButtonHolding) private var holding
     @Environment(\.metalButtonKeyboardPressed) private var keyboardPressed
     @Environment(\.metalButtonWaiting) private var waiting
+    @Environment(\.metalButtonFace) private var face
     @Environment(\.metalButtonIconOnly) private var iconOnly
     @Environment(\.metalButtonHoldEnabled) private var holdEnabled
     @Environment(\.isFocused) private var isFocused
@@ -91,10 +92,11 @@ private struct MetalButtonBody: View {
                     Color.clear.metalObjectRecipe(recipe, part: part, state: "pressed", in: shape).opacity(isDown ? Double.one : .zero)
                     if !strip && group == nil {
                         // Under the pointer a cap gains light and shadow. It comes forward without moving.
-                        // It goes out at once when the cap sinks.
+                        // It goes out at once when the cap sinks, and a button that is busy or done doesn't light up.
+                        let lit = hovering && isEnabled && !isDown && face != .waiting && face != .done
                         Color.clear.metalObjectRecipe(recipe, part: "light", state: cap == .standard ? nil : cap == .primary ? "primary" : "dark", in: shape)
-                            .opacity(hovering && isEnabled && !isDown ? Double.one : .zero)
-                            .animation(isDown ? nil : .easeOut(duration: MetalMotionTokens.appear), value: hovering && isEnabled && !isDown)
+                            .opacity(lit ? Double.one : .zero)
+                            .animation(isDown ? nil : .easeOut(duration: MetalMotionTokens.appear), value: lit)
                     }
                     if cap == .destructive || cap == .stripDanger {
                         Color.clear.metalObjectRecipe(recipe, part: "hold", in: shape)

@@ -26,7 +26,7 @@ Springs and distances are named on the Transitions page. This page says when to 
 - What replaces something (the next month, the next tab) never leaves a blank frame. Start it part-way visible.
 - Things that change places (sorted rows) come in from the side they were on, a short way. Sent all the way, they cross in
   one spot and nothing can be read.
-- What leaves is gone before its neighbour closes the gap, so their words never lie on top of each other.
+- What leaves is nearly gone by the time its neighbour reaches it, so their words never lie on top of each other.
 - A rolling label rolls once. When the next change comes before it has settled, because a key is held or someone clicks
   through the months, the new words are simply there.
 
@@ -35,7 +35,7 @@ Springs and distances are named on the Transitions page. This page says when to 
 - Travel goes, fades stay. A fade tells people what changed and doesn't move anything, so `--mu-motion-appear` and
   `--mu-motion-vanish` keep their times.
 - The switch belongs to a place. What opens from a part of the page set to reduced motion, or to the other colourway,
-  opens the same way (`usePortalScope`).
+  opens the same way (`usePortalScope`). Dialogs, sheets and the command palette belong to the page and take its setting.
 
 ## Travel exactly
 

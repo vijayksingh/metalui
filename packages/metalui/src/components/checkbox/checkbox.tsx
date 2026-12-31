@@ -80,7 +80,7 @@ export const Checkbox = React.forwardRef<HTMLButtonElement, CheckboxProps>(funct
   const [inked, setInked] = React.useState(false);
   return (
     <span className={className ? `${SLOT} ${className}` : SLOT}>
-      <BaseCheckbox.Root ref={ref} indeterminate={(mixed || doing) && !props.checked ? true : undefined} data-ghost={ghost ? '' : undefined} data-doing={doing && !props.checked ? '' : undefined} data-inked={inked ? '' : undefined} data-size={size === 'row' ? 'row' : undefined} className={`${WELL} ${look}`} {...props}>
+      <BaseCheckbox.Root ref={ref} indeterminate={(mixed || doing) && !props.checked ? true : undefined} data-ghost={ghost ? '' : undefined} data-doing={doing && !props.checked ? '' : undefined} data-inked={inked || mixed ? '' : undefined} data-size={size === 'row' ? 'row' : undefined} className={`${WELL} ${look}`} {...props}>
         <BaseCheckbox.Indicator keepMounted render={(p, state) => (
           <TickGlyph {...(p as unknown as React.SVGProps<SVGSVGElement>)} className={TICK_CLASS} mark={state.checked ? 'tick' : state.indeterminate && !doing ? 'dash' : null} onInk={setInked} />
         )} />

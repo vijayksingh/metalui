@@ -1453,7 +1453,7 @@
   background: var(--mu-r-checkbox-doing-background);
 }
 @utility checkbox-tick {
-  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--mu-r-checkbox-tick-color); stroke-width: var(--mu-r-checkbox-tick-pen); stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--mu-r-checkbox-tick-rotate)); [data-checked]:active:not([data-disabled]):not([data-readonly]) & { opacity: var(--mu-r-checkbox-tick-press); }
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--mu-r-checkbox-tick-color); stroke-width: var(--mu-r-checkbox-tick-pen); stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--mu-r-checkbox-tick-rotate)); :is([data-checked], [data-indeterminate]):active:not([data-disabled]):not([data-readonly]) &, label:active :is([data-checked], [data-indeterminate]):not([data-disabled]):not([data-readonly]) & { opacity: var(--mu-r-checkbox-tick-press); }
 }
 @utility checkbox-doing {
   &::before { content: ''; position: absolute; inset: var(--mu-r-checkbox-doing-inset); border-radius: var(--mu-r-checkbox-doing-radius); background: var(--mu-r-checkbox-doing-background); opacity: var(--mu-r-checkbox-doing-opacity); }
@@ -1799,7 +1799,7 @@
   transition: top var(--mu-spring-settle-d) var(--mu-spring-settle), left var(--mu-spring-settle-d) var(--mu-spring-settle), right var(--mu-spring-settle-d) var(--mu-spring-settle), bottom var(--mu-spring-settle-d) var(--mu-spring-settle); &[data-instant] { transition: none; } @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 @utility navigation-menu-popup {
-  width: var(--popup-width); height: var(--popup-height); transform-origin: var(--transform-origin); transition: width calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), height calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), opacity var(--mu-motion-appear) ease-out, translate var(--mu-spring-chrome-d) var(--mu-spring-chrome); &[data-starting-style] { opacity: 0; translate: 0 calc(var(--mu-motion-nest) * -1 * var(--mu-travel-surface)); } &[data-ending-style] { opacity: 0; transition: opacity var(--mu-motion-vanish) ease-out; }
+  width: var(--popup-width); height: var(--popup-height); transform-origin: var(--transform-origin); transition: width calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), height calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), opacity var(--mu-motion-appear) ease-out, translate var(--mu-spring-chrome-d) var(--mu-spring-chrome); &[data-starting-style] { opacity: 0; translate: 0 calc(var(--mu-motion-nest) * -1 * var(--mu-travel-surface)); } &[data-ending-style] { opacity: 0; pointer-events: none; transition: opacity var(--mu-motion-vanish) ease-out; }
 }
 @utility navigation-menu-content {
   max-width: var(--available-width); transition: opacity var(--mu-motion-appear) ease-out, translate var(--mu-spring-chrome-d) var(--mu-spring-chrome); &[data-starting-style], &[data-ending-style] { opacity: 0; } &[data-starting-style][data-activation-direction=left] { translate: calc(var(--mu-motion-content) * -1 * var(--mu-travel-settle)) 0; } &[data-starting-style][data-activation-direction=right] { translate: calc(var(--mu-motion-content) * var(--mu-travel-settle)) 0; } &[data-ending-style][data-activation-direction=left] { translate: calc(var(--mu-motion-content) * var(--mu-travel-settle)) 0; } &[data-ending-style][data-activation-direction=right] { translate: calc(var(--mu-motion-content) * -1 * var(--mu-travel-settle)) 0; }
@@ -2170,7 +2170,7 @@
   background: var(--mu-r-button-light-primary-background);
 }
 @utility button-light {
-  :where(&) { position: relative; } isolation: isolate; .mu-button-group &::before { display: none; } &::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--mu-button-light, var(--mu-r-button-light-background)); box-shadow: var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; } &:active::before { transition-duration: 0s; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-disabled]):not([aria-disabled=true]):not([data-pressed])::before { opacity: 1; } }
+  :where(&) { position: relative; } isolation: isolate; .mu-button-group &::before { display: none; } &::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--mu-button-light, var(--mu-r-button-light-background)); box-shadow: var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; } &:active::before { transition-duration: 0s; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-disabled]):not([aria-disabled=true]):not([data-pressed]):not([data-holding])::before { opacity: 1; } }
 }
 @utility button-light-dark {
   --mu-button-light: var(--mu-r-button-light-dark-background);
@@ -2560,7 +2560,7 @@
   background: var(--mu-r-icon-button-mini-hover-background);
 }
 @utility icon-button-tool-hover {
-  :where(&) { position: relative; } &::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--mu-r-button-light-dark-background); box-shadow: inset 0 1px 0 var(--mu-r-icon-button-tool-glint), var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; pointer-events: none; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-pressed]):not(:disabled)::before { opacity: 1; } }
+  :where(&) { position: relative; } isolation: isolate; &::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--mu-r-button-light-dark-background); box-shadow: inset 0 1px 0 var(--mu-r-icon-button-tool-glint), var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; pointer-events: none; } &:active::before { transition-duration: 0s; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-pressed]):not(:disabled)::before { opacity: 1; } }
 }
 @utility icon-button-mini-hit {
   &::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--mu-r-icon-button-mini-hit); height: var(--mu-r-icon-button-mini-hit); translate: -50% -50%; }

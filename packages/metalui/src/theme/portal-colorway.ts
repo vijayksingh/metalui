@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useIsoLayoutEffect } from '../motion/layout-effect';
 import { useReducedMotion } from '../motion/reduced';
 
 /** Carry an anchor's nearest explicit colorway across a DOM portal.
@@ -28,4 +29,11 @@ export function usePortalScope(anchor?: Element | null): { 'data-mu-colorway'?: 
   const colorway = usePortalColorway(anchor);
   const reduced = useReducedMotion(anchor);
   return { 'data-mu-colorway': colorway, 'data-mu-motion': reduced ? 'reduce' : undefined };
+}
+
+/** The same for something mounted only while it's open (a tooltip, a preview card), so a page of closed ones watches nothing. */
+export function usePortalScopeOf(trigger: React.RefObject<Element | null>) {
+  const [anchor, setAnchor] = React.useState<Element | null>(null);
+  useIsoLayoutEffect(() => setAnchor(trigger.current), [trigger]);
+  return usePortalScope(anchor);
 }

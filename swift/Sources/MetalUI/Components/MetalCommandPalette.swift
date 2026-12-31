@@ -402,18 +402,25 @@ private struct MetalCommandPalettePresenter: ViewModifier {
                             .ignoresSafeArea()
                             .onTapGesture { close() }
                             .transition(.metalScrim)
-                        MetalCommandPalette(query: $query, items: items, filter: filter, status: status, onRun: { item, pin in
-                            close()
-                            onRun(item, pin)
-                        }, onClose: close)
-                        .environment(\.metalPaletteContainerHeight, geo.size.height)
-                        #if os(iOS)
-                        .padding(.horizontal, MetalPaletteMetrics.pad)
-                        #endif
-                        .padding(.top, geo.size.height * MetalPaletteMetrics.top)
-                        .transition(.metalSurface(rise: -MetalPaletteMetrics.enterRise, scale: MetalPaletteMetrics.enterScale, anchor: .top, reduceMotion: !travel))
                     }
+                    // The place holds the distance from the top, so the panel grows from its own edge.
+                    ZStack(alignment: .top) {
+                        if isPresented {
+                            MetalCommandPalette(query: $query, items: items, filter: filter, status: status, onRun: { item, pin in
+                                close()
+                                onRun(item, pin)
+                            }, onClose: close)
+                            .environment(\.metalPaletteContainerHeight, geo.size.height)
+                            #if os(iOS)
+                            .padding(.horizontal, MetalPaletteMetrics.pad)
+                            #endif
+                            .transition(.metalSurface(rise: -MetalPaletteMetrics.enterRise, scale: MetalPaletteMetrics.enterScale, anchor: .top, reduceMotion: !travel))
+                        }
+                    }
+                    .padding(.top, geo.size.height * MetalPaletteMetrics.top)
                 }
+                // On its way out it lets clicks through.
+                .allowsHitTesting(isPresented)
                 .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             }
         }

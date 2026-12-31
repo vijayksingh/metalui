@@ -94,6 +94,15 @@ private struct MetalIconButtonStyle: ButtonStyle {
                    height: mini ? nil : recipe.points(tool ? "tool.glyph" : "ghost.glyph"))
             .frame(width: width, height: height)
             .contentShape(shape)
+            .background {
+                if tool {
+                    // The light a cap gains under the pointer (MetalButton), over the cap and under the glyph.
+                    Color.clear.metalObjectRecipe(MetalRecipes.button, part: "light", state: "dark", in: shape)
+                        .opacity(lifted ? Double.one : .zero)
+                        .allowsHitTesting(false)
+                        .animation(down ? nil : .easeOut(duration: MetalMotionTokens.appear), value: lifted)
+                }
+            }
             .metalObjectRecipe(recipe, part: part,
                                state: down ? "pressed" : hovering && !tool ? "hover" : nil, in: shape)
             .animation(.easeInOut(duration: recipe.durationSeconds(tool ? "tool.shadow-time" : "self.fade")),
@@ -113,21 +122,12 @@ private struct MetalIconButtonStyle: ButtonStyle {
             }
             .overlay {
                 if tool {
-                    // The light a cap gains under the pointer (MetalButton).
-                    Color.clear.metalObjectRecipe(MetalRecipes.button, part: "light", state: "dark", in: shape)
-                        .opacity(lifted ? Double.one : .zero)
-                        .allowsHitTesting(false)
-                        .animation(down ? nil : .easeOut(duration: MetalMotionTokens.appear), value: lifted)
-                }
-            }
-            .overlay {
-                if tool {
                     shape.inset(by: MetalRing.focusWidth / 4)
                         .stroke(recipe.color("tool.glint", colorway: cw)?.color ?? .clear, lineWidth: MetalRing.focusWidth / 2 + MetalRing.focusWidth / 4)
                         .mask(LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .center))
                         .opacity(lifted ? .one : .zero)
                         .allowsHitTesting(false)
-                        .animation(.easeOut(duration: MetalMotionTokens.appear), value: lifted)
+                        .animation(down ? nil : .easeOut(duration: MetalMotionTokens.appear), value: lifted)
                 }
             }
             .offset(y: down && travel ? recipe.points("tool.press") : .zero)
