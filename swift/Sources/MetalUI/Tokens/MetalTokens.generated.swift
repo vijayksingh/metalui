@@ -2334,7 +2334,7 @@ public enum MetalRecipes {
         ]
     )
 
-    /// A modal layer: a scrim behind a surface (half the colorway's own tone with a light blur, so the page recedes instead of competing; nearly opaque under Reduce Transparency); focus stays inside, Escape and a click outside close it. The dialog owns its layout: 360 wide (never wider than the viewport less a gutter), padded 20, its parts 14 apart; a title, the body, and actions at the end. (reference style.css #palette)
+    /// A modal layer: a scrim behind a surface (half the colorway's own tone with a light blur, so the page recedes instead of competing; nearly opaque under Reduce Transparency); focus stays inside, Escape and a click outside close it. The dialog owns its layout: 360 wide (never wider or taller than the viewport less a gutter; a longer body scrolls), padded 20, its parts 14 apart; a title, the body, and actions at the end. (reference style.css #palette)
     public static let dialog = MetalObjectRecipe(
         name: "dialog",
         layers: [

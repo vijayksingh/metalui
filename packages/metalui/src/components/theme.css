@@ -1536,6 +1536,9 @@
   --tw-duration: var(--mu-r-textarea-count-fade);
   transition-duration: var(--mu-r-textarea-count-fade);
 }
+@utility popover-in-window {
+  max-height: var(--available-height); overflow-y: auto; overscroll-behavior: contain;
+}
 @utility popover-origin {
   transform-origin: var(--transform-origin); &[data-instant] { transition: none; } --mu-popover-dx: 0px; --mu-popover-dy: 0px; &[data-side=bottom] { --mu-popover-dy: calc(var(--mu-motion-nest) * -1); } &[data-side=top] { --mu-popover-dy: var(--mu-motion-nest); } &[data-side=right], &[data-side=inline-end] { --mu-popover-dx: calc(var(--mu-motion-nest) * -1); } &[data-side=left], &[data-side=inline-start] { --mu-popover-dx: var(--mu-motion-nest); }
 }
@@ -2663,7 +2666,7 @@
   opacity: 0; transform: translateY(calc(var(--mu-r-dialog-self-enter-y) * var(--mu-travel-surface))) scale(calc(1 - (1 - var(--mu-r-dialog-self-enter-scale)) * var(--mu-travel-surface)));
 }
 @utility dialog-frame {
-  box-sizing: border-box; display: flex; flex-direction: column; gap: var(--mu-r-dialog-self-gap); width: min(var(--mu-r-dialog-self-width), calc(100vw - 32px)); padding: var(--mu-r-dialog-self-pad);
+  box-sizing: border-box; display: flex; flex-direction: column; gap: var(--mu-r-dialog-self-gap); width: min(var(--mu-r-dialog-self-width), calc(100vw - 32px)); max-height: calc(100dvh - var(--mu-r-dialog-self-top) - 16px); overflow-y: auto; overscroll-behavior: contain; padding: var(--mu-r-dialog-self-pad);
 }
 @utility dialog-actions {
   display: flex; justify-content: flex-end; gap: var(--mu-r-dialog-actions-gap);

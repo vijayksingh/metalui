@@ -1372,6 +1372,7 @@ A modal layer. React: `Dialog` with parts `Dialog.Root` (open, onOpenChange) and
 
 - Focus moves in and stays in; Escape and a click on the scrim close it; focus returns to the opener.
 - The popup settles a step into place (−6, from .97) on the settle spring, its fade done in 140 ms, and is gone in 100 ms; under Reduce Motion it fades in place.
+- More in it than the window holds: the popup keeps to the window and scrolls. In SwiftUI the title and the buttons stay put and the body between them scrolls. Still ask for one thing; anything longer belongs on a page.
 - Name it: `aria-label` on the popup.
 
 ## Rename canvas
@@ -2982,6 +2983,7 @@ A small panel that comes out of its trigger. React: `Popover` from `@unlocalhost
 
 - Plate: the menu's frost, radius 18, padding 14, 220 to 320 wide, 6 from its trigger.
 - Title (title type), Description (body type, ink2) 4 below it, Body 12 below that.
+- Taller than the room beside its trigger, the plate scrolls.
 
 ## States and motion
 

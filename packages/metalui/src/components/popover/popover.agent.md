@@ -14,6 +14,7 @@ A small panel that comes out of its trigger. React: `Popover` from `@unlocalhost
 
 - Plate: the menu's frost, radius 18, padding 14, 220 to 320 wide, 6 from its trigger.
 - Title (title type), Description (body type, ink2) 4 below it, Body 12 below that.
+- Taller than the room beside its trigger, the plate scrolls.
 
 ## States and motion
 

@@ -6,6 +6,7 @@ A modal layer. React: `Dialog` with parts `Dialog.Root` (open, onOpenChange) and
 
 - Focus moves in and stays in; Escape and a click on the scrim close it; focus returns to the opener.
 - The popup settles a step into place (−6, from .97) on the settle spring, its fade done in 140 ms, and is gone in 100 ms; under Reduce Motion it fades in place.
+- More in it than the window holds: the popup keeps to the window and scrolls. In SwiftUI the title and the buttons stay put and the body between them scrolls. Still ask for one thing; anything longer belongs on a page.
 - Name it: `aria-label` on the popup.
 
 ## Rename canvas

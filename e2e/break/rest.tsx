@@ -7,7 +7,21 @@ const ic = <Icon name="pin" />;
 const line = (n: React.ReactNode) => <X.MarkLine>Word {n} word.</X.MarkLine>;
 const glyphs = { filter: ic, pin: ic, close: ic, lens: ic };
 const num = (o: any = {}) => ({ value: { value: 5, unit: 'usd' }, units: [{ id: 'usd', label: 'Dollars', factor: 1, format: (n: number) => `$${n}`, source: (n: number) => `$${n}` }], footprint: ['$100'], min: 0, max: 100, label: 'Budget', onValueChange: noop, ...o });
+const tall = Array.from({ length: 60 }, (_, i) => <p key={i} style={{ margin: 0 }}>Line {i + 1}</p>);
+const sixty = Array.from({ length: 60 }, (_, i) => `Choice ${i + 1}`);
+/** Layers with more in them than a window holds: the last line and the buttons must still be reachable. */
+const layers: Case[] = [
+  ['Tall Dialog', () => <X.Dialog open onOpenChange={noop}><X.Dialog.Popup><X.Dialog.Title>Tall</X.Dialog.Title>{tall}<X.Dialog.Actions><X.Button>Save</X.Button></X.Dialog.Actions></X.Dialog.Popup></X.Dialog>],
+  ['Tall AlertDialog', () => <X.AlertDialog open onOpenChange={noop}><X.AlertDialog.Popup><X.AlertDialog.Title>Tall</X.AlertDialog.Title>{tall}<X.AlertDialog.Actions><X.AlertDialog.Cancel /><X.AlertDialog.Confirm onClick={noop}>Delete</X.AlertDialog.Confirm></X.AlertDialog.Actions></X.AlertDialog.Popup></X.AlertDialog>],
+  ['Tall Sheet right', () => <X.Sheet side="right" defaultOpen><X.Sheet.Popup><X.Sheet.Title>Tall</X.Sheet.Title>{tall}</X.Sheet.Popup></X.Sheet>],
+  ['Tall Sheet bottom', () => <X.Sheet side="bottom" defaultOpen><X.Sheet.Popup><X.Sheet.Title>Tall</X.Sheet.Title>{tall}</X.Sheet.Popup></X.Sheet>],
+  ['Tall Popover', () => <X.Popover defaultOpen><X.Popover.Trigger><X.Button>P</X.Button></X.Popover.Trigger><X.Popover.Content><X.Popover.Title>Tall</X.Popover.Title>{tall}</X.Popover.Content></X.Popover>],
+  ['Tall Menu', () => <X.Menu open trigger={<X.Button>M</X.Button>}>{sixty.map((w) => <X.MenuItem key={w}>{w}</X.MenuItem>)}</X.Menu>],
+  ['Tall PreviewCard', () => <X.PreviewCard open preview={{ title: 'Tall', description: `${WORDS} `.repeat(30), host: 'a.example' }}><a href="#">l</a></X.PreviewCard>],
+  ['Tall CommandPalette', () => <X.CommandPalette open onOpenChange={noop} onRun={noop} items={sixty.map((w) => ({ id: w, label: w, section: 'All' }))} />],
+];
 export const cases: Case[] = [
+  ...layers,
   ['Tree holds itself', () => <X.Tree aria-label="t" items={(() => { const a: any = { id: 'a', label: 'A', children: [] }; a.children.push(a, { id: 'b', label: 'B' }); return [a]; })()} defaultExpanded={['a']} />],
   ['Tree one id at two depths', () => <X.Tree aria-label="t" items={[{ id: 'a', label: 'A', children: [{ id: 'b', label: 'In' }] }, { id: 'b', label: 'Out' }]} defaultExpanded={['a']} defaultValue={['b']} />],
   ['LinkCard long host', () => <X.LinkCard href={`https://${'very-long-name-'.repeat(12)}.example/${LONG}`} />], ['LinkCard script', () => <X.LinkCard href="javascript:alert(1)" host="x" />],

@@ -25,6 +25,8 @@ const PLATE = [
   'recipe-menu backdrop-menu-blur reduce-transparency:opaque-frost',
   'popover-origin transition-popover data-starting-style:popover-away data-ending-style:popover-gone',
 ].join(' ');
+/** Taller than the window leaves it, the popover scrolls: its last button must stay in reach. */
+const OWN = `${PLATE} popover-in-window`;
 const TITLE = 'mu-popover-title wrap-anywhere m-0 type-title text-ink text-balance';
 const DESCRIPTION = 'mu-popover-description wrap-anywhere m-0 mt-popover-gap type-body text-ink2';
 const BODY = 'mu-popover-body wrap-anywhere mt-popover-body-gap';
@@ -94,7 +96,7 @@ const Content = React.forwardRef<HTMLDivElement, PopoverContentProps>(function P
   return (
     <BasePopover.Portal>
       <BasePopover.Positioner anchor={anchor} data-mu-colorway={colorway} data-mu-motion={reduced ? 'reduce' : undefined} className={POSITIONER} side={side} align={align} sideOffset={offset()} collisionPadding={8}>
-        <BasePopover.Popup ref={ref} className={className ? `${PLATE} ${className}` : PLATE} {...props} />
+        <BasePopover.Popup ref={ref} className={className ? `${OWN} ${className}` : OWN} {...props} />
       </BasePopover.Positioner>
     </BasePopover.Portal>
   );
