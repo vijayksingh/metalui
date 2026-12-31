@@ -52,6 +52,13 @@ export function warnOnce(message: string) {
   console.warn(`MetalUI: ${message}`);
 }
 
+/** The entry for a name that may come from saved data. One the set doesn't have gives `blank`, and is said once. */
+export function known<Entry>(set: Readonly<Record<string, Entry>>, name: string, blank: Entry, what: string): Entry {
+  if (Object.prototype.hasOwnProperty.call(set, name)) return set[name];
+  warnOnce(`there is no ${what} named “${name}”`);
+  return blank;
+}
+
 /** One key for each item: its own, with a count added where a host's list repeats one. */
 export function uniqueKeys<Item>(items: readonly Item[], keyOf: (item: Item) => string): string[] {
   const seen = new Map<string, number>();

@@ -25,6 +25,6 @@ const TONES = {
 };
 
 export function Glyph({ size = 'small', tone = 'ink2', className, ...props }: GlyphProps) {
-  const own = `mu-glyph ${FRAME} ${SIZES[size]} ${TONES[tone]}`.trim();
+  const own = `mu-glyph ${FRAME} ${SIZES[size] ?? SIZES.small} ${TONES[tone] ?? TONES.ink2}`.trim();
   return <span aria-hidden data-size={size} data-tone={tone} className={className ? `${own} ${className}` : own} {...props} />;
 }

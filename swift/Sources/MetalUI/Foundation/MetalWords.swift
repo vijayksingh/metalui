@@ -77,8 +77,8 @@ extension View {
     }
 
     /// The same, never wider than `most`.
-    func metalYields(atMost most: CGFloat) -> some View {
-        MetalYield(room: .atMost(most)) { lineLimit(1) }.layoutPriority(1)
+    func metalYields(atMost most: CGFloat, hugs: Bool = true) -> some View {
+        MetalYield(room: .atMost(most), hugs: hugs) { lineLimit(1) }.layoutPriority(hugs ? 1 : 0)
     }
 
     /// Words that matter less than their neighbour's. They take what is left, and go when that is less than `least`.

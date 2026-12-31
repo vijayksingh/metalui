@@ -25,7 +25,7 @@ import { oneLine } from '../../text/words';
  * ───────────────────────────────────────────────────────── */
 
 const KEY = `mu-toggle ${buttonParts.FRAME} ${buttonParts.REGULAR} text-ink recipe-button button-light toggle-travel data-pressed:recipe-button-pressed not-data-disabled:active:recipe-button-pressed`;
-const GROUP = 'mu-toggle-group inline-flex flex-wrap items-center gap-toggle-gap';
+const GROUP = 'mu-toggle-group inline-flex max-w-full flex-wrap items-center gap-toggle-gap';
 
 export interface ToggleProps extends Omit<BaseToggle.Props, 'className'> {
   /** Hide the lamp (an icon-only key whose icon already shows its state). */

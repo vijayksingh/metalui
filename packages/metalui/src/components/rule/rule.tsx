@@ -19,6 +19,6 @@ const TONES = {
 };
 
 export function Rule({ orientation = 'vertical', tone = 'default', className, ...props }: RuleProps) {
-  const own = `mu-rule block flex-none ${ORIENTATIONS[orientation]} ${TONES[tone]}`;
+  const own = `mu-rule block flex-none ${ORIENTATIONS[orientation] ?? ORIENTATIONS.vertical} ${TONES[tone] ?? TONES.default}`;
   return <span role="separator" aria-orientation={orientation} data-tone={tone} className={className ? `${own} ${className}` : own} {...props} />;
 }

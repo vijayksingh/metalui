@@ -6,7 +6,7 @@ import { LifeIcon } from '../../icons/life/LifeIcon';
 import { SPRINGS } from '../../motion/springs.generated';
 import { SwapText } from '../../motion/swap';
 import { tagColor, tagIdentity, MARK_GLYPH_SIZE } from './identity.generated';
-import { oneLine } from '../../text/words';
+import { ONE_LINE, oneLine } from '../../text/words';
 export { tagColor, tagIdentity } from './identity.generated';
 
 /* ─────────────────────────────────────────────────────────
@@ -81,6 +81,12 @@ export function MarkLine({ presentation = 'semantic', className, ...props }: Mar
   return <ReadingLine.Provider value={presentation === 'reading'}><div className={className ? `${own} ${className}` : own} {...props} /></ReadingLine.Provider>;
 }
 
+/** A tag is one name with a tab behind it, so a line never ends inside it: each place it could break (its #, a hyphen,
+ *  a slash, a space) is held to the letter after it. One that is longer than its line still breaks. The text itself is unchanged. */
+const whole = (words: string) => words.split(/([#\-/–—\s]\S)/u).map((part, i) => (i % 2
+  ? <span key={i} className="whitespace-nowrap">{i === 1 && words.startsWith('#') ? <><span className="mu-mark-hash">#</span>{part.slice(1)}</> : part}</span>
+  : part));
+
 /** In-flow display decoration. Recognition never writes the source string. */
 export const Mark = React.forwardRef<HTMLSpanElement, MarkProps>(function Mark({ kind, meaning, meaningLabel, meaningGlyph, raw = false, recognition, formatted, inferred = kind === 'derived-tag', resolved, color, swatch, className, style, children, ...props }, ref) {
   const [act, setAct] = React.useState(0);
@@ -103,7 +109,7 @@ export const Mark = React.forwardRef<HTMLSpanElement, MarkProps>(function Mark({
     <span ref={ref} title={meaningLabel} data-reveal={reveal || undefined} data-kind={kind} data-chip={resolved} data-raw={raw || undefined}
       data-recognition={recognition} data-act={act} data-inferred={inferred || undefined}
       data-semantic-tag={tag || undefined} data-tag-identity={tag ? tagIdentity(text) : undefined}
-      className={`mu-cue relative mark-chip mark-semantic ${KINDS[kind]}${act > 0 ? ' mark-recognised' : ''}${className ? ` ${className}` : ''}`}
+      className={`mu-cue relative mark-chip mark-semantic ${KINDS[kind] ?? ''}${act > 0 ? ' mark-recognised' : ''}${className ? ` ${className}` : ''}`}
       style={variables} {...props}>
       {tag && <span key={`tab-${act}`} aria-hidden className="mu-mark-tab mark-semantic-tag" />}
       {(meaning || meaningGlyph || (kind === 'derived-tag' && !inferred && recognition)) && <span key={`meaning-${act}`} aria-hidden title={meaningLabel ?? meaning} className="mu-mark-meaning mark-semantic-glyph">
@@ -114,7 +120,7 @@ export const Mark = React.forwardRef<HTMLSpanElement, MarkProps>(function Mark({
         {meaningGlyph}
       </span>}
       {kind === 'hex' && swatch && !meaning && <i aria-hidden className="mu-cue-swatch mark-swatch" />}
-      <span className="mu-mark-words wrap-anywhere">{tag && text.startsWith('#') ? <><span className="mu-mark-hash">#</span>{text.slice(1)}</> : formatted ? <span className="mark-format max-w-full wrap-anywhere"><span aria-hidden className="mark-reserve">{text}</span><span aria-hidden className="mark-reserve">{formatted}</span><span className="mark-face"><SwapText value={raw ? text : formatted} /></span></span> : children}</span>
+      <span className={`mu-mark-words wrap-anywhere${tag ? ' break-keep' : ''}`}>{tag && text && (text.startsWith('#') || !formatted) ? whole(text) : formatted ? <span className="mark-format max-w-full wrap-anywhere"><span aria-hidden className="mark-reserve">{text}</span><span aria-hidden className="mark-reserve">{formatted}</span><span className="mark-face"><SwapText value={raw ? text : formatted} /></span></span> : children}</span>
       {act > 0 && !tag && <span key={`line-${act}`} aria-hidden className="mu-mark-underline mark-recognition-line" />}
     </span>
   );
@@ -142,9 +148,12 @@ export interface MarkInferredProps extends React.HTMLAttributes<HTMLSpanElement>
   resolved?: string;
 }
 
+const INFERRED = 'mu-cue mu-cue-inferred mark-inferred mark-chip';
+
 /** A value the recognizer read that is not in the text (a date, a measurement): a hollow pill after the words. */
-export const MarkInferred = React.forwardRef<HTMLSpanElement, MarkInferredProps>(function MarkInferred({ resolved, className, ...props }, ref) {
-  return <span ref={ref} data-chip={resolved} className={className ? `mu-cue mu-cue-inferred mark-inferred mark-chip ${className}` : 'mu-cue mu-cue-inferred mark-inferred mark-chip'} {...props} />;
+export const MarkInferred = React.forwardRef<HTMLSpanElement, MarkInferredProps>(function MarkInferred({ resolved, className, children, ...props }, ref) {
+  // The words are cut inside the pill, not by it: the value's chip stands outside its edge.
+  return <span ref={ref} data-chip={resolved} className={className ? `${INFERRED} ${className}` : INFERRED} {...props}><span className={`block ${ONE_LINE}`}>{children}</span></span>;
 });
 
 

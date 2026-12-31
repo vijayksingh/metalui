@@ -36,9 +36,9 @@ const RADII: Record<WellRadius, string> = {
 
 export const Well = React.forwardRef<HTMLElement, WellProps>(function Well({ variant, radius, over, hue, as = 'div', className, ...props }, ref) {
   const Tag = as as React.ElementType;
-  const look = variant === 'region' && over ? OVER : VARIANTS[variant];
+  const look = variant === 'region' && over ? OVER : VARIANTS[variant] ?? '';
   const placed = /(^|\s)(fixed|absolute|sticky|static)(\s|$)/.test(typeof className === 'string' ? className : '');
   const tint = variant === 'region' && hue && hue !== 'neutral' ? ' region-hue' : '';
-  const own = `mu-well box-border${placed ? '' : ' relative'} transition-well ${look}${radius ? ` ${RADII[radius]}` : ''}${tint}`;
+  const own = `mu-well box-border${placed ? '' : ' relative'} transition-well ${look}${radius && RADII[radius] ? ` ${RADII[radius]}` : ''}${tint}`;
   return <Tag ref={ref} data-variant={variant} data-radius={radius} data-over={over ? '' : undefined} data-hue={tint ? hue : undefined} className={className ? `${own} ${className}` : own} {...props} />;
 });

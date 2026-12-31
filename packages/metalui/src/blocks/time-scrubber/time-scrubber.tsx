@@ -52,7 +52,7 @@ const SLIDER = 'mu-scrubber-slider !absolute inset-0';
 /* The dial stands on the coil's foot (it keeps the bar's room under its line while it winds, so the
  * line holds still); the readout is centred beside it. */
 const COIL = 'mu-scrubber mu-scrubber-coil relative flex flex-wrap-reverse items-end gap-scrubber-readout-gap min-w-0 max-w-full';
-const COIL_READ = 'mu-scrubber-coil-read grid self-center animate-sf-fade';
+const COIL_READ = 'mu-scrubber-coil-read grid grid-cols-1 min-w-0 self-center animate-sf-fade';
 
 export interface TimeScrubberProps {
   /** The first moment (ms): the start of the day of the oldest item. */

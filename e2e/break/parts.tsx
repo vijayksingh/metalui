@@ -1,0 +1,77 @@
+// @ts-nocheck — every value here is wrong on purpose
+/** The pieces a host puts together itself, toasts and forms: exported, and in no other list here until a name count found them. */
+import { React, M, I, LONG, WORDS, EMOJI, RTL, HTML, sleep, type Case } from './rig';
+import type { Play } from './gremlin';
+const { Icon } = I as any; const noop = () => {}; const X = M as any;
+const text = { long: LONG, words: WORDS, emoji: EMOJI, rtl: RTL, html: HTML, empty: '' } as Record<string, string>;
+const each = (name: string, make: (t: string) => React.ReactNode): Case[] => Object.entries(text).map(([k, t]) => [`${name} ${k}`, () => make(t)]);
+const ic = <Icon name="pin" />;
+const box = { position: 'relative', height: 60 } as const;
+
+/** Shows the given toasts once, as a host does after something happened. */
+function Said({ all }: { all: any[] }) { const toast = X.useToast(); React.useEffect(() => { all.forEach((t) => toast.show(t)); }, []); return <i>said</i>; }
+const say = (...all: any[]) => <X.ToastProvider><Said all={all} /></X.ToastProvider>;
+
+/** Opens its menu with a right click, as a person does. */
+function Right({ children }: { children: React.ReactElement }) {
+  const at = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => { const el = at.current!.firstElementChild!; const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 4, clientY: r.top + 4, button: 2 })); }, []);
+  return <div ref={at}>{children}</div>;
+}
+function Field({ scene, carry }: { scene: any; carry?: [any, any] }) {
+  const [c] = React.useState(() => new X.SpatialFieldController());
+  React.useEffect(() => { c.setScene(scene); if (carry) { c.setProjection(...carry); c.endProjection(false); c.setProjection(...carry); } }, []);
+  return <div style={box}><X.SpatialFieldCanvas controller={c} /></div>;
+}
+const rect = { x: 5, y: 5, width: 60, height: 20 };
+
+export const cases: Case[] = [
+  ...each('Toast', (t) => say({ title: t, sub: t, undo: noop })), ...each('Toast error', (t) => say({ title: t, sub: t, tone: 'error' })),
+  ['Toast nothing', () => say({})], ['Toast null words', () => say({ title: null, sub: null })], ['Toast odd kind', () => say({ title: 'Saved', tone: 'zz', glyph: 'zz' })],
+  ['Toast odd time', () => say({ title: 'A', timeout: NaN }, { title: 'B', timeout: -5 }, { title: 'C', timeout: Infinity })], ['Toast forty', () => say(...Array.from({ length: 40 }, (_, i) => ({ title: `Moved ${i}`, undo: noop })))], ['Toast same five times', () => say(...Array(5).fill({ title: 'Saved' }))],
+  ...each('ContextMenu', (t) => <Right><X.ContextMenu heading={t} menu={<><X.MenuItem icon={ic} shortcut={t}>{t}</X.MenuItem><X.MenuSeparator /><X.MenuItem danger>{t}</X.MenuItem></>}><div style={{ width: 60, height: 30 }}>here</div></X.ContextMenu></Right>),
+  ['ContextMenu nothing inside', () => <Right><X.ContextMenu menu={null}><div>here</div></X.ContextMenu></Right>], ['ContextMenu sixty', () => <Right><X.ContextMenu menu={Array.from({ length: 60 }, (_, i) => <X.MenuItem key={i}>Choice {i + 1}</X.MenuItem>)}><div>here</div></X.ContextMenu></Right>],
+  ...each('Form', (t) => <X.Form errors={{ a: t }}><X.Fieldset><X.Fieldset.Legend>{t}</X.Fieldset.Legend><X.FormField name="a"><X.FormField.Label>{t}</X.FormField.Label><X.Field><X.Field.Input /></X.Field><X.FormField.Error /></X.FormField></X.Fieldset></X.Form>),
+  ['Form nothing inside', () => <X.Form errors={{ zz: 'gone' }}>{null}</X.Form>], ['Form errors null', () => <X.Form errors={null}><X.FormField name="a"><X.Field><X.Field.Input /></X.Field><X.FormField.Error /></X.FormField></X.Form>],
+  ...each('RadioKeys', (t) => <X.RadioKeys aria-label="r" defaultValue="a"><X.RadioKeys.Key value="a">{t}</X.RadioKeys.Key><X.RadioKeys.Key value="b">{t}</X.RadioKeys.Key></X.RadioKeys>), ['RadioKeys unknown', () => <X.RadioKeys aria-label="r" value="zz"><X.RadioKeys.Key value="a">A</X.RadioKeys.Key></X.RadioKeys>], ['RadioKeys alike', () => <X.RadioKeys aria-label="r" defaultValue="a"><X.RadioKeys.Key value="a">A</X.RadioKeys.Key><X.RadioKeys.Key value="a">B</X.RadioKeys.Key></X.RadioKeys>], ['RadioKeys none', () => <X.RadioKeys aria-label="r">{null}</X.RadioKeys>],
+  ...each('ToggleGroup', (t) => <X.ToggleGroup aria-label="g" defaultValue={['a']}><X.Toggle value="a">{t}</X.Toggle><X.Toggle value="b">{t}</X.Toggle></X.ToggleGroup>), ...each('ToggleGroup joined', (t) => <X.ToggleGroup joined aria-label="g" defaultValue={['a']}><X.Toggle value="a">{t}</X.Toggle><X.Toggle value="b">{t}</X.Toggle></X.ToggleGroup>), ['ToggleGroup none', () => <X.ToggleGroup joined aria-label="g">{null}{false}</X.ToggleGroup>], ['ToggleGroup thirty joined', () => <X.ToggleGroup joined aria-label="g" multiple>{Array.from({ length: 30 }, (_, i) => <X.Toggle key={i} value={`${i}`}>Key {i}</X.Toggle>)}</X.ToggleGroup>],
+  ...each('Segmented', (t) => <X.Segmented aria-label="s" options={[{ value: 'a', label: t }, { value: 'b', label: 'B' }]} defaultValue="b" />),
+  ...each('Select groups', (t) => <X.Select aria-label="s" defaultOpen options={[{ label: t, options: [{ value: 'a', label: t, lead: ic }] }, { label: 'Empty', options: [] }]} defaultValue="a" />), ['Select sixty in groups', () => <X.Select aria-label="s" defaultOpen options={[{ label: 'All', options: Array.from({ length: 60 }, (_, i) => ({ value: `${i}`, label: `Choice ${i + 1}` })) }]} />],
+  ...each('Cues', (t) => <X.MarkLine>Word <X.MarkInferred resolved={t}>{t}</X.MarkInferred> <X.MarkUrgency /> <X.MarkLife label={t}>{ic}</X.MarkLife> <X.CueUrl href="#" host={t} glyph={ic} /> <X.Cue kind="tag" recognition="1" resolved={t}>{t}</X.Cue></X.MarkLine>), ['Cue odd kind', () => <X.MarkLine><X.Cue kind="zz">word</X.Cue></X.MarkLine>], ['Cue not words', () => <X.MarkLine><X.Cue kind="tag">{5}</X.Cue><X.Cue kind="hex" swatch>{null}</X.Cue></X.MarkLine>],
+  ...each('SwapText', (t) => <X.SwapText value={t} />), ['SwapText null', () => <X.SwapText value={null} />], ['SwapIcon null', () => <X.SwapIcon swapKey={undefined}>{null}</X.SwapIcon>],
+  ...each('Surface', (t) => <X.Surface material="panel" radius="card">{t}</X.Surface>), ['Surface odd', () => <><X.Surface material="zz" radius="zz">word</X.Surface><X.Surface>word</X.Surface></>],
+  ...each('Well', (t) => <X.Well variant="region" radius="region" over hue="red">{t}</X.Well>), ['Well odd', () => <><X.Well variant="zz" radius="zz" hue="zz">word</X.Well><X.Well>word</X.Well></>],
+  ...each('GlassFace', (t) => <X.GlassFace><X.GlassFace.Screen>{t}</X.GlassFace.Screen></X.GlassFace>),
+  ['Glyph odd', () => <><X.Glyph size="zz" tone="zz">{ic}</X.Glyph><X.Glyph>{null}</X.Glyph></>], ['Led odd', () => <><X.Led kind="zz" /><X.Led kind="live" size="zz" gesture="zz" /><X.Led /></>], ['Rule odd', () => <><X.Rule orientation="zz" tone="zz" /><X.Rule orientation="horizontal" /></>], ['Dimple odd', () => <><X.Dimple aria-label="d" mixed doing defaultChecked /><X.Dimple aria-label="d" ghost /></>],
+  ['Status odd', () => <><X.StatusBadge led="zz" tone="zz" surface="zz" glyph="zz">word</X.StatusBadge><X.StatusBadge led="live" surface="frosted" solid>{null}</X.StatusBadge></>],
+  ['Icon not in the set', () => <>{React.createElement(Icon, { name: 'zz' })}{React.createElement(Icon, { name: 'zz', animate: false, size: 14, act: 1 })}{React.createElement(I.MorphIcon, { name: 'zz' })}{React.createElement(Icon, { name: 'constructor' })}</>],
+  ['WeatherGlyph odd', () => <><X.WeatherGlyph kind="zz" width={21} /><X.WeatherGlyph kind="clear" hour={NaN} width={21} /></>],
+  ['MemoryScrubber odd', () => <><X.MemoryScrubber start={5} end={5} value={5} onValueChange={noop} shape="dial" /><X.MemoryScrubber start={0} end={10} value={3} onValueChange={noop} marks={[NaN, 900]} title={LONG} shape="dial" format={() => LONG} /></>],
+  ...each('Provenance in a provider', (t) => <X.ProvenanceProvider><X.ProvenanceTooltip open source={t}><span>x</span></X.ProvenanceTooltip><X.ProvenanceTooltip open source="b"><span>y</span></X.ProvenanceTooltip></X.ProvenanceProvider>),
+  ['SlidingIndicator none', () => <div style={box}><X.SlidingIndicator className="bg-ink" /></div>],
+  ['MorphShape odd', () => <><X.MorphShape material="zz" name={RTL}><div>{null}</div></X.MorphShape><X.MorphShape material="pop" name="same"><div>one</div></X.MorphShape><X.MorphShape material="pop" name="same"><div>two</div></X.MorphShape></>],
+  ['SpatialField nothing', () => <Field scene={{ regions: [] }} />], ['SpatialField odd', () => <Field scene={{ regions: [{ id: 'a', rect: { x: NaN, y: 0, width: -5, height: Infinity } }, { id: 'a', rect }], objects: [{ x: -1e9, y: 0, width: 2e9, height: 9 }] }} carry={[{ x: NaN, y: 1, width: 5, height: 5 }, 'zz']} />], ['SpatialField no regions', () => <Field scene={{}} carry={[rect, 'a']} />],
+];
+
+/** Each press shows something, and what it shows is picked by the count of presses. */
+function Teller() {
+  const toast = X.useToast(); const n = React.useRef(0); const ids = React.useRef<string[]>([]);
+  const next = () => { const i = n.current++; const o = [{ title: 'Saved' }, { title: LONG, sub: WORDS, undo: noop }, { title: 'Saved', tone: 'error' }, { title: '', sub: EMOJI }, { title: 'Quick', timeout: 1 }][i % 5]; ids.current.push(toast.show(o)); };
+  return <><X.Button onClick={next}>Say</X.Button><X.Button onClick={() => toast.dismiss(ids.current.shift() ?? 'none')}>Dismiss</X.Button><X.Button onClick={() => toast.update(ids.current.at(-1) ?? 'none', { title: 'Changed', tone: 'success' })}>Update</X.Button>
+    <X.Button onClick={() => { toast.promise(sleep(n.current % 2 ? 1 : 90).then(() => { if (n.current++ % 2) throw new Error('no'); return 'x'; }), { loading: { title: 'Saving' }, success: { title: 'Saved' }, error: () => ({ title: 'Not saved' }) }).catch(noop); }}>Promise</X.Button></>;
+}
+function Morph({ i }: { i: number }) {
+  const [open, setOpen] = React.useState(false); const at = React.useRef<HTMLDivElement>(null);
+  const go = (to: boolean) => X.morphTo(() => setOpen(to), to ? 'open' : 'close', i % 2 ? at.current : null);
+  return <div ref={at}><X.MorphShape material="pop"><div>{open ? <X.Button onClick={() => go(false)}>Close it now</X.Button> : <X.Button onClick={() => { go(true); if (i % 3 === 2) go(false); }}>Open</X.Button>}</div></X.MorphShape></div>;
+}
+export const plays: Play[] = [
+  { name: 'Toast', render: () => <X.ToastProvider><Teller /></X.ToastProvider> },
+  { name: 'ContextMenu', render: (_v, _s, i) => <Right key={i}><X.ContextMenu heading="h" menu={i % 4 === 3 ? null : <><X.MenuItem onSelect={noop}>A</X.MenuItem><X.MenuSeparator /><X.MenuItem disabled>B</X.MenuItem></>}><X.Button>here</X.Button></X.ContextMenu></Right> },
+  { name: 'Form', render: (_v, _s, i) => <X.Form errors={i % 2 ? { a: LONG } : {}} onSubmit={(e) => e.preventDefault()}><X.FormField name="a" validate={(v) => (v ? null : 'Say something')}><X.FormField.Label>A</X.FormField.Label><X.Field><X.Field.Input required /></X.Field><X.FormField.Error /></X.FormField><X.Button type="submit">Send</X.Button></X.Form> },
+  { name: 'RadioKeys', initial: 'a', others: ['zz', null], render: (v, s, i) => <X.RadioKeys aria-label="r" value={v} onValueChange={s}><X.RadioKeys.Key value="a">A</X.RadioKeys.Key>{i % 3 !== 2 && <X.RadioKeys.Key value="b">B</X.RadioKeys.Key>}<X.RadioKeys.Key value="c" disabled>C</X.RadioKeys.Key></X.RadioKeys> },
+  { name: 'ToggleGroup', initial: ['a'], others: [[], ['zz', 'zz']], render: (v, s, i) => <X.ToggleGroup joined={i % 2 === 0} multiple={i % 3 === 0} aria-label="g" value={v} onValueChange={s}><X.Toggle value="a">A</X.Toggle>{i % 3 !== 2 && <X.Toggle value="b">B</X.Toggle>}</X.ToggleGroup> },
+  { name: 'Select groups', initial: 'a', others: [null, 'zz'], render: (v, s, i) => <X.Select aria-label="s" value={v} onValueChange={s} options={i % 3 === 2 ? [] : [{ label: 'G', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B', disabled: true }] }, { label: 'G', options: [{ value: 'c', label: 'C' }] }]} /> },
+  { name: 'SwapText', render: (_v, _s, i) => <X.Button><X.SwapText value={['A', LONG, '', 'Copied'][i % 4]} /></X.Button> },
+  { name: 'MorphShape', render: (_v, _s, i) => <Morph i={i} /> },
+];

@@ -7,11 +7,11 @@ What a component has to survive is written in `docs/ROBUSTNESS.md`.
 
 ## What it does
 
-- **Values** (`inputs.tsx`, `rest.tsx`): mounts each component in a 320 px place with hard values. Those are
+- **Values** (`inputs.tsx`, `rest.tsx`, `parts.tsx`): mounts each component in a 320 px place with hard values. Those are
   a 240-letter word, several sentences, emoji, right-to-left text, markup, nothing at all, numbers that
   aren't numbers, limits the wrong way round, dates that don't exist, the same id twice, and layers taller than
   the window.
-- **Use** (`gremlin.tsx`): clicks, types, drags, pastes, scrolls and re-renders each component at random.
+- **Use** (`gremlin.tsx`, `parts.tsx`): clicks, types, drags, pastes, scrolls and re-renders each component at random.
   Some hosts keep each change, some refuse it, and some swap in a value nobody asked for. A seed
   always plays the same run, so a failure can be repeated.
 - **Pages** (`sweep` in `rig.tsx`): opens docs pages and lists words that are cut off. A fix that is too
@@ -21,9 +21,13 @@ It reports crashes, React's warnings, `NaN` or `undefined` on the page, anything
 words cut without an ellipsis, and layers left behind. It can't judge meaning: a wrong label, lost focus or a
 picture that never loads looks fine to it. Read the component too.
 
+It can't miss what it never mounts either. On 1 January a count of the package's exports against the names in these
+files found 23 parts with no try, toasts, forms and right-click menus among them. Do that count when you add an export.
+
 ## Running it
 
-Start the docs site, open `/components/rule` (a quiet page), and use the browser's console:
+Start the docs site, open `/components/rule` (there is no such page, so nothing else moves), and use the browser's
+console:
 
 ```js
 const b = await import('/@fs/<path to this repo>/e2e/break/run.ts');

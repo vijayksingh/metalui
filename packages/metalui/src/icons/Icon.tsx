@@ -1,9 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { ICON_CATALOG, type IconName } from './catalog.generated';
+import { ICON_CATALOG, type IconName, type IconRecord } from './catalog.generated';
 import './icons.generated.css';
 import { motionReduced } from '../motion/reduced';
+import { known } from '../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * ICON PLAYBACK
@@ -46,9 +47,13 @@ export interface IconProps extends Omit<React.SVGProps<SVGSVGElement>, 'children
   act?: number;
 }
 
+/** What an unknown name draws: nothing, in the icon's own place. */
+const BLANK: IconRecord = { label: '', category: 'Status', hover: '', press: '', pressMs: 0, defs: '', body: '', sw16: 1.7 };
+const record = (name: IconName): IconRecord => known<IconRecord>(ICON_CATALOG, name, BLANK, 'icon');
+
 function markup(name: IconName, uid: string, small: boolean) {
-  const icon = ICON_CATALOG[name];
-  const body16 = 'body16' in icon ? icon.body16 : undefined;
+  const icon = record(name);
+  const body16 = icon.body16;
   const body = small && body16 ? body16 : icon.body;
   const defs = small && body16?.includes('<defs>') ? '' : icon.defs;
   return ((defs ? `<defs>${defs}</defs>` : '') + body).replace(/&-/g, `${uid}-`);
@@ -63,8 +68,7 @@ function useActPlayback(ref: React.RefObject<SVGSVGElement | null>, name: IconNa
   const demand = React.useRef<() => void>(() => {});
   React.useEffect(() => {
     const svg = ref.current;
-    const icon = ICON_CATALOG[name];
-    const act = 'motion' in icon ? icon.motion : undefined;
+    const act = record(name).motion;
     if (!svg || !enabled || !act) return;
     const trigger = svg.closest('.mu-icon-trigger') ?? svg;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -147,7 +151,7 @@ function useActPlayback(ref: React.RefObject<SVGSVGElement | null>, name: IconNa
 function usePressPlayback(ref: React.RefObject<SVGSVGElement | null>, name: IconName, enabled: boolean) {
   React.useEffect(() => {
     const svg = ref.current;
-    if (!svg || !enabled || 'motion' in ICON_CATALOG[name]) return;
+    if (!svg || !enabled || record(name).motion) return;
     const trigger = (svg.closest('.mu-icon-trigger') as HTMLElement | null) ?? svg;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const play = () => {
@@ -156,7 +160,7 @@ function usePressPlayback(ref: React.RefObject<SVGSVGElement | null>, name: Icon
       void svg.getBoundingClientRect(); // restart the keyframes
       svg.setAttribute('data-press', '');
       clearTimeout(timer);
-      timer = setTimeout(() => svg.removeAttribute('data-press'), ICON_CATALOG[name].pressMs);
+      timer = setTimeout(() => svg.removeAttribute('data-press'), record(name).pressMs);
     };
     const onKey = (event: Event) => {
       const { key, repeat } = event as KeyboardEvent;
@@ -181,7 +185,7 @@ export const Icon = React.forwardRef<SVGSVGElement, IconProps & { name: IconName
   React.useImperativeHandle(forwardedRef, () => ref.current as SVGSVGElement);
   const uid = `mu${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const small = !animate && size <= SMALL;
-  const sw = strokeWidth ?? (small ? ICON_CATALOG[name].sw16 : undefined);
+  const sw = strokeWidth ?? (small ? record(name).sw16 : undefined);
   useActPlayback(ref, name, animate, act);
   usePressPlayback(ref, name, animate);
 

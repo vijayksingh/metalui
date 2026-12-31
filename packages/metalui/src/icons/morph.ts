@@ -34,6 +34,7 @@
 
 import { MORPH_PARTS, type MorphIconName, type MorphPartSource } from './morph.generated';
 import { SCORES, flip, pivot, tick, type MorphScore } from './morph-scores';
+import { known } from '../text/values';
 
 export type Point = [number, number];
 
@@ -131,6 +132,9 @@ function turnPart(p: MorphPart, turn: MorphTurn): MorphPart {
   return { ...p, points, holes: p.holes.map((h) => h.map(at)), corners: cornersOf(points, p.closed), path };
 }
 
+/** What a name the set doesn't have draws. */
+const NOTHING: readonly MorphPartSource[] = [];
+
 /**
  * A glyph at rest as morphable parts. `weight` is the wire width in 24u (1.7 by default); `turn`
  * points it another way (a chevron down, left, up or right is one glyph turned).
@@ -139,7 +143,7 @@ export function morphParts(name: MorphIconName, weight = 1.7, turn: MorphTurn = 
   const key = `${name}@${weight}@${turn}`;
   let parts = cache.get(key);
   if (!parts) {
-    const upright = partsFrom(MORPH_PARTS[name], weight);
+    const upright = partsFrom(known(MORPH_PARTS, name, NOTHING, 'icon'), weight);
     cache.set(key, (parts = turn ? upright.map((p) => turnPart(p, turn)) : upright));
     ORIGIN.set(parts, { name, turn, weight });
   }

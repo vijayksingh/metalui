@@ -18,6 +18,9 @@ A label is as wide as its words until its place is narrower, and then it gives w
 - A strip with more items than room (tabs, a toolbar, page numbers) scrolls sideways and brings the chosen
   item into view.
 - A menu, popover or tip stays inside the window.
+- Where two runs of words share a line (a toast's message and its detail), each gets the room it needs and the
+  longer one gives way first: a grid whose columns are `minmax(0, max-content)`. In a flex row the short one is cut too.
+- A name drawn as one shape (a tag with its tab) never ends a line half way, at a hyphen or a slash either.
 - A rolling label is cut only at rest. While it grows, the longer word is allowed out.
 - A strip that scrolls also cuts what its items draw outside themselves. Leave room for the focus ring and the
   shadow inside it.
@@ -44,6 +47,12 @@ A total can divide by zero and a response can be missing a field, so a number is
   with it.
 - An inline cue whose value can't be read shows the words as plain text and calls `warnOnce`. It never
   throws. The person keeps their sentence.
+
+## Names from saved data
+
+- An icon's name often comes from a file or a database. `known(set, name, blank, what)` draws nothing for a name the
+  set doesn't have, keeps its place and tells the developer once. It used to take the page down.
+- A state a lamp doesn't know is dark. It never claims to be live.
 
 ## Lists
 

@@ -26,9 +26,9 @@ const ROOT = 'mu-form-field grid grid-cols-1 gap-form-field-gap';
 const LABEL = 'mu-form-field-label type-ui text-ink w-fit wrap-anywhere data-disabled:opacity-field-state-disabled';
 const DESCRIPTION = 'mu-form-field-description m-0 type-meta text-ink3 wrap-anywhere';
 const ERROR = 'mu-form-field-error type-meta text-form-field-error-ink wrap-anywhere form-field-error';
-const FIELDSET = 'mu-fieldset grid gap-form-field-fieldset-gap m-0 p-0 border-0 min-w-0 data-disabled:opacity-field-state-disabled';
-const FORM = 'mu-form grid gap-form-field-form-gap';
-const LEGEND = 'mu-fieldset-legend type-label engraved form-field-legend';
+const FIELDSET = 'mu-fieldset grid grid-cols-1 gap-form-field-fieldset-gap m-0 p-0 border-0 min-w-0 data-disabled:opacity-field-state-disabled';
+const FORM = 'mu-form grid grid-cols-1 gap-form-field-form-gap';
+const LEGEND = 'mu-fieldset-legend min-w-0 wrap-anywhere type-label engraved form-field-legend';
 
 export type FormFieldRootProps = Omit<BaseField.Root.Props, 'className'> & { className?: string };
 

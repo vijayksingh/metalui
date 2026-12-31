@@ -231,7 +231,7 @@ export class SpatialFieldController {
         if (region ? inside(x, y, rect) : distanceToRect(x, y, rect) <= pad) this.mask[row * columns + col] = 1;
       }
     };
-    for (const region of scene.regions) cover(region.rect, 0, true);
+    for (const region of scene.regions ?? []) cover(region.rect, 0, true);
     for (const object of scene.objects ?? (this.carried || !scene.object ? [] : [scene.object])) cover(object, clearance, false);
     this.maskSpacing = spacing;
     this.maskColumns = columns;
@@ -253,7 +253,7 @@ export class SpatialFieldController {
     const carryLevel = this.level(this.carry, now);
     const targetLevel = this.level(this.target, now);
     const object = this.carried ?? this.recoveryFootprint;
-    const region = scene.regions.find((r) => r.id === this.paintTargetId)?.rect;
+    const region = scene.regions?.find((r) => r.id === this.paintTargetId)?.rect;
     for (let row = 0; row < rows; row++) {
       const y = (row + 0.5) * spacing;
       for (let col = 0; col < columns; col++) {

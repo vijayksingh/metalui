@@ -2534,7 +2534,7 @@ public enum MetalRecipes {
         ]
     )
 
-    /// A transient notice at the bottom centre: a glass pill in the colorway with the message, a quieter detail and an Undo cap with its key. Bone on bone, graphite on graphite. The deck: toasts stack in depth, newest in front. Each step back is step-scale smaller, peeks peek past the card in front (away from the screen edge) and is dim dimmer; visible are drawn, the rest counted. Fanned out, the cards stand gap apart. Swipe past swipe (Base UI's own fixed threshold) and the card leaves; a repeat presses the front card to press. (reference style.css #toast, #toast .sub, #toast button, #toast button kbd)
+    /// A transient notice at the bottom centre: a glass pill in the colorway with the message, a quieter detail and an Undo cap with its key. Bone on bone, graphite on graphite. The deck: toasts stack in depth, newest in front. Each step back is step-scale smaller, peeks peek past the card in front (away from the screen edge) and is dim dimmer; visible are drawn, the rest counted. Fanned out, the cards stand gap apart. A card is never wider than max-width, or than its window less a margin on each side; then the message and its detail share the line, each ending in an ellipsis. Swipe past swipe (Base UI's own fixed threshold) and the card leaves; a repeat presses the front card to press. (reference style.css #toast, #toast .sub, #toast button, #toast button kbd)
     public static let toast = MetalObjectRecipe(
         name: "toast",
         layers: [
@@ -2565,6 +2565,8 @@ public enum MetalRecipes {
         ],
         props: [
             "self.height": .number(40.0),
+            "self.max-width": .number(480.0),
+            "self.margin": .number(16.0),
             "self.pad-left": .number(16.0),
             "self.pad-right": .number(6.0),
             "self.gap": .number(12.0),

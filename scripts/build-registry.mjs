@@ -32,7 +32,7 @@ const shared = {
   icons: {
     title: 'MetalUI icon runtime',
     description: 'The Icon element, the icon catalog and the tick drawing that components such as Checkbox and Toast use.',
-    dependsOn: [],
+    dependsOn: ['guards'],
     files: ['icons/Icon.tsx', 'icons/catalog.generated.ts', 'icons/icons.generated.css', 'icons/tick.generated.ts'],
   },
   'cue-document': {
@@ -50,7 +50,7 @@ const shared = {
   'life-icons': {
     title: 'MetalUI life glyph runtime',
     description: 'Canonical life glyphs, tuned cuts and finite hover acts.',
-    dependsOn: ['motion'],
+    dependsOn: ['guards', 'motion'],
     files: ['icons/life/LifeIcon.tsx', 'icons/life/catalog.generated.ts', 'icons/life/icons-life.generated.css', 'icons/life/tints.generated.ts'],
   },
   'tick-glyph': {
@@ -62,7 +62,7 @@ const shared = {
   'morph-icons': {
     title: 'MetalUI glyph morph runtime',
     description: 'The MorphIcon element, canonical glyph geometry and shared-settle morph engine for meaning changes.',
-    dependsOn: ['motion'],
+    dependsOn: ['guards', 'motion'],
     files: ['icons/MorphIcon.tsx', 'icons/morph.ts', 'icons/morph-scores.ts', 'icons/morph.generated.ts'],
   },
   'icon-components': {

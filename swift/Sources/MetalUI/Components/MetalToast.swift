@@ -144,7 +144,7 @@ public struct MetalToast: View {
         .padding(.leading, recipe.points("self.pad-left"))
         .padding(.trailing, model.undo != nil || onClose != nil ? recipe.points("self.pad-right") : recipe.points("self.pad-left"))
         .frame(height: recipe.points("self.height"))
-        .metalYields(hugs: !concealed)
+        .metalYields(atMost: recipe.points("self.max-width"), hugs: !concealed)
         .frame(maxWidth: concealed ? .infinity : nil)
         .metalObjectRecipe(recipe, part: "self", in: Capsule(style: .continuous))
         .background(.ultraThinMaterial, in: Capsule(style: .continuous))
@@ -208,6 +208,7 @@ private struct MetalToastHost: ViewModifier {
                 }
             }
             .padding(.bottom, MetalRecipes.toast.points("self.bottom"))
+            .padding(.horizontal, MetalRecipes.toast.points("self.margin"))
             .metalAnimation(.settle, value: toast)
         }
     }
@@ -400,15 +401,17 @@ public struct MetalToastDeckView: View {
 private struct ToastDeckLayout: Layout {
     let expanded: Bool
     let height: CGFloat
+    /// Each card is offered the deck's own room, so its words give way at the edge of the window.
+    private func room(_ proposal: ProposedViewSize) -> ProposedViewSize { ProposedViewSize(width: proposal.width, height: nil) }
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let widths = subviews.map { $0.sizeThatFits(room(proposal)).width }
         return CGSize(width: expanded ? (widths.max() ?? 0) : (widths.first ?? 0), height: height)
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let width = subviews.first?.sizeThatFits(.unspecified).width ?? 0
+        let width = subviews.first?.sizeThatFits(room(proposal)).width ?? 0
         for (index, view) in subviews.enumerated() {
             view.place(at: CGPoint(x: bounds.midX, y: bounds.maxY), anchor: .bottom,
-                       proposal: !expanded && index > 0 ? ProposedViewSize(width: width, height: nil) : .unspecified)
+                       proposal: !expanded && index > 0 ? ProposedViewSize(width: width, height: nil) : room(proposal))
         }
     }
 }
@@ -503,6 +506,7 @@ private struct MetalToastDeckHost: ViewModifier {
                 .onChange(of: expanded) { deck.paused = expanded }
                 .onDisappear { deck.paused = false; deck.focusedCard = nil }
                 .padding(.bottom, MetalRecipes.toast.points("self.bottom"))
+                .padding(.horizontal, MetalRecipes.toast.points("self.margin"))
         }
     }
 }

@@ -3,9 +3,10 @@
 import { probe, sweep, sleep } from './rig';
 import { cases as inputs } from './inputs';
 import { cases as rest } from './rest';
-import { plays, rampage } from './gremlin';
+import { cases as parts, plays as partPlays } from './parts';
+import { plays as wholes, rampage } from './gremlin';
 
-const cases = [...inputs, ...rest];
+const cases = [...inputs, ...rest, ...parts], plays = [...wholes, ...partPlays];
 
 /** Every component, once with each hard value. */
 export async function values(match = /./, out: Record<string, string[]> = {}) {

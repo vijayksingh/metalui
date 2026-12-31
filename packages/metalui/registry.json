@@ -119,7 +119,9 @@
       "type": "registry:lib",
       "title": "MetalUI icon runtime",
       "description": "The Icon element, the icon catalog and the tick drawing that components such as Checkbox and Toast use.",
-      "registryDependencies": [],
+      "registryDependencies": [
+        "https://metalui.dev/r/guards.json"
+      ],
       "files": [
         {
           "path": "packages/metalui/src/icons/Icon.tsx",
@@ -182,6 +184,7 @@
       "title": "MetalUI life glyph runtime",
       "description": "Canonical life glyphs, tuned cuts and finite hover acts.",
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json"
       ],
       "files": [
@@ -230,6 +233,7 @@
       "title": "MetalUI glyph morph runtime",
       "description": "The MorphIcon element, canonical glyph geometry and shared-settle morph engine for meaning changes.",
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json"
       ],
       "files": [
@@ -2347,6 +2351,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/kbd.json",
         "https://metalui.dev/r/morph-icons.json",

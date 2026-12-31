@@ -17,10 +17,13 @@ const GESTURES: Record<LedGesture, string> = {
   steady: '', flicker: 'animate-led-flicker', breathe: 'animate-led-breathe',
   blink2: 'animate-led-blink2', rise: 'animate-led-rise',
 };
+const KINDS: readonly LedKind[] = ['live', 'waiting', 'failed', 'link', 'off'];
 const SIZES = { default: 'size-status-lamp-size', small: 'size-status-lamp-size-small' };
 
 /** Decorative lens inside an opaque socket. Words beside it carry the state. */
-export function Led({ kind, size = 'default', gesture, className, style, ...props }: LedProps) {
+export function Led({ kind: given, size = 'default', gesture, className, style, ...props }: LedProps) {
+  // A state it doesn't know isn't one it may claim: the lamp stays dark.
+  const kind = KINDS.includes(given) ? given : 'off';
   const [element, setElement] = React.useState<HTMLSpanElement | null>(null);
   const reduced = useReducedMotion(element);
   const [watch, awake] = useAwake();
@@ -32,7 +35,7 @@ export function Led({ kind, size = 'default', gesture, className, style, ...prop
       className={`mu-led inline-flex flex-none rounded-round p-status-lamp-bezel recipe-status-socket ${className ?? ''}`}
       style={{ '--mu-self': 'var(--mu-r-status-ink-off)', ...style } as React.CSSProperties} {...props}>
       <span key={`${kind}-${motion}-${reduced}`} data-lamp data-mu-self=""
-        className={`inline-block flex-none rounded-round ${SIZES[size]} ${kind === 'off' ? 'recipe-status-lamp-off' : 'recipe-status-lamp'} ${reduced ? '' : GESTURES[motion]}`}
+        className={`inline-block flex-none rounded-round ${SIZES[size] ?? SIZES.default} ${kind === 'off' ? 'recipe-status-lamp-off' : 'recipe-status-lamp'} ${reduced ? '' : GESTURES[motion] ?? ''}`}
         style={{ '--mu-self': ink, animationPlayState: awake ? 'running' : 'paused' } as React.CSSProperties} />
     </span>
   );

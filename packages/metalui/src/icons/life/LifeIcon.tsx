@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { LIFE_CATALOG, type LifeIconName } from './catalog.generated';
+import { LIFE_CATALOG, type LifeIconName, type LifeIconRecord } from './catalog.generated';
+import { known } from '../../text/values';
 import type { TintName } from './tints.generated';
 import './icons-life.generated.css';
 
@@ -31,10 +32,12 @@ export interface LifeIconProps extends Omit<React.SVGProps<SVGSVGElement>, 'chil
   animate?: boolean;
 }
 
-function markup(name: LifeIconName, uid: string, small: boolean) {
-  const g = LIFE_CATALOG[name];
-  const body16 = 'body16' in g ? g.body16 : undefined;
-  const body = small && body16 ? body16 : g.body;
+/** What an unknown name draws: nothing, in the glyph's own place. */
+const BLANK = { tint: null, defs: '', body: '', sw16: 1.85 } as const;
+type Drawn = Pick<LifeIconRecord, 'tint' | 'defs' | 'body' | 'body16' | 'sw16'>;
+
+function markup(g: Drawn, uid: string, small: boolean) {
+  const body = small && g.body16 ? g.body16 : g.body;
   return ((g.defs ? `<defs>${g.defs}</defs>` : '') + body).replace(/&-/g, `${uid}-`);
 }
 
@@ -43,10 +46,10 @@ export const LifeIcon = React.forwardRef<SVGSVGElement, LifeIconProps & { name: 
   ref,
 ) {
   const uid = `mul${React.useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const record = LIFE_CATALOG[name];
+  const record = known<Drawn>(LIFE_CATALOG, name, BLANK, 'life icon');
   const small = size <= SMALL;
   const family = tint === false ? null : (tint ?? record.tint);
-  const html = markup(name, uid, small) + (title ? `<title>${title.replace(/[<&]/g, '')}</title>` : '');
+  const html = markup(record, uid, small) + (title ? `<title>${title.replace(/[<&]/g, '')}</title>` : '');
   const classes = ['mu-life', `mu-il-${name}`, family && `mu-tint-${family}`, className].filter(Boolean).join(' ');
   return (
     <svg

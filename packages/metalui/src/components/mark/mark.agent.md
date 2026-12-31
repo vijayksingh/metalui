@@ -62,6 +62,7 @@ Send the poster <Cue kind="date" resolved="TUE 30 SEP · 16:00">tomorrow 4pm</Cu
 ## Rules
 
 - Metric-neutral: every in-flow cue has the same advance as the plain text it marks (measured width delta 0.00 pt). Never add padding without paying it back.
+- A tag never ends a line half way. One that doesn't fit moves to the next line whole, hyphens and all; the text is unchanged.
 - One life glyph per block, trailing; never a chip for a glyph; never while writing.
 - Ticking a dimple is a person's action: the host writes `[x]` into the text and offers Undo. Applying a cue never rewrites text.
 - Hidden confidence is a bug: an inferred value shows where it came from (`RECOGNIZER 0.82`) in its chip.
