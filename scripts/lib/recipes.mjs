@@ -173,6 +173,8 @@ export function buildRecipes(recipes) {
       const perColorway = list.some((l) => l.colorway);
       // each layer is marked once: a shared layer in a per-colorway group carries its marker in Bone only
       const emitTo = (target, layers, c) => {
+        // A part painted in one colorway only: the other says so. An empty value would swallow the next line.
+        if (!layers.length) { target.push(`  ${name}: none;`); return; }
         target.push(`  ${name}:`);
         layers.forEach((l, k) => {
           const mark = !c || l.colorway || c === 'bone' ? `/* mu-recipe:${obj}:${l.index} */ ` : '';

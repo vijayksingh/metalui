@@ -2916,7 +2916,7 @@
     /* mu-recipe:button:35 */ inset 0 0 0 .5px rgba(0,0,0,.5);
   --mu-r-button-graphite-background:
     /* mu-recipe:button:36 */ rgba(255,255,255,.09);
-  --mu-r-button-graphite-shadow:
+  --mu-r-button-graphite-shadow: none;
   --mu-r-button-strip-hover-background:
     /* mu-recipe:button:39 */ rgba(255,255,255,.08);
   --mu-r-button-strip-pressed-background:
@@ -3254,7 +3254,7 @@
   --mu-r-link-card-path-ink: rgba(255,255,255,.85);
   --mu-r-link-card-title-ink: #EDEDEF;
   --mu-r-link-card-meta-ink: rgba(255,255,255,.85);
-  --mu-r-file-card-tile-background:
+  --mu-r-file-card-tile-background: none;
   --mu-r-file-card-tag-ink: #C4C4C7;
   --mu-r-file-card-name-ink: #F2F2F0;
   --mu-r-file-card-meta-ink: rgba(255,255,255,.78);
@@ -3463,7 +3463,7 @@
       inset 0 0 0 .5px rgba(0,0,0,.5);
     --mu-r-button-graphite-background:
       rgba(255,255,255,.09);
-    --mu-r-button-graphite-shadow:
+    --mu-r-button-graphite-shadow: none;
     --mu-r-button-strip-hover-background:
       rgba(255,255,255,.08);
     --mu-r-button-strip-pressed-background:
@@ -3801,7 +3801,7 @@
     --mu-r-link-card-path-ink: rgba(255,255,255,.85);
     --mu-r-link-card-title-ink: #EDEDEF;
     --mu-r-link-card-meta-ink: rgba(255,255,255,.85);
-    --mu-r-file-card-tile-background:
+    --mu-r-file-card-tile-background: none;
     --mu-r-file-card-tag-ink: #C4C4C7;
     --mu-r-file-card-name-ink: #F2F2F0;
     --mu-r-file-card-meta-ink: rgba(255,255,255,.78);
