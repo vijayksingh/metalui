@@ -5,7 +5,7 @@ import { Icon } from '../../icons/Icon';
 import { Chip } from '../../components/chip/chip';
 import { Label } from '../../components/label/label';
 import { IconButton } from '../../components/icon-button/icon-button';
-import { NO_VALUE, within } from '../../text/values';
+import { NO_VALUE, textOf, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SUGGESTION CHIP (the reference design's .sugg): a composition
@@ -49,7 +49,7 @@ export const SuggestionChip = React.forwardRef<HTMLSpanElement, SuggestionChipPr
       ref={ref}
       variant="suggestion"
       role="group"
-      aria-label={`Suggestion: ${label} Confidence ${known ? conf : 'unknown'}`}
+      aria-label={`Suggestion: ${textOf(label)} Confidence ${known ? conf : 'unknown'}`}
       data-host-hover={hostHovered ? '' : undefined}
       className={className ? `${CHIP} ${className}` : CHIP}
       {...props}

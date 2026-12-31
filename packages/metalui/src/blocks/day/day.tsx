@@ -321,7 +321,8 @@ export interface DayLineProps extends Omit<React.HTMLAttributes<HTMLElement>, 'c
 }
 
 /** One line for the day and who said it. */
-function Line({ lines = DAY_LINES, line, className, ...props }: DayLineProps) {
+function Line({ lines: given, line, className, ...props }: DayLineProps) {
+  const lines = given ?? DAY_LINES;
   const { f } = useDay('Line');
   const chosen = line ?? (lines.length ? lines[f.doy % lines.length] : null);
   if (!chosen) return null;

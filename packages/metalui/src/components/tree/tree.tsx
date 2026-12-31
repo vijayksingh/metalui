@@ -7,6 +7,7 @@ import { cssMs } from '../../motion/duration';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import { motionReduced } from '../../motion/reduced';
 import { Spinner } from '../spinner/spinner';
+import { listed, textOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * TREE, a nested list you open, close and choose from
@@ -89,8 +90,8 @@ type Place = { node: TreeNode; key: string; kids: Place[] };
 type Row = Place & { parent: string | null };
 
 function settle(items: TreeNode[], taken = new Set<string>(), above: readonly TreeNode[] = []): Place[] {
-  return items.filter((node) => !above.includes(node)).map((node) => {
-    let key = node.id;
+  return listed(items).filter((node) => !above.includes(node)).map((node) => {
+    let key = textOf(node.id);
     for (let n = 2; taken.has(key); n++) key = `${node.id} (${n})`;
     taken.add(key);
     return { node, key, kids: node.children ? settle(node.children, taken, [...above, node]) : [] };

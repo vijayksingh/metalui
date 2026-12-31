@@ -10,6 +10,7 @@ import { CloseIcon } from '../../icons/components.generated';
 import { Toggle } from '@base-ui/react/toggle';
 import { INKS, INK_WIDTHS, inkColor, type Ink, type InkWidth } from '../draw-picks/draw-picks';
 import { oneLine } from '../../text/words';
+import { listed } from '../../text/values';
 
 /* Compact canvas control: one grouped tool grid or contextual tray is open.
  * Caps use the shared tool recipe; all travel uses the part spring. */
@@ -101,7 +102,8 @@ export interface FanPickerProps<V extends string> {
 }
 
 /** The current choice; pressing it fans the other choices out from behind it. */
-function FanPicker<V extends string>({ label, value, options, onValueChange, direction = 'up' }: FanPickerProps<V>) {
+function FanPicker<V extends string>({ label, value, options: given, onValueChange, direction = 'up' }: FanPickerProps<V>) {
+  const options = listed(given);
   const { open, setOpen } = useFan();
   const id = React.useId();
   const isOpen = open?.id === id;

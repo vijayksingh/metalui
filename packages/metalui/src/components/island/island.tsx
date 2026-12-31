@@ -133,7 +133,7 @@ export const Island = React.forwardRef<HTMLButtonElement, IslandProps>(function 
   }, [out, onOpenChange]);
 
   const shown = passing ?? detail ?? '';
-  const led = lights[tone];
+  const led = lights[tone] ?? lights.quiet;
   const name = [title, detail, toneLabel].filter(Boolean).join('. ');
   const shell = out ? SHELL_OPEN : SHELL;
   const capsule = (

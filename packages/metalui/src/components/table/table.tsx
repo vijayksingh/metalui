@@ -4,7 +4,7 @@ import * as React from 'react';
 import { MorphIcon } from '../../icons/MorphIcon';
 import { Checkbox } from '../checkbox/checkbox';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
-import { NO_VALUE, realDate, uniqueKeys } from '../../text/values';
+import { NO_VALUE, listed, realDate, uniqueKeys } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * TABLE, rows of a person's things, read across and compared down
@@ -87,7 +87,8 @@ function readMotion(el: Element) {
 }
 
 /** Rows of things, sortable and selectable. */
-export function Table<Row>({ columns, rows, rowKey, caption, captionHidden, sort, defaultSort = null, onSortChange, selected, onSelectedChange, rowLabel, empty = 'Nothing here yet.', className }: TableProps<Row>) {
+export function Table<Row>({ columns: givenColumns, rows: givenRows, rowKey, caption, captionHidden, sort, defaultSort = null, onSortChange, selected, onSelectedChange, rowLabel, empty = 'Nothing here yet.', className }: TableProps<Row>) {
+  const columns = listed(givenColumns), rows = listed(givenRows);
   const [ownSort, setOwnSort] = React.useState<SortState>(defaultSort);
   const current = sort !== undefined ? sort : ownSort;
   const body = React.useRef<HTMLTableSectionElement>(null);

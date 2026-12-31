@@ -5,6 +5,7 @@ import { Surface } from '../../components/surface/surface';
 import { Label } from '../../components/label/label';
 import { Chip } from '../../components/chip/chip';
 import { Led } from '../../components/led/led';
+import { listed } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * HOVER ENGRAVING (the reference design's .meta): a composition
@@ -50,9 +51,10 @@ export interface HoverEngravingProps extends Omit<React.HTMLAttributes<HTMLSpanE
 
 /** A block's identity on a dwell: what it is, when, and where it came from. */
 export const HoverEngraving = React.forwardRef<HTMLSpanElement, HoverEngravingProps>(function HoverEngraving(
-  { kind, details = [], tags = [], status, placement = 'beside', open, immediate, className, ...props },
+  { kind, details: givenDetails, tags: givenTags, status, placement = 'beside', open, immediate, className, ...props },
   ref,
 ) {
+  const details = listed(givenDetails), tags = listed(givenTags);
   return (
     <Surface
       ref={ref}

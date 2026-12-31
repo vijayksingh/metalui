@@ -48,6 +48,17 @@ A total can divide by zero and a response can be missing a field, so a number is
 - An inline cue whose value can't be read shows the words as plain text and calls `warnOnce`. It never
   throws. The person keeps their sentence.
 
+## What isn't there
+
+A list that hasn't loaded, a field a response left out, a record that was deleted. "Cannot read properties of undefined"
+is the commonest way for a page to stop, whatever the types say.
+
+- `listed(items)` for every list a host passes: empty while there is none, and without the holes in it. It gives the same
+  array for the same list, so an effect that watches it doesn't run again.
+- `textOf(words)` for a word that is split, measured or put into a longer sentence. A name read aloud never says
+  "undefined".
+- A default in the parameters (`items = []`) isn't enough. It covers `undefined` and lets `null` through.
+
 ## Names from saved data
 
 - An icon's name often comes from a file or a database. `known(set, name, blank, what)` draws nothing for a name the

@@ -52,6 +52,24 @@ export function warnOnce(message: string) {
   console.warn(`MetalUI: ${message}`);
 }
 
+const NONE: never[] = [];
+const kept = new WeakMap<object, unknown[]>();
+/**
+ * A host's list: empty while it hasn't arrived, and without the holes a deleted record leaves (`ids.map((id) => byId[id])`).
+ * The same list gives the same answer, so nothing that watches it runs again.
+ */
+export function listed<Item>(items: readonly (Item | null | undefined)[] | null | undefined): Item[] {
+  const all: readonly (Item | null | undefined)[] = Array.isArray(items) ? items : NONE;
+  if (!all.some((item) => item == null)) return all as Item[];
+  const now = all.filter((item) => item != null) as Item[], was = kept.get(all) as Item[] | undefined;
+  if (was && was.length === now.length && was.every((item, i) => item === now[i])) return was;
+  kept.set(all, now);
+  return now;
+}
+
+/** A host's words, or none for a field that is missing: never "undefined" or "null". */
+export const textOf = (words: unknown): string => (words == null ? '' : String(words));
+
 /** The entry for a name that may come from saved data. One the set doesn't have gives `blank`, and is said once. */
 export function known<Entry>(set: Readonly<Record<string, Entry>>, name: string, blank: Entry, what: string): Entry {
   if (Object.prototype.hasOwnProperty.call(set, name)) return set[name];
@@ -63,7 +81,7 @@ export function known<Entry>(set: Readonly<Record<string, Entry>>, name: string,
 export function uniqueKeys<Item>(items: readonly Item[], keyOf: (item: Item) => string): string[] {
   const seen = new Map<string, number>();
   return items.map((item) => {
-    const key = keyOf(item);
+    const key = textOf(keyOf(item));
     const times = seen.get(key) ?? 0;
     seen.set(key, times + 1);
     return times === 0 ? key : `${key} (${times + 1})`;

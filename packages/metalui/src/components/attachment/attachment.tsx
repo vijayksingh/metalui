@@ -8,7 +8,7 @@ import { MorphIcon } from '../../icons/MorphIcon';
 import { SwapText } from '../../motion/swap';
 import { Icon } from '../../icons/Icon';
 import { leaveRow } from '../../motion/leave';
-import { NO_VALUE, knownLocale } from '../../text/values';
+import { NO_VALUE, knownLocale, textOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * ATTACHMENT, a file someone attached, as a small raised plate
@@ -63,11 +63,12 @@ export interface AttachmentProps {
 }
 
 /** A file someone attached. (Named Attachment so it never shadows the browser's File.) */
-export function Attachment({ name, size, progress, uploadState, error, onRetry, onRemove, onLeaveStart, className }: AttachmentProps) {
+export function Attachment({ name: given, size, progress, uploadState, error, onRetry, onRemove, onLeaveStart, className }: AttachmentProps) {
   const [leaving, setLeaving] = React.useState(false);
   const plate = React.useRef<HTMLDivElement>(null);
   const cancelLeave = React.useRef<(() => void) | undefined>(undefined);
   React.useEffect(() => () => cancelLeave.current?.(), []);
+  const name = textOf(given);
   const dot = name.lastIndexOf('.');
   // A dot in a long name isn't an extension: what follows it is cut with the rest.
   const split = dot > 0 && name.length - dot <= 12;

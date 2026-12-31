@@ -9,7 +9,7 @@ import { haptic } from '../../motion/haptic';
 import { useReducedMotion } from '../../motion/reduced';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import './numeric-cue.css';
-import { NO_VALUE, warnOnce } from '../../text/values';
+import { NO_VALUE, listed, warnOnce } from '../../text/values';
 
 /** Canonical quantity and a presentation unit. Conversion preserves the canonical quantity. */
 export interface NumericCueValue { value: number; unit: string }
@@ -56,13 +56,14 @@ export interface NumericCueProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   onCancel?: (reason: 'escape' | 'external' | 'pointer') => void;
 }
 interface Gesture { initial: NumericCueValue; source: string; expected: NumericCueValue; x: number; y: number; unitSteps: number; axis?: 'value' | 'unit'; cancelled?: boolean }
+const NO_AMOUNT: NumericCueValue = { value: Number.NaN, unit: '' };
 const same = (a: NumericCueValue, b: NumericCueValue) => a.unit === b.unit && a.value === b.value;
 
 /** An inline, host-controlled numeric cue. Base UI owns the spinbutton, typing and vertical scrub.
  *  With no amount or no unit to work with it is plain words: a mistake in one value never takes the text down with it. */
 export const NumericCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function NumericCue({ units, footprint, min, max, ...props }, ref) {
-  const { value } = props;
-  const usable = React.useMemo(() => units.filter((u) => Number.isFinite(u.factor) && u.factor > 0), [units]);
+  const value = props.value ?? NO_AMOUNT;
+  const usable = React.useMemo(() => listed(units).filter((u) => Number.isFinite(u.factor) && u.factor > 0), [units]);
   const unit = usable.find((u) => u.id === value.unit) ?? usable[0];
   if (!unit || !Number.isFinite(value.value)) {
     warnOnce(`NumericCue "${props.label}" needs a number and a unit with a positive factor; it is shown as plain words.`);
@@ -70,7 +71,7 @@ export const NumericCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(fun
   }
   // Limits work in either order; without a footprint the cue keeps room for the words it shows now.
   const low = Number.isNaN(min) ? -Infinity : min, high = Number.isNaN(max) ? Infinity : max;
-  const faces = footprint.length > 0 ? footprint : [unit.format(value.value / unit.factor)];
+  const faces = listed(footprint).length > 0 ? footprint : [unit.format(value.value / unit.factor)];
   return <LiveCue {...props} ref={ref} value={unit.id === value.unit ? value : { value: value.value, unit: unit.id }} units={usable} footprint={faces} min={Math.min(low, high)} max={Math.max(low, high)} />;
 });
 

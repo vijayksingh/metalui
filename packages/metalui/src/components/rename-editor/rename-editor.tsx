@@ -9,6 +9,7 @@ import { useWaiting } from '../../motion/waiting';
 import { SPRINGS } from '../../motion/springs.generated';
 import { WAITING_TIMING } from '../../motion/waiting.generated';
 import { useEditRequest } from './edit-request';
+import { textOf } from '../../text/values';
 
 export interface RenameEditorProps {
   /** Name captured when this editor opens. Remount for a new editing session. */
@@ -32,9 +33,10 @@ const ACTIONS = 'mu-cluster justify-end gap-mu-related';
 
 /** Text plus one confirm operation; the host owns validation, persistence, dismissal and Undo. */
 export const RenameEditor = React.forwardRef<HTMLInputElement, RenameEditorProps>(function RenameEditor({
-  value, file = false, label = 'Name', validate, onRename, onRenamed, onDone, onCancel, onPendingChange, className,
+  value: given, file = false, label = 'Name', validate, onRename, onRenamed, onDone, onCancel, onPendingChange, className,
 }, ref) {
   const failureId = React.useId();
+  const value = textOf(given);
   const original = React.useRef(value);
   const [draft, setDraft] = React.useState(value);
   const selected = React.useRef(false);

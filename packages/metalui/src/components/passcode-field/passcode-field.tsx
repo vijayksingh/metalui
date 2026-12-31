@@ -9,7 +9,7 @@ import { haptic } from '../../motion/haptic';
 import { refuse } from '../../motion/refuse';
 import { SwapText } from '../../motion/swap';
 import { useWaiting, type WaitingState } from '../../motion/waiting';
-import { whole, within } from '../../text/values';
+import { textOf, whole, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * PASSCODE FIELD, a short code with a socket for each character, on Base UI OTPField
@@ -106,8 +106,8 @@ export function PasscodeField({
   const split = whole(group, halves(length));
   const root = React.useRef<HTMLDivElement>(null);
   const labelId = React.useId();
-  const [own, setOwn] = React.useState(defaultValue);
-  const code = value ?? own;
+  const [own, setOwn] = React.useState(textOf(defaultValue));
+  const code = textOf(value ?? own);
   const { phase } = useWaiting(state ?? 'idle', root);
 
   // A pasted (or set) code lands a beat apart, counted from the first new key; one typed key lands at once.

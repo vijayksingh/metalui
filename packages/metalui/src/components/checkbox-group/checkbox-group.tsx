@@ -54,7 +54,7 @@ function Root({ value, defaultValue, onValueChange, allValues, className, childr
       <BaseCheckboxGroup
         className={className ? `${ROOT} ${className}` : ROOT}
         value={current}
-        allValues={allValues}
+        allValues={allValues ?? undefined}
         onValueChange={(next) => {
           const fresh = (next as string[]).filter((v) => !current.includes(v));
           setAdded(fresh.length > 1 ? [...fresh].sort((a, b) => order.indexOf(a) - order.indexOf(b)) : []);

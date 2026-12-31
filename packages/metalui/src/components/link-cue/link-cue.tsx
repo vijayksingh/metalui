@@ -7,6 +7,7 @@ import { MARK_GLYPH_SIZE } from '../mark/identity.generated';
 import { Popover } from '../popover/popover';
 import { Field } from '../field/field';
 import { Button } from '../button/button';
+import { textOf } from '../../text/values';
 
 /** Parse for navigation/display only. The authored source is never replaced by URL.href. */
 function destination(words: string) {
@@ -42,11 +43,12 @@ export interface LinkCueProps extends Omit<React.AnchorHTMLAttributes<HTMLAnchor
  */
 export const LinkCue = React.forwardRef<HTMLAnchorElement, LinkCueProps>(function LinkCue(props, ref) {
   const reading = useReadingLine();
-  const { value, label, footprint, disabled = false, readOnly = false, raw = false, editing: _editing,
+  const { value: given, label, footprint, disabled = false, readOnly = false, raw = false, editing: _editing,
     editProps, inputAria, validate: _validate, onBegin: _begin, onChange: _change, onCommit: _commit, onCancel: _cancel, className, ...linkProps } = props;
   const root = React.useRef<HTMLSpanElement>(null);
   const reserve = React.useRef<HTMLSpanElement>(null);
   const [open, setOpen] = React.useState(false);
+  const value = textOf(given);
   const [draft, setDraft] = React.useState(value);
   const [error, setError] = React.useState<string>();
   const active = React.useRef<{ original: string; footprint: string } | null>(null);

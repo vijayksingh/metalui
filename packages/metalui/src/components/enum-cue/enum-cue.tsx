@@ -11,6 +11,7 @@ import { Tooltip } from '../tooltip/tooltip';
 import { Mark, useReadingLine } from '../mark/mark';
 import { MARK_GLYPH_SIZE } from '../mark/identity.generated';
 import { ENUM_CUE_STOP } from './gesture.generated';
+import { listed } from '../../text/values';
 
 export interface EnumCueChoice {
   /** Complete words written into the host source, such as #todo. */
@@ -48,7 +49,8 @@ type Gesture = { kind: 'pointer' | 'keyboard' | 'wheel'; original: string; curre
  * cancel  Escape, lost capture or unmount restores the host snapshot
  * Reduced motion uses the drum's existing crossfade; no travelling instrument or spin.
  */
-export const EnumCue = React.forwardRef<HTMLElement, EnumCueProps>(function EnumCue(props, forwardedRef) {
+export const EnumCue = React.forwardRef<HTMLElement, EnumCueProps>(function EnumCue(given, forwardedRef) {
+  const props = { ...given, choices: listed(given.choices) };
   const reading = useReadingLine();
   const { value, choices, label, disabled = false, readOnly = false, raw = false, hint = true, className, editing: _editing, onBegin: _begin, onChange: _change, onCommit: _commit, onCancel: _cancel, ...triggerProps } = props;
   const root = React.useRef<HTMLElement>(null);

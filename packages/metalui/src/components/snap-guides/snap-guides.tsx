@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
-import { zoomOf } from '../../text/values';
+import { listed, zoomOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SNAP GUIDES (the native reference's guides overlay)
@@ -75,7 +75,7 @@ function pathOf(guides: SnapGuide[], kind: SnapGuide['kind'], over: number) {
 /** The snap guides of one drag, drawn inside the canvas world. */
 export function SnapGuides({ guides: given, scale: zoom = 1, onEngage, className }: SnapGuidesProps) {
   const scale = zoomOf(zoom);
-  const guides = React.useMemo(() => given.filter((g) => [g.position, g.start, g.end].every(Number.isFinite)), [given]);
+  const guides = React.useMemo(() => listed(given).filter((g) => [g.position, g.start, g.end].every(Number.isFinite)), [given]);
   // The haptic gate: a line that was not engaged in the last frame is a new catch.
   const engaged = React.useRef<Set<string>>(new Set());
   useIsoLayoutEffect(() => {

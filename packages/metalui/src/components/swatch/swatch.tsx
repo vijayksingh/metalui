@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ONE_LINE } from '../../text/words';
+import { textOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SWATCH (the reference design's .swatchobj)
@@ -36,7 +37,8 @@ const CHIP = 'mu-swatch-chip relative box-border size-swatch-size rounded-swatch
 const LABEL = `mu-swatch-label type-swatch-label ${ONE_LINE} text-ink2`;
 const LED = 'mu-swatch-led absolute end-swatch-led-inset top-swatch-led-inset size-swatch-led-size rounded-round recipe-swatch-led';
 
-export const Swatch = React.forwardRef<HTMLDivElement, SwatchProps>(function Swatch({ hex, label, className, style, ...props }, ref) {
+export const Swatch = React.forwardRef<HTMLDivElement, SwatchProps>(function Swatch({ hex: given, label, className, style, ...props }, ref) {
+  const hex = textOf(given);
   const ink = swatchInk(hex);
   // What isn't a colour shows an empty well with its words, not a clear square.
   const known = typeof CSS === 'undefined' || !CSS.supports || CSS.supports('color', hex);

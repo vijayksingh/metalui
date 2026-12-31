@@ -582,6 +582,7 @@
       "registryDependencies": [
         "https://metalui.dev/r/chip.json",
         "https://metalui.dev/r/glass-face.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -629,6 +630,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/colorway.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/menu.json",
         "https://metalui.dev/r/motion.json",
@@ -890,6 +892,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/mark.json",
         "https://metalui.dev/r/motion.json",
@@ -1069,6 +1072,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/chip.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/label.json",
         "https://metalui.dev/r/led.json",
         "https://metalui.dev/r/surface.json",
@@ -1277,6 +1281,7 @@
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
         "https://metalui.dev/r/field.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/mark.json",
         "https://metalui.dev/r/popover.json",
@@ -1563,6 +1568,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/colorway.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/mark.json",
         "https://metalui.dev/r/menu.json",
@@ -1661,6 +1667,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json",
         "https://metalui.dev/r/tooltip.json"
       ],
@@ -1728,6 +1735,7 @@
         "https://metalui.dev/r/button.json",
         "https://metalui.dev/r/field.json",
         "https://metalui.dev/r/form-field.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/motion.json",
@@ -2257,6 +2265,7 @@
       "registryDependencies": [
         "https://metalui.dev/r/combobox.json",
         "https://metalui.dev/r/enum-cue.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/mark.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -2280,6 +2289,7 @@
       "registryDependencies": [
         "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/combobox.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/menu.json",
         "https://metalui.dev/r/motion.json",
@@ -2471,6 +2481,7 @@
       "description": "A nested list you open, close and choose from, such as folders or an outline. Branches slide open like drawers.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/spinner.json",

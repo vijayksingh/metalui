@@ -40,7 +40,7 @@ const MOST_DOTS = 120;
 
 export function Sparkline({ points: given, width: askedWidth = 300, height, size = 'regular', className, ...props }: SparklineProps) {
   // A point with no number is a missing day, drawn as a gap.
-  const points = given.map((p) => (p && Number.isFinite(p.value) ? p : null));
+  const points = (given ?? []).map((p) => (p && Number.isFinite(p.value) ? p : null));
   const side = (n: number | undefined, own: number) => (finite(n, 0) > 0 ? n! : own);
   const width = side(askedWidth, 300);
   const h = side(height, size === 'mini' ? 24 : 40);

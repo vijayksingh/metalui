@@ -6,6 +6,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { menuParts, ListGlide } from '../menu/menu';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import { usePortalScope } from '../../theme/portal-colorway';
+import { listed } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * COMBOBOX, type to find one of many, on Base UI Combobox
@@ -88,7 +89,7 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
   const scope = usePortalScope(anchor);
   const group = `${GROUP} ${SIZE[size]}`;
   // An item is its own value, so a repeat in the host's list is the same choice.
-  const choices = React.useMemo(() => [...new Set(items)], [items]);
+  const choices = React.useMemo(() => [...new Set(listed(items))], [items]);
   return (
     <BaseCombobox.Root<Item> items={choices} defaultOpen={defaultOpen} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v as Item | null)} disabled={disabled}>
       <BaseCombobox.InputGroup ref={setAnchor} {...(invalid ? { 'data-invalid': '' } : null)} className={className ? `${group} ${className}` : group}>

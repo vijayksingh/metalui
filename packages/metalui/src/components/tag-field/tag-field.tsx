@@ -11,6 +11,7 @@ import { refuse } from '../../motion/refuse';
 import { ComboboxFit } from '../combobox/combobox';
 import { menuParts, ListGlide } from '../menu/menu';
 import { usePortalScope } from '../../theme/portal-colorway';
+import { listed, textOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * TAG FIELD, several short values in one field, on Base UI Combobox (multiple)
@@ -112,7 +113,7 @@ export interface TagFieldProps {
 
 type Spot = { el: HTMLElement; x: number; y: number };
 
-const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+const same = (a: string, b: string) => textOf(a).toLocaleLowerCase() === textOf(b).toLocaleLowerCase();
 const tidy = (text: string) => text.trim().replace(/\s+/g, ' ');
 
 /** Several short values in one field. */
@@ -123,7 +124,7 @@ export function TagField({
   const say = { ...LABELS, ...labels };
   const [own, setOwn] = React.useState(defaultValue);
   // A repeat in the host's list is the same tag.
-  const tags = React.useMemo(() => [...new Set(value ?? own)], [value, own]);
+  const tags = React.useMemo(() => [...new Set(listed(value ?? own).filter((tag) => textOf(tag) !== ''))], [value, own]);
   const [query, setQuery] = React.useState('');
   const [open, setOpen] = React.useState(false);
   const [said, setSaid] = React.useState('');
@@ -235,7 +236,7 @@ export function TagField({
 
   /* ── the menu ────────────────────────────────────────── */
   const typed = clean(query);
-  const free = (suggestions ?? []).filter((s) => !tags.some((t) => same(t, s)));
+  const free = listed(suggestions).filter((s) => textOf(s) !== '' && !tags.some((t) => same(t, s)));
   const sought = typed ?? tidy(query);
   const matches = free.filter((s) => query === '' || contains(s, sought));
   const exact = typed === null ? undefined : matches.find((s) => same(s, typed));
@@ -245,18 +246,18 @@ export function TagField({
   const offerNew = creatable && typed !== null && exact === undefined && twin === undefined;
   // An exact match goes first, so ↩ never takes a longer word than the one typed.
   const shown = [...(exact === undefined ? [] : [exact]), ...begin, ...hold, ...(offerNew ? [typed] : [])];
-  const menu = suggestions !== undefined && open && (shown.length > 0 || query !== '');
+  const menu = suggestions != null && open && (shown.length > 0 || query !== '');
   // The menu fades out on the rows it was showing, not on the ones the next word will get.
-  const [listed, setListed] = React.useState(shown);
-  if (menu && listed.join('\n') !== shown.join('\n')) setListed(shown);
+  const [offered, setOffered] = React.useState(shown);
+  if (menu && offered.join('\n') !== shown.join('\n')) setOffered(shown);
   const [asNew, setAsNew] = React.useState<string | null>(null);
   if (menu && asNew !== (offerNew ? typed : null)) setAsNew(offerNew ? typed : null);
 
   return (
     <BaseCombobox.Root<string, true>
       multiple
-      items={listed}
-      filteredItems={listed}
+      items={offered}
+      filteredItems={offered}
       value={tags}
       onValueChange={(next) => {
         const picked = next.find((t) => !tags.includes(t));

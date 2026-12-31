@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Label } from '../label/label';
-import { whole } from '../../text/values';
+import { listed, textOf, whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * FOLDER (the Soft Hardware sheet's stack folder)
@@ -119,7 +119,7 @@ export const Folder = React.forwardRef<HTMLDivElement, FolderProps>(function Fol
   // the fan widens with the count (k), so a new card joins the others instead of replacing one.
   // One more, the oldest, slides down into the pocket as it leaves the fan.
   const count = whole(held);
-  const shown = peeks.slice(-(FAN_MAX + 1));
+  const shown = listed(peeks).slice(-(FAN_MAX + 1));
   const pocketed = shown.length > FAN_MAX ? 1 : 0;
   const n = shown.length - pocketed;
   const k = Math.min(1.35, Math.max(0.8, Math.sqrt(n / 3)));
@@ -132,7 +132,7 @@ export const Folder = React.forwardRef<HTMLDivElement, FolderProps>(function Fol
       ref={ref}
       role="button"
       tabIndex={0}
-      aria-label={`${name}, folder of ${count} ${count === 1 ? 'block' : 'blocks'}. Press Enter to open.`}
+      aria-label={`${textOf(name) || 'No name'}, folder of ${count} ${count === 1 ? 'block' : 'blocks'}. Press Enter to open.`}
       data-hue={hue}
       data-open={open ? '' : undefined}
       className={className ? `${ROOT} ${className}` : ROOT}

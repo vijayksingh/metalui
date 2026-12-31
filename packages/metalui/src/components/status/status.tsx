@@ -4,7 +4,7 @@ import * as React from 'react';
 import { MorphIcon, type MorphIconProps } from '../../icons/MorphIcon';
 import { SwapText } from '../../motion/swap';
 import { Tooltip } from '../tooltip/tooltip';
-import { Led, type LedKind, type LedGesture } from '../led/led';
+import { Led, litAs, type LedKind, type LedGesture } from '../led/led';
 import { oneLine } from '../../text/words';
 
 export type StatusTone = 'default' | 'quiet' | 'strong';
@@ -35,7 +35,7 @@ export const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(f
   const own = `${BADGE} ${plate ? 'px-status-badge-pad recipe-status-badge status-surface' : ''} ${plate && material !== 'solid' ? 'text-ink' : 'text-ink2'}`;
   const badge = <span ref={ref} role="status" aria-atomic="true" tabIndex={hint ? 0 : undefined} aria-description={hint}
     data-tone={tone} data-surface={material} data-solid={solid || undefined} data-mu-self=""
-    className={`${own} ${className ?? ''}`} style={{ '--mu-self': `var(--mu-r-status-ink-${led})`, ...style } as React.CSSProperties} {...props}>
+    className={`${own} ${className ?? ''}`} style={{ '--mu-self': `var(--mu-r-status-ink-${litAs(led)})`, ...style } as React.CSSProperties} {...props}>
     {tone === 'strong' && <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 rounded-pill status-strong-tint" />}
     <span className={glyph ? 'inline-grid flex-none place-items-center size-button-compact-glyph [&_svg]:size-button-compact-glyph' : 'contents'}>{glyph ? <MorphIcon name={glyph} /> : <Led kind={led} gesture={gesture} />}</span>
     {glyph && typeof children === 'string' ? <span className="min-w-0 overflow-x-clip"><SwapText value={children} /></span> : oneLine(children)}

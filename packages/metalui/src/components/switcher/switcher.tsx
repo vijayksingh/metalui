@@ -4,7 +4,7 @@ import * as React from 'react';
 import { RadioGroup } from '@base-ui/react/radio-group';
 import { Radio } from '@base-ui/react/radio';
 import { SlidingIndicator } from '../../motion/indicator';
-import { uniqueKeys } from '../../text/values';
+import { listed, uniqueKeys } from '../../text/values';
 import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
@@ -54,7 +54,8 @@ const OPTION = {
 export const trackParts = { TRACK, THUMB, OPTION } as const;
 
 /** A pill of pills: one of a few views or modes, always visible. */
-export function Switcher<V extends string = string>({ options, value, defaultValue, onValueChange, size = 'regular', disabled, className, ...props }: SwitcherProps<V>) {
+export function Switcher<V extends string = string>({ options: given, value, defaultValue, onValueChange, size = 'regular', disabled, className, ...props }: SwitcherProps<V>) {
+  const options = listed(given);
   const keys = uniqueKeys(options, (o) => o.value);
   return (
     <RadioGroup

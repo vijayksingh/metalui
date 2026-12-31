@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { whole } from '../../text/values';
+import { listed, whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * DOT DISPLAY: square dots on one pitch, printed into a well
@@ -38,13 +38,14 @@ const fillOf = (ink: DotInk | undefined) => {
 /** The most dots along one side: past it a screen of squares is a picture, and belongs in an image. */
 const MOST = 256;
 
-export const DotDisplay = React.forwardRef<SVGSVGElement, DotDisplayProps>(function DotDisplay({ cols: askedCols, rows: askedRows, dots, inks, size = 'default', className, style, ...props }, ref) {
+export const DotDisplay = React.forwardRef<SVGSVGElement, DotDisplayProps>(function DotDisplay({ cols: askedCols, rows: askedRows, dots, inks: given, size = 'default', className, style, ...props }, ref) {
+  const inks = listed(given);
   const cols = Math.min(MOST, whole(askedCols)), rows = Math.min(MOST, whole(askedRows));
   // One path per ink: every dot of that ink as a unit cell.
   const paths = React.useMemo(() => {
     const byInk: string[] = [];
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const i = dots[y * cols + x] ?? 0;
+      const i = dots?.[y * cols + x] ?? 0;
       const at = inks[i] === undefined ? 0 : i;
       byInk[at] = (byInk[at] ?? '') + `M${x} ${y}h1v1h-1Z`;
     }

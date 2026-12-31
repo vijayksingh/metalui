@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { GlassFace } from '../../components/glass-face/glass-face';
 import { Chip } from '../../components/chip/chip';
+import { textOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * CODE CARD (the reference design's .codeobj): a custom block
@@ -77,7 +78,8 @@ export interface CodeCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 }
 
 /** Code as a glass object: numbered, tinted lines under a tag. */
-export const CodeCard = React.forwardRef<HTMLDivElement, CodeCardProps>(function CodeCard({ code, lang, maxLines = 18, tag, diff, className, ...props }, ref) {
+export const CodeCard = React.forwardRef<HTMLDivElement, CodeCardProps>(function CodeCard({ code: given, lang, maxLines = 18, tag, diff, className, ...props }, ref) {
+  const code = textOf(given);
   const n = code.split('\n').length;
   const label = tag ?? `CODE${lang ? ' · ' + lang.toUpperCase() : ''} · ${n} ${n === 1 ? 'LINE' : 'LINES'}`;
   return (

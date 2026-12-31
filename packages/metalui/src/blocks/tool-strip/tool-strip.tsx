@@ -13,7 +13,7 @@ import { Tooltip, TooltipProvider } from '../../components/tooltip/tooltip';
 import { Menu, MenuItem, menuParts } from '../../components/menu/menu';
 import { MoreIcon } from '../../icons/components.generated';
 import { useReducedMotion } from '../../motion/reduced';
-import { uniqueKeys, whole } from '../../text/values';
+import { listed, uniqueKeys, whole } from '../../text/values';
 
 const STRIP = 'mu-toolstrip relative inline-flex items-center gap-toolstrip-gap p-toolstrip-pad animate-toolstrip-in [&>.mu-rule]:h-toolstrip-sep-height';
 const KEY = 'mu-toolstrip-button relative z-1 [&>svg]:size-button-compact-glyph has-[svg]:w-button-strip-height has-[svg]:px-0';
@@ -84,7 +84,7 @@ export function ToolStrip({ items, selection, verbSets, label, count: held = sel
   const [capacity, setCapacity] = React.useState(Infinity);
   const count = held === undefined || !Number.isFinite(held) ? undefined : whole(held);
   // A verb is known by its id, else its label; a second verb with the same name is still its own key.
-  const verbs = items ?? (selection && verbSets ? verbsFor(selection, verbSets) : []);
+  const verbs = listed(items ?? (selection && verbSets ? verbsFor(selection, verbSets) : []));
   const ids = uniqueKeys(verbs, identity);
   const all = verbs.map((item, i) => (identity(item) === ids[i] ? item : { ...item, id: ids[i] }));
   const normal = all.filter((item) => !item.destructive), danger = all.filter((item) => item.destructive);

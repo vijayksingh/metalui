@@ -6,7 +6,7 @@ import { Well } from '../../components/well/well';
 import { useAwake } from '../../motion/awake';
 import { Led } from '../../components/led/led';
 import { Rule } from '../../components/rule/rule';
-import { NO_VALUE, finite, realDate, within } from '../../text/values';
+import { NO_VALUE, finite, listed, realDate, textOf, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * WEATHER: a custom block (an object). A raise slab with a dot-matrix sky sunk into a field well.
@@ -523,12 +523,13 @@ export interface WeatherHoursProps extends Omit<React.OlHTMLAttributes<HTMLOList
 }
 
 /** The next hours: a label, a dot glyph and the temperature in the pixel face per slot. */
-function Hours({ hours, className, ...props }: WeatherHoursProps) {
+function Hours({ hours: given, className, ...props }: WeatherHoursProps) {
+  const hours = listed(given);
   const own = 'grid grid-cols-6 m-0 p-0 list-none h-weather-hour-height';
   return (
     <ol aria-label="Next hours" className={className ? `${own} ${className}` : own} {...props}>
       {hours.slice(0, 6).map((h, i) => (
-        <li key={`${h.label}-${i}`} aria-label={`${h.label}, ${deg(h.temp)}`} className="flex flex-col items-center justify-center gap-weather-hour-gap">
+        <li key={`${h.label}-${i}`} aria-label={`${textOf(h.label)}, ${deg(h.temp)}`} className="flex flex-col items-center justify-center gap-weather-hour-gap">
           <span className="type-label engraved">{h.label}</span>
           <WeatherGlyph kind={h.kind} hour={h.hour} className="size-weather-hour-glyph" />
           <span className="type-weather-hour text-ink">{deg(h.temp)}</span>
@@ -562,7 +563,8 @@ export interface WeatherWeekProps extends Omit<React.HTMLAttributes<HTMLUListEle
 }
 
 /** The week: each day's low to high as lit dots on one shared scale, coloured by that day's weather. */
-function Week({ days, scale = [10, 30], now, className, ...props }: WeatherWeekProps) {
+function Week({ days: given, scale = [10, 30], now, className, ...props }: WeatherWeekProps) {
+  const days = listed(given);
   const ends = [finite(scale[0], 10), finite(scale[1], 30)];
   const lo = Math.min(...ends), hi = Math.max(...ends);
   const span = Math.min(20, Math.max(1, Math.round(hi - lo)));
@@ -590,7 +592,7 @@ function Week({ days, scale = [10, 30], now, className, ...props }: WeatherWeekP
         }
         const today = i === 0;
         return (
-          <li key={`${d.name}-${i}`} aria-label={`${d.name}: low ${deg(d.low)}, high ${deg(d.high)}`} className="flex items-center gap-weather-week-col h-weather-week-row">
+          <li key={`${d.name}-${i}`} aria-label={`${textOf(d.name)}: low ${deg(d.low)}, high ${deg(d.high)}`} className="flex items-center gap-weather-week-col h-weather-week-row">
             <span className={`w-weather-week-day flex-none truncate ${today ? 'type-title' : 'type-ui'} text-ink`}>{d.name}</span>
             <WeatherGlyph kind={d.kind} className="size-weather-week-glyph" />
             <span className="w-weather-week-value text-end type-ui text-ink2">{deg(d.low)}</span>
@@ -637,14 +639,15 @@ export interface WeatherProps extends Omit<React.HTMLAttributes<HTMLElement>, 'c
 
 /** The large weather widget: Weather.Root with a header, the sky, the next hours and the week. */
 const WeatherWidget = React.forwardRef<HTMLElement, WeatherProps>(function Weather(
-  { place, summary, hour, sky, condition, temp, feels, rain, wind, live, clock, date, hours = [], days = [], scale, animate, ...props },
+  { place, summary, hour, sky, condition, temp, feels, rain, wind, live, clock, date, hours: givenHours, days: givenDays, scale, animate, ...props },
   ref,
 ) {
+  const hours = listed(givenHours), days = listed(givenDays);
   const readout = [feels !== undefined && Number.isFinite(feels) ? `Feels ${deg(feels)}` : null, rain !== undefined && Number.isFinite(rain) ? `Rain ${Math.round(within(rain, 0, 100))}%` : null, wind ?? null].filter(Boolean).join(' · ');
   return (
-    <Root ref={ref} aria-label={`Weather in ${place}`} {...props}>
+    <Root ref={ref} aria-label={place ? `Weather in ${place}` : 'Weather'} {...props}>
       <Header place={place} summary={summary} live={live} clock={clock} />
-      <Sky hour={hour} sky={sky} date={date} animate={animate} label={`${place}: ${condition}, ${deg(temp)}`}>
+      <Sky hour={hour} sky={sky} date={date} animate={animate} label={[place, [condition, deg(temp)].filter(Boolean).join(', ')].filter(Boolean).join(': ')}>
         <Now temp={temp} condition={condition} readout={readout || undefined} />
       </Sky>
       {hours.length > 0 && <Hours hours={hours} />}

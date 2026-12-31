@@ -7,7 +7,7 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { menuParts, ListGlide } from '../menu/menu';
 import { usePortalScope } from '../../theme/portal-colorway';
 import { oneLine } from '../../text/words';
-import { uniqueKeys } from '../../text/values';
+import { listed, uniqueKeys } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SELECT on Base UI Select: one value from a list of named options
@@ -110,11 +110,12 @@ const rows = <V extends string>(options: SelectOption<V>[]) => {
 
 /** One value from a list of named options: a raised cap that opens a frosted list. */
 export function Select<V extends string = string>({
-  options, value, defaultValue, onValueChange, placeholder, size = 'regular', disabled, invalid, className, name, ...aria
+  options: given, value, defaultValue, onValueChange, placeholder, size = 'regular', disabled, invalid, className, name, ...aria
 }: SelectProps<V>) {
   const [anchor, setAnchor] = React.useState<HTMLButtonElement | null>(null);
   const scope = usePortalScope(anchor);
-  const flat = isGroups(options) ? options.flatMap((g) => g.options) : options;
+  const options = listed<SelectOption<V> | SelectGroup<V>>(given) as SelectOption<V>[] | SelectGroup<V>[];
+  const flat = isGroups(options) ? options.flatMap((g) => listed(g.options)) : options;
   const byValue = React.useMemo(() => new Map(flat.map((o) => [o.value, o])), [flat]);
   return (
     <BaseSelect.Root<V>
@@ -149,7 +150,7 @@ export function Select<V extends string = string>({
                   gi > 0 ? <BaseSelect.Separator key={`${gi}-sep`} className={SEP} /> : null,
                   <BaseSelect.Group key={gi}>
                     <BaseSelect.GroupLabel className={HEADING}>{g.label}</BaseSelect.GroupLabel>
-                    {rows(g.options)}
+                    {rows(listed(g.options))}
                   </BaseSelect.Group>,
                 ])
               : rows(options)}

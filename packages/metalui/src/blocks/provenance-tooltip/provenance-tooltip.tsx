@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Tooltip, TooltipProvider } from '../../components/tooltip/tooltip';
+import { listed } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * PROVENANCE TOOLTIP (the reference design's #tip): a composition
@@ -36,7 +37,8 @@ export interface ProvenanceTooltipProps {
 }
 
 /** Says where a cue came from, one hover away. */
-export function ProvenanceTooltip({ source, detail = [], clearsChip, children, open, disabled }: ProvenanceTooltipProps) {
+export function ProvenanceTooltip({ source, detail: given, clearsChip, children, open, disabled }: ProvenanceTooltipProps) {
+  const detail = listed(given);
   // Tooltips are visual; the provenance is also the cue's accessible description.
   const [requestedOpen, setRequestedOpen] = React.useState(false);
   React.useEffect(() => { if (disabled) setRequestedOpen(false); }, [disabled]);

@@ -37,7 +37,8 @@ export interface Preview {
 export interface PreviewCardProps {
   /** The link it previews (it keeps its own look and behaviour). */
   children: React.ReactElement;
-  preview: Preview;
+  /** Leave it out while it loads: the link works, and no card opens. */
+  preview: Preview | null | undefined;
   side?: 'bottom' | 'top';
 }
 
@@ -56,19 +57,20 @@ export function PreviewCard({ children, preview, side = 'bottom' }: PreviewCardP
   const trigger = React.useRef<HTMLAnchorElement>(null);
   // A picture that doesn't load is left out, not shown broken.
   const [missing, setMissing] = React.useState<string | null>(null);
+  const picture = preview?.image;
   return (
     <BaseCard.Root>
       <BaseCard.Trigger ref={trigger} render={children} delay={timing('delay', 600)} closeDelay={timing('close', 300)} />
-      <BaseCard.Portal>
+      {preview && <BaseCard.Portal>
         <Place trigger={trigger} className={POSITIONER} side={side} sideOffset={6} collisionPadding={8}>
           <BaseCard.Popup className={PLATE}>
-            {preview.image && preview.image !== missing && <img src={preview.image} alt="" className={IMAGE} onError={() => setMissing(preview.image!)} />}
+            {picture && picture !== missing && <img src={picture} alt="" className={IMAGE} onError={() => setMissing(picture)} />}
             <p className={popoverParts.TITLE}>{preview.title}</p>
             {preview.description && <p className={DESCRIPTION}>{preview.description}</p>}
             {preview.host && <span className={HOST}>{preview.host}</span>}
           </BaseCard.Popup>
         </Place>
-      </BaseCard.Portal>
+      </BaseCard.Portal>}
     </BaseCard.Root>
   );
 }

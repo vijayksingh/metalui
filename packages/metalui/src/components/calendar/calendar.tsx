@@ -7,7 +7,7 @@ import { Select } from '../select/select';
 import { SwapText } from '../../motion/swap';
 import { buttonClasses } from '../button/button';
 import { Popover } from '../popover/popover';
-import { knownLocale, knownTimeZone, realDate, whole, within } from '../../text/values';
+import { knownLocale, knownTimeZone, listed, realDate, whole, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * CALENDAR and DATE PICKER, a month to choose a day from
@@ -452,7 +452,7 @@ export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' 
           <Calendar {...rest} mode={mode} min={low} max={high} readOnly={readOnly} locale={locale} value={calendarValue as CalendarValue<M>} today={timed ? today : rest.today} autoFocus aria-label={label} onValueChange={(next) => choose(next as CalendarValue<M>)} />
           <div className="mu-cluster gap-mu-space-8">
             <button type="button" className={buttonClasses('standard', 'compact')} disabled={disabledToday || readOnly} onClick={() => choose(todayValue)}>Today</button>
-            {presets.map((preset, index) => { const next = cleanValue(mode, typeof preset.value === 'function' ? preset.value() : preset.value); return <button type="button" className={buttonClasses('standard', 'compact')} key={index} disabled={!!eligibilityError(next) || readOnly} onClick={() => choose(next)}>{preset.label}</button>; })}
+            {listed(presets).map((preset, index) => { const next = cleanValue(mode, typeof preset.value === 'function' ? preset.value() : preset.value); return <button type="button" className={buttonClasses('standard', 'compact')} key={index} disabled={!!eligibilityError(next) || readOnly} onClick={() => choose(next)}>{preset.label}</button>; })}
             {mode === 'multiple' && <button type="button" className={buttonClasses('standard', 'compact')} onClick={() => setOpen(false)}>Done</button>}
           </div>
         </div>

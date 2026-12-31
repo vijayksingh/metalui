@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { SlidingIndicator } from '../../motion/indicator';
 import { trackParts } from '../switcher/switcher';
-import { uniqueKeys } from '../../text/values';
+import { listed, uniqueKeys } from '../../text/values';
 import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
@@ -71,7 +71,8 @@ export function Tabs<V extends string = string>({ value, defaultValue, onValueCh
 }
 
 /** The tabs, on the switcher track with its gliding thumb. */
-export function TabList<V extends string = string>({ items, size = 'regular', className, ...props }: TabListProps<V>) {
+export function TabList<V extends string = string>({ items: given, size = 'regular', className, ...props }: TabListProps<V>) {
+  const items = listed(given);
   const keys = uniqueKeys(items, (t) => t.value);
   return (
     <BaseTabs.List activateOnFocus aria-label={props["aria-label"]} data-size={size} className={join(`${trackParts.TRACK} tabs-track`, className)}>

@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Icon } from '../../icons/Icon';
 import { Menu, MenuItem } from '../menu/menu';
 import { ONE_LINE } from '../../text/words';
-import { uniqueKeys, whole } from '../../text/values';
+import { listed, uniqueKeys, whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * BREADCRUMBS, where you are, as a path you can climb
@@ -52,7 +52,8 @@ function Sep() {
 }
 
 /** Where you are, as a path you can climb. The last item is the current page. */
-export function Breadcrumbs({ items, max = 4, renderLink, onNavigate, className, ...aria }: BreadcrumbsProps) {
+export function Breadcrumbs({ items: given, max = 4, renderLink, onNavigate, className, ...aria }: BreadcrumbsProps) {
+  const items = listed(given);
   // Only changes move: remember which levels were already on screen.
   const seen = React.useRef<Set<string> | null>(null);
   const first = seen.current == null;

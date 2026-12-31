@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
 import { Led, type LedKind } from '../led/led';
-import { uniqueKeys, whole } from '../../text/values';
+import { listed, uniqueKeys, whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * AVATAR and AVATAR GROUP, a person as a small raised disc
@@ -82,7 +82,8 @@ export interface AvatarGroupProps {
 }
 
 /** People together: overlapping discs that spread when hovered. */
-export function AvatarGroup({ people, max = 4, size = 'regular', className, ...aria }: AvatarGroupProps) {
+export function AvatarGroup({ people: given, max = 4, size = 'regular', className, ...aria }: AvatarGroupProps) {
+  const people = listed(given);
   const most = Math.max(1, whole(max, 4));
   const shown = people.length > most ? people.slice(0, most - 1) : people;
   const keys = uniqueKeys(shown, (p) => p.name);

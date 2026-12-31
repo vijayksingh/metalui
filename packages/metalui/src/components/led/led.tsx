@@ -18,12 +18,13 @@ const GESTURES: Record<LedGesture, string> = {
   blink2: 'animate-led-blink2', rise: 'animate-led-rise',
 };
 const KINDS: readonly LedKind[] = ['live', 'waiting', 'failed', 'link', 'off'];
+/** The state a lamp may show. One it doesn't know isn't one it may claim: the lamp stays dark. */
+export const litAs = (kind: LedKind): LedKind => (KINDS.includes(kind) ? kind : 'off');
 const SIZES = { default: 'size-status-lamp-size', small: 'size-status-lamp-size-small' };
 
 /** Decorative lens inside an opaque socket. Words beside it carry the state. */
 export function Led({ kind: given, size = 'default', gesture, className, style, ...props }: LedProps) {
-  // A state it doesn't know isn't one it may claim: the lamp stays dark.
-  const kind = KINDS.includes(given) ? given : 'off';
+  const kind = litAs(given);
   const [element, setElement] = React.useState<HTMLSpanElement | null>(null);
   const reduced = useReducedMotion(element);
   const [watch, awake] = useAwake();

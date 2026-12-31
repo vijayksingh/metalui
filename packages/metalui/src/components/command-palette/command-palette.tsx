@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Combobox } from '@base-ui/react/combobox';
 import { Kbd } from '../kbd/kbd';
-import { uniqueKeys } from '../../text/values';
+import { listed, uniqueKeys } from '../../text/values';
 import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
@@ -116,7 +116,7 @@ function matches(item: CommandPaletteItem, query: string) {
 export function CommandPalette({
   open,
   onOpenChange,
-  items,
+  items: given,
   onRun,
   query: queryProp,
   onQueryChange,
@@ -140,6 +140,7 @@ export function CommandPalette({
     if (open && queryProp === undefined) setOwn(defaultQuery);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const items = listed(given);
   const keys = React.useMemo(() => { const ids = uniqueKeys(items, (it) => it.id); return new Map(items.map((it, i) => [it, ids[i]])); }, [items]);
   const shown = React.useMemo(() => (filter ? items.filter((it) => matches(it, query)) : items), [items, query, filter]);
   // One section per name, in the order names first appear; `index` is this display order, which the
