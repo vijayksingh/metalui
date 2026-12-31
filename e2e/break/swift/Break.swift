@@ -6,6 +6,7 @@
 //   break <folder> --lane 0/3        every third try, so three can run side by side
 //   break <folder> --seed 7 --steps 60 --graphite     other clicks, more of them, the dark colourway
 //   break <folder> --after           takes the picture after the random use instead of before it
+//   break <folder> --layers          draws the picture from the layers, and prints which scrollers cut what is past their edge
 //   break <folder> --sheets          only puts the pictures taken so far on pages, twenty to each
 //   break <folder> --against <old>   lists the pictures that differ from the ones in another folder
 //
@@ -93,7 +94,7 @@ enum Break {
     static let width: CGFloat = 320, inset: CGFloat = 40, sheet = CGSize(width: 700, height: 540)
     static var tries: [Try] = []
     nonisolated(unsafe) static var beat = Date()
-    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, settle = 0.12
+    static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, settle = 0.12
 
     static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], @ViewBuilder _ make: @escaping @MainActor () -> V) {
         tries.append(Try(name: "\(component) / \(what)", use: use, click: click, keys: keys, shows: shows, make: { AnyView(make()) }))
@@ -113,6 +114,7 @@ enum Break {
         if let given = option("--lane")?.split(separator: "/").compactMap({ Int($0) }), given.count == 2, given[1] > 0 { lane = given[0]; lanes = given[1] }
         if words.contains("--graphite") { colorway = .graphite }
         if words.contains("--after") { after = true }
+        if words.contains("--layers") { layers = true }
         if let given = option("--settle").flatMap({ Double($0) }) { settle = given }
         if let old = option("--against") { compare(folder, URL(fileURLWithPath: old)); exit(0) }
         if words.contains("--sheets") { sheets(folder); exit(0) }
@@ -197,7 +199,7 @@ enum Break {
         if size.width > width + 1 { faults.append("wider by \(Int((min(size.width, 99_999) - width).rounded()))") }
         if !size.width.isFinite || !size.height.isFinite { faults.append("size isn't a number") }
         if let picture = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
-            host.cacheDisplay(in: host.bounds, to: picture)
+            if layers { draw(host, in: picture); clips(host) } else { host.cacheDisplay(in: host.bounds, to: picture) }
             read = words(in: picture)
             if let far = ink(picture), far > Int(inset + width) + 6 { faults.append("drawn \(far - Int(inset + width)) past its place") }
             try? picture.representation(using: .png, properties: [:])?.write(to: folder.appendingPathComponent(String(format: "%04d.png", index)))
@@ -212,6 +214,20 @@ enum Break {
         desk.contentView = nil; desk.close()
         spin(0.02)
         return (faults.isEmpty ? "ok" : "LOOK") + "\t\(one.name)\t\(faults.joined(separator: "; "))"
+    }
+
+    /// The usual picture asks each view to draw itself, and a scroll view cuts that at its edge whatever it does on a screen.
+    private static func draw(_ host: NSView, in picture: NSBitmapImageRep) {
+        guard let layer = host.layer, let context = NSGraphicsContext(bitmapImageRep: picture)?.cgContext else { return }
+        context.setFillColor(.white); context.fill(CGRect(origin: .zero, size: host.bounds.size))
+        // Layers of a flipped view count down from the top, a picture up from the bottom.
+        context.translateBy(x: 0, y: host.bounds.height); context.scaleBy(x: 1, y: -1)
+        layer.render(in: context)
+    }
+
+    private static func clips(_ view: NSView) {
+        if view is NSScrollView || view is NSClipView { print("\(type(of: view)) cuts: view \(view.clipsToBounds), layer \(view.layer?.masksToBounds ?? false), \(Int(view.bounds.width)) x \(Int(view.bounds.height))") }
+        view.subviews.forEach(clips)
     }
 
     // MARK: use

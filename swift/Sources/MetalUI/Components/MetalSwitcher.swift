@@ -27,7 +27,10 @@ struct MetalSwitchTrack<Value: Hashable>: View {
 
     @ViewBuilder
     var body: some View {
-        if role == .tab {
+        // With nothing to choose there is no track: its empty well would be a dot.
+        if options.isEmpty {
+            EmptyView()
+        } else if role == .tab {
             track.accessibilityRepresentation {
                 TabView(selection: $selection) {
                     ForEach(options.metalApart { $0.value }) { entry in
@@ -96,7 +99,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         }
         .padding(recipe.points("self.pad"))
         return Group {
-            if vertical { strip.metalYields(ownHeight: false) } else { strip.metalScrollsWhenTight(in: shape, showing: selection, words: true) }
+            if vertical { strip.metalYields(ownHeight: false) } else { strip.metalScrollsWhenTight(in: shape, showing: MetalNth(selection), words: true) }
         }
         .metalObjectRecipe(recipe, part: "self", in: shape)
         .opacity(isEnabled ? Double.one : recipe.scalar("option.disabled"))

@@ -309,6 +309,8 @@ extension Break {
                 MetalTree("Files", items: [MetalTreeNode("a", "Plans", children: [MetalTreeNode("b", "Harbour"), MetalTreeNode("b", "Harbour, again"), MetalTreeNode("c", "Crane")]), MetalTreeNode("d", "Outside")], selection: v, expanded: o)
                 Text("chosen \(v.wrappedValue.sorted().joined(separator: ", "))") } } }
         }
+        let week = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        add("Ordinary", "switcher, the chosen one past the edge", use: false, shows: ["Sunday"]) { Hold(6) { v in MetalSwitcher("Day", selection: v, options: week.indices.map { (value: $0, title: week[$0]) }) } }
         for (what, x) in [("first", 26.0), ("second", 82.0)] {
             add("Keys", "switcher, the \(what) of two alike clicked: every word there, the cap on Day", use: false, click: CGPoint(x: x, y: 16)) {
                 Hold(5) { v in VStack(alignment: .leading, spacing: 12) {

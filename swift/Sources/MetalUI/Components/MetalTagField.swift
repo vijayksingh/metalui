@@ -113,7 +113,8 @@ public struct MetalTagField: View {
     // MARK: The input
 
     private var input: some View {
-        TextField(label, text: $query, prompt: tags.isEmpty && !prompt.isEmpty ? Text(prompt) : nil)
+        // No title: without a prompt a field shows its title in the prompt's place, beside the tags.
+        TextField("", text: $query, prompt: tags.isEmpty && !prompt.isEmpty ? Text(prompt) : nil)
             .textFieldStyle(.plain)
             .metalType(MetalType.ui)
             .foregroundStyle(colorway.tokens.ink.color)

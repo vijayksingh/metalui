@@ -38,6 +38,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - [Dialog](https://metalui.dev/components/dialog), [Alert dialog](https://metalui.dev/components/alert-dialog) and [Popover](https://metalui.dev/components/popover): one with more in it than the window holds scrolls. It used to run off the bottom, with its buttons out of reach.
 - SwiftUI: a dialog with a long body scrolls between its title and its buttons, and it gives way in a place narrower than 360 points.
 - SwiftUI: rows that share an id or a value all show, each with its own words. The command palette drew one row of four, and the thumb of a switcher could cover a word.
+- SwiftUI: a tag field with tags in it no longer shows its label as if it had been typed. Tabs and a switcher with no options draw nothing.
 - SwiftUI: the recent tags picker shows which tag the arrow keys are on, and a long list scrolls.
 - SwiftUI: a long word stays inside its place, as on the web. Labels, badges, chips, menus and tips end it with an ellipsis, and tabs, toolbars and paths scroll sideways.
 - SwiftUI: a spinner or a perfect-shape preview with an endless time, page numbers at the largest count and a spatial field with a frame far away no longer stop the app.
