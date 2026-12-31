@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { SizeReadout } from '../size-readout/size-readout';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
+import { isPlace, whole, zoomOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * LASSO (the native reference's lasso overlay)
@@ -45,7 +46,9 @@ const READOUT = 'presence-lasso-readout';
 const blocks = (n: number) => (n === 1 ? 'block' : 'blocks');
 
 /** The box a drag on empty canvas draws, with the count it will select. */
-export function Lasso({ rect, count, scale = 1, unit = blocks, className }: LassoProps) {
+export function Lasso({ rect: drawn, count: touched, scale = 1, unit = blocks, className }: LassoProps) {
+  const count = whole(touched);
+  const rect = drawn && isPlace(drawn) && isPlace({ x: drawn.width, y: drawn.height }) ? drawn : null;
   // Keep the last box while it fades after the drag ends.
   const [last, setLast] = React.useState<{ rect: LassoRect; count: number } | null>(rect ? { rect, count } : null);
   useIsoLayoutEffect(() => { if (rect) setLast({ rect, count }); }, [rect, count]);
@@ -65,7 +68,7 @@ export function Lasso({ rect, count, scale = 1, unit = blocks, className }: Lass
       aria-hidden
       data-state={leaving ? 'leaving' : 'drawing'}
       className={className ? `${BOX} ${className}` : BOX}
-      style={{ left: x, top: y, width: Math.abs(r.width), height: Math.abs(r.height), '--mu-canvas-scale': scale } as React.CSSProperties}
+      style={{ left: x, top: y, width: Math.abs(r.width), height: Math.abs(r.height), '--mu-canvas-scale': zoomOf(scale) } as React.CSSProperties}
     >
       {draw.count > 0 && <SizeReadout className={READOUT} value={draw.count} unit={unit(draw.count)} />}
     </div>

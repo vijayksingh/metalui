@@ -97,11 +97,11 @@ export const LinkCue = React.forwardRef<HTMLAnchorElement, LinkCueProps>(functio
     onAuxClick: (event: React.MouseEvent<HTMLAnchorElement>) => { if (disabled || !url) event.preventDefault(); else linkProps.onAuxClick?.(event); },
     onKeyDown: (event: React.KeyboardEvent<HTMLAnchorElement>) => { if ((disabled || !url) && event.key === 'Enter') event.preventDefault(); else linkProps.onKeyDown?.(event); },
   };
-  return <span ref={root} className={`mu-link-cue group relative ${reading ? 'inline-flex items-center gap-mu-space-4' : 'inline-grid'} align-baseline type-content text-ink${className ? ` ${className}` : ''}`} data-value={value} data-editing={open || undefined}>
-    <span ref={reserve} aria-hidden className={`invisible col-start-1 row-start-1 inline-grid whitespace-nowrap${reading ? ' absolute end-0 pointer-events-none' : ''}`}>
+  return <span ref={root} className={`mu-link-cue group relative max-w-full ${reading ? 'inline-flex items-center gap-mu-space-4' : 'inline-grid'} align-baseline type-content text-ink${className ? ` ${className}` : ''}`} data-value={value} data-editing={open || undefined}>
+    <span ref={reserve} aria-hidden className={`invisible col-start-1 row-start-1 inline-grid min-w-0 max-w-full wrap-anywhere${reading ? ' absolute end-0 pointer-events-none' : ''}`}>
       {footprint.map((words, index) => [<span key={`${index}-source-${words}`} className="col-start-1 row-start-1">{words}</span>, <span key={`${index}-host-${words}`} className="col-start-1 row-start-1"><MarkUrl tabIndex={-1} host={destination(words)?.hostname ?? words} glyph={<Icon name="link" size={MARK_GLYPH_SIZE} />} /></span>])}
     </span>
-    <span className="col-start-1 row-start-1 justify-self-start">
+    <span className="col-start-1 row-start-1 min-w-0 max-w-full justify-self-start wrap-anywhere">
       {raw ? <a {...shared} className="mu-link-cue-link outline-none underline focus-visible:focus-ring">{value}</a>
         : <MarkUrl {...shared} host={url?.hostname ?? value} glyph={<Icon name="link" size={MARK_GLYPH_SIZE} />} />}
     </span>

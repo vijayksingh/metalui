@@ -5,6 +5,7 @@ import { cssMs } from '../../motion/duration';
 import { flushSync } from 'react-dom';
 import { SizeReadout } from '../size-readout/size-readout';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
+import { finite } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SELECTION FRAME (the reference's renderSelection, as one object)
@@ -168,7 +169,7 @@ export const SelectionFrame = React.forwardRef<HTMLDivElement, SelectionFramePro
       data-mode={mode}
       data-entrance={entrance ? '' : undefined}
       className={className ? `${FRAME} ${className}` : FRAME}
-      style={{ '--mu-sf-radius': `${radius}px`, ...style } as React.CSSProperties}
+      style={{ '--mu-sf-radius': `${Math.max(0, finite(radius, 0))}px`, ...style } as React.CSSProperties}
       {...props}
     >
       <span className={RING} />

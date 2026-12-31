@@ -5,6 +5,7 @@ import { MorphIcon, type MorphIconProps } from '../../icons/MorphIcon';
 import { SwapText } from '../../motion/swap';
 import { Tooltip } from '../tooltip/tooltip';
 import { Led, type LedKind, type LedGesture } from '../led/led';
+import { oneLine } from '../../text/words';
 
 export type StatusTone = 'default' | 'quiet' | 'strong';
 export type StatusSurface = 'solid' | 'transparent' | 'frosted';
@@ -22,7 +23,7 @@ export interface StatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement> 
   solid?: boolean;
   gesture?: LedGesture;
 }
-const BADGE = 'mu-badge relative isolate inline-flex items-center gap-status-badge-gap h-status-badge-height rounded-pill whitespace-nowrap type-status-badge uppercase cursor-default focus-visible:focus-ring';
+const BADGE = 'mu-badge relative isolate box-border inline-flex max-w-full items-center gap-status-badge-gap h-status-badge-height rounded-pill whitespace-nowrap type-status-badge uppercase cursor-default focus-visible:focus-ring';
 
 /** System state in words, beside its decorative lamp. A hint uses Base UI Tooltip. */
 export const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(function StatusBadge({
@@ -37,7 +38,7 @@ export const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(f
     className={`${own} ${className ?? ''}`} style={{ '--mu-self': `var(--mu-r-status-ink-${led})`, ...style } as React.CSSProperties} {...props}>
     {tone === 'strong' && <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 rounded-pill status-strong-tint" />}
     <span className={glyph ? 'inline-grid flex-none place-items-center size-button-compact-glyph [&_svg]:size-button-compact-glyph' : 'contents'}>{glyph ? <MorphIcon name={glyph} /> : <Led kind={led} gesture={gesture} />}</span>
-    {glyph && typeof children === 'string' ? <SwapText value={children} /> : children}
+    {glyph && typeof children === 'string' ? <span className="min-w-0 overflow-x-clip"><SwapText value={children} /></span> : oneLine(children)}
   </span>;
   return hint ? <Tooltip label={hint} side="bottom" offset={8} wrap>{badge}</Tooltip> : badge;
 });

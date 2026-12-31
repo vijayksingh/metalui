@@ -5,6 +5,7 @@ import { SwapText } from '../../motion/swap';
 import { refuse } from '../../motion/refuse';
 import { MorphIcon } from '../../icons/MorphIcon';
 import type { MorphIconName } from '../../icons/morph.generated';
+import { finite } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * DROP ZONE, a place that receives files
@@ -25,13 +26,15 @@ import type { MorphIconName } from '../../icons/morph.generated';
  * A place: it receives files and holds nothing itself. It uses the well, the drum and the refusal.
  * ───────────────────────────────────────────────────────── */
 
-const ROOT = 'mu-drop-zone relative grid content-center justify-items-center gap-drop-zone-gap min-h-drop-zone-min-height p-drop-zone-pad rounded-drop-zone-radius recipe-well-field text-center cursor-pointer select-none drop-zone-edge drop-zone-sink drop-zone-disabled has-focus-visible:focus-ring';
+/** How long a result stays, when the theme doesn't say. */
+const RESULT_PAUSE_MS = 1600;
+const ROOT = 'mu-drop-zone relative box-border grid grid-cols-1 max-w-full content-center justify-items-center gap-drop-zone-gap min-h-drop-zone-min-height p-drop-zone-pad rounded-drop-zone-radius recipe-well-field text-center cursor-pointer select-none drop-zone-edge drop-zone-sink drop-zone-disabled has-focus-visible:focus-ring';
 const COMPACT = 'mu-drop-zone relative flex min-w-0 max-w-full items-center gap-drop-zone-compact-gap h-drop-zone-compact-height px-drop-zone-compact-pad-x rounded-drop-zone-radius recipe-well-field text-start cursor-pointer select-none drop-zone-edge drop-zone-sink drop-zone-disabled has-focus-visible:focus-ring';
 const WELL = 'mu-drop-zone-well grid flex-none place-items-center size-drop-zone-well-size rounded-drop-zone-well-radius recipe-surface-raise-sm text-ink2 drop-zone-rise [&>svg]:size-drop-zone-well-glyph';
-const TITLE = 'mu-drop-zone-title type-ui text-ink text-balance';
-const LINE = 'mu-drop-zone-description type-meta text-ink3';
-const CHOOSE = 'mu-drop-zone-choose type-meta text-ink2 underline underline-offset-2';
-const WORDS = 'mu-drop-zone-words grid min-w-0 gap-drop-zone-words-gap';
+const TITLE = 'mu-drop-zone-title max-w-full type-ui text-ink text-balance';
+const LINE = 'mu-drop-zone-description type-meta text-ink3 wrap-anywhere';
+const CHOOSE = 'mu-drop-zone-choose max-w-full wrap-anywhere type-meta text-ink2 underline underline-offset-2';
+const WORDS = 'mu-drop-zone-words grid grid-cols-1 min-w-0 max-w-full gap-drop-zone-words-gap';
 
 export type DropRefusal = { file: File; reason: 'type' | 'size' | 'count' };
 
@@ -74,6 +77,7 @@ function fits(list: string[], type: string, name?: string) {
   const t = type.toLowerCase();
   return list.some((p) => {
     if (p.startsWith('.')) return name == null ? true : name.toLowerCase().endsWith(p);
+    if (p === '*' || p === '*/*') return true;
     if (p.endsWith('/*')) return t.startsWith(p.slice(0, -1));
     return t === p;
   });
@@ -128,11 +132,12 @@ export function DropZone({
     return () => { window.clearTimeout(quiet); window.removeEventListener('dragover', onOver); window.removeEventListener('drop', onDrop); };
   }, [disabled]);
 
-  const take = (all: File[]) => {
+  /** `folders` are dropped folders, which look like files with no type and can't be read as one. */
+  const take = (all: File[], folders: ReadonlySet<File> = new Set()) => {
     const files: File[] = [];
     const no: DropRefusal[] = [];
     for (const file of all) {
-      if (!fits(list, file.type, file.name)) no.push({ file, reason: 'type' });
+      if (folders.has(file) || !fits(list, file.type, file.name)) no.push({ file, reason: 'type' });
       else if (maxSize != null && file.size > maxSize) no.push({ file, reason: 'size' });
       else if (!multiple && files.length > 0) no.push({ file, reason: 'count' });
       else files.push(file);
@@ -144,7 +149,7 @@ export function DropZone({
     setResult(no.length ? 'refused' : 'accepted');
     setAnnouncement(`${files.length} ${files.length === 1 ? 'file' : 'files'} attached${no.length ? `; ${no.length} not attached` : ''}`);
     const duration = parseFloat(getComputedStyle(root.current!).getPropertyValue('--mu-r-drop-zone-result-pause'));
-    pause.current = setTimeout(() => setResult(null), duration);
+    pause.current = setTimeout(() => setResult(null), finite(duration, RESULT_PAUSE_MS));
   };
 
   const onDragOver = (e: React.DragEvent) => {
@@ -168,7 +173,9 @@ export function DropZone({
     setOver(false);
     setRefused(false);
     setArmed(false);
-    take(Array.from(e.dataTransfer.files));
+    const folders = Array.from(e.dataTransfer.items).filter((i) => i.webkitGetAsEntry?.()?.isDirectory).map((i) => i.getAsFile()?.name);
+    const files = Array.from(e.dataTransfer.files);
+    take(files, new Set(files.filter((f) => folders.includes(f.name))));
   };
   const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     take(Array.from(e.target.files ?? []));
@@ -203,7 +210,7 @@ export function DropZone({
       <span aria-hidden className={WELL}>{icon ?? <MorphIcon name={refused || result === 'refused' ? 'close' : result === 'accepted' ? 'check' : glyph} />}</span>
       <span className="sr-only" role="status">{announcement}</span>
       <span className={compact ? `${WORDS} flex-1 overflow-clip` : WORDS}>
-        <span aria-hidden className={compact ? `${TITLE} block min-w-0 truncate` : TITLE}><SwapText value={line} className={compact ? 'max-w-full [&>.mu-swap-layer]:block [&>.mu-swap-layer]:max-w-full [&>.mu-swap-layer]:truncate' : undefined} /></span>
+        <span aria-hidden className={compact ? `${TITLE} block min-w-0 truncate` : TITLE}><SwapText value={line} className={compact ? 'max-w-full [&>.mu-swap-layer]:block [&>.mu-swap-layer]:max-w-full [&>.mu-swap-layer]:truncate' : 'max-w-full whitespace-normal wrap-anywhere [&>.mu-swap-layer]:inline-block [&>.mu-swap-layer]:max-w-full'} /></span>
         {description && <span id={descId} className={LINE}>{description}</span>}
       </span>
       {!disabled && <span aria-hidden className={compact ? `${CHOOSE} ms-auto min-w-0 truncate` : CHOOSE}>{chooseLabel}</span>}

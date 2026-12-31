@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Menubar as BaseMenubar } from '@base-ui/react/menubar';
 import { Menu } from '../menu/menu';
 import { SlidingIndicator } from '../../motion/indicator';
+import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * MENUBAR, an app's commands under a few words across the top
@@ -20,8 +21,8 @@ import { SlidingIndicator } from '../../motion/indicator';
  * Slots: Menubar.Root, Menubar.Menu.
  * ───────────────────────────────────────────────────────── */
 
-const BAR = 'mu-menubar relative inline-flex items-center gap-menubar-gap p-menubar-pad';
-const KEY = 'mu-menubar-key relative z-1 inline-flex items-center h-menubar-key-height px-menubar-key-pad-x rounded-menubar-key-radius border-0 bg-transparent type-ui text-ink cursor-default outline-none select-none pointer-hover:not-data-popup-open:recipe-row-list-hover focus-visible:focus-ring disabled:opacity-button-disabled data-disabled:opacity-button-disabled';
+const BAR = 'mu-menubar relative inline-flex max-w-full flex-wrap items-center gap-menubar-gap p-menubar-pad';
+const KEY = 'mu-menubar-key relative z-1 inline-flex max-w-full items-center h-menubar-key-height px-menubar-key-pad-x rounded-menubar-key-radius border-0 bg-transparent type-ui text-ink cursor-default outline-none select-none pointer-hover:not-data-popup-open:recipe-row-list-hover focus-visible:focus-ring disabled:opacity-button-disabled data-disabled:opacity-button-disabled';
 const GLIDE = 'rounded-menubar-key-radius recipe-row-list-hover';
 
 export interface MenubarProps extends Omit<BaseMenubar.Props, 'className'> {
@@ -50,7 +51,7 @@ export interface MenubarMenuProps {
 /** One word on the bar and the menu it opens. */
 function MenubarMenu({ label, children, heading, disabled }: MenubarMenuProps) {
   return (
-    <Menu heading={heading} trigger={<button type="button" disabled={disabled} className={KEY}>{label}</button>}>
+    <Menu heading={heading} trigger={<button type="button" disabled={disabled} className={KEY}>{oneLine(label)}</button>}>
       {children}
     </Menu>
   );

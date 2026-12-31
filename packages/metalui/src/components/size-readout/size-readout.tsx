@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Surface } from '../surface/surface';
 import { Led } from '../led/led';
 import { Label } from '../label/label';
+import { NO_VALUE } from '../../text/values';
 
 /* SIZE READOUT (the reference design's .readout): Surface(chrome, pill) › Led(live) + Label(readout)
  * with its × and · in Label(readout-dim). Chrome follows the colorway: a graphite-deep pill on
@@ -43,9 +44,9 @@ export const SizeReadout = React.forwardRef<HTMLSpanElement, SizeReadoutProps>(f
   { width = 0, height = 0, count, copied, value, unit, led = true, className, ...props },
   ref,
 ) {
-  const w = Math.round(width), h = Math.round(height);
+  const [w, h] = [width, height].map((n) => (Number.isFinite(n) ? Math.round(n) : NO_VALUE));
   return (
-    <Surface ref={ref} as="span" material="chrome" radius="pill" className={className ? `${READOUT} ${className}` : READOUT} {...props}>
+    <Surface ref={ref} as="span" material="chrome" radius="pill" className={className ? `${READOUT} max-w-full ${className}` : `${READOUT} max-w-full`} {...props}>
       {led && <Led kind="live" />}
       {value !== undefined ? <><V>{value}</V>{unit !== undefined && <Mark>{unit}</Mark>}</> : copied ? (
         <><V>COPIED</V><Mark>·</Mark><V>{copied} {w}</V><Mark>×</Mark><V>{h}</V></>

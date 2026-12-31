@@ -10,6 +10,7 @@ import { motionReduced } from '../../motion/reduced';
 import { refuse } from '../../motion/refuse';
 import { ComboboxFit } from '../combobox/combobox';
 import { menuParts, ListGlide } from '../menu/menu';
+import { usePortalColorway } from '../../theme/portal-colorway';
 
 /* ─────────────────────────────────────────────────────────
  * TAG FIELD, several short values in one field, on Base UI Combobox (multiple)
@@ -28,7 +29,7 @@ import { menuParts, ListGlide } from '../menu/menu';
  * Reduce Motion: keys fade in place; nothing travels or rattles; the well changes size at once.
  * ───────────────────────────────────────────────────────── */
 
-const WELL = 'mu-tag-field relative block box-border min-w-combobox-min-width overflow-clip cursor-text recipe-well-field focus-within:focus-ring-flush data-disabled:opacity-field-state-disabled data-disabled:cursor-default data-invalid:invalid-ring transition-textarea-grow reduced-motion:transition-none';
+const WELL = 'mu-tag-field relative block box-border min-w-combobox-min-width overflow-clip cursor-text recipe-well-field focus-within:focus-ring-flush has-[.mu-tag:focus-visible]:outline-none data-disabled:opacity-field-state-disabled data-disabled:cursor-default data-invalid:invalid-ring transition-textarea-grow reduced-motion:transition-none';
 const SIZE = {
   regular: 'rounded-field-regular-radius',
   compact: 'rounded-field-compact-radius',
@@ -43,7 +44,7 @@ const TAG = {
 };
 const TAG_STATE = 'outline-none select-none cursor-default type-ui text-ink focus-visible:focus-ring-flush';
 const KEY = 'mu-tag-key tag-field-key recipe-button-compact';
-const REMOVE = 'mu-tag-remove tag-field-remove-enter relative grid place-items-center flex-none self-stretch w-tag-field-remove-width p-0 border-0 bg-transparent text-ink3 pointer-hover:text-ink cursor-pointer outline-none tap-highlight-none';
+const REMOVE = 'mu-tag-remove tag-field-remove-enter relative after:absolute after:-inset-px grid place-items-center flex-none self-stretch w-tag-field-remove-width p-0 border-0 bg-transparent text-ink3 pointer-hover:text-ink cursor-pointer outline-none tap-highlight-none';
 const INPUT = {
   regular: 'mu-tag-input text-entry flex-1 min-w-tag-field-input-min h-tag-field-regular-tag-height ps-tag-field-regular-tag-pad',
   compact: 'mu-tag-input text-entry flex-1 min-w-tag-field-input-min h-tag-field-compact-tag-height ps-tag-field-compact-tag-pad',
@@ -129,6 +130,8 @@ export function TagField({
   const highlighted = React.useRef(false);
   const shut = React.useRef(false);
   const input = React.useRef<HTMLInputElement>(null);
+  const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
+  const colorway = usePortalColorway(anchor);
   const { contains, startsWith } = BaseCombobox.useFilter({ sensitivity: 'base' });
 
   /* ── where each tag is ───────────────────────────────── */
@@ -189,6 +192,10 @@ export function TagField({
     return () => watch.disconnect();
   }, []);
 
+  // Said once the host has taken the change, not when it was asked for.
+  const spoken = React.useRef('');
+  React.useEffect(() => { if (spoken.current) setSaid(spoken.current); spoken.current = ''; }, [tags]);
+
   /* ── adding and taking away ──────────────────────────── */
   const change = (next: string[]) => {
     remember();
@@ -221,8 +228,7 @@ export function TagField({
       next.push(tag);
       added.push(tag);
     }
-    if (added.length > 0) { change(next); note = say.added(added); }
-    if (note) setSaid(note);
+    if (added.length > 0) { spoken.current = say.added(added); change(next); } else if (note) setSaid(note);
     return kept;
   };
   const rattleInput = () => { refuse(input.current); haptic('refusal'); };
@@ -230,10 +236,11 @@ export function TagField({
   /* ── the menu ────────────────────────────────────────── */
   const typed = clean(query);
   const free = (suggestions ?? []).filter((s) => !tags.some((t) => same(t, s)));
-  const matches = free.filter((s) => query === '' || contains(s, tidy(query)));
+  const sought = typed ?? tidy(query);
+  const matches = free.filter((s) => query === '' || contains(s, sought));
   const exact = typed === null ? undefined : matches.find((s) => same(s, typed));
   // The words that begin with what was typed, then the ones that hold it.
-  const [begin, hold] = [true, false].map((first) => matches.filter((s) => s !== exact && startsWith(s, tidy(query)) === first));
+  const [begin, hold] = [true, false].map((first) => matches.filter((s) => s !== exact && startsWith(s, sought) === first));
   const twin = typed === null ? undefined : tags.find((t) => same(t, typed));
   const offerNew = creatable && typed !== null && exact === undefined && twin === undefined;
   // An exact match goes first, so ↩ never takes a longer word than the one typed.
@@ -253,10 +260,10 @@ export function TagField({
       value={tags}
       onValueChange={(next) => {
         const picked = next.find((t) => !tags.includes(t));
-        if (picked !== undefined) { setQuery(''); add([picked]); return; }
+        if (picked !== undefined) { if (add([picked]).length === 0) setQuery(''); return; }
         const gone = tags.find((t) => !next.includes(t));
+        if (gone !== undefined) spoken.current = say.removed(gone);
         change(next);
-        if (gone !== undefined) setSaid(say.removed(gone));
       }}
       inputValue={query}
       onInputValueChange={(text, details) => {
@@ -281,6 +288,7 @@ export function TagField({
       name={name}
     >
       <BaseCombobox.InputGroup
+        ref={setAnchor}
         {...(invalid ? { 'data-invalid': '' } : null)} // left out, not undefined: a form field sets it too
         data-size={size}
         className={`${WELL} ${SIZE[size]}${className ? ` ${className}` : ''}`}
@@ -315,7 +323,7 @@ export function TagField({
             autoCapitalize="none"
             spellCheck={false}
             onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing || disabled || readOnly) return;
+              if (event.nativeEvent.isComposing || event.keyCode === 229 || disabled || readOnly) return;
               if (event.key === 'Enter' && typed !== null && !(menu && highlighted.current)) {
                 event.preventDefault();
                 event.preventBaseUIHandler();
@@ -349,7 +357,7 @@ export function TagField({
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{said}</span>
       </BaseCombobox.InputGroup>
       <BaseCombobox.Portal>
-        <BaseCombobox.Positioner className="mu-menu-positioner z-menu-z" sideOffset={6} collisionPadding={8}>
+        <BaseCombobox.Positioner data-mu-colorway={colorway} className="mu-menu-positioner z-menu-z" sideOffset={6} collisionPadding={8}>
           <BaseCombobox.Popup className={`${menuParts.PLATE} relative mu-tag-field-pop combobox-pop-width`}>
             <ComboboxFit>
               <ListGlide />

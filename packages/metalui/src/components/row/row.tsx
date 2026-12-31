@@ -30,7 +30,7 @@ const VARIANTS = {
   option: `items-center gap-row-option-gap h-row-option-height px-row-option-pad-x rounded-row-option-radius type-row-option [&>svg]:size-row-option-glyph [&>svg]:flex-none [&>svg]:text-ink2 [&>.mu-row-lead>svg]:size-row-option-glyph [&>.mu-row-lead>svg]:text-ink2 data-active:recipe-row-option-on data-highlighted:recipe-row-option-on data-active:before:absolute data-active:before:start-row-rail-offset data-active:before:top-row-rail-inset data-active:before:bottom-row-rail-inset data-active:before:w-row-rail-w data-active:before:rounded-row-rail-radius data-active:before:bg-row-rail-color data-highlighted:before:absolute data-highlighted:before:start-row-rail-offset data-highlighted:before:top-row-rail-inset data-highlighted:before:bottom-row-rail-inset data-highlighted:before:w-row-rail-w data-highlighted:before:rounded-row-rail-radius data-highlighted:before:bg-row-rail-color`,
 };
 const LEAD = 'mu-row-lead inline-flex flex-none';
-const TEXT = 'mu-row-text flex-1 min-w-0 group-data-checked/row:text-row-text-checked group-data-checked/row:line-through';
+const TEXT = 'mu-row-text flex-1 min-w-0 wrap-anywhere group-data-[variant=option]/row:overflow-x-clip group-data-[variant=option]/row:text-ellipsis group-data-[variant=option]/row:whitespace-nowrap group-data-checked/row:text-row-text-checked group-data-checked/row:line-through';
 const TRAIL = 'mu-row-trail inline-flex items-center gap-row-option-gap ms-auto';
 
 const Root = React.forwardRef<HTMLElement, RowRootProps>(function RowRoot({ variant = 'list', checked, active, selected, opened, maybe, as = 'div', className, ...props }, ref) {

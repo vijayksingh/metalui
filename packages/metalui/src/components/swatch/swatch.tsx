@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { ONE_LINE } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * SWATCH (the reference design's .swatchobj)
@@ -21,20 +22,24 @@ export interface SwatchProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 
 
 /** Luma as the demo computes it (Rec. 601); above 150 the engraving is dark. */
 export function swatchInk(hex: string): 'dark' | 'light' {
-  const v = hex.replace('#', '');
-  const n = parseInt(v.length === 3 ? v.replace(/./g, '$&$&') : v, 16);
+  const v = hex.trim().replace('#', '');
+  // Three and four digits are doubled; the last pair of eight (the opacity) doesn't change the ink.
+  const n = parseInt((v.length <= 4 ? v.replace(/./g, '$&$&') : v).slice(0, 6), 16);
+  if (Number.isNaN(n)) return 'dark';
   const luma = 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
   return luma > 150 ? 'dark' : 'light';
 }
 
 /* Styled with the theme's utilities (the swatch recipe, in the object's own colour, --mu-self). */
-const SWATCH = 'mu-swatch inline-flex flex-col gap-mu-space-6 cursor-pointer focus-visible:focus-ring';
+const SWATCH = 'mu-swatch inline-flex max-w-full flex-col gap-mu-space-6 cursor-pointer focus-visible:focus-ring';
 const CHIP = 'mu-swatch-chip relative box-border size-swatch-size rounded-swatch-radius recipe-swatch';
-const LABEL = 'mu-swatch-label type-swatch-label whitespace-nowrap text-ink2';
+const LABEL = `mu-swatch-label type-swatch-label ${ONE_LINE} text-ink2`;
 const LED = 'mu-swatch-led absolute end-swatch-led-inset top-swatch-led-inset size-swatch-led-size rounded-round recipe-swatch-led';
 
 export const Swatch = React.forwardRef<HTMLDivElement, SwatchProps>(function Swatch({ hex, label, className, style, ...props }, ref) {
   const ink = swatchInk(hex);
+  // What isn't a colour shows an empty well with its words, not a clear square.
+  const known = typeof CSS === 'undefined' || !CSS.supports || CSS.supports('color', hex);
   return (
     <div
       ref={ref}
@@ -44,10 +49,16 @@ export const Swatch = React.forwardRef<HTMLDivElement, SwatchProps>(function Swa
       data-ink={ink}
       data-mu-self=""
       className={className ? `${SWATCH} ${className}` : SWATCH}
-      style={{ '--mu-self': hex, ...style } as React.CSSProperties}
+      style={{ '--mu-self': known ? hex : 'transparent', ...style } as React.CSSProperties}
       {...props}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event);
+        if (!props.onClick || event.defaultPrevented || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        event.currentTarget.click();
+      }}
     >
-      <span className={CHIP}>
+      <span className={known ? CHIP : `${CHIP} recipe-well-field`}>
         <span aria-hidden className={LED} />
       </span>
       <span className={LABEL}>{label ?? hex}</span>

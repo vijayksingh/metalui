@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 import { Meter as BaseMeter } from '@base-ui/react/meter';
+import { WRAP } from '../../text/words';
+import { NO_VALUE, finite, whole, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * METER, a level in a range, on Base UI Meter
@@ -16,12 +18,14 @@ import { Meter as BaseMeter } from '@base-ui/react/meter';
  * The lamps are the LED part's looks; the meter recipe adds the segments and the sweep.
  * ───────────────────────────────────────────────────────── */
 
-const ROOT = 'mu-meter grid min-w-meter-min-width gap-meter-head-gap';
+const ROOT = 'mu-meter grid grid-cols-1 max-w-full min-w-meter-min-width gap-meter-head-gap';
 const HEAD = 'mu-meter-head flex items-baseline justify-between gap-meter-head-gap';
-const LABEL = 'mu-meter-label type-ui text-ink';
-const VALUE = 'mu-meter-value type-meta tabular-nums text-ink2';
+const LABEL = `mu-meter-label type-ui text-ink ${WRAP}`;
+const VALUE = 'mu-meter-value flex-none type-meta tabular-nums text-ink2';
 const TRACK = 'mu-meter-track flex gap-meter-gap h-meter-height';
 const SEGMENT = 'mu-meter-segment relative flex-1 rounded-meter-radius recipe-status-socket';
+/** Past this many, segments are thinner than the gap between them. */
+const MOST_SEGMENTS = 100;
 const kindForZone = { ok: 'live', warn: 'waiting', danger: 'failed' };
 
 export interface MeterProps extends Omit<BaseMeter.Root.Props, 'className' | 'children'> {
@@ -40,17 +44,22 @@ export interface MeterProps extends Omit<BaseMeter.Root.Props, 'className' | 'ch
 }
 
 /** A level in a range, as lit segments. */
-export function Meter({ label, showValue, segments = 16, warn = 0.75, danger = 0.9, bad = 'high', value, min = 0, max = 100, className, ...props }: MeterProps) {
+export function Meter({ label, showValue, segments: asked = 16, warn = 0.75, danger = 0.9, bad = 'high', value: reading, min: low = 0, max: high = 100, className, ...props }: MeterProps) {
+  const segments = within(whole(asked, 16), 1, MOST_SEGMENTS);
+  const min = finite(low, 0), max = Math.max(min, finite(high, 100));
+  // A reading that isn't a number lights nothing and says so.
+  const known = Number.isFinite(reading);
+  const value = known ? within(reading, min, max) : min;
   const lit = Math.round(((value - min) / (max - min || 1)) * segments);
   const before = React.useRef(lit);
   const from = before.current;
   React.useEffect(() => { before.current = lit; }, [lit]);
   return (
-    <BaseMeter.Root value={value} min={min} max={max} className={className ? `${ROOT} ${className}` : ROOT} {...props}>
+    <BaseMeter.Root value={value} min={min} max={max} {...(known ? null : { 'aria-valuetext': 'No reading' })} className={className ? `${ROOT} ${className}` : ROOT} {...props}>
       {(label != null || showValue) && (
         <span className={HEAD}>
           {label != null ? <BaseMeter.Label className={LABEL}>{label}</BaseMeter.Label> : <span />}
-          {showValue && <BaseMeter.Value className={VALUE} />}
+          {showValue && <BaseMeter.Value className={VALUE}>{known ? undefined : () => NO_VALUE}</BaseMeter.Value>}
         </span>
       )}
       <BaseMeter.Track className={TRACK}>

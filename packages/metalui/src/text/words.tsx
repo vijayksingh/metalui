@@ -13,11 +13,15 @@ export const ONE_LINE = 'min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap
 export const WRAP = 'min-w-0 wrap-anywhere';
 
 /** A control's children with each run of plain text on one line. Icons, keys and other elements pass through. */
-export function oneLine(children: React.ReactNode): React.ReactNode {
+export const oneLine = (children: React.ReactNode) => dress(children, ONE_LINE);
+/** The same for a row whose words may take more than one line. */
+export const wrapWords = (children: React.ReactNode) => dress(children, WRAP);
+
+function dress(children: React.ReactNode, className: string): React.ReactNode {
   const out: React.ReactNode[] = [];
   let run: React.ReactNode[] = [];
   const close = () => {
-    if (run.length > 0) out.push(<span key={`words-${out.length}`} className={ONE_LINE}>{run}</span>);
+    if (run.length > 0) out.push(<span key={`words-${out.length}`} className={className}>{run}</span>);
     run = [];
   };
   React.Children.toArray(children).forEach((child) => {

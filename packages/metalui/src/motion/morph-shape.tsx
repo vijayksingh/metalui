@@ -29,13 +29,16 @@ import { flushSync } from 'react-dom';
 export type MorphMaterial = 'chrome' | 'graphite-deep' | 'tool' | 'pop';
 export type MorphKind = 'open' | 'close';
 
-type Running = { finished: Promise<void>; skipTransition(): void };
+type Running = { ready: Promise<void>; finished: Promise<void>; skipTransition(): void };
 type Transitioning = Document & {
   startViewTransition?: (o: { update: () => void; types?: string[] }) => Running;
   activeViewTransition?: Running | null;
 };
 
 const namedShapes = '[data-morph-name]';
+/** The scope whose shapes hold names now, and the count of morphs so far: only the newest clears its names. */
+let named: ParentNode | null = null;
+let turns = 0;
 
 /** Give the shapes inside `scope` their transition names (or take them away). */
 function name(scope: ParentNode, on: boolean) {
@@ -56,18 +59,25 @@ export function morphTo(update: () => void, kind?: MorphKind, scope?: Element | 
   if (!doc?.startViewTransition) { update(); return; }
   doc.activeViewTransition?.skipTransition();
   const root: ParentNode = scope ?? doc;
+  // The morph this one cuts short ends after the names below are given: it must not take them away.
+  if (named && named !== root) name(named, false);
+  named = root;
+  const turn = ++turns;
   name(root, true);
   const run = doc.startViewTransition({
     update: () => { flushSync(update); name(root, true); },
     types: kind ? [kind] : [],
   });
-  run.finished.finally(() => name(root, false));
+  const done = () => { if (turn === turns) { name(root, false); named = null; } };
+  run.finished.then(done, done);
+  // A morph cut short, or started while the page is hidden, says so by rejecting: the change itself still happened.
+  run.ready.catch(() => {});
 }
 
 /** Run after the morph in flight lands (or now, if none): focus into new contents, a tooltip, a measure. */
 export function afterMorph(fn: () => void) {
   const running = typeof document !== 'undefined' ? (document as Transitioning).activeViewTransition : undefined;
-  if (running) running.finished.finally(fn);
+  if (running) running.finished.then(fn, fn);
   else fn();
 }
 

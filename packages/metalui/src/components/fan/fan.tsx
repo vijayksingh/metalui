@@ -9,6 +9,7 @@ import { Tooltip, TooltipProvider } from '../tooltip/tooltip';
 import { CloseIcon } from '../../icons/components.generated';
 import { Toggle } from '@base-ui/react/toggle';
 import { INKS, INK_WIDTHS, inkColor, type Ink, type InkWidth } from '../draw-picks/draw-picks';
+import { oneLine } from '../../text/words';
 
 /* Compact canvas control: one grouped tool grid or contextual tray is open.
  * Caps use the shared tool recipe; all travel uses the part spring. */
@@ -24,9 +25,9 @@ const useFan = () => {
 
 
 /* Styled with the theme's utilities: the icon-button tool cap for cells, the toolbar recipe for the tray. */
-const ROW = 'mu-fan relative inline-flex items-end gap-toolbar-gap';
+const ROW = 'mu-fan relative inline-flex max-w-full items-end gap-toolbar-gap';
 const CAP = 'disabled:opacity-button-disabled disabled:cursor-default mu-icon-trigger box-border inline-grid place-items-center flex-none p-0 border-0 cursor-pointer tap-highlight-none size-icon-button-tool-size rounded-icon-button-tool-radius text-icon-button-tool-ink recipe-icon-button-tool transition-icon-button-tool icon-button-tool-hover [&>svg]:size-icon-button-tool-glyph active:translate-y-icon-button-tool-press active:recipe-icon-button-tool-pressed focus-visible:focus-ring-flush';
-const LABEL = 'mu-fan-label box-border inline-flex items-center h-icon-button-tool-size px-toolbar-pad rounded-icon-button-tool-radius recipe-icon-button-tool type-toolbar-search text-icon-button-tool-ink whitespace-nowrap';
+const LABEL = 'mu-fan-label box-border inline-flex min-w-0 items-center h-icon-button-tool-size px-toolbar-pad rounded-icon-button-tool-radius recipe-icon-button-tool type-toolbar-search text-icon-button-tool-ink whitespace-nowrap';
 /** The part spring, from the theme (duration and curve). */
 const SPRING = 'duration-part ease-part';
 
@@ -83,7 +84,7 @@ function FanRoot({ className, children, ...props }: FanProps) {
 
 /** What the bar is about right now: "Canvas", "Text", "Ink", "3 selected". */
 function FanLabel({ children, label }: { children: React.ReactNode; label?: string }) {
-  const content = <div className={label ? `${CAP} mu-fan-label` : LABEL} aria-label={label}>{children}</div>;
+  const content = <div className={label ? `${CAP} mu-fan-label` : LABEL} aria-label={label}>{label ? children : oneLine(children)}</div>;
   return label ? <Tooltip label={label}>{content}</Tooltip> : content;
 }
 

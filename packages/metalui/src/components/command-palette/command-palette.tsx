@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { Combobox } from '@base-ui/react/combobox';
 import { Kbd } from '../kbd/kbd';
+import { uniqueKeys } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * COMMAND PALETTE (the reference's openPalette)
@@ -29,19 +30,19 @@ const INPUT = 'mu-palette-input text-entry flex-1 min-w-0 p-0 border-0 outline-n
  * the row: room for it inside the scroll clip. */
 const LIST = 'mu-palette-list palette-list-max overflow-auto overscroll-contain mx-palette-bar-left pt-palette-list-pad-top px-palette-bar-outset pb-palette-list-pad-bottom scroll-py-palette-list-pad-top scroll-px-0 outline-none empty:hidden';
 const ENG = 'mu-palette-eng palette-eng';
-const SEC = 'mu-palette-sec flex justify-between pt-palette-sec-pad-top px-palette-row-pad pb-palette-sec-pad-bottom type-label';
+const SEC = 'mu-palette-sec flex justify-between wrap-anywhere pt-palette-sec-pad-top px-palette-row-pad pb-palette-sec-pad-bottom type-label';
 /* Selected: a raised cap with a green-deep bar at the left. Instant: the list is scanned, not watched. */
 const ROW = 'mu-palette-row group/prow relative flex items-center gap-palette-row-gap h-palette-row-height px-palette-row-pad rounded-row text-ink cursor-pointer outline-none select-none type-ui data-highlighted:palette-row-on data-highlighted:before:palette-row-bar data-danger:text-danger data-disabled:opacity-40 data-disabled:cursor-default';
 const ROW_GLYPH = 'mu-palette-row-glyph inline-grid flex-none text-ink2 group-data-danger/prow:text-danger [&>svg]:size-palette-row-glyph';
 const ROW_TEXT = 'mu-palette-row-text min-w-0 overflow-clip text-ellipsis whitespace-nowrap';
-const ROW_HINT = 'mu-palette-row-hint flex flex-none items-center gap-palette-hint-gap ms-auto';
+const ROW_HINT = 'mu-palette-row-hint flex max-w-1/2 shrink-0 items-center overflow-x-clip gap-palette-hint-gap ms-auto';
 const HINT_TEXT = 'mu-palette-eng palette-eng type-label';
 const MARK = 'mu-palette-mark palette-mark';
 const EMPTY = 'mu-palette-empty type-ui not-empty:py-palette-empty-pad-y not-empty:px-palette-row-pad not-empty:text-ink3';
 /* The footer: keys above an engraved rule. */
 const FOOT = 'mu-palette-foot flex items-center gap-palette-foot-gap mt-palette-foot-margin-top pt-palette-foot-pad-top px-palette-row-pad pb-palette-foot-pad-bottom palette-foot-rule type-label';
-const FOOT_KEYS = 'flex items-center gap-palette-foot-key-gap';
-const STATUS = 'mu-palette-status palette-eng flex items-center gap-palette-foot-key-gap ms-auto';
+const FOOT_KEYS = 'flex flex-none items-center gap-palette-foot-key-gap';
+const STATUS = 'mu-palette-status palette-eng flex min-w-0 items-center overflow-x-clip gap-palette-foot-key-gap ms-auto';
 
 /** The palette's part classes, for stills of it outside its dialog (docs, previews). */
 export const paletteParts = { POPUP, FIELD, FIELD_GLYPH, INPUT, LIST, ENG, SEC, ROW, ROW_GLYPH, ROW_TEXT, ROW_HINT, MARK, FOOT, FOOT_KEYS } as const;
@@ -138,6 +139,7 @@ export function CommandPalette({
     if (open && queryProp === undefined) setOwn(defaultQuery);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const keys = React.useMemo(() => { const ids = uniqueKeys(items, (it) => it.id); return new Map(items.map((it, i) => [it, ids[i]])); }, [items]);
   const shown = React.useMemo(() => (filter ? items.filter((it) => matches(it, query)) : items), [items, query, filter]);
   // One section per name, in the order names first appear; `index` is this display order, which the
   // highlight and ↩ follow. Rows given under one name at two places join one section (two groups with
@@ -212,7 +214,7 @@ export function CommandPalette({
                     <span className={ENG} aria-hidden>{sec.rows.length}</span>
                   </Combobox.GroupLabel>
                   {sec.rows.map(({ item, index }) => (
-                    <Combobox.Item key={item.id} value={item} index={index} className={`${ROW} mu-icon-trigger`} data-danger={item.danger ? '' : undefined}>
+                    <Combobox.Item key={keys.get(item)} value={item} index={index} className={`${ROW} mu-icon-trigger`} data-danger={item.danger ? '' : undefined}>
                       {item.icon && <span aria-hidden className={ROW_GLYPH}>{item.icon}</span>}
                       <span className={ROW_TEXT}><Marked text={item.label} query={query} /></span>
                       {item.hint != null && (

@@ -275,6 +275,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -318,6 +319,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icon-button.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/morph-icons.json",
@@ -342,6 +344,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/led.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -379,6 +382,7 @@
       "description": "Shows where you are in a nested structure and lets you jump back up. Long paths fold their middle levels into a menu.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/menu.json",
         "https://metalui.dev/r/tokens.json"
@@ -399,6 +403,7 @@
       "description": "The pointer while you draw or erase: a dot as wide as the stroke, or a dashed ring the size of what the eraser removes.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -546,6 +551,7 @@
       "description": "Small labels for tags, suggestions and glass surfaces, with an optional status light, icon or trailing button.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -586,6 +592,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/mark.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/popover.json",
@@ -611,6 +618,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/menu.json",
         "https://metalui.dev/r/motion.json",
@@ -634,6 +642,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/kbd.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -653,6 +662,7 @@
       "description": "A line or arrow between two canvas blocks. It has a label in the middle, dots on hover, and handles when you select it.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -674,6 +684,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/calendar.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/numeric-cue.json",
         "https://metalui.dev/r/popover.json",
@@ -700,6 +711,7 @@
       "description": "Today as a tear-off calendar page, with the date in dots, a pixel clock and the year's progress. There is a small date tile too.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/surface.json",
         "https://metalui.dev/r/tokens.json",
@@ -762,6 +774,7 @@
       "description": "A small screen of square dots for drawing your own graphics. It changes in steps, like an old display, with no fading in between.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -824,6 +837,7 @@
       "description": "A tray that takes files by drop or by click. It lights up while you drag over the window, and shakes at a file it can't take.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
@@ -844,6 +858,7 @@
       "description": "What to show when there's nothing yet: an icon, a line about what belongs here, and a button to start.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -897,6 +912,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/draw-picks.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icon-components.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json",
@@ -965,6 +981,7 @@
       "description": "A folder on the canvas that holds other blocks. A few peek out of the top, and they fan out when you hover.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/label.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -1104,6 +1121,7 @@
       "description": "A keyboard key drawn as a small raised cap, for shortcuts in menus, toolbars and toasts.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -1140,6 +1158,7 @@
       "description": "The box you draw on an empty canvas to select things, with a count of what it touches.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/size-readout.json",
         "https://metalui.dev/r/tokens.json"
@@ -1179,6 +1198,7 @@
       "description": "The two handles on a line or arrow. They show on hover, and you can drag them when the line is selected.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -1271,6 +1291,7 @@
       "description": "Marks words in a sentence with an underline, a tag, a colour swatch, a URL chip or an urgency dot. The line spacing stays the same.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/life-icons.json",
         "https://metalui.dev/r/motion.json",
@@ -1323,6 +1344,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/menu.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
@@ -1345,6 +1367,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -1365,6 +1388,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -1409,6 +1433,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/mark.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json",
@@ -1435,6 +1460,7 @@
       "description": "Page numbers with previous and next. A raised marker glides to the page you pick, and long ranges fold.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/switcher.json",
@@ -1502,6 +1528,7 @@
       "description": "Draw a rough shape and hold the pen still. The clean shape appears as a faint outline, then replaces your stroke.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -1597,6 +1624,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
@@ -1793,6 +1821,7 @@
       "description": "The green frame around whatever you've selected on the canvas, with eight resize handles and a readout of the size.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/size-readout.json",
         "https://metalui.dev/r/tokens.json"
@@ -1877,6 +1906,7 @@
       "description": "A small pill that shows a measurement on the canvas: an object's size, how many are selected, or the zoom.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/label.json",
         "https://metalui.dev/r/led.json",
         "https://metalui.dev/r/surface.json",
@@ -1898,6 +1928,7 @@
       "description": "Keeps a place for content that's still loading. It appears after a short wait, to keep quick loads from flashing.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -1940,6 +1971,7 @@
       "description": "The green lines that show when something you drag lines up with its neighbours: solid for edges, dashed for centres.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -1959,6 +1991,7 @@
       "description": "A tiny line chart for a card or a row of text. It copes with gaps, marks the latest point and can show the average.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -2014,6 +2047,7 @@
       "description": "Two panes with a divider you can drag. It snaps to its default size, or shut, and works with the keyboard.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -2034,6 +2068,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/led.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/motion.json",
@@ -2057,6 +2092,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/chip.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icon-button.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/label.json",
@@ -2096,6 +2132,7 @@
       "description": "A colour as a glossy chip with its hex code on it. Click it to open a picker.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
       "files": [
@@ -2158,6 +2195,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://metalui.dev/r/checkbox.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
@@ -2226,6 +2264,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/combobox.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/menu.json",
@@ -2274,6 +2313,7 @@
         "https://metalui.dev/r/button.json",
         "https://metalui.dev/r/dial.json",
         "https://metalui.dev/r/glyph.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icons.json",
         "https://metalui.dev/r/label.json",
         "https://metalui.dev/r/slider.json",
@@ -2345,6 +2385,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icon-components.json",
         "https://metalui.dev/r/label.json",
         "https://metalui.dev/r/menu.json",
@@ -2372,6 +2413,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/kbd.json",
         "https://metalui.dev/r/tokens.json",
         "https://metalui.dev/r/tooltip.json"
@@ -2413,6 +2455,7 @@
       "description": "A nested list you open, close and choose from, such as folders or an outline. Branches slide open like drawers.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/morph-icons.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/spinner.json",
@@ -2434,6 +2477,7 @@
       "description": "The weather as a small object: a dot-matrix sky that follows the time of day, the temperature, and the next hours and week.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/led.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/rule.json",

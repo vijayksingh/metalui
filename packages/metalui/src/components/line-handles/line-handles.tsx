@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { isPlace, zoomOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * LINE HANDLES: the presence of a drawn line or arrow (DRAWING.md §6)
@@ -38,9 +39,11 @@ function cssPx(name: string, fallback: number) {
 }
 
 /** The two ends of a selected line or arrow. */
-export function LineHandles({ from, to, state, scale = 1, onHandlePointerDown, className }: LineHandlesProps) {
+export function LineHandles({ from, to, state, scale: zoom = 1, onHandlePointerDown, className }: LineHandlesProps) {
+  const scale = zoomOf(zoom);
   const dotR = React.useMemo(() => cssPx('--mu-r-connector-end-size', 4.5), []) / scale;
   const handleR = React.useMemo(() => cssPx('--mu-r-connector-handle-size', 5), []) / scale;
+  if (!isPlace(from) || !isPlace(to)) return null;
   return (
     <svg aria-hidden width={1} height={1} data-state={state} className={className ? `${LAYER} ${className}` : LAYER} style={{ '--mu-canvas-scale': scale } as React.CSSProperties}>
       <g className={CHROME}>

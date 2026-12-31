@@ -7,6 +7,7 @@ import { Label } from '../../components/label/label';
 import { Glyph } from '../../components/glyph/glyph';
 import { Button } from '../../components/button/button';
 import { Dial } from '../../components/dial/dial';
+import { finite, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * TIME SCRUBBER (the reference design's #scrub): a composition
@@ -30,6 +31,14 @@ const cssNumber = (name: string, fallback: number) =>
 const WD3 = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const DAY = 86400000;
 const startOfDay = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+/** The start of every day from one moment to another, by the calendar: a day the clocks change is 23 or 25 hours long.
+ *  Over a long span only every so many days are given, so ten thousand years cost no more than one. */
+const MOST_DAYS = 400;
+function daysBetween(start: number, end: number) {
+  const every = Math.max(1, Math.ceil((end - start) / DAY / MOST_DAYS)), days: number[] = [];
+  for (let d = new Date(startOfDay(start)); d.getTime() <= end && days.length <= MOST_DAYS; d.setDate(d.getDate() + every)) days.push(d.getTime());
+  return days;
+}
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 
 /* Layout from the scrubber group: the readout sits over the slider, which fills the box (its track on
@@ -37,7 +46,7 @@ const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
  * sit at fractions of the track. It never takes its width from the slot, so a slot that fits its
  * content cannot fold it to nothing. */
 const BOX = 'mu-scrubber relative w-scrubber-width max-w-full h-scrubber-height';
-const READ = 'mu-scrubber-read pointer-events-none absolute z-1 left-0 top-0 flex items-center gap-scrubber-readout-gap';
+const READ = 'mu-scrubber-read max-w-full pointer-events-none absolute z-1 left-0 top-0 flex items-center gap-scrubber-readout-gap';
 const GLYPH = 'mu-scrubber-glyph me-scrubber-glyph-gap';
 const SLIDER = 'mu-scrubber-slider !absolute inset-0';
 /* The dial stands on the coil's foot (it keeps the bar's room under its line while it winds, so the
@@ -72,7 +81,16 @@ const defaultFormat = (t: number) => {
 };
 
 /** Time as a dimension of the surface: drag or step back through what was written. */
-export function TimeScrubber({ shape = 'bar', className, ...props }: TimeScrubberProps) {
+export function TimeScrubber({ shape = 'bar', className, ...given }: TimeScrubberProps) {
+  const now = React.useRef(0);
+  now.current ||= Date.now();
+  // Two real moments in order; a viewed moment that isn't one is now.
+  const ends = [given.start, given.end].map((t) => finite(t, now.current)).sort((a, b) => a - b);
+  const props = {
+    ...given, start: ends[0], end: ends[1],
+    value: given.value !== null && Number.isFinite(given.value) ? within(given.value, ends[0], ends[1]) : null,
+    marks: given.marks?.filter((t) => t >= ends[0] && t <= ends[1]),
+  };
   const first = React.useRef(true);
   const [wound, setWound] = React.useState(shape === 'dial');
   const [from, setFrom] = React.useState<number | undefined>(undefined);
@@ -98,8 +116,7 @@ function Coil({ start, end, value, onValueChange, marks = [], format = defaultFo
   const frac = (t: number) => (t - start) / span;
   const read = value == null ? 'NOW' : format(value);
   const snap = cssNumber('--mu-scrubber-snap', 0.01);
-  const days: number[] = [];
-  for (let d = startOfDay(start); d <= end; d += DAY) days.push(d);
+  const days = daysBetween(start, end);
   const bar = cssNumber('--mu-scrubber-width', 330) - cssNumber('--mu-r-dial-self-knob', 22);
   return (
     <div className={className ? `${COIL} ${className}` : COIL}>
@@ -121,7 +138,7 @@ function Coil({ start, end, value, onValueChange, marks = [], format = defaultFo
     />
       <span className={COIL_READ} aria-hidden>
         <Label variant="small">{title}</Label>
-        {read.split(' · ').map((line) => <Label key={line} variant="engraved">{line}</Label>)}
+        {read.split(' · ').map((line, i) => <Label key={i} variant="engraved">{line}</Label>)}
       </span>
     </div>
   );
@@ -132,8 +149,7 @@ function Scrubber({ start, end, value, onValueChange, marks = [], format = defau
   const frac = (t: number) => (t - start) / span;
   const read = value == null ? 'NOW' : format(value);
   const snap = cssNumber('--mu-scrubber-snap', 0.01);
-  const days: number[] = [];
-  for (let d = startOfDay(start); d <= end; d += DAY) days.push(d);
+  const days = daysBetween(start, end);
   const every = Math.ceil(days.length / 6);
   const today = startOfDay(end);
   const earlier = days.filter((d) => d !== today);
@@ -146,7 +162,7 @@ function Scrubber({ start, end, value, onValueChange, marks = [], format = defau
   return (
     <div className={className ? `${BOX} ${className}` : BOX}>
       <div className={READ}>
-        <Label variant="engraved">
+        <Label variant="engraved" className="min-w-0">
           {glyph && <Glyph size="tiny" tone="inherit" className={GLYPH}>{glyph}</Glyph>}
           {title} · {read}
         </Label>

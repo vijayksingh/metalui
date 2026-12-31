@@ -1010,7 +1010,7 @@ public enum MetalRecipes {
             "compact.tag-height": .number(22.0),
             "compact.tag-radius": .number(6.0),
             "compact.tag-pad": .number(7.0),
-            "remove.width": .number(22.0),
+            "remove.width": .number(24.0),
             "remove.glyph": .number(10.0),
         ]
     )

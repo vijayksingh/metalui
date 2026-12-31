@@ -6,7 +6,7 @@ import { ExternalIcon, DownloadIcon, ArrowIcon } from '../../icons/components.ge
 import { Tooltip } from '../tooltip/tooltip';
 import { useReducedMotion } from '../../motion/reduced';
 
-const LINK = 'mu-link mu-icon-trigger link-anchor outline-none focus-visible:focus-ring';
+const LINK = 'mu-link mu-icon-trigger link-anchor max-w-full wrap-anywhere outline-none focus-visible:focus-ring';
 export interface LinkProps extends useRender.ComponentProps<'a'> {
   /** Marks a destination outside this site and opens a new tab. */
   external?: boolean;
@@ -60,7 +60,7 @@ export const Link = React.forwardRef<HTMLAnchorElement, LinkProps>(function Link
     onClick: (event: React.MouseEvent<HTMLAnchorElement>) => { if (unavailable) { event.preventDefault(); event.stopPropagation(); } else props.onClick?.(event); },
     onAuxClick: (event: React.MouseEvent<HTMLAnchorElement>) => { if (unavailable) { event.preventDefault(); event.stopPropagation(); } else props.onAuxClick?.(event); },
     onKeyDown: (event: React.KeyboardEvent<HTMLAnchorElement>) => { if (unavailable && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); event.stopPropagation(); } else props.onKeyDown?.(event); },
-    children: <><span className="mu-link-line link-line">{children}{loading && !unavailable && props['aria-current'] !== 'page' && <span aria-hidden className="link-loading" data-paused={!visible ? '' : undefined} data-reduced={reduced ? '' : undefined} />}</span>{glyph && <span aria-hidden className="mu-link-out link-out">{glyph}</span>}{download && fileSize && <span className="text-ink3"> · {fileSize}</span>}{external && !download && <span className="sr-only"> (opens in a new tab)</span>}{unavailable && disabledReason && <span className="sr-only"> ({disabledReason})</span>}</>,
+    children: <><span className="mu-link-line link-line min-w-0">{children}{loading && !unavailable && props['aria-current'] !== 'page' && <span aria-hidden className="link-loading" data-paused={!visible ? '' : undefined} data-reduced={reduced ? '' : undefined} />}</span>{glyph && <span aria-hidden className="mu-link-out link-out">{glyph}</span>}{download && fileSize && <span className="text-ink3"> · {fileSize}</span>}{external && !download && <span className="sr-only"> (opens in a new tab)</span>}{unavailable && disabledReason && <span className="sr-only"> ({disabledReason})</span>}</>,
   } });
   return unavailable && disabledReason ? <Tooltip label={disabledReason}><span className="inline">{anchor}</span></Tooltip> : anchor;
 });

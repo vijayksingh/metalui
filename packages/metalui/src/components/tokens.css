@@ -1144,7 +1144,7 @@
   --mu-r-tag-field-compact-tag-height: 22px;
   --mu-r-tag-field-compact-tag-radius: 6px;
   --mu-r-tag-field-compact-tag-pad: 7px;
-  --mu-r-tag-field-remove-width: 22px;
+  --mu-r-tag-field-remove-width: 24px;
   --mu-r-tag-field-remove-glyph: 10px;
   /* form-field: Base UI Field and Fieldset; the invalid foundation; the settle and release springs */
   --mu-r-form-field-self-gap: 6px;

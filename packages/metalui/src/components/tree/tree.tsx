@@ -7,6 +7,7 @@ import { cssMs } from '../../motion/duration';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import { motionReduced } from '../../motion/reduced';
 import { Spinner } from '../spinner/spinner';
+import { uniqueKeys } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * TREE, a nested list you open, close and choose from
@@ -37,9 +38,14 @@ const CHEVRON = 'mu-tree-chevron tree-chevron-hit relative grid flex-none place-
 const CHEVRON_GLYPH = 'size-tree-chevron-glyph';
 const ICON = 'mu-tree-icon grid flex-none place-items-center size-tree-icon-glyph [&>svg]:size-tree-icon-glyph';
 const LABEL = 'mu-tree-label min-w-0 truncate';
-const TRAIL = 'mu-tree-trail ms-auto flex-none ps-tree-row-gap type-meta tabular-nums text-ink3';
+const TRAIL = 'mu-tree-trail ms-auto max-w-1/2 shrink-0 truncate ps-tree-row-gap type-meta tabular-nums text-ink3';
 const HOLDS = 'mu-tree-holds tree-light flex-none size-tree-holds-size rounded-full bg-green-deep';
 const RAIL = 'mu-tree-rail tree-rail recipe-rule';
+
+/** Past this many levels rows stop stepping in, so a deep branch keeps room for its names. */
+const DEEPEST = 10;
+/** How long a typed name waits for its next letter, in ms. */
+const TYPING = 600;
 
 export interface TreeNode {
   id: string;
@@ -121,8 +127,9 @@ function slide(drawer: HTMLElement, from: number, to: number, done: () => void):
   const move = (el: Element) => el.animate([at(from), at(to)], { duration, easing, fill: 'both', composite: 'add' });
   const rows = move(drawer.firstElementChild!);
   const all = [rows, ...below.map(move)];
-  drawer.style.overflow = 'clip';
-  const stop = () => { rows.onfinish = null; all.forEach((a) => a.cancel()); drawer.style.overflow = ''; };
+  // Cut at the slot it comes from; the sides stay free for a row's shadow and ring.
+  drawer.style.clipPath = 'inset(0 -16px)';
+  const stop = () => { rows.onfinish = null; all.forEach((a) => a.cancel()); drawer.style.clipPath = ''; };
   rows.onfinish = () => { done(); stop(); };
   return () => {
     const progress = rows.effect?.getComputedTiming().progress ?? 1;
@@ -145,6 +152,8 @@ function Drawer({ open, onShut, children }: { open: boolean; onShut: () => void;
     const first = was.current === undefined;
     was.current = open;
     landed.current = true;
+    // Focus in a drawer that shuts, whoever shut it, goes to its branch.
+    if (!open && el.contains(document.activeElement)) (el.previousElementSibling as HTMLElement | null)?.focus();
     el.inert = !open;
     if (first && !open) { shut.current(); return; }
     if (first && !around.current) return;
@@ -156,6 +165,8 @@ function Drawer({ open, onShut, children }: { open: boolean; onShut: () => void;
     });
     if (!interrupt.current && !open) shut.current();
   }, [open, around]);
+  // A drawer taken away part-way (its parent shut, its row deleted) lets go of the rows below it.
+  React.useEffect(() => () => { queueMicrotask(() => { if (!ref.current) { interrupt.current?.(); interrupt.current = null; } }); }, []);
   return (
     <Landed.Provider value={landed}>
       <div ref={ref} className={DRAWER}>{children}</div>
@@ -188,7 +199,9 @@ export function Tree({
   const stop = on(focusId) ? focusId : rows.find((r) => chosen.has(r.node.id))?.node.id ?? rows[0]?.node.id ?? null;
 
   const landed = React.useRef(false);
-  useIsoLayoutEffect(() => { landed.current = true; }, []);
+  const [rtl, setRtl] = React.useState(false);
+  useIsoLayoutEffect(() => { landed.current = true; if (root.current) setRtl(getComputedStyle(root.current).direction === 'rtl'); }, []);
+  const treeId = React.useId();
 
   const rowOf = (id: string) => [...(root.current?.querySelectorAll<HTMLElement>('.mu-tree-row') ?? [])].find((el) => el.dataset.id === id);
   const focusRow = (id: string | undefined) => { if (id !== undefined) rowOf(id)?.focus(); };
@@ -198,12 +211,6 @@ export function Tree({
     const next = new Set(open);
     ids.forEach((id) => { if (to) next.add(id); else next.delete(id); });
     if (next.size === open.size && [...next].every((id) => open.has(id))) return;
-    if (!to) {
-      // Focus inside a branch that shuts goes to the branch.
-      const inside = document.activeElement?.closest('.mu-tree-drawer');
-      const owner = ids.find((id) => inside && rowOf(id)?.parentElement?.contains(inside));
-      if (owner !== undefined) focusRow(owner);
-    }
     if (expanded === undefined) setOwnExpanded([...next]);
     onExpandedChange?.([...next]);
   };
@@ -230,15 +237,15 @@ export function Tree({
   };
 
   /* ── the keyboard ────────────────────────────────────── */
-  const typed = React.useRef({ text: '', at: 0 });
+  const typed = React.useRef({ text: '', at: 0 }); // a space inside a name being typed is part of the name
   const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) return;
     const at = rows.findIndex((r) => r.node.id === (event.target as HTMLElement).dataset.id);
     if (at < 0) return;
     const row = rows[at];
     const { node } = row;
     const isOpen = open.has(node.id);
     const command = event.metaKey || event.ctrlKey;
-    const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
     const go = (to: number) => {
       const next = rows[Math.min(Math.max(to, 0), rows.length - 1)];
       focusRow(next.node.id);
@@ -259,13 +266,13 @@ export function Tree({
     } else if (event.key === 'Enter') {
       if (isBranch(node)) setOpen([node.id], !isOpen);
       else if (!node.disabled) { pick(row, 'only'); onAction?.(node.id); }
-    } else if (event.key === ' ') pick(row, selection === 'multiple' ? 'toggle' : 'only');
+    } else if (event.key === ' ' && !(typed.current.text && event.timeStamp - typed.current.at < TYPING)) pick(row, selection === 'multiple' ? 'toggle' : 'only');
     else if (event.key === '*') setOpen(rows.filter((r) => r.parent === row.parent && isBranch(r.node)).map((r) => r.node.id), true);
     else if (command && event.key.toLowerCase() === 'a' && selection === 'multiple') choose(rows.filter((r) => !r.node.disabled).map((r) => r.node.id));
     else if (event.key.length === 1 && !command && !event.altKey) {
       // Type a name to reach it; the same letter again goes to the next one.
       const now = event.timeStamp;
-      const text = (now - typed.current.at < 600 ? typed.current.text : '') + event.key.toLocaleLowerCase();
+      const text = (now - typed.current.at < TYPING ? typed.current.text : '') + event.key.toLocaleLowerCase();
       typed.current = { text, at: now };
       const letter = [...text].every((c) => c === text[0]) ? text[0] : text;
       const from = letter.length === 1 ? at + 1 : at;
@@ -276,14 +283,14 @@ export function Tree({
     event.stopPropagation();
   };
 
-  const list = (nodes: TreeNode[], level: number): React.ReactNode => nodes.map((node, index) => {
+  const list = (nodes: TreeNode[], level: number): React.ReactNode => { const keys = uniqueKeys(nodes, (n) => n.id); return nodes.map((node, index) => {
     const branch = isBranch(node);
     const isOpen = branch && open.has(node.id);
     const isChosen = chosen.has(node.id);
     const kids = node.children ?? [];
     const row: Row = { node, parent: null };
     return (
-      <li key={node.id} role="none" className={NODE}>
+      <li key={keys[index]} role="none" className={NODE}>
         <div
           role="treeitem"
           data-id={node.id}
@@ -293,12 +300,13 @@ export function Tree({
           aria-setsize={nodes.length}
           aria-posinset={index + 1}
           aria-expanded={branch ? isOpen : undefined}
+          aria-owns={isOpen && kids.length > 0 ? `${treeId}-${node.id}` : undefined}
           aria-selected={selection === 'none' ? undefined : isChosen}
           aria-disabled={node.disabled || undefined}
           aria-busy={node.loading || undefined}
           tabIndex={node.id === stop ? 0 : -1}
           className={ROW}
-          style={{ '--mu-tree-level': level } as React.CSSProperties}
+          style={{ '--mu-tree-level': Math.min(level, DEEPEST) } as React.CSSProperties}
           onFocus={() => setFocusId(node.id)}
           onClick={(event) => {
             if (selection === 'none') { if (branch) setOpen([node.id], !isOpen); return; }
@@ -320,7 +328,7 @@ export function Tree({
           >
             {branch && (node.loading && isOpen
               ? <Spinner size="small" announce={false} />
-              : <MorphIcon name="chevron" turn={isOpen ? 0 : 270} className={CHEVRON_GLYPH} />)}
+              : <MorphIcon name="chevron" turn={isOpen ? 0 : rtl ? 90 : 270} className={CHEVRON_GLYPH} />)}
           </span>
           {node.icon != null && <span aria-hidden className={ICON}>{node.icon}</span>}
           <span className={LABEL}>{node.label}</span>
@@ -329,15 +337,15 @@ export function Tree({
         </div>
         {kids.length > 0 && (isOpen || mounted.has(node.id)) && (
           <Drawer open={isOpen} onShut={() => setMounted((now) => new Set([...now].filter((id) => id !== node.id)))}>
-            <ul role="group" className={GROUP}>
-              <li role="none" aria-hidden className={RAIL} style={{ '--mu-tree-level': level } as React.CSSProperties} />
+            <ul role="group" id={`${treeId}-${node.id}`} className={GROUP}>
+              <li role="none" aria-hidden className={RAIL} style={{ '--mu-tree-level': Math.min(level, DEEPEST) } as React.CSSProperties} />
               {list(kids, level + 1)}
             </ul>
           </Drawer>
         )}
       </li>
     );
-  });
+  }); };
 
   return (
     <Landed.Provider value={landed}>

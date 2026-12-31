@@ -21,8 +21,8 @@ const POSITIONER = 'mu-preview-card-positioner z-menu-z';
 const PLATE = `${popoverParts.PLATE} mu-preview-card w-preview-card-width grid gap-preview-card-gap`;
 const IMAGE = 'mu-preview-card-image block w-full h-preview-card-image object-cover rounded-preview-card-radius';
 // The popover's description look; the card's own gap spaces it.
-const DESCRIPTION = 'mu-preview-card-description m-0 type-body text-ink2';
-const HOST = 'mu-preview-card-host type-meta text-ink3';
+const DESCRIPTION = 'mu-preview-card-description wrap-anywhere m-0 type-body text-ink2';
+const HOST = 'mu-preview-card-host wrap-anywhere type-meta text-ink3';
 
 export interface Preview {
   title: string;
@@ -47,13 +47,15 @@ function timing(name: 'delay' | 'close', fallback: number) {
 
 /** Shows what is behind a link after a steady hover. */
 export function PreviewCard({ children, preview, side = 'bottom' }: PreviewCardProps) {
+  // A picture that doesn't load is left out, not shown broken.
+  const [missing, setMissing] = React.useState<string | null>(null);
   return (
     <BaseCard.Root>
       <BaseCard.Trigger render={children} delay={timing('delay', 600)} closeDelay={timing('close', 300)} />
       <BaseCard.Portal>
         <BaseCard.Positioner className={POSITIONER} side={side} sideOffset={6} collisionPadding={8}>
           <BaseCard.Popup className={PLATE}>
-            {preview.image && <img src={preview.image} alt="" className={IMAGE} />}
+            {preview.image && preview.image !== missing && <img src={preview.image} alt="" className={IMAGE} onError={() => setMissing(preview.image!)} />}
             <p className={popoverParts.TITLE}>{preview.title}</p>
             {preview.description && <p className={DESCRIPTION}>{preview.description}</p>}
             {preview.host && <span className={HOST}>{preview.host}</span>}

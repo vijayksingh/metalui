@@ -52,12 +52,12 @@ const lights: Record<IslandTone, { kind: LedKind; gesture: LedGesture }> = {
   quiet: { kind: 'off', gesture: 'steady' },
 };
 
-const SHELL = 'mu-island inline-flex flex-col items-center';
-const SHELL_OPEN = 'mu-island inline-flex flex-col items-center w-island-panel-width pb-island-panel-pad';
+const SHELL = 'mu-island inline-flex max-w-full flex-col items-center';
+const SHELL_OPEN = 'mu-island box-border inline-flex max-w-full flex-col items-center w-island-panel-width pb-island-panel-pad';
 /* Open, the capsule is the panel's title row: flush with the body, its wash only on hover. */
 const CAP = 'mu-island-cap gap-island-gap data-flush:not-hover:bg-transparent data-flush:not-hover:shadow-none';
-const TITLE = 'mu-island-title max-w-island-title-max truncate';
-const DETAIL = 'mu-island-detail';
+const TITLE = 'mu-island-title min-w-0 max-w-island-title-max truncate';
+const DETAIL = 'mu-island-detail min-w-0 truncate';
 const CHEVRON = 'mu-island-chevron select-chevron';
 const PANEL = 'mu-island-panel flex flex-col self-stretch gap-island-panel-gap px-island-panel-pad pt-island-panel-gap';
 const SPOKEN = 'sr-only';
@@ -154,7 +154,7 @@ export const Island = React.forwardRef<HTMLButtonElement, IslandProps>(function 
     >
       <Led kind={led.kind} gesture={led.gesture} />
       <span className={TITLE}>{title}</span>
-      {shown && <Label variant="readout-dim"><SwapText value={shown} className={DETAIL} /></Label>}
+      {shown && <Label variant="readout-dim" className="min-w-0"><SwapText value={shown} className={DETAIL} /></Label>}
       <MorphIcon name="chevron" turn={open ? 180 : 0} className={CHEVRON} />
       <span className={SPOKEN} role="status" aria-live="polite">{passing ?? ''}</span>
     </Button>

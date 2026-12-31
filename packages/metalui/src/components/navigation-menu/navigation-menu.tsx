@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { MorphIcon } from '../../icons/MorphIcon';
 import { NavigationMenu as BaseNav } from '@base-ui/react/navigation-menu';
+import { WRAP, oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * NAVIGATION MENU, a site's sections across the top, with panels of links
@@ -20,14 +21,14 @@ import { NavigationMenu as BaseNav } from '@base-ui/react/navigation-menu';
  * ───────────────────────────────────────────────────────── */
 
 const ROOT = 'mu-navigation-menu relative';
-const LIST = 'm-0 p-menubar-pad list-none flex items-center gap-menubar-gap';
-const KEY = 'mu-navigation-key inline-flex items-center gap-menubar-gap h-menubar-key-height px-menubar-key-pad-x rounded-menubar-key-radius border-0 bg-transparent type-ui text-ink no-underline cursor-default outline-none select-none pointer-hover:recipe-row-list-hover data-popup-open:recipe-row-list-hover focus-visible:focus-ring';
+const LIST = 'm-0 p-menubar-pad list-none flex flex-wrap items-center gap-menubar-gap';
+const KEY = 'mu-navigation-key inline-flex max-w-full items-center gap-menubar-gap h-menubar-key-height px-menubar-key-pad-x rounded-menubar-key-radius border-0 bg-transparent type-ui text-ink no-underline cursor-default outline-none select-none pointer-hover:recipe-row-list-hover data-popup-open:recipe-row-list-hover focus-visible:focus-ring';
 const CHEVRON = 'size-navigation-menu-chevron-size text-ink2';
 const POSITIONER = 'mu-navigation-positioner z-menu-z navigation-menu-positioner';
 // The menu plate's look (frost, radius) without its fade: this plate moves and resizes its own way.
 const POPUP = 'mu-navigation-popup relative overflow-hidden rounded-menu-radius outline-none recipe-menu backdrop-menu-blur reduce-transparency:opaque-frost navigation-menu-popup';
 const VIEWPORT = 'mu-navigation-viewport relative h-full w-full overflow-hidden';
-const CONTENT = 'mu-navigation-content w-max p-navigation-menu-plate-pad navigation-menu-content data-ending-style:absolute data-ending-style:inset-0';
+const CONTENT = 'mu-navigation-content box-border w-max p-navigation-menu-plate-pad navigation-menu-content data-ending-style:absolute data-ending-style:inset-0';
 const PANEL_LINK = 'mu-navigation-link grid gap-navigation-menu-link-gap px-navigation-menu-link-pad-x py-navigation-menu-link-pad-y rounded-navigation-menu-link-radius no-underline outline-none transition-row pointer-hover:recipe-row-list-hover focus-visible:row-list-focus data-active:recipe-row-list-hover';
 
 function offset() {
@@ -65,10 +66,10 @@ export interface NavigationMenuItemProps {
 /** A key that opens a panel of links. */
 function Item({ label, children }: NavigationMenuItemProps) {
   return (
-    <BaseNav.Item>
+    <BaseNav.Item className="max-w-full">
       <BaseNav.Trigger className={KEY} render={(props, state) => (
         <button {...props}>
-          {label}
+          {oneLine(label)}
           <MorphIcon name="chevron" turn={state.open ? 180 : 0} className={CHEVRON} />
         </button>
       )} />
@@ -97,8 +98,8 @@ function Link({ children, description, top, className, ...props }: NavigationMen
   }
   return (
     <BaseNav.Link className={className ? `${PANEL_LINK} ${className}` : PANEL_LINK} {...props}>
-      <span className="type-ui text-ink">{children}</span>
-      {description && <span className="type-body text-ink2">{description}</span>}
+      <span className={`type-ui text-ink ${WRAP}`}>{children}</span>
+      {description && <span className={`type-body text-ink2 ${WRAP}`}>{description}</span>}
     </BaseNav.Link>
   );
 }

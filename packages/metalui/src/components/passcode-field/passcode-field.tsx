@@ -141,7 +141,12 @@ export function PasscodeField({
     const next = focusNext.current;
     focusNext.current = null;
     if (next?.code === code) inputs()?.[next.index]?.focus();
+    // The host may have refused the change: then there is nothing to send.
+    const due = sending.current;
+    sending.current = null;
+    if (due !== null && due === code) sendRef.current(due);
   }, [code]);
+  const sendRef = React.useRef<(code: string) => void>(() => {});
 
   const clean = (text: string) => {
     const kept = text.replace(REJECTS[kind], '');
@@ -152,11 +157,16 @@ export function PasscodeField({
     if (value === undefined) setOwn(next);
     onValueChange?.(next);
   };
+  /** A code to send once the page holds it: a form submitted any sooner would carry the old one. */
+  const sending = React.useRef<string | null>(null);
   const complete = (next: string) => {
+    if (next !== latest.current.code) { sending.current = next; return; }
+    sending.current = null;
     retry.current = false;
     onValueComplete?.(next);
     if (autoSubmit) inputs()?.[0]?.form?.requestSubmit();
   };
+  sendRef.current = complete;
   const startOver = (first: string) => {
     focusNext.current = { index: Math.min(1, length - 1), code: first };
     change(first);
@@ -173,6 +183,7 @@ export function PasscodeField({
     // A code reads left to right in every script, so its arrows do too.
     <DirectionProvider direction="ltr">
       <BaseOTPField.Root
+        key={length} // a code of another length is another field
         {...props}
         ref={root}
         dir="ltr"
@@ -212,7 +223,7 @@ export function PasscodeField({
                 aria-labelledby={index === 0 ? labelledBy ?? (label != null ? labelId : undefined) : undefined}
                 aria-invalid={invalid || refused || undefined}
                 onKeyDown={(event) => {
-                  if (locked || disabled || event.altKey || event.ctrlKey || event.metaKey) return;
+                  if (locked || event.currentTarget.disabled || event.nativeEvent.isComposing || event.keyCode === 229 || event.altKey || event.ctrlKey || event.metaKey) return;
                   const full = code.length === length;
                   if (event.key === 'Enter') {
                     if (full && retry.current) { event.preventDefault(); complete(code); }
@@ -226,7 +237,7 @@ export function PasscodeField({
                 onPaste={(event) => {
                   // A whole code fills from the first socket, wherever the caret is.
                   const pasted = clean(event.clipboardData.getData('text/plain'));
-                  if (locked || disabled || index === 0 || pasted.length < length) return;
+                  if (locked || event.currentTarget.disabled || index === 0 || pasted.length < length) return;
                   event.preventBaseUIHandler();
                   event.preventDefault();
                   focusNext.current = { index: length - 1, code: pasted };

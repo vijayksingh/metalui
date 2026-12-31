@@ -5,6 +5,7 @@ import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import { Toggle } from '@base-ui/react/toggle';
 import { Tooltip, TooltipProvider } from '../tooltip/tooltip';
 import { Kbd } from '../kbd/kbd';
+import { oneLine } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * TOOLBAR and TOOL BUTTON on Base UI Toolbar + Toggle + Tooltip
@@ -23,13 +24,15 @@ export interface ToolbarProps {
   children: React.ReactNode;
 }
 
+/* With more tools than fit, the strip scrolls sideways inside its capsule. */
+const FIT = 'max-w-full shrink-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none';
 /* Styled with the theme's utilities (the toolbar recipe's own drawings): the frosted strip or the graphite
  * dock, and its tools, separators and search well per variant through a group variant. */
 const STRIP = {
-  frost: 'mu-toolbar group/toolbar inline-flex items-center toolbar-enter toolbar-frost material-frost-strip',
-  graphite: 'mu-toolbar group/toolbar inline-flex items-center toolbar-enter gap-toolbar-gap p-toolbar-pad rounded-toolbar-radius recipe-toolbar backdrop-toolbar-blur',
+  frost: `${FIT} mu-toolbar group/toolbar inline-flex items-center toolbar-enter toolbar-frost material-frost-strip`,
+  graphite: `${FIT} mu-toolbar group/toolbar inline-flex items-center toolbar-enter gap-toolbar-gap p-toolbar-pad rounded-toolbar-radius recipe-toolbar backdrop-toolbar-blur`,
 };
-const TOOL = 'mu-tool mu-icon-trigger relative grid place-items-center p-0 border-0 cursor-pointer tap-highlight-none toolbar-frost-tool group-data-[variant=graphite]/toolbar:toolbar-graphite-tool data-disabled:opacity-button-disabled data-disabled:cursor-default';
+const TOOL = 'mu-tool mu-icon-trigger relative grid flex-none place-items-center p-0 border-0 cursor-pointer tap-highlight-none toolbar-frost-tool group-data-[variant=graphite]/toolbar:toolbar-graphite-tool data-disabled:opacity-button-disabled data-disabled:cursor-default';
 const SEP = 'mu-toolbar-sep toolbar-frost-sep group-data-[variant=graphite]/toolbar:toolbar-graphite-sep';
 const SEARCH = 'mu-toolbar-search flex items-center border-0 cursor-text [&>.mu-kbd]:ms-auto toolbar-frost-search group-data-[variant=graphite]/toolbar:toolbar-graphite-search';
 
@@ -101,7 +104,7 @@ export function ToolbarSearch({ onOpen, placeholder = 'Search or ask', icon, sho
   return (
     <BaseToolbar.Button className={SEARCH} onClick={onOpen} aria-keyshortcuts="Meta+K">
       {icon}
-      {placeholder}
+      {oneLine(placeholder)}
       <Kbd surface="plain">{shortcut}</Kbd>
     </BaseToolbar.Button>
   );

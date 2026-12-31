@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { Icon } from '../../icons/Icon';
 import { Menu, MenuItem } from '../menu/menu';
+import { ONE_LINE } from '../../text/words';
+import { uniqueKeys, whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * BREADCRUMBS, where you are, as a path you can climb
@@ -39,9 +41,9 @@ export interface BreadcrumbsProps {
 
 const NAV = 'mu-breadcrumbs';
 const LIST = 'm-0 p-0 list-none flex flex-wrap items-center gap-breadcrumbs-gap type-ui';
-const ITEM = 'mu-breadcrumb inline-flex items-center gap-breadcrumbs-gap data-arrive:breadcrumb-arrive';
-const LINK = 'mu-breadcrumb-link text-ink2 no-underline outline-none transition-colors duration-settle pointer-hover:text-ink focus-visible:focus-ring';
-const CURRENT = 'mu-breadcrumb-current text-ink';
+const ITEM = 'mu-breadcrumb inline-flex max-w-full items-center gap-breadcrumbs-gap data-arrive:breadcrumb-arrive';
+const LINK = `mu-breadcrumb-link ${ONE_LINE} text-ink2 no-underline outline-none transition-colors duration-settle pointer-hover:text-ink focus-visible:focus-ring`;
+const CURRENT = `mu-breadcrumb-current ${ONE_LINE} text-ink`;
 const SEP = 'mu-breadcrumb-sep size-breadcrumbs-sep-size flex-none text-ink3';
 const FOLD = 'mu-breadcrumb-fold mu-icon-trigger inline-grid place-items-center h-breadcrumbs-fold-height px-breadcrumbs-fold-pad rounded-breadcrumbs-fold-radius border-0 bg-transparent text-ink2 cursor-pointer outline-none pointer-hover:recipe-row-list-hover pointer-hover:text-ink focus-visible:focus-ring data-popup-open:recipe-row-list-hover';
 
@@ -57,8 +59,11 @@ export function Breadcrumbs({ items, max = 4, renderLink, onNavigate, className,
   const shown = new Set(seen.current ?? []);
   React.useEffect(() => { seen.current = new Set(items.map((i) => i.id)); });
 
-  const folded = items.length > max ? items.slice(1, items.length - 2) : [];
+  const most = Math.max(1, whole(max, 4));
+  const folded = items.length > most ? items.slice(1, items.length - 2) : [];
   const visible = folded.length ? [items[0], null, ...items.slice(-2)] : items;
+  const keys = uniqueKeys(visible, (item) => item?.id ?? 'fold');
+  const foldedKeys = uniqueKeys(folded, (item) => item.id);
   const link = (item: Crumb) => {
     const props = { href: item.href, className: LINK, children: item.label };
     return renderLink ? renderLink(item, props) : <a {...props} />;
@@ -71,9 +76,9 @@ export function Breadcrumbs({ items, max = 4, renderLink, onNavigate, className,
           const last = i === visible.length - 1;
           if (item == null) {
             return (
-              <li key="fold" className={ITEM}>
+              <li key={keys[i]} className={ITEM}>
                 <Menu trigger={<button type="button" aria-label={`${folded.length} more levels`} className={FOLD}><Icon name="more" className="size-breadcrumbs-fold-glyph" /></button>}>
-                  {folded.map((f) => <MenuItem key={f.id} onSelect={() => onNavigate?.(f)}>{f.label}</MenuItem>)}
+                  {folded.map((f, n) => <MenuItem key={foldedKeys[n]} onSelect={() => onNavigate?.(f)}>{f.label}</MenuItem>)}
                 </Menu>
                 <Sep />
               </li>
@@ -81,7 +86,7 @@ export function Breadcrumbs({ items, max = 4, renderLink, onNavigate, className,
           }
           const arrive = !first && !shown.has(item.id);
           return (
-            <li key={item.id} className={ITEM} data-arrive={arrive ? '' : undefined}>
+            <li key={keys[i]} className={ITEM} data-arrive={arrive ? '' : undefined}>
               {last ? <span aria-current="page" className={CURRENT}>{item.label}</span> : link(item)}
               {!last && <Sep />}
             </li>

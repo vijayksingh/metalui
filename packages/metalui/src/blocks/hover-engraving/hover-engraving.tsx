@@ -20,14 +20,14 @@ import { Led } from '../../components/led/led';
 
 /* Layout and timing from the engraving group. Hidden until a dwell; leaving is immediate (the delay
  * only applies on the way in). A dwell, not a pass: the host must stay hovered for 420 ms. */
-const PILL = 'mu-engraving absolute z-hover-engraving-z flex items-center gap-engraving-gap h-engraving-height px-engraving-pad whitespace-nowrap pointer-events-none opacity-0 engraving-motion engraving-sleep [@media(hover:hover)_and_(pointer:fine)]:[.mu-icon-trigger:hover>&]:not-data-[open=false]:engraving-shown data-[open=true]:engraving-shown data-[open=true]:data-immediate:delay-0';
+const PILL = 'mu-engraving box-border w-max max-w-dvw absolute z-hover-engraving-z flex items-center gap-engraving-gap h-engraving-height px-engraving-pad whitespace-nowrap pointer-events-none opacity-0 engraving-motion engraving-sleep [@media(hover:hover)_and_(pointer:fine)]:[.mu-icon-trigger:hover>&]:not-data-[open=false]:engraving-shown data-[open=true]:engraving-shown data-[open=true]:data-immediate:delay-0';
 /* Beside the first line of a text block, so a stacked list below stays readable; under a material block. */
 const PLACEMENT = {
   beside: 'start-full ms-engraving-beside-gap top-engraving-beside-top engraving-beside-out',
   below: 'start-0 top-full mt-engraving-below-gap engraving-below-out',
 };
-const TAGS = 'mu-engraving-tags flex gap-engraving-tag-gap';
-const STATUS = 'mu-engraving-status [&>.mu-led]:inline-block [&>.mu-led]:me-engraving-led-gap [&>.mu-led]:engraving-led-lift';
+const TAGS = 'mu-engraving-tags flex min-w-0 gap-engraving-tag-gap';
+const STATUS = 'mu-engraving-status flex-none [&>.mu-led]:inline-block [&>.mu-led]:me-engraving-led-gap [&>.mu-led]:engraving-led-lift';
 
 export type EngravingStatus = 'live' | 'waiting' | 'failed' | 'off';
 
@@ -66,13 +66,13 @@ export const HoverEngraving = React.forwardRef<HTMLSpanElement, HoverEngravingPr
       className={className ? `${PILL} ${PLACEMENT[placement]} ${className}` : `${PILL} ${PLACEMENT[placement]}`}
       {...props}
     >
-      <Label variant="engraved">
+      <Label variant="engraved" className="min-w-0">
         <b>{kind}</b>
         {details.map((d) => ` · ${d}`).join('')}
       </Label>
       {tags.length > 0 && (
         <span className={TAGS}>
-          {tags.map((t) => <Chip key={t} variant="tag">#{t}</Chip>)}
+          {[...new Set(tags)].map((t) => <Chip key={t} variant="tag" className="min-w-0"><Chip.Text>#{t}</Chip.Text></Chip>)}
         </span>
       )}
       {status && (

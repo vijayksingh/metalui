@@ -32,6 +32,20 @@ export function knownTimeZone(timeZone: string | undefined): string | undefined 
   try { new Intl.DateTimeFormat('en', { timeZone }); return timeZone; } catch { return undefined; }
 }
 
+/** A canvas zoom: anything that isn't a positive number is one. */
+export const zoomOf = (scale: number | undefined): number => (typeof scale === 'number' && Number.isFinite(scale) && scale > 0 ? scale : 1);
+
+/** Whether a point is somewhere: both of its numbers are numbers. */
+export const isPlace = (at: { x: number; y: number } | null | undefined): at is { x: number; y: number } => !!at && Number.isFinite(at.x) && Number.isFinite(at.y);
+
+const said = new Set<string>();
+/** Tell the developer once. For a host's mistake the page survives, but shouldn't hide. */
+export function warnOnce(message: string) {
+  if (said.has(message)) return;
+  said.add(message);
+  console.warn(`MetalUI: ${message}`);
+}
+
 /** One key for each item: its own, with a count added where a host's list repeats one. */
 export function uniqueKeys<Item>(items: readonly Item[], keyOf: (item: Item) => string): string[] {
   const seen = new Map<string, number>();

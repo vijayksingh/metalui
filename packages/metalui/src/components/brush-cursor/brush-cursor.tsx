@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { finite, isPlace } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * BRUSH CURSOR (the native reference's brush cursor)
@@ -63,7 +64,7 @@ export function BrushCursor({ mode, at, size, color = 'currentColor', className 
     min: css('--mu-r-brush-self-min', 6), arm: css('--mu-r-brush-cross-arm', 7), hole: css('--mu-r-brush-cross-gap', 3),
     offset: css('--mu-r-brush-cross-hint-offset', 10), hint: css('--mu-r-brush-cross-hint-size', 7), ratio: css('--mu-r-brush-marker-ratio', 0.42),
   }), []);
-  if (!at) return null;
+  if (!isPlace(at)) return null;
   if (SHAPES.has(mode)) {
     const { arm, hole, offset, hint: h } = t, reach = hole + arm, box = (offset + h + 2) * 2;
     const cross = `M${-reach} 0H${-hole}M${hole} 0H${reach}M0 ${-reach}V${-hole}M0 ${hole}V${reach}`;
@@ -77,7 +78,7 @@ export function BrushCursor({ mode, at, size, color = 'currentColor', className 
     );
   }
   const min = t.min;
-  const d = Math.max(size, min), r = d / 2, pad = 2, box = d + pad * 2;
+  const d = Math.max(finite(size, min), min), r = d / 2, pad = 2, box = d + pad * 2;
   return (
     <svg
       aria-hidden

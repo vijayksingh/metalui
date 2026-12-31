@@ -67,7 +67,7 @@ const INPUT = 'box-content min-w-0 p-0 m-0 border-0 outline-none bg-transparent 
 export const Label = React.forwardRef<HTMLElement, LabelProps>(function Label({ variant = 'engraved', tone, as = 'span', placeholder, className, ...props }, ref) {
   const Tag = as as React.ElementType;
   const role = tone === 'accent' ? ACCENT[variant] ?? `${ROLES[variant]} text-label-accent-color text-shadow-none` : ROLES[variant];
-  const own = `mu-label ${WRAPS.has(variant) ? 'whitespace-normal' : 'whitespace-nowrap'} transition-label ${role}${placeholder !== undefined ? ' label-placeholder' : ''}${as === 'input' ? ` ${INPUT}` : ''}`;
+  const own = `mu-label ${WRAPS.has(variant) ? 'whitespace-normal wrap-anywhere' : `${Tag === 'span' ? 'inline-block ' : ''}max-w-full overflow-x-clip text-ellipsis whitespace-nowrap`} transition-label ${role}${placeholder !== undefined ? ' label-placeholder' : ''}${as === 'input' ? ` ${INPUT}` : ''}`;
   const hint = as === 'input' ? { placeholder } : { 'data-placeholder': placeholder };
   return <Tag ref={ref} data-variant={variant} data-tone={tone} className={className ? `${own} ${className}` : own} {...hint} {...props} />;
 });

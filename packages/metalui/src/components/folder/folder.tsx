@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Label } from '../label/label';
+import { whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * FOLDER (the Soft Hardware sheet's stack folder)
@@ -111,12 +112,13 @@ const bg = (thumb?: string) => (!thumb ? undefined : /^(url\(|[a-z-]+-gradient\(
 
 /** A folder on the canvas. */
 export const Folder = React.forwardRef<HTMLDivElement, FolderProps>(function Folder(
-  { name, count, peeks = [], hue = 'neutral', open, landed, onUnfold, className, onKeyDown, onDoubleClick, ...props },
+  { name, count: held, peeks = [], hue = 'neutral', open, landed, onUnfold, className, onKeyDown, onDoubleClick, ...props },
   ref,
 ) {
   // Up to six cards peek, spread by their place in the pile: t runs 0 (back) to 1 (front), and
   // the fan widens with the count (k), so a new card joins the others instead of replacing one.
   // One more, the oldest, slides down into the pocket as it leaves the fan.
+  const count = whole(held);
   const shown = peeks.slice(-(FAN_MAX + 1));
   const pocketed = shown.length > FAN_MAX ? 1 : 0;
   const n = shown.length - pocketed;

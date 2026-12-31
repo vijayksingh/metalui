@@ -107,7 +107,7 @@ export const EnumCue = React.forwardRef<HTMLElement, EnumCueProps>(function Enum
     return () => { element.removeEventListener('wheel', wheel); runtime.current.cancel(true, false); clearTimer(); };
   }, []);
   const current = choice ?? { value };
-  const own = 'mu-enum-cue relative inline-grid align-baseline border-0 bg-transparent p-0 type-content text-ink select-none touch-none cursor-ns-resize focus-visible:focus-ring data-disabled:opacity-field-state-disabled data-disabled:cursor-default';
+  const own = 'mu-enum-cue relative inline-grid grid-cols-1 max-w-full text-start wrap-anywhere align-baseline border-0 bg-transparent p-0 type-content text-ink select-none touch-none cursor-ns-resize focus-visible:focus-ring data-disabled:opacity-field-state-disabled data-disabled:cursor-default';
   const name = current.label && current.label !== current.value ? `${current.label} (${current.value})` : current.value;
   const controlProps: React.ComponentPropsWithoutRef<typeof BaseButton> & Record<`data-${string}`, unknown> = {
     disabled: disabled || readOnly || !choice || !validChoices, focusableWhenDisabled: readOnly,
@@ -144,8 +144,8 @@ export const EnumCue = React.forwardRef<HTMLElement, EnumCueProps>(function Enum
     onKeyUp: event => { if ([' ', 'ArrowUp', 'ArrowDown'].includes(event.key) && gesture.current?.kind === 'keyboard') { event.preventDefault(); commit(); } },
   };
   const control = <BaseButton {...mergeProps(triggerProps, controlProps)} ref={root}>
-    {(!reading || held) && choices.map(item => <span key={item.value} aria-hidden className={`invisible col-start-1 row-start-1 whitespace-nowrap${reading ? ' inline-flex items-baseline gap-mu-space-4 px-cue-tag-pad-x' : ''}`}>{reading && choices.some(choice => choice.glyph) && <span className="w-button-compact-glyph flex-none" />}{item.value}</span>)}
-    <span className="col-start-1 row-start-1 justify-self-start"><Mark kind="tag" raw={raw} meaningGlyph={reading && current.glyph ? <Icon name={current.glyph} size={MARK_GLYPH_SIZE} /> : undefined} style={{ '--mu-cue-identity': current.tint ?? 'var(--mu-ink3)' } as React.CSSProperties}>{value.startsWith('#') ? <><span className="mu-mark-hash">#</span><SwapText value={value.slice(1)} /></> : <SwapText value={value} />}</Mark></span>
+    {(!reading || held) && choices.map((item, at) => <span key={at} aria-hidden className={`invisible col-start-1 row-start-1 min-w-0 wrap-anywhere${reading ? ' inline-flex items-baseline gap-mu-space-4 px-cue-tag-pad-x' : ''}`}>{reading && choices.some(choice => choice.glyph) && <span className="w-button-compact-glyph flex-none" />}{item.value}</span>)}
+    <span className="col-start-1 row-start-1 min-w-0 max-w-full justify-self-start"><Mark kind="tag" raw={raw} meaningGlyph={reading && current.glyph ? <Icon name={current.glyph} size={MARK_GLYPH_SIZE} /> : undefined} style={{ '--mu-cue-identity': current.tint ?? 'var(--mu-ink3)' } as React.CSSProperties}>{value.startsWith('#') ? <><span className="mu-mark-hash">#</span><SwapText value={value.slice(1)} /></> : <SwapText value={value} />}</Mark></span>
     {!reading && !raw && !held && current.glyph && <span aria-hidden className="mark-semantic-glyph"><Icon name={current.glyph} size={MARK_GLYPH_SIZE} /></span>}
     {held && choices.length > 1 && <span data-enum-instrument aria-hidden className="pointer-events-none absolute inset-0 type-meta text-ink2 whitespace-nowrap">
       <span className="absolute start-0 bottom-full mb-mu-space-8">{choices[(index - 1 + choices.length) % choices.length]?.label ?? choices[(index - 1 + choices.length) % choices.length]?.value}</span>

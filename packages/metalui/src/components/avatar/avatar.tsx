@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar';
 import { Led, type LedKind } from '../led/led';
+import { uniqueKeys, whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * AVATAR and AVATAR GROUP, a person as a small raised disc
@@ -30,10 +31,16 @@ const INITIALS = 'mu-avatar-initials text-ink2 uppercase';
 const PHOTO = 'mu-avatar-photo absolute inset-0 size-full rounded-full object-cover avatar-photo';
 const PRESENCE = 'mu-avatar-presence absolute end-0 bottom-0 inline-grid place-items-center leading-none rounded-full avatar-ring';
 
+/** One whole letter as a reader sees it: a flag or a family is several characters, and half of one is a broken box. */
+function firstLetter(word = '') {
+  if (typeof Intl.Segmenter === 'function') return [...new Intl.Segmenter().segment(word.slice(0, 32))][0]?.segment ?? '';
+  return [...word][0] ?? '';
+}
+
 /** The first letters of the first and last words: "Ana Rocha" → "AR". */
 export function initialsOf(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  return ((words[0]?.[0] ?? '') + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+  return (firstLetter(words[0]) + (words.length > 1 ? firstLetter(words[words.length - 1]) : '')).toUpperCase();
 }
 
 export interface AvatarProps {
@@ -76,13 +83,15 @@ export interface AvatarGroupProps {
 
 /** People together: overlapping discs that spread when hovered. */
 export function AvatarGroup({ people, max = 4, size = 'regular', className, ...aria }: AvatarGroupProps) {
-  const shown = people.length > max ? people.slice(0, max - 1) : people;
+  const most = Math.max(1, whole(max, 4));
+  const shown = people.length > most ? people.slice(0, most - 1) : people;
+  const keys = uniqueKeys(shown, (p) => p.name);
   const rest = people.length - shown.length;
   const own = 'mu-avatar-group inline-flex items-center avatar-stack';
   return (
     <div role="group" aria-label={aria['aria-label']} className={className ? `${own} ${className}` : own}>
       {shown.map((p, i) => (
-        <span key={p.name} className="inline-flex rounded-full avatar-ring" style={{ '--mu-avatar-i': i } as React.CSSProperties}>
+        <span key={keys[i]} className="inline-flex rounded-full avatar-ring" style={{ '--mu-avatar-i': i } as React.CSSProperties}>
           <Avatar {...p} size={size} />
         </span>
       ))}

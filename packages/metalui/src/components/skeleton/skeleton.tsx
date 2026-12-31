@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { whole } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SKELETON, where content will be before it arrives
@@ -24,18 +25,22 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLSpanElement> {
   height?: number | string;
 }
 
+/** A size a browser can use, or the shape's own. */
+const length = (value: number | string | undefined, own: string) => (value === undefined || (typeof value === 'number' && !(value >= 0 && Number.isFinite(value))) ? own : value);
+
 /** A block where something will be: an image, a card, a control. */
 function Block({ width = '100%', height, className, style, ...props }: SkeletonProps) {
   const own = `${SHAPE} rounded-skeleton-radius`;
-  return <span aria-hidden className={className ? `${own} ${className}` : own} style={{ width, height: height ?? 'var(--mu-r-skeleton-self-line)', ...style }} {...props} />;
+  return <span aria-hidden className={className ? `${own} ${className}` : own} style={{ width: length(width, '100%'), height: length(height, 'var(--mu-r-skeleton-self-line)'), ...style }} {...props} />;
 }
 
 /** Lines of text; the last one is shorter, as text is. */
 function Text({ lines = 3, width = '100%', className }: { lines?: number; width?: number | string; className?: string }) {
+  const count = Math.min(100, whole(lines, 3));
   return (
     <span aria-hidden className={className ? `mu-skeleton-text grid gap-skeleton-line-gap ${className}` : 'mu-skeleton-text grid gap-skeleton-line-gap'} style={{ width }}>
-      {Array.from({ length: lines }, (_, i) => (
-        <span key={i} className={`${SHAPE} h-skeleton-line rounded-pill`} style={{ width: i === lines - 1 && lines > 1 ? 'calc(var(--mu-r-skeleton-self-last) * 100%)' : '100%' }} />
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} className={`${SHAPE} h-skeleton-line rounded-pill`} style={{ width: i === count - 1 && count > 1 ? 'calc(var(--mu-r-skeleton-self-last) * 100%)' : '100%' }} />
       ))}
     </span>
   );

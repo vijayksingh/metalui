@@ -5,6 +5,7 @@ import { Calendar } from '../calendar/calendar';
 import { Popover } from '../popover/popover';
 import { haptic } from '../../motion/haptic';
 import './date-cue.css';
+import { knownLocale, warnOnce } from '../../text/values';
 
 const DAY = 24 * 60 * 60 * 1000;
 function utcDay(value: string): Date {
@@ -14,6 +15,9 @@ function utcDay(value: string): Date {
   if (date.getUTCFullYear() < 1 || date.toISOString().slice(0, 10) !== value) throw new Error('DateCue requires valid civil dates.');
   return date;
 }
+/** Whether the words are a real day: 2026-02-30 isn't. */
+const isDay = (value: string) => { try { utcDay(value); return true; } catch { return false; } };
+const FIRST_DAY = '0001-01-01', LAST_DAY = '9999-12-31';
 const ordinal = (value: string) => utcDay(value).getTime() / DAY;
 const civil = (number: number) => new Date(Math.round(number) * DAY).toISOString().slice(0, 10);
 const localDay = (value: string) => { const date = utcDay(value); const local = new Date(0); local.setFullYear(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()); local.setHours(0, 0, 0, 0); return local; };
@@ -54,7 +58,18 @@ export interface DateCueProps extends Omit<React.HTMLAttributes<HTMLSpanElement>
 }
 
 /** An operable civil day. Day arithmetic crosses DST without adding an instant's 24 hours. */
-export const DateCue = React.forwardRef<HTMLSpanElement, DateCueProps>(function DateCue({ value, today, min, max, footprint, label, onValueChange,
+export const DateCue = React.forwardRef<HTMLSpanElement, DateCueProps>(function DateCue(props, ref) {
+  const { value, today, min, max, footprint, label } = props;
+  // What isn't a day is only words, and stays in the sentence as it was written.
+  if (!isDay(value)) {
+    warnOnce(`DateCue "${label}" needs a day as YYYY-MM-DD, not "${value}"; it is shown as plain words.`);
+    return <span ref={ref} className={props.className}>{value}</span>;
+  }
+  const ends = [isDay(min) ? min : FIRST_DAY, isDay(max) ? max : LAST_DAY].sort();
+  return <LiveDate {...props} ref={ref} today={isDay(today) ? today : fromLocal(new Date())} min={ends[0]} max={ends[1]} locale={knownLocale(props.locale)} footprint={footprint.length > 0 ? footprint : [value]} />;
+});
+
+const LiveDate = React.forwardRef<HTMLSpanElement, DateCueProps>(function LiveDate({ value, today, min, max, footprint, label, onValueChange,
   format, source, locale = 'en-GB', raw, hint = true, inputAria, disabled = false, readOnly = false, onBegin, onSourceChange, onCommit, onCancel, className, ...props }, forwardedRef) {
   const root = React.useRef<HTMLSpanElement>(null);
   const changed = React.useRef(false);

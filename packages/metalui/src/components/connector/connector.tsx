@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { finite, isPlace, zoomOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * CONNECTOR (DRAWING.md DR-07): a line between two blocks, and everything around it
@@ -107,8 +108,12 @@ function useReducedMotion() {
   return reduce;
 }
 
-/** A line between two blocks, with its look, its flow and its chrome. */
-export function Connector({
+/** A line between two blocks, with its look, its flow and its chrome. Until both ends are somewhere there is no line. */
+export function Connector(props: ConnectorProps) {
+  return isPlace(props.from) && isPlace(props.to) ? <Line {...props} scale={zoomOf(props.scale)} width={Math.max(0, finite(props.width, 2))} /> : null;
+}
+
+function Line({
   from, to, look = 'elastic', flow = 'forward', ink = 'currentColor', width = 2, state = 'rest', label, scale = 1, onEndPointerDown, onHoverChange, onPress, className,
 }: ConnectorProps) {
   const reduce = useReducedMotion();

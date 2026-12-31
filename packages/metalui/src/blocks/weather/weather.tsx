@@ -6,6 +6,7 @@ import { Well } from '../../components/well/well';
 import { useAwake } from '../../motion/awake';
 import { Led } from '../../components/led/led';
 import { Rule } from '../../components/rule/rule';
+import { NO_VALUE, finite, realDate, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * WEATHER: a custom block (an object). A raise slab with a dot-matrix sky sunk into a field well.
@@ -386,14 +387,14 @@ function useFrames(on: boolean, awake: boolean) {
   return on ? tick : 0;
 }
 
-const deg = (n: number) => `${Math.round(n)}°`;
+const deg = (n: number) => (Number.isFinite(n) ? `${Math.round(n)}°` : NO_VALUE);
 type Size = 'large' | 'tile';
 const SizeContext = React.createContext<Size>('large');
 
 /* ── the parts ──────────────────────────────────────────── */
 
 const ROOT: Record<Size, string> = {
-  large: 'mu-weather flex flex-col w-weather-width h-weather-height p-weather-pad gap-weather-gap',
+  large: 'mu-weather box-border flex flex-col w-weather-width max-w-full h-weather-height p-weather-pad gap-weather-gap',
   tile: 'mu-weather-tile size-weather-tile-size p-weather-tile-pad',
 };
 
@@ -425,12 +426,12 @@ function Header({ place, summary, live = true, clock, className, ...props }: Wea
   const own = 'flex items-start justify-between gap-weather-gap px-weather-header-inset pt-weather-header-top';
   return (
     <header className={className ? `${own} ${className}` : own} {...props}>
-      <div className="flex flex-col gap-weather-header-gap">
-        <h2 className="m-0 type-display text-ink">{place}</h2>
+      <div className="flex min-w-0 flex-col gap-weather-header-gap">
+        <h2 className="m-0 truncate type-display text-ink">{place}</h2>
         {summary && <p className="m-0 type-meta text-ink2">{summary}</p>}
       </div>
       {live !== null && (
-        <div className="flex items-center gap-weather-header-led-gap h-weather-header-height">
+        <div className="flex flex-none items-center gap-weather-header-led-gap h-weather-header-height">
           <Led kind={live ? 'live' : 'off'} />
           <span className="type-meta text-ink2">{live ? 'Live' : 'Paused'}</span>
           {clock && <span className="type-readout text-ink2">{clock}</span>}
@@ -472,10 +473,12 @@ const Sky = React.forwardRef<HTMLElement, WeatherSkyProps>(function WeatherSkyPa
     if (typeof ref === 'function') ref(el);
     else if (ref) ref.current = el;
   }, [watch, ref]);
-  const base = typeof sky === 'string' ? WEATHER_SKIES[sky] : sky;
-  const described: WeatherSky = base.moonPhase === undefined && date ? { ...base, moonPhase: moonAge(date) } : base;
+  // A kind the forecast service knows and this widget doesn't is drawn as cloud: a sky that promises nothing.
+  const base = (typeof sky === 'string' ? WEATHER_SKIES[sky] : sky) ?? WEATHER_SKIES.cloud;
+  const on = realDate(date);
+  const described: WeatherSky = base.moonPhase === undefined && on ? { ...base, moonPhase: moonAge(on) } : base;
   const g = GRID[size];
-  const paths = weatherScene({ ...g, hour, sky: described, tick });
+  const paths = weatherScene({ ...g, hour: ((finite(hour, 12) % 24) + 24) % 24, sky: described, tick });
   return (
     <Well ref={well} variant="field" role={label ? 'img' : undefined} aria-label={label} data-kind={typeof sky === 'string' ? sky : 'custom'} className={className ? `${SKY[size]} ${className}` : SKY[size]} {...props}>
       <svg aria-hidden shapeRendering="crispEdges" viewBox={`0 0 ${g.cols * PITCH} ${g.rows * PITCH}`} className="absolute inset-0 block size-full">
@@ -506,9 +509,9 @@ function Now({ temp, condition, readout, className, ...props }: WeatherNowProps)
   return (
     <div className={className ? `${NOW[size]} ${className}` : NOW[size]} {...props}>
       <span className="type-pixel text-ink">{deg(temp)}</span>
-      <div className={`flex flex-col items-end gap-weather-header-gap ${size === 'tile' ? 'pb-weather-tile-lift' : 'pb-weather-screen-lift'}`}>
-        <span className={size === 'tile' ? 'type-label engraved' : 'type-content text-ink'}>{condition}</span>
-        {readout && <span className="type-readout text-ink2">{readout}</span>}
+      <div className={`flex min-w-0 flex-col items-end gap-weather-header-gap ${size === 'tile' ? 'pb-weather-tile-lift' : 'pb-weather-screen-lift'}`}>
+        <span className={`max-w-full truncate ${size === 'tile' ? 'type-label engraved' : 'type-content text-ink'}`}>{condition}</span>
+        {readout && <span className="max-w-full truncate type-readout text-ink2">{readout}</span>}
       </div>
     </div>
   );
@@ -560,7 +563,8 @@ export interface WeatherWeekProps extends Omit<React.HTMLAttributes<HTMLUListEle
 
 /** The week: each day's low to high as lit dots on one shared scale, coloured by that day's weather. */
 function Week({ days, scale = [10, 30], now, className, ...props }: WeatherWeekProps) {
-  const [lo, hi] = scale;
+  const ends = [finite(scale[0], 10), finite(scale[1], 30)];
+  const lo = Math.min(...ends), hi = Math.max(...ends);
   const span = Math.min(20, Math.max(1, Math.round(hi - lo)));
   const dot = (t: number) => `M${(Math.round(t) - lo) * PITCH + 1} 0h${DOT}v${DOT}h-${DOT}Z`;
   const own = 'flex flex-col m-0 p-0 list-none gap-weather-week-gap px-weather-header-inset';
@@ -570,7 +574,7 @@ function Week({ days, scale = [10, 30], now, className, ...props }: WeatherWeekP
         <span className="w-weather-week-day type-label engraved">{days.length} days</span>
         <span className="size-weather-week-glyph" />
         <span className="w-weather-week-value text-end type-label engraved">Low</span>
-        <span className="flex justify-between w-weather-week-bar type-readout text-ink2">
+        <span className="flex min-w-0 justify-between w-weather-week-bar type-readout text-ink2">
           <span>{deg(lo)}</span>
           <span>{deg(lo + span / 2)}</span>
           <span>{deg(lo + span)}</span>
@@ -581,19 +585,19 @@ function Week({ days, scale = [10, 30], now, className, ...props }: WeatherWeekP
         let off = '';
         let lit = '';
         for (let t = lo; t <= lo + span; t++) {
-          if (t >= d.low && t <= d.high) lit += dot(t);
+          if (t >= Math.min(d.low, d.high) && t <= Math.max(d.low, d.high)) lit += dot(t);
           else off += dot(t);
         }
         const today = i === 0;
         return (
           <li key={`${d.name}-${i}`} aria-label={`${d.name}: low ${deg(d.low)}, high ${deg(d.high)}`} className="flex items-center gap-weather-week-col h-weather-week-row">
-            <span className={`w-weather-week-day ${today ? 'type-title' : 'type-ui'} text-ink`}>{d.name}</span>
+            <span className={`w-weather-week-day flex-none truncate ${today ? 'type-title' : 'type-ui'} text-ink`}>{d.name}</span>
             <WeatherGlyph kind={d.kind} className="size-weather-week-glyph" />
             <span className="w-weather-week-value text-end type-ui text-ink2">{deg(d.low)}</span>
-            <svg aria-hidden shapeRendering="crispEdges" viewBox={`0 0 ${(span + 1) * PITCH} ${DOT}`} className="block flex-none w-weather-week-bar h-weather-week-bar-height">
+            <svg aria-hidden shapeRendering="crispEdges" viewBox={`0 0 ${(span + 1) * PITCH} ${DOT}`} className="block min-w-0 w-weather-week-bar h-weather-week-bar-height">
               <path d={off} className="fill-weather-ink-off" />
-              <path data-part="range" d={lit} className={DAY_PAINT[d.kind]} />
-              {today && now !== undefined && <path data-part="now" d={dot(now)} className="fill-ink" />}
+              <path data-part="range" d={lit} className={DAY_PAINT[d.kind] ?? DAY_PAINT.cloud} />
+              {today && now !== undefined && Number.isFinite(now) && <path data-part="now" d={dot(within(now, lo, lo + span))} className="fill-ink" />}
             </svg>
             <span className="w-weather-week-value type-title text-ink">{deg(d.high)}</span>
           </li>
@@ -636,7 +640,7 @@ const WeatherWidget = React.forwardRef<HTMLElement, WeatherProps>(function Weath
   { place, summary, hour, sky, condition, temp, feels, rain, wind, live, clock, date, hours = [], days = [], scale, animate, ...props },
   ref,
 ) {
-  const readout = [feels !== undefined ? `Feels ${deg(feels)}` : null, rain !== undefined ? `Rain ${Math.round(rain)}%` : null, wind ?? null].filter(Boolean).join(' · ');
+  const readout = [feels !== undefined && Number.isFinite(feels) ? `Feels ${deg(feels)}` : null, rain !== undefined && Number.isFinite(rain) ? `Rain ${Math.round(within(rain, 0, 100))}%` : null, wind ?? null].filter(Boolean).join(' · ');
   return (
     <Root ref={ref} aria-label={`Weather in ${place}`} {...props}>
       <Header place={place} summary={summary} live={live} clock={clock} />

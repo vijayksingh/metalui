@@ -9,6 +9,7 @@ import { Well } from '../well/well';
 import { SwapText } from '../../motion/swap';
 import { haptic } from '../../motion/haptic';
 import { useReducedMotion } from '../../motion/reduced';
+import { warnOnce } from '../../text/values';
 
 const TURN = 360, CHANNEL = 255, SECTOR = 60;
 const FOOTPRINT = '#' + 'F'.repeat(6);
@@ -42,10 +43,27 @@ export interface ColourCueProps extends Omit<React.ComponentPropsWithoutRef<type
   raw?: boolean;
   className?: string;
 }
-const ROOT = 'mu-colour-cue inline-grid relative align-baseline type-readout text-ink whitespace-nowrap p-0 bg-transparent border-none cursor-pointer focus-visible:focus-ring disabled:opacity-button-disabled';
+const ROOT = 'mu-colour-cue inline-grid relative align-baseline type-readout text-ink max-w-full whitespace-nowrap p-0 bg-transparent border-none cursor-pointer focus-visible:focus-ring disabled:opacity-button-disabled';
 const CELL = 'col-start-1 row-start-1';
 /** A colour Component: the text opens the shared well and hue Slider; the source owns history. */
-export const ColourCue = React.forwardRef<HTMLElement, ColourCueProps>(function ColourCue({ value, label, onChange, onSourceChange, onBegin, onCommit, onCancel, editing, readOnly = false, disabled = false, raw = false, className, ...triggerProps }, forwardedRef) {
+export const ColourCue = React.forwardRef<HTMLElement, ColourCueProps>(function ColourCue(props, ref) {
+  const hex = sixDigits(props.value);
+  // Words that aren't a colour stay in the sentence as they were written.
+  if (!hex) {
+    warnOnce(`ColourCue "${props.label}" needs a hex colour, not "${props.value}"; it is shown as plain words.`);
+    return <span ref={ref as React.Ref<HTMLSpanElement>} className={props.className}>{props.value}</span>;
+  }
+  return <LiveColour {...props} ref={ref} value={hex} />;
+});
+
+/** The colour with all six digits: three stand for their doubles. */
+function sixDigits(value: string): string | null {
+  const digits = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value.trim())?.[1];
+  if (!digits) return null;
+  return value.trim().length >= 7 ? value.trim() : `#${digits.length === 3 ? digits.replace(/./g, '$&$&') : digits}`;
+}
+
+const LiveColour = React.forwardRef<HTMLElement, ColourCueProps>(function LiveColour({ value, label, onChange, onSourceChange, onBegin, onCommit, onCancel, editing, readOnly = false, disabled = false, raw = false, className, ...triggerProps }, forwardedRef) {
   const hsl = colourCueHSL(value);
   const [open, setOpen] = React.useState(false);
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);

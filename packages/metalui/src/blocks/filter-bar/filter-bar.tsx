@@ -21,9 +21,9 @@ import { IconButton } from '../../components/icon-button/icon-button';
  * ───────────────────────────────────────────────────────── */
 
 /* Layout from the lensbar group; it drops one step from above, from .98, on the surface spring. */
-const BAR = 'mu-filterbar inline-flex items-center gap-lensbar-gap h-lensbar-height ps-lensbar-pad-start pe-lensbar-pad-end animate-filterbar-in';
-const QUERY = 'mu-filterbar-query max-w-lensbar-query-max overflow-clip text-ellipsis whitespace-nowrap';
-const NOTE = 'mu-filterbar-note [&>.mu-led]:me-lensbar-note-led-gap';
+const BAR = 'mu-filterbar box-border inline-flex max-w-full items-center gap-lensbar-gap h-lensbar-height ps-lensbar-pad-start pe-lensbar-pad-end animate-filterbar-in';
+const QUERY = 'mu-filterbar-query min-w-0 max-w-lensbar-query-max overflow-clip text-ellipsis whitespace-nowrap';
+const NOTE = 'mu-filterbar-note min-w-0 [&>.mu-led]:me-lensbar-note-led-gap';
 
 export type FilterView = 'place' | 'list' | 'table' | 'timeline' | 'gallery';
 
@@ -63,8 +63,8 @@ export function FilterBar({ query, count, note, view = 'place', onViewChange, vi
     >
       <Glyph>{glyphs.filter}</Glyph>
       <Label variant="query" className={QUERY}>{query}</Label>
-      {count !== undefined && (
-        <Label variant="engraved" aria-live="polite">{count} {count === 1 ? 'MATCH' : 'MATCHES'}</Label>
+      {Number.isFinite(count) && (
+        <Label variant="engraved" className="flex-none" aria-live="polite">{count} {count === 1 ? 'MATCH' : 'MATCHES'}</Label>
       )}
       {note && (
         <Label variant="engraved" className={NOTE}>
@@ -73,7 +73,7 @@ export function FilterBar({ query, count, note, view = 'place', onViewChange, vi
         </Label>
       )}
       {views.length > 0 && (
-        <Toolbar.Group>
+        <Toolbar.Group className="min-w-0">
           <Switcher aria-label="View" size="compact" value={view} onValueChange={onViewChange} options={VIEWS.filter((m) => views.includes(m.value))} />
         </Toolbar.Group>
       )}

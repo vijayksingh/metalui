@@ -8,6 +8,7 @@ import { MorphIcon } from '../../icons/MorphIcon';
 import { SwapText } from '../../motion/swap';
 import { Icon } from '../../icons/Icon';
 import { leaveRow } from '../../motion/leave';
+import { NO_VALUE, knownLocale } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * ATTACHMENT, a file someone attached, as a small raised plate
@@ -34,10 +35,11 @@ const FILL = 'block h-full rounded-pill recipe-switch-on transition-progress-fil
 
 /** "12.4 MB" from bytes. */
 export function formatBytes(bytes: number, locale?: string) {
-  const units = ['B', 'KB', 'MB', 'GB'];
+  if (!Number.isFinite(bytes) || bytes < 0) return NO_VALUE;
+  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
   let n = bytes, u = 0;
   while (n >= 1000 && u < units.length - 1) { n /= 1000; u++; }
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: n < 10 && u > 0 ? 1 : 0 }).format(n)} ${units[u]}`;
+  return `${new Intl.NumberFormat(knownLocale(locale), { maximumFractionDigits: n < 10 && u > 0 ? 1 : 0 }).format(n)} ${units[u]}`;
 }
 
 export type AttachmentUploadState = 'idle' | 'uploading' | 'complete' | 'error';
@@ -67,14 +69,16 @@ export function Attachment({ name, size, progress, uploadState, error, onRetry, 
   const cancelLeave = React.useRef<(() => void) | undefined>(undefined);
   React.useEffect(() => () => cancelLeave.current?.(), []);
   const dot = name.lastIndexOf('.');
-  const base = dot > 0 ? name.slice(0, dot) : name;
-  const ext = dot > 0 ? name.slice(dot) : '';
+  // A dot in a long name isn't an extension: what follows it is cut with the rest.
+  const split = dot > 0 && name.length - dot <= 12;
+  const base = split ? name.slice(0, dot) : name;
+  const ext = split ? name.slice(dot) : '';
   const type = ext.slice(1, 5) || 'file';
   const state = uploadState ?? (error ? 'error' : progress != null ? 'uploading' : 'idle');
   const uploading = state === 'uploading';
   const failed = state === 'error';
-  const bytes = size != null ? formatBytes(size) : '';
-  const amount = progress != null ? Math.min(100, Math.max(0, progress)) : undefined;
+  const bytes = size != null && Number.isFinite(size) && size >= 0 ? formatBytes(size) : '';
+  const amount = progress != null && Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : undefined;
   const meta = failed ? error || 'Upload failed' : uploading ? amount != null ? `Uploading · ${Math.round(amount)} %` : 'Uploading' : state === 'complete' ? `Uploaded${bytes ? ` · ${bytes}` : ''}` : bytes;
   const glyph = failed ? 'sync-error' : uploading ? 'upload' : state === 'complete' ? 'check' : 'document';
 
@@ -96,7 +100,7 @@ export function Attachment({ name, size, progress, uploadState, error, onRetry, 
         )}
         <span className={META} data-failed={failed ? '' : undefined} role={failed ? 'alert' : state === 'complete' ? 'status' : undefined} aria-label={meta}>
           <span aria-hidden className="flex-none pointer-events-none"><MorphIcon name={glyph} size={14} /></span>
-          <span aria-hidden className="min-w-0 flex-1"><SwapText value={meta} className="max-w-full whitespace-normal [&>.mu-swap-layer]:inline-block [&>.mu-swap-layer]:max-w-full [&>.mu-swap-layer]:whitespace-normal" /></span>
+          <span aria-hidden className="min-w-0 flex-1 wrap-anywhere"><SwapText value={meta} className="max-w-full whitespace-normal [&>.mu-swap-layer]:inline-block [&>.mu-swap-layer]:max-w-full [&>.mu-swap-layer]:whitespace-normal" /></span>
           <span className="sr-only">{meta}</span>
         </span>
         {failed && onRetry && <Button size="compact" icon={<Icon name="retry" />} className="justify-self-start mt-mu-space-4" disabled={leaving} onClick={onRetry}>Try again</Button>}

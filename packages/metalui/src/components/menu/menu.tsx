@@ -20,8 +20,8 @@ import { usePortalColorway } from '../../theme/portal-colorway';
 /* Styled with the theme's utilities (the menu recipe): a frosted plate that fades in on settle and out on
  * release; rows highlight under the pointer or the keys; destructive rows are red. */
 const POSITIONER = 'mu-menu-positioner z-menu-z';
-const PLATE = 'mu-menu min-w-menu-min-width p-menu-pad rounded-menu-radius outline-none recipe-menu backdrop-menu-blur menu-origin transition-opacity ease-settle duration-settle data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:ease-release data-ending-style:duration-release reduce-transparency:opaque-frost';
-const HEADING = 'mu-menu-heading pt-menu-heading-pad-top px-menu-heading-pad-x pb-menu-heading-pad-bottom type-label engraved';
+const PLATE = 'mu-menu menu-in-window box-border min-w-menu-min-width p-menu-pad rounded-menu-radius outline-none recipe-menu backdrop-menu-blur menu-origin transition-opacity ease-settle duration-settle data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:ease-release data-ending-style:duration-release reduce-transparency:opaque-frost';
+const HEADING = 'mu-menu-heading wrap-anywhere pt-menu-heading-pad-top px-menu-heading-pad-x pb-menu-heading-pad-bottom type-label engraved';
 const ROW_BASE = 'mu-menu-row mu-icon-trigger flex items-center gap-menu-row-gap h-menu-row-height px-menu-row-pad rounded-menu-row-radius type-menu-row text-ink cursor-default outline-none select-none data-danger:text-danger data-disabled:opacity-menu-row-disabled';
 /* A still row (docs, previews) lights where it stands; a live list has one highlight that glides row to
  * row on the settle spring (free travel, no bounce), and its rows paint over it. */
@@ -29,7 +29,7 @@ const ROW = `${ROW_BASE} data-highlighted:recipe-menu-row-hover`;
 const LIVE_ROW = `${ROW_BASE} relative z-1`;
 const GLYPH = 'mu-menu-glyph inline-grid flex-none text-ink2 in-data-danger:text-danger [&>svg]:size-menu-row-glyph';
 const LABEL = 'mu-menu-label flex-1 min-w-0 overflow-clip text-ellipsis whitespace-nowrap';
-const KEY = 'mu-menu-key ms-menu-row-key-gap';
+const KEY = 'mu-menu-key max-w-1/2! flex-none ms-menu-row-key-gap';
 const SEP = 'mu-menu-sep h-menu-sep-thickness my-menu-sep-inset-y mx-menu-sep-inset-x recipe-menu-sep';
 
 /** The menu's part classes, for stills of it outside a popup (docs, previews). */

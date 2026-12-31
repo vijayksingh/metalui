@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { MorphIcon } from '../../icons/MorphIcon';
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
+import { wrapWords } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * ACCORDION, sections that open in place, on Base UI Accordion
@@ -18,13 +19,13 @@ import { Accordion as BaseAccordion } from '@base-ui/react/accordion';
  * Slots: Accordion.Root, Accordion.Item, Accordion.Trigger, Accordion.Panel.
  * ───────────────────────────────────────────────────────── */
 
-const ROOT = 'mu-accordion grid';
+const ROOT = 'mu-accordion grid grid-cols-1';
 const ITEM = 'mu-accordion-item relative [&+&]:before:absolute [&+&]:before:inset-x-accordion-trigger-pad-x [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:recipe-rule';
 const HEADER = 'mu-accordion-header m-0';
-const TRIGGER = 'mu-accordion-trigger group/acc flex w-full items-center gap-accordion-trigger-gap h-accordion-trigger-height px-accordion-trigger-pad-x rounded-accordion-trigger-radius border-0 bg-transparent type-ui text-ink text-start cursor-pointer outline-none transition-row pointer-hover:recipe-row-panel-hover focus-visible:focus-ring data-disabled:opacity-accordion-trigger-disabled data-disabled:cursor-default';
+const TRIGGER = 'mu-accordion-trigger group/acc flex w-full items-center gap-accordion-trigger-gap min-h-accordion-trigger-height py-mu-space-6 px-accordion-trigger-pad-x rounded-accordion-trigger-radius border-0 bg-transparent type-ui text-ink text-start cursor-pointer outline-none transition-row pointer-hover:recipe-row-panel-hover focus-visible:focus-ring data-disabled:opacity-accordion-trigger-disabled data-disabled:cursor-default';
 const CHEVRON = 'mu-accordion-chevron ms-auto flex-none size-accordion-chevron-size text-ink2';
 const PANEL = 'mu-accordion-panel accordion-panel';
-const BODY = 'mu-accordion-body px-accordion-panel-pad-x pb-accordion-panel-pad-bottom type-body text-ink2';
+const BODY = 'mu-accordion-body px-accordion-panel-pad-x pb-accordion-panel-pad-bottom type-body text-ink2 wrap-anywhere';
 
 function Root({ className, ...props }: BaseAccordion.Root.Props & { className?: string }) {
   return <BaseAccordion.Root className={className ? `${ROOT} ${className}` : ROOT} {...props} />;
@@ -42,7 +43,7 @@ function TriggerKey({ state, render, ...props }: React.ComponentPropsWithRef<'bu
   const { ref, children, ...buttonProps } = props;
   return useRender<BaseAccordion.Trigger.State & Record<string, unknown>, HTMLButtonElement>({
     defaultTagName: 'button', render, ref, state: { ...state },
-    props: { ...buttonProps, children: <>{children}<MorphIcon name="chevron" turn={state.open ? 0 : 270} className={CHEVRON} /></> },
+    props: { ...buttonProps, children: <>{wrapWords(children)}<MorphIcon name="chevron" turn={state.open ? 0 : 270} className={CHEVRON} /></> },
   });
 }
 

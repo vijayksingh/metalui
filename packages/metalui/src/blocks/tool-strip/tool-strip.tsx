@@ -13,6 +13,7 @@ import { Tooltip, TooltipProvider } from '../../components/tooltip/tooltip';
 import { Menu, MenuItem, menuParts } from '../../components/menu/menu';
 import { MoreIcon } from '../../icons/components.generated';
 import { useReducedMotion } from '../../motion/reduced';
+import { uniqueKeys, whole } from '../../text/values';
 
 const STRIP = 'mu-toolstrip relative inline-flex items-center gap-toolstrip-gap p-toolstrip-pad animate-toolstrip-in [&>.mu-rule]:h-toolstrip-sep-height';
 const KEY = 'mu-toolstrip-button relative z-1 [&>svg]:size-button-compact-glyph has-[svg]:w-button-strip-height has-[svg]:px-0';
@@ -76,14 +77,18 @@ export interface ToolStripProps {
 }
 
 /** A graphite action strip. Base UI owns toolbar keys, popover placement, menus and tooltips. */
-export function ToolStrip({ items, selection, verbSets, label, count = selection?.length, maxVisible, anchor, boundary, className }: ToolStripProps) {
+export function ToolStrip({ items, selection, verbSets, label, count: held = selection?.length, maxVisible, anchor, boundary, className }: ToolStripProps) {
   const [root, setRoot] = React.useState<HTMLDivElement | null>(null);
   const surface = React.useRef<HTMLElement>(null);
   const reduced = useReducedMotion(root);
   const [capacity, setCapacity] = React.useState(Infinity);
-  const all = items ?? (selection && verbSets ? verbsFor(selection, verbSets) : []);
+  const count = held === undefined || !Number.isFinite(held) ? undefined : whole(held);
+  // A verb is known by its id, else its label; a second verb with the same name is still its own key.
+  const verbs = items ?? (selection && verbSets ? verbsFor(selection, verbSets) : []);
+  const ids = uniqueKeys(verbs, identity);
+  const all = verbs.map((item, i) => (identity(item) === ids[i] ? item : { ...item, id: ids[i] }));
   const normal = all.filter((item) => !item.destructive), danger = all.filter((item) => item.destructive);
-  const limit = Math.max(0, Math.min(maxVisible ?? Infinity, capacity));
+  const limit = Math.max(0, Math.min(maxVisible === undefined ? Infinity : whole(maxVisible, 1), capacity));
   const overflow = normal.length > limit ? normal.slice(Math.max(0, limit - 1)) : [];
   const visible = overflow.length ? normal.slice(0, Math.max(0, limit - 1)) : normal;
   const displayed: ToolStripItem[] = [...visible, ...(overflow.length ? [{ id: '__more', label: 'More', icon: <MoreIcon />, menuOpen: overflow.some((item) => item.menuOpen) || undefined, onMenuOpenChange: (open: boolean) => { if (!open) overflow.forEach((item) => item.onMenuOpenChange?.(false)); }, menu: overflow.map((item) => item.menu ? <BaseMenu.Group key={identity(item)}><BaseMenu.GroupLabel className={menuParts.HEADING}>{item.label}</BaseMenu.GroupLabel>{item.menu}</BaseMenu.Group> : <MenuItem key={identity(item)} icon={item.icon} disabled={item.disabled || !!item.disabledReason || item.busy} shortcut={item.shortcut} onSelect={item.onSelect}>{item.label}{item.disabledReason ? ` · ${item.disabledReason}` : ''}</MenuItem>) }] : []), ...danger];
@@ -122,7 +127,7 @@ export function ToolStrip({ items, selection, verbSets, label, count = selection
       if (before) key.animate([{ transform: `translate(${before.x - box.x}px,${before.y - box.y}px)` }, { transform: 'translate(0px,0px)' }], { duration, easing });
       else if (old.width) key.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing });
     });
-    if (old.width && !reduced) {
+    if (old.width && root.offsetWidth && !reduced) {
       surface.current?.animate([{ transform: `scaleX(${old.width / root.offsetWidth})` }, { transform: 'scaleX(1)' }], { duration, easing });
       setLeaving([...old.boxes].filter(([id]) => !boxes.has(id)).map(([, box]) => box));
     } else setLeaving([]);

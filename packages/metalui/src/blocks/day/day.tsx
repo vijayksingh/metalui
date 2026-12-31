@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Surface } from '../../components/surface/surface';
 import { Well } from '../../components/well/well';
 import { useAwake } from '../../motion/awake';
+import { realDate } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * DAY: a custom block (an object). A tear-off page sunk into a raise slab.
@@ -172,7 +173,7 @@ const useDay = (part: string) => {
   return s;
 };
 
-const CARD = 'mu-day flex flex-col w-day-width h-day-height p-day-pad gap-day-gap';
+const CARD = 'mu-day box-border flex flex-col w-day-width max-w-full h-day-height p-day-pad gap-day-gap';
 const PAGE = 'mu-day-page overflow-clip flex-none h-day-page-height rounded-day-page-radius';
 const TEAR = 'mu-day-tear absolute top-day-page-tear-top start-day-page-tear-left w-day-page-tear-width h-day-page-tear-height m-0 p-0 border-0 bg-transparent cursor-pointer rounded-day-page-tear-radius focus-visible:focus-ring';
 const SIDE = 'absolute top-day-page-side-top end-day-page-side-right w-day-page-side flex flex-col items-center';
@@ -205,7 +206,7 @@ const Root = React.forwardRef<HTMLElement, DayRootProps>(function DayRoot(
   }, [watch, ref]);
   const [offset, setOffset] = React.useState(0);
   const [frame, setFrame] = React.useState(-1);
-  const base = date ?? new Date(nowMs);
+  const base = realDate(date) ?? new Date(nowMs);
   const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
   const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
   const f = facts(day);
@@ -296,7 +297,7 @@ function Year({ className, ...props }: Omit<React.HTMLAttributes<HTMLDivElement>
   const own = 'flex items-center h-day-year-height gap-day-year-gap';
   return (
     <div className={className ? `${own} ${className}` : own} {...props}>
-      <svg role="img" aria-label={`Day ${f.doy} of ${f.yearDays}: ${f.left} days left`} shapeRendering="crispEdges" viewBox="0 0 135 70" className="block flex-none w-day-year-width h-day-year-height">
+      <svg role="img" aria-label={`Day ${f.doy} of ${f.yearDays}: ${f.left} days left`} shapeRendering="crispEdges" viewBox="0 0 135 70" className="block min-w-0 w-day-year-width h-day-year-height">
         <path d={year.left} className="fill-day-ink-left" />
         <path d={year.past} className="fill-ink2" />
         <path data-part="today" d={year.today} className="fill-day-ink-sunday" />
@@ -327,8 +328,8 @@ function Line({ lines = DAY_LINES, line, className, ...props }: DayLineProps) {
   const own = 'm-0 flex flex-col gap-day-text-gap';
   return (
     <figure className={className ? `${own} ${className}` : own} {...props}>
-      <blockquote className="m-0 type-title text-ink">{chosen.text}</blockquote>
-      <figcaption className="type-meta text-ink2">{chosen.by}</figcaption>
+      <blockquote className="m-0 type-title text-ink wrap-anywhere">{chosen.text}</blockquote>
+      <figcaption className="type-meta text-ink2 wrap-anywhere">{chosen.by}</figcaption>
     </figure>
   );
 }
@@ -366,7 +367,7 @@ export interface DayTileProps extends Omit<React.HTMLAttributes<HTMLElement>, 'c
 /** A small day tile: the date in dots, the weekday and month, the days left and the moon. */
 export const DayTile = React.forwardRef<HTMLElement, DayTileProps>(function DayTile({ date, weekendInk = true, className, ...props }, ref) {
   const nowMs = useNow(!date, 60000);
-  const day = date ?? new Date(nowMs);
+  const day = realDate(date) ?? new Date(nowMs);
   const f = facts(day);
   const p = page(SMALL, f.dom, 1, false);
   const ink = inkOf(f.wd, weekendInk);

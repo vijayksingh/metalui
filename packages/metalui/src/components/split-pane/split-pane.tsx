@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { finite, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SPLIT PANE, two places side by side (or stacked) with a divider you can move
@@ -48,9 +49,13 @@ function Pane({ children }: { children?: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function Root({ orientation = 'horizontal', size, defaultSize = 30, onSizeChange, min = 15, max = 85, collapsible, label, children, className }: SplitPaneProps) {
+function Root({ orientation = 'horizontal', size, defaultSize: askedSize = 30, onSizeChange, min: low = 15, max: high = 85, collapsible, label, children, className }: SplitPaneProps) {
+  // Shares of a hundred, with the ends in either order.
+  const ends = [within(finite(low, 15), 0, 100), within(finite(high, 85), 0, 100)];
+  const min = Math.min(...ends), max = Math.max(...ends);
+  const defaultSize = within(finite(askedSize, 30), min, max);
   const [own, setOwn] = React.useState(defaultSize);
-  const current = size ?? own;
+  const current = within(finite(size, own), 0, max);
   const [dragging, setDragging] = React.useState(false);
   const [snapping, setSnapping] = React.useState(false);
   const root = React.useRef<HTMLDivElement>(null);
@@ -59,6 +64,7 @@ function Root({ orientation = 'horizontal', size, defaultSize = 30, onSizeChange
   const horizontal = orientation === 'horizontal';
 
   const set = (v: number, snap = false) => {
+    if (!Number.isFinite(v)) return; // a pane with no size yet has no shares to give
     const next = Math.round(Math.min(max, Math.max(0, v)) * 10) / 10;
     setSnapping(snap);
     if (size === undefined) setOwn(next);
@@ -66,7 +72,7 @@ function Root({ orientation = 'horizontal', size, defaultSize = 30, onSizeChange
   };
   const extent = () => {
     const r = root.current!.getBoundingClientRect();
-    return horizontal ? r.width : r.height;
+    return Math.max(1, horizontal ? r.width : r.height);
   };
   const read = (name: string, fallback: number) => {
     const el = root.current;
@@ -95,7 +101,7 @@ function Root({ orientation = 'horizontal', size, defaultSize = 30, onSizeChange
   };
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
-    e.currentTarget.releasePointerCapture(e.pointerId);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     box.current = null;
     setDragging(false);
     settle(current);

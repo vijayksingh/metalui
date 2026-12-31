@@ -19,12 +19,12 @@ import { useRender } from '@base-ui/react/use-render';
  * Slots: Card.Root, Card.Media, Card.Title, Card.Description, Card.Footer.
  * ───────────────────────────────────────────────────────── */
 
-const ROOT = 'mu-card relative grid gap-card-gap p-card-pad rounded-surface-radius-card recipe-surface-raise card-lift has-[.mu-card-link:focus-visible]:focus-ring data-selected:card-selected';
+const ROOT = 'mu-card relative grid grid-cols-1 gap-card-gap p-card-pad rounded-surface-radius-card recipe-surface-raise card-lift has-[.mu-card-link:focus-visible]:focus-ring data-selected:card-selected';
 const MEDIA = 'mu-card-media h-card-media card-media-bleed';
-const TITLE = 'mu-card-title static m-0 type-title text-ink text-balance';
+const TITLE = 'mu-card-title static m-0 type-title text-ink text-balance wrap-anywhere';
 const LINK = 'mu-card-link static text-inherit no-underline outline-none card-stretch';
 const HEADINGS = { 2: 'h2', 3: 'h3', 4: 'h4' } as const;
-const DESCRIPTION = 'mu-card-description m-0 type-body text-ink2';
+const DESCRIPTION = 'mu-card-description m-0 type-body text-ink2 wrap-anywhere';
 const FOOTER = 'mu-card-footer relative z-1 flex flex-wrap items-center gap-card-footer-gap mt-card-footer-gap';
 
 export interface CardRootProps extends React.HTMLAttributes<HTMLElement> {
@@ -42,8 +42,12 @@ function Root({ selected, render, className, ...props }: CardRootProps) {
   });
 }
 
-function Media({ className, alt = '', ...props }: React.ImgHTMLAttributes<HTMLImageElement>) {
-  return <img alt={alt} className={className ? `${MEDIA} ${className}` : MEDIA} {...props} />;
+/** A picture that doesn't load leaves its place, in the well, and still says what it was. */
+function Media({ className, alt = '', onError, ...props }: React.ImgHTMLAttributes<HTMLImageElement>) {
+  const [failed, setFailed] = React.useState<string | null>(null);
+  const src = String(props.src ?? '');
+  if (failed === src) return <div role={alt ? 'img' : undefined} aria-label={alt || undefined} className={`${MEDIA} recipe-well-field${className ? ` ${className}` : ''}`} />;
+  return <img onError={(event) => { setFailed(src); onError?.(event); }} alt={alt} className={className ? `${MEDIA} ${className}` : MEDIA} {...props} />;
 }
 
 export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {

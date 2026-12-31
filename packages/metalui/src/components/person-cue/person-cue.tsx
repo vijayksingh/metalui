@@ -79,7 +79,7 @@ export const PersonCue = React.forwardRef<HTMLButtonElement, PersonCueProps>(fun
     if (typeof ref === 'function') ref(element); else if (ref) ref.current = element;
   }, [ref]);
   const glyph = (choice?: PersonCueChoice) => choice?.avatar ?? <Icon name="person" size={MARK_GLYPH_SIZE} />;
-  const own = 'mu-person-cue person-cue relative inline-grid align-baseline border-0 bg-transparent p-0 type-content text-ink select-none focus-visible:focus-ring data-disabled:opacity-field-state-disabled';
+  const own = 'mu-person-cue person-cue relative inline-grid grid-cols-1 max-w-full text-start wrap-anywhere align-baseline border-0 bg-transparent p-0 type-content text-ink select-none focus-visible:focus-ring data-disabled:opacity-field-state-disabled';
   const names = [...new Set([...choices.map(choice => choice.value), value])];
   const description = [...new Set(["Choose a known person. Arrows or type a name, Return chooses, Escape cancels.", triggerEvents["aria-description"], triggerProps?.["aria-description"]].filter(Boolean))].join(" ");
   return <BaseSelect.Root<string> value={value} open={open} disabled={disabled || !valid}
@@ -95,14 +95,14 @@ export const PersonCue = React.forwardRef<HTMLButtonElement, PersonCueProps>(fun
     }}>
     <BaseSelect.Trigger {...mergeProps({ onFocus: () => setHintOpen(true), onBlur: () => setHintOpen(false) }, triggerEvents, triggerProps ?? {})} ref={triggerRef} aria-label={`${label}: ${value}`} aria-readonly={readOnly || undefined}
       data-value={value} data-readonly={readOnly || undefined} className={className ? `${own} ${className}` : own} aria-description={description}>
-      {!reading && names.map(name => <span key={name} aria-hidden className="invisible col-start-1 row-start-1 whitespace-nowrap">{name}</span>)}
-      <Tooltip label="Choose a known person · Arrows or type a name" open={hint && hintOpen && !open && mutable} onOpenChange={next => setHintOpen(next)}><span className="col-start-1 row-start-1 justify-self-start"><Mark kind="duration" meaning="person" meaningLabel={value} meaningGlyph={glyph(current)} raw={raw}><SwapText value={value} /></Mark></span></Tooltip>
+      {!reading && names.map(name => <span key={name} aria-hidden className="invisible col-start-1 row-start-1 min-w-0 wrap-anywhere">{name}</span>)}
+      <Tooltip label="Choose a known person · Arrows or type a name" open={hint && hintOpen && !open && mutable} onOpenChange={next => setHintOpen(next)}><span className="col-start-1 row-start-1 min-w-0 max-w-full justify-self-start"><Mark kind="duration" meaning="person" meaningLabel={value} meaningGlyph={glyph(current)} raw={raw}><SwapText value={value} /></Mark></span></Tooltip>
     </BaseSelect.Trigger>
     <BaseSelect.Portal>
       <BaseSelect.Positioner data-mu-colorway={colorway} className="mu-menu-positioner z-menu-z" align="start" sideOffset={offset()}>
         <BaseSelect.Popup className={`${menuParts.PLATE} relative`} aria-label={label}>
           <ListGlide />
-          {choices.map(choice => <BaseSelect.Item key={choice.value} value={choice.value} disabled={choice.disabled} aria-label={choice.label && choice.label !== choice.value ? `${choice.label} (${choice.value})` : choice.value} className={menuParts.LIVE_ROW}>
+          {choices.map((choice, at) => <BaseSelect.Item key={at} value={choice.value} disabled={choice.disabled} aria-label={choice.label && choice.label !== choice.value ? `${choice.label} (${choice.value})` : choice.value} className={menuParts.LIVE_ROW}>
             <span aria-hidden className={menuParts.GLYPH}>{glyph(choice)}</span>
             <BaseSelect.ItemText className={menuParts.LABEL}>{choice.label ?? choice.value}</BaseSelect.ItemText>
             <BaseSelect.ItemIndicator keepMounted render={(indicatorProps, state) => <TickGlyph {...indicatorProps as React.SVGProps<SVGSVGElement>} mark={state.selected ? 'tick' : null} className="mu-select-mark select-mark" />} />

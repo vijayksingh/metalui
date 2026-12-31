@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { isPlace, zoomOf } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * PERFECT PREVIEW: hold to perfect (DRAWING.md DR-05)
@@ -43,11 +44,12 @@ const OUTLINE = {
 };
 
 /** The fitted shape, tracing itself while the pen is held still. */
-export function PerfectPreview({ d, phase, tune, scale = 1, onHeld, className }: PerfectPreviewProps) {
+export function PerfectPreview({ d, phase, tune, scale: zoom = 1, onHeld, className }: PerfectPreviewProps) {
   if (phase === 'idle') return null;
+  const scale = zoomOf(zoom);
   const vars = { '--mu-canvas-scale': scale } as React.CSSProperties;
   if (phase === 'tuning') {
-    if (!tune) return null;
+    if (!tune || !isPlace(tune.centre) || !isPlace(tune.pointer)) return null;
     const { centre: c, pointer: p } = tune;
     const r = 3 / scale;
     return (

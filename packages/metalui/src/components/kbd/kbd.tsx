@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { oneLine } from '../../text/words';
 
 /* KEYCAP (the reference design's kbd). Static: a key is shown, never pressed. Glyphs only: ⌘ ⌥ ⇧ ⌃ ⎋ ↩ ⌫ ↑ ↓, letters. */
 
@@ -14,7 +15,7 @@ export interface KbdProps extends React.HTMLAttributes<HTMLElement> {
 const NAMES: Record<string, string> = { '⌘': 'Command', '⌥': 'Option', '⇧': 'Shift', '⌃': 'Control', '⎋': 'Escape', '↩': 'Return', '⌫': 'Delete', '↑': 'Up', '↓': 'Down', '←': 'Left', '→': 'Right' };
 
 /* Styled with the theme's utilities (the kbd recipe). A cap after a cap sits the recipe's gap away. */
-const FRAME = 'mu-kbd box-border inline-flex items-center justify-center whitespace-nowrap align-middle type-kbd [.mu-kbd+&]:ms-kbd-gap';
+const FRAME = 'mu-kbd box-border inline-flex max-w-full items-center justify-center whitespace-nowrap align-middle type-kbd [.mu-kbd+&]:ms-kbd-gap';
 const SIZES = {
   default: 'min-w-kbd-min h-kbd-height px-kbd-pad',
   small: 'min-w-kbd-small-min h-kbd-small-height px-kbd-small-pad',
@@ -36,7 +37,7 @@ export const Kbd = React.forwardRef<HTMLElement, KbdProps>(function Kbd({ size =
   const spoken = label ?? (text && [...text].some((c) => NAMES[c]) ? [...text].map((c) => NAMES[c] ?? c).join(' ') : undefined);
   return (
     <kbd ref={ref} data-size={size} data-surface={surface} aria-label={spoken} className={`${FRAME} ${SIZES[size]} ${surface === 'sunk' ? 'rounded-pill' : RADII[size]} ${SURFACES[surface]}${className ? ` ${className}` : ''}`} {...props}>
-      {children}
+      {oneLine(children)}
     </kbd>
   );
 });

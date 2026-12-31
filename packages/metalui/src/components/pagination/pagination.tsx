@@ -3,6 +3,7 @@
 import { Icon } from '../../icons/Icon';
 import { SlidingIndicator } from '../../motion/indicator';
 import { trackParts } from '../switcher/switcher';
+import { whole, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * PAGINATION, moving through pages of results
@@ -35,7 +36,8 @@ export interface PaginationProps {
 }
 
 /** The page numbers to show, with null for a gap. */
-export function pageWindow(page: number, count: number, siblings = 1): (number | null)[] {
+export function pageWindow(at: number, total: number, around = 1): (number | null)[] {
+  const count = whole(total), page = within(whole(at, 1), 1, Math.max(1, count)), siblings = whole(around, 1);
   const out: (number | null)[] = [];
   const lo = Math.max(2, page - siblings);
   const hi = Math.min(count - 1, page + siblings);
@@ -48,9 +50,11 @@ export function pageWindow(page: number, count: number, siblings = 1): (number |
 }
 
 /** Moving through pages of results. */
-export function Pagination({ page, count, onPageChange, siblings = 1, className, ...aria }: PaginationProps) {
+export function Pagination({ page: hostPage, count: hostCount, onPageChange, siblings = 1, className, ...aria }: PaginationProps) {
+  // A page past the end (rows were deleted, a stale link) shows as the last one, and pressing it goes there.
+  const count = whole(hostCount), page = within(whole(hostPage, 1), 1, Math.max(1, count));
   const pages = pageWindow(page, count, siblings);
-  const go = (p: number) => { if (p >= 1 && p <= count && p !== page) onPageChange(p); };
+  const go = (p: number) => { if (p >= 1 && p <= count && p !== hostPage) onPageChange(p); };
   return (
     <nav aria-label={aria['aria-label'] ?? 'Pagination'} className={className ? `mu-pagination ${className}` : 'mu-pagination'}>
       <div className={`${TRACK} items-center`}>

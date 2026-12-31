@@ -5,6 +5,7 @@ import { Icon } from '../../icons/Icon';
 import { Chip } from '../../components/chip/chip';
 import { Label } from '../../components/label/label';
 import { IconButton } from '../../components/icon-button/icon-button';
+import { NO_VALUE, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * SUGGESTION CHIP (the reference design's .sugg): a composition
@@ -22,7 +23,7 @@ import { IconButton } from '../../components/icon-button/icon-button';
 /* Faint until its block (the host, .mu-icon-trigger) is hovered or it holds focus; it arrives on settle
  * from 3 above and .96. Layout from the suggestion group. */
 const CHIP = 'mu-suggestion opacity-suggestion-rest-opacity transition-opacity ease-settle duration-settle animate-suggestion-in [@media(hover:hover)_and_(pointer:fine)]:in-[.mu-icon-trigger:hover]:opacity-100 pointer-hover:opacity-100 focus-within:opacity-100 data-host-hover:opacity-100';
-const CONF = 'mu-suggestion-conf ms-suggestion-conf-margin-start me-suggestion-conf-margin-end';
+const CONF = 'mu-suggestion-conf flex-none ms-suggestion-conf-margin-start me-suggestion-conf-margin-end';
 
 export interface SuggestionChipProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'children'> {
   /** The question, as a person would ask it: "Task?", "Date friday?", "Track as sleep?", "Move to Done?". */
@@ -40,13 +41,15 @@ export const SuggestionChip = React.forwardRef<HTMLSpanElement, SuggestionChipPr
   { label, confidence, onAccept, onDismiss, hostHovered, className, ...props },
   ref,
 ) {
-  const conf = confidence.toFixed(2);
+  // A share from 0 to 1; a recognizer that gave no number shows a dash, never a made-up certainty.
+  const known = Number.isFinite(confidence);
+  const conf = known ? within(confidence, 0, 1).toFixed(2) : NO_VALUE;
   return (
     <Chip.Root
       ref={ref}
       variant="suggestion"
       role="group"
-      aria-label={`Suggestion: ${label} Confidence ${conf}`}
+      aria-label={`Suggestion: ${label} Confidence ${known ? conf : 'unknown'}`}
       data-host-hover={hostHovered ? '' : undefined}
       className={className ? `${CHIP} ${className}` : CHIP}
       {...props}

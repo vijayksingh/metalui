@@ -165,7 +165,7 @@ function Track() {
   const to = coordinate(c.values.at(-1)!);
   const start = Math.min(from, to), scale = Math.abs(to - from) / Math.max(Number.EPSILON, extent);
   const transform = vertical ? `translateY(${start}px) scaleY(${scale})` : `translateX(${start}px) scaleX(${scale})`;
-  return <BaseSlider.Track render={<Well variant="track" radius="pill" />} className={TRACK}><BaseSlider.Indicator className={FILL} style={{ inset: 0, width: '100%', height: '100%', transform, transformOrigin: vertical ? 'top' : 'left' }} /></BaseSlider.Track>;
+  return <BaseSlider.Track render={<Well variant="track" radius="pill" />} className={TRACK}><BaseSlider.Indicator className={FILL} style={{ top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%', transform, transformOrigin: vertical ? 'top' : 'left' }} /></BaseSlider.Track>;
 }
 function Marks({ at }: { at: number[] }) {
   const c = useSlider();
@@ -173,7 +173,7 @@ function Marks({ at }: { at: number[] }) {
 }
 function Ticks({ ticks }: { ticks: { at: number; label: React.ReactNode }[] }) {
   const c = useSlider();
-  return <div className="mu-slider-ticks absolute slider-travel pointer-events-none slider-ticks-place" aria-hidden>{ticks.map((t, index) => <span key={index} className="absolute flex -translate-x-1/2 flex-col items-center gap-slider-tick-gap type-meta text-ink2 whitespace-nowrap mu-slider-tick" style={c.orientation === 'vertical' ? { bottom: `${t.at * 100}%` } : c.rtl ? { right: `${t.at * 100}%` } : { left: `${t.at * 100}%` }}><i className="block w-slider-tick-w h-slider-tick-h bg-slider-tick-color" /><span className={`max-w-24 ${ONE_LINE}`}>{t.label}</span></span>)}</div>;
+  return <div className="mu-slider-ticks absolute slider-travel pointer-events-none slider-ticks-place" aria-hidden>{ticks.map((t, index) => <span key={index} className="absolute flex -translate-x-1/2 flex-col items-center gap-slider-tick-gap type-meta text-ink2 whitespace-nowrap mu-slider-tick" style={c.orientation === 'vertical' ? { bottom: `${t.at * 100}%` } : c.rtl ? { right: `${t.at * 100}%` } : { left: `${t.at * 100}%` }}><i className="block w-slider-tick-w h-slider-tick-h bg-slider-tick-color" /><span className={`max-w-96 ${ONE_LINE}`}>{t.label}</span></span>)}</div>;
 }
 function Knob({ index = 0, className, style, onKeyDown, ...props }: BaseSlider.Thumb.Props) {
   const c = useSlider();

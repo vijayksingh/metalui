@@ -6,6 +6,7 @@ import { LifeIcon } from '../../icons/life/LifeIcon';
 import { SPRINGS } from '../../motion/springs.generated';
 import { SwapText } from '../../motion/swap';
 import { tagColor, tagIdentity, MARK_GLYPH_SIZE } from './identity.generated';
+import { oneLine } from '../../text/words';
 export { tagColor, tagIdentity } from './identity.generated';
 
 /* ─────────────────────────────────────────────────────────
@@ -113,7 +114,7 @@ export const Mark = React.forwardRef<HTMLSpanElement, MarkProps>(function Mark({
         {meaningGlyph}
       </span>}
       {kind === 'hex' && swatch && !meaning && <i aria-hidden className="mu-cue-swatch mark-swatch" />}
-      <span className="mu-mark-words">{tag && text.startsWith('#') ? <><span className="mu-mark-hash">#</span>{text.slice(1)}</> : formatted ? <span className="mark-format"><span aria-hidden className="mark-reserve">{text}</span><span aria-hidden className="mark-reserve">{formatted}</span><span className="mark-face"><SwapText value={raw ? text : formatted} /></span></span> : children}</span>
+      <span className="mu-mark-words wrap-anywhere">{tag && text.startsWith('#') ? <><span className="mu-mark-hash">#</span>{text.slice(1)}</> : formatted ? <span className="mark-format max-w-full wrap-anywhere"><span aria-hidden className="mark-reserve">{text}</span><span aria-hidden className="mark-reserve">{formatted}</span><span className="mark-face"><SwapText value={raw ? text : formatted} /></span></span> : children}</span>
       {act > 0 && !tag && <span key={`line-${act}`} aria-hidden className="mu-mark-underline mark-recognition-line" />}
     </span>
   );
@@ -129,9 +130,9 @@ export interface MarkUrlProps extends React.AnchorHTMLAttributes<HTMLAnchorEleme
 /** A URL at rest: a short host pill. While writing, show the raw URL as plain text instead. */
 export const MarkUrl = React.forwardRef<HTMLAnchorElement, MarkUrlProps>(function MarkUrl({ host, glyph, className, ...props }, ref) {
   return (
-    <a ref={ref} target="_blank" rel="noopener noreferrer" className={className ? `mu-cue-url type-ui mark-url ${className}` : 'mu-cue-url type-ui mark-url'} {...props}>
+    <a ref={ref} target="_blank" rel="noopener noreferrer" className={className ? `mu-cue-url type-ui mark-url max-w-full box-border ${className}` : 'mu-cue-url type-ui mark-url max-w-full box-border'} {...props}>
       {glyph}
-      {host}
+      {oneLine(host)}
     </a>
   );
 });

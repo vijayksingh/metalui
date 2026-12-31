@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { WRAP } from '../../text/words';
 
 /* ─────────────────────────────────────────────────────────
  * EMPTY STATE, a place with nothing in it yet
@@ -13,11 +14,11 @@ import * as React from 'react';
  * A place: it holds the space where objects will be. It uses the well.
  * ───────────────────────────────────────────────────────── */
 
-const ROOT = 'mu-empty-state grid justify-items-center gap-empty-state-gap max-w-empty-state-max-width mx-auto p-empty-state-pad text-center empty-state-arrive';
+const ROOT = 'mu-empty-state grid grid-cols-1 box-border max-w-full justify-items-center gap-empty-state-gap max-w-empty-state-max-width mx-auto p-empty-state-pad text-center empty-state-arrive';
 const WELL = 'mu-empty-state-well grid place-items-center size-empty-state-well-size rounded-empty-state-well-radius recipe-well-field text-ink3 [&>svg]:size-empty-state-well-glyph';
-const TITLE = 'mu-empty-state-title m-0 type-title text-ink text-balance';
-const LINE = 'mu-empty-state-description m-0 type-body text-ink2';
-const ACTION = 'mu-empty-state-action mt-empty-state-action-gap flex flex-wrap justify-center gap-empty-state-gap';
+const TITLE = 'mu-empty-state-title m-0 max-w-full type-title text-ink text-balance wrap-anywhere';
+const LINE = 'mu-empty-state-description m-0 max-w-full type-body text-ink2 wrap-anywhere';
+const ACTION = 'mu-empty-state-action max-w-full mt-empty-state-action-gap flex flex-wrap justify-center gap-empty-state-gap';
 const COMPACT = 'mu-empty-state flex flex-wrap items-center justify-center gap-empty-state-gap py-empty-state-gap type-body text-ink3 empty-state-arrive';
 
 export interface EmptyStateProps {
@@ -39,7 +40,7 @@ export function EmptyState({ title, description, icon, action, compact, classNam
   if (compact) {
     return (
       <div role="status" className={className ? `${COMPACT} ${className}` : COMPACT}>
-        <span>{title}{description ? <> · {description}</> : null}</span>
+        <span className={WRAP}>{title}{description ? <> · {description}</> : null}</span>
         {action}
       </div>
     );

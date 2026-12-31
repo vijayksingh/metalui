@@ -4,6 +4,7 @@ import * as React from 'react';
 import { MorphIcon } from '../../icons/MorphIcon';
 import { Checkbox } from '../checkbox/checkbox';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
+import { NO_VALUE, realDate, uniqueKeys } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * TABLE, rows of a person's things, read across and compared down
@@ -52,15 +53,32 @@ export interface TableProps<Row> {
 }
 
 const TABLE = 'mu-table w-full table-reset';
-const CAPTION = 'mu-table-caption caption-top text-start pb-table-caption-gap type-title text-ink text-balance';
-const TH = 'mu-table-th align-middle h-table-head-height px-table-row-pad-x type-label engraved text-start font-normal table-rule data-end:text-end';
+const CAPTION = 'mu-table-caption caption-top text-start pb-table-caption-gap type-title text-ink text-balance wrap-anywhere';
+const SCROLL = 'mu-table-scroll max-w-full overflow-x-auto overflow-y-hidden overscroll-x-contain';
+const TH = 'mu-table-th wrap-anywhere align-middle h-table-head-height px-table-row-pad-x type-label engraved text-start font-normal table-rule data-end:text-end';
 const SORT = 'mu-table-sort inline-flex items-center gap-table-sort-gap border-0 bg-transparent p-0 table-sort-button cursor-pointer outline-none focus-visible:focus-ring';
 // The authored arrow points north-east; a fixed -45 degree alignment puts its axis on the column.
 const ARROW = 'mu-table-arrow size-table-sort-glyph table-sort-arrow -rotate-45';
 const TR = 'mu-table-row transition-row pointer-hover:not-data-selected:recipe-switcher data-selected:bg-table-select-tint';
-const TD = 'mu-table-td align-middle h-table-row-height px-table-row-pad-x type-ui text-ink table-rule data-end:text-end data-end:tabular-nums';
+const TD = 'mu-table-td wrap-anywhere align-middle h-table-row-height px-table-row-pad-x type-ui text-ink table-rule data-end:text-end data-end:tabular-nums';
 const EMPTY = 'mu-table-empty h-table-row-height px-table-row-pad-x type-body text-ink3 text-center';
 const CHECK = 'mu-table-check w-table-row-height px-table-row-pad-x';
+
+const missing = (v: unknown) => v == null || v === '' || (typeof v === 'number' && Number.isNaN(v));
+
+/** A cell with no `cell` of its own: words and numbers as they are, a date in the reader's own form, and a dash for
+ *  anything that has no words. */
+function plain(value: unknown): React.ReactNode {
+  if (value == null) return '';
+  if (value instanceof Date) return realDate(value)?.toLocaleDateString() ?? NO_VALUE;
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : NO_VALUE;
+  if (Array.isArray(value)) return value.map((v) => plain(v)).join(', ');
+  if (React.isValidElement(value)) return value;
+  return typeof value === 'object' || typeof value === 'function' ? NO_VALUE : String(value);
+}
+
+/** The same as words only, for a row's spoken name. */
+const plainWords = (value: unknown) => { const words = plain(value); return typeof words === 'string' ? words : ''; };
 
 function readMotion(el: Element) {
   const s = getComputedStyle(el);
@@ -82,6 +100,8 @@ export function Table<Row>({ columns, rows, rowKey, caption, captionHidden, sort
     const dir = current!.direction === 'ascending' ? 1 : -1;
     return [...rows].sort((a, b) => {
       const x = by(a), y = by(b);
+      // Rows with nothing to sort by go last, whichever way the column runs.
+      if (missing(x) || missing(y)) return Number(missing(x)) - Number(missing(y));
       return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir;
     });
   }, [rows, columns, current]);
@@ -118,7 +138,9 @@ export function Table<Row>({ columns, rows, rowKey, caption, captionHidden, sort
     onSelectedChange?.(next);
   };
 
+  const keys = uniqueKeys(sorted, (r) => String(rowKey(r)));
   return (
+    <div className={SCROLL}>
     <table className={className ? `${TABLE} ${className}` : TABLE}>
       <caption className={captionHidden ? 'sr-only' : CAPTION}>{caption}</caption>
       <thead>
@@ -146,19 +168,19 @@ export function Table<Row>({ columns, rows, rowKey, caption, captionHidden, sort
       <tbody ref={body}>
         {sorted.length === 0 ? (
           <tr><td colSpan={columns.length + (selectable ? 1 : 0)} className={EMPTY}>{empty}</td></tr>
-        ) : sorted.map((r) => {
+        ) : sorted.map((r, i) => {
           const key = rowKey(r);
           const on = selectable && selected!.has(key);
           return (
-            <tr key={key} data-key={key} data-selected={on ? '' : undefined} aria-selected={selectable ? on : undefined} className={TR}>
+            <tr key={keys[i]} data-key={keys[i]} data-selected={on ? '' : undefined} aria-selected={selectable ? on : undefined} className={TR}>
               {selectable && (
                 <td className={`${TD} ${CHECK}`}>
-                  <Checkbox size="row" aria-label={`Select ${rowLabel ? rowLabel(r) : String((r as Record<string, unknown>)[columns[0].key] ?? key)}`} checked={on} onCheckedChange={(v) => setOne(key, !!v)} />
+                  <Checkbox size="row" aria-label={`Select ${rowLabel ? rowLabel(r) : plainWords((r as Record<string, unknown>)[columns[0]?.key]) || key}`} checked={on} onCheckedChange={(v) => setOne(key, !!v)} />
                 </td>
               )}
               {columns.map((c) => (
                 <td key={c.key} data-end={c.align === 'end' ? '' : undefined} className={TD}>
-                  {c.cell ? c.cell(r) : String((r as Record<string, unknown>)[c.key] ?? '')}
+                  {c.cell ? c.cell(r) : plain((r as Record<string, unknown>)[c.key])}
                 </td>
               ))}
             </tr>
@@ -166,5 +188,6 @@ export function Table<Row>({ columns, rows, rowKey, caption, captionHidden, sort
         })}
       </tbody>
     </table>
+    </div>
   );
 }

@@ -5,15 +5,17 @@ import { Progress as BaseProgress } from '@base-ui/react/progress';
 import { SwapText } from '../../motion/swap';
 import { MorphIcon } from '../../icons/MorphIcon';
 import { useReducedMotion } from '../../motion/reduced';
+import { WRAP } from '../../text/words';
+import { finite, whole, within } from '../../text/values';
 
 export type ProgressState = 'idle' | 'running' | 'complete' | 'failed' | 'paused' | 'cancelled';
 export type ProgressShape = 'bar' | 'slim' | 'ring' | 'segmented' | 'buffered';
 interface Context { ratio: number; unknown: boolean; state: ProgressState; shape: ProgressShape; size: 'compact' | 'regular'; segments: number; buffer: number; visible: boolean; reduced: boolean }
 const Context = React.createContext<Context | null>(null);
 const useProgress = () => { const context = React.useContext(Context); if (!context) throw new Error('Progress parts must be inside Progress'); return context; };
-const ROOT = 'mu-progress grid min-w-progress-min-width gap-progress-gap progress-state';
-const HEAD = 'mu-progress-head mu-cluster justify-between gap-progress-gap';
-const LABEL = 'mu-progress-label type-ui text-ink';
+const ROOT = 'mu-progress grid grid-cols-1 max-w-full min-w-progress-min-width gap-progress-gap progress-state';
+const HEAD = 'mu-progress-head flex flex-wrap items-center justify-between gap-progress-gap';
+const LABEL = 'mu-progress-label min-w-0 type-ui text-ink';
 const VALUE = 'mu-progress-value type-meta tabular-nums text-ink2';
 const TRACK = 'mu-progress-track relative block h-progress-height rounded-pill overflow-clip recipe-switch';
 const FILL = 'mu-progress-fill block h-full rounded-pill recipe-switch-on transition-progress-fill';
@@ -32,6 +34,8 @@ export interface ProgressProps extends Omit<BaseProgress.Root.Props, 'className'
   buffer?: number;
   detail?: React.ReactNode;
 }
+/** Past this many, segments are thinner than the gap between them. */
+const MOST_SEGMENTS = 100;
 function Track() {
   const c = useProgress();
   const paused = !c.visible || c.state !== 'running';
@@ -55,8 +59,9 @@ function Root({ label, showValue, className, children, state: requested, shape =
   const reduced = useReducedMotion(element);
   const [visible, setVisible] = React.useState(false);
   const [settled, setSettled] = React.useState(false);
-  const minimum = props.min ?? 0, maximum = props.max ?? 100;
-  const normalized = props.value == null ? null : Math.max(minimum, Math.min(maximum, props.value));
+  const minimum = finite(props.min, 0), maximum = finite(props.max, 100);
+  // An amount that isn't a number is an amount nobody knows: the waiting look, not "NaN%".
+  const normalized = props.value == null || !Number.isFinite(props.value) ? null : Math.max(minimum, Math.min(maximum, props.value));
   const ratio = normalized == null ? 0 : (normalized - minimum) / Math.max(Number.EPSILON, maximum - minimum);
   const state = requested ?? (ratio >= 1 ? 'complete' : 'running');
   React.useEffect(() => {
@@ -75,9 +80,9 @@ function Root({ label, showValue, className, children, state: requested, shape =
   const suffix = state === 'complete' && !settled ? 'finishing' : state;
   const valueText = normalized == null ? `Amount unknown · ${suffix}${typeof detail === 'string' ? ` · ${detail}` : ''}` : `${Math.round(ratio * 100)}% · ${suffix}${typeof detail === 'string' ? ` · ${detail}` : ''}`;
   const displayLabel = settled ? completeLabel ?? label : label;
-  const context: Context = { ratio, unknown: normalized === null, state, shape, size, segments: Math.max(1, Math.floor(segments)), buffer: Math.max(ratio, Math.min(1, ((buffer ?? normalized ?? minimum) - minimum) / Math.max(Number.EPSILON, maximum - minimum))), visible, reduced };
+  const context: Context = { ratio, unknown: normalized === null, state, shape, size, segments: within(whole(segments, 4), 1, MOST_SEGMENTS), buffer: Math.max(ratio, Math.min(1, (finite(buffer, normalized ?? minimum) - minimum) / Math.max(Number.EPSILON, maximum - minimum))), visible, reduced };
   return <Context.Provider value={context}><BaseProgress.Root {...props} value={normalized} ref={setElement} aria-valuetext={props['aria-valuetext'] ?? valueText} aria-busy={state === 'running' || state === 'complete' && !settled || undefined} data-state={state} data-size={size} className={`${ROOT}${shape === 'ring' ? ' min-w-0 w-fit' : ''}${className ? ` ${className}` : ''}`}>
-    {children ?? <>{shape !== 'slim' && (label != null || showValue) && <span className={HEAD}>{label != null ? <Label><span className="mu-cluster gap-mu-related"><MorphIcon name={glyph} className="size-button-compact-glyph" /><SwapText value={typeof displayLabel === 'string' ? displayLabel : ''} />{typeof displayLabel !== 'string' && displayLabel}</span></Label> : <span />}{showValue && normalized != null && <Value />}</span>}<Track />{detail != null && shape !== 'slim' && <span className="type-meta tabular-nums text-ink2">{detail}</span>}</>}
+    {children ?? <>{shape !== 'slim' && (label != null || showValue) && <span className={HEAD}>{label != null ? <Label><span className="flex min-w-0 items-center gap-mu-related"><MorphIcon name={glyph} className="size-button-compact-glyph flex-none" />{typeof displayLabel === 'string' && <span className="min-w-0 overflow-x-clip"><SwapText value={displayLabel} /></span>}{typeof displayLabel !== 'string' && displayLabel}</span></Label> : <span />}{showValue && normalized != null && <Value />}</span>}<Track />{detail != null && shape !== 'slim' && <span className={`type-meta tabular-nums text-ink2 ${WRAP}`}>{detail}</span>}</>}
   </BaseProgress.Root></Context.Provider>;
 }
 export const Progress = Object.assign(Root, { Label, Value, Track, Root });

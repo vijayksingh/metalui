@@ -48,7 +48,7 @@ export interface TooltipProps {
 
 /* Styled with the theme's utilities (the tooltip recipe): the chip fades in and out on settle. */
 const POSITIONER = 'mu-tooltip-positioner z-tooltip-z';
-const POPUP = 'mu-tooltip max-w-tooltip-max-width py-tooltip-pad-y px-tooltip-pad-x rounded-tooltip-radius pointer-events-none type-tooltip text-tooltip-ink recipe-tooltip transition-tooltip data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none';
+const POPUP = 'mu-tooltip box-border wrap-anywhere overflow-x-clip text-ellipsis max-w-tooltip-max-width py-tooltip-pad-y px-tooltip-pad-x rounded-tooltip-radius pointer-events-none type-tooltip text-tooltip-ink recipe-tooltip transition-tooltip data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none';
 const KEY = 'mu-tooltip-key text-tooltip-key-ink';
 
 /** Names an icon-only control and its key, one hover away. */

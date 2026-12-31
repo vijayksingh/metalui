@@ -25,8 +25,9 @@ export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement>, Wai
 
 /** Unknown work in the host's glyph slot. Use Progress when the amount is known. */
 export const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(function Spinner(
-  { active = true, size = 'regular', label = 'Loading', announce = true, showDelay, minVisible, longAfter, className, style, ...props }, ref,
+  { active = true, size: asked = 'regular', label = 'Loading', announce = true, showDelay, minVisible, longAfter, className, style, ...props }, ref,
 ) {
+  const size = typeof asked === 'number' && !(Number.isFinite(asked) && asked > 0) ? 'regular' : asked;
   const root = React.useRef<HTMLSpanElement>(null);
   const [watch, awake] = useAwake();
   const { phase } = useWaiting(active ? 'waiting' : 'done', root, { showDelay, minVisible, longAfter });
