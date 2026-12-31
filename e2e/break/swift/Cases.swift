@@ -20,7 +20,7 @@ private let days = ["2026-02-30", "not a day", "", "0000-00-00", "99999-01-01", 
 private let now = Date(timeIntervalSince1970: 1_798_700_000)
 
 extension Break {
-    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); layers(); parts() }
+    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts() }
 
     static func words() {
         for (what, s) in texts { add("Accordion", what) { Hold(true) { open in MetalAccordion(s, expanded: open) { Text(s) } } } }
@@ -351,7 +351,7 @@ extension Break {
     }
 
     /// What opens over the page, with more in it than its place has.
-    static func layers() {
+    static func tallAndStacked() {
         for (what, s) in texts { add("Dialog", what) { MetalDialogPopup(s) { Text(s) } actions: { MetalButton(s) {}; MetalButton("Save", cap: .primary) {} } } }
         add("Dialog", "sixty lines", shows: ["Rename", "Line 1", "Save"]) { MetalDialogPopup("Rename") { Lines(count: 60) } actions: { MetalButton("Save", cap: .primary) {} } }
         // Asked for its own height, as a Mac sheet asks: it is held to the screen, not to the 210 points a try has here.
