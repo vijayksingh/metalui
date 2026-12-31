@@ -108,7 +108,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
     }
 
     private func move(_ step: Int) {
-        let enabled = options.filter { !$0.disabled }
+        let enabled = options.filter { !$0.disabled }.metalFirsts { $0.value }
         guard !enabled.isEmpty else { return }
         let index = enabled.firstIndex { $0.value == selection } ?? .zero
         let next = (index + step + enabled.count) % enabled.count

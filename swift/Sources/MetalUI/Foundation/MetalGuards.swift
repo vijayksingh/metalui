@@ -101,6 +101,13 @@ extension Sequence {
             return MetalKeyed(id: turn == 1 ? key : "\(key)·\(turn)", element: element)
         }
     }
+
+    /// The first entry with each value: what the arrow keys step through where a choice is kept by value. With both
+    /// of two alike in the list, a step from the first reaches the second, which is the first again, for ever.
+    func metalFirsts<Value: Hashable>(by value: (Element) -> Value) -> [Element] {
+        var seen = Set<Value>()
+        return filter { seen.insert(value($0)).inserted }
+    }
 }
 
 /// Whether the focused field is composing a character (an accent, a script typed in steps). Its arrows,

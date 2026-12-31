@@ -288,5 +288,26 @@ extension Break {
         add("Ordinary", "narrow link card", use: false) { MetalLinkFace("https://example.com/plan", width: 140) }
         add("Ordinary", "tool strip with nothing in it", use: false) { HStack { MetalToolStrip(label: "note", items: [], entrance: false); Text("aside") } }
         add("Ordinary", "tooltip with a key and no name", use: false) { Color.gray.frame(width: 20, height: 20).metalTooltipChip("", shortcut: "⌘D").padding(60) }
+        // Exact clicks and keys: the words under each say where the choice ended.
+        add("Keys", "tree, four down past two alike: Outside", use: false, click: CGPoint(x: 90, y: 14), keys: [125, 125, 125, 125]) {
+            Hold(Set(["a"])) { o in Hold(Set<String>()) { v in VStack(alignment: .leading, spacing: 12) {
+                MetalTree("Files", items: [MetalTreeNode("a", "Plans", children: [MetalTreeNode("b", "Harbour"), MetalTreeNode("b", "Harbour, again"), MetalTreeNode("c", "Crane")]), MetalTreeNode("b", "Outside")], selection: v, expanded: o)
+                Text("chosen \(v.wrappedValue.sorted().joined(separator: ", "))") } } }
+        }
+        add("Keys", "tree, down and up again: Plans", use: false, click: CGPoint(x: 90, y: 14), keys: [125, 125, 125, 126, 126, 126]) {
+            Hold(Set(["a"])) { o in Hold(Set<String>()) { v in VStack(alignment: .leading, spacing: 12) {
+                MetalTree("Files", items: [MetalTreeNode("a", "Plans", children: [MetalTreeNode("b", "Harbour"), MetalTreeNode("b", "Harbour, again"), MetalTreeNode("c", "Crane")]), MetalTreeNode("d", "Outside")], selection: v, expanded: o)
+                Text("chosen \(v.wrappedValue.sorted().joined(separator: ", "))") } } }
+        }
+        add("Keys", "switcher, two right past two alike: 2", use: false, click: CGPoint(x: 26, y: 16), keys: [124, 124]) {
+            Hold(5) { v in VStack(alignment: .leading, spacing: 12) {
+                MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 0, title: "Day too"), (value: 1, title: "Week"), (value: 2, title: "Month")])
+                Text("chosen \(v.wrappedValue)") } }
+        }
+        add("Keys", "tag field, left twice past two alike: tide", use: false, click: CGPoint(x: 260, y: 18), keys: [123, 123]) {
+            Hold(["tide", "tide", "berry"]) { v in VStack(alignment: .leading, spacing: 12) {
+                MetalTagField("Tags", tags: v, suggestions: [])
+                Text("tags \(v.wrappedValue.joined(separator: ", "))") } }
+        }
     }
 }

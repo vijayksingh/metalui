@@ -162,9 +162,10 @@ public struct MetalPersonCue: View {
         original = value; highlighted = available.first(where: { $0.value == value })?.value ?? available.first?.value; prefix = ""; open = true
     }
     private func move(_ step: Int) {
-        guard !available.isEmpty else { return }
-        let index = available.firstIndex { $0.value == highlighted } ?? .zero
-        highlighted = available[min(max(index + step, .zero), available.count - 1)].value
+        let people = available.metalFirsts { $0.value }
+        guard !people.isEmpty else { return }
+        let index = people.firstIndex { $0.value == highlighted } ?? .zero
+        highlighted = people[min(max(index + step, .zero), people.count - 1)].value
     }
     private func choose() {
         guard original != nil, let highlighted, available.contains(where: { $0.value == highlighted }) else { return }

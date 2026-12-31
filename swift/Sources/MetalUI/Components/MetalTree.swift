@@ -54,8 +54,9 @@ public struct MetalTree: View {
     private let mode: MetalTreeMode
     private let onAction: ((String) -> Void)?
 
-    /// The row the keyboard is on.
+    /// The place of the row the keyboard is on.
     @State private var current: String?
+    /// The place of the row a range starts from.
     @State private var anchor: String?
     @State private var typed = ""
     @State private var typedAt = Date.distantPast
@@ -73,13 +74,16 @@ public struct MetalTree: View {
         self.onAction = onAction
     }
 
-    private struct Row { let node: MetalTreeNode; let parent: String? }
+    /// `place` and `parent` are places in the tree, not ids: two rows may share an id.
+    private struct Row { let node: MetalTreeNode; let place: String; let parent: String? }
 
     /// The rows on screen, top to bottom.
     private var rows: [Row] {
         func walk(_ nodes: [MetalTreeNode], _ parent: String?) -> [Row] {
-            nodes.flatMap { node in
-                [Row(node: node, parent: parent)] + (expanded.contains(node.id) ? walk(node.children, node.id) : [])
+            nodes.metalKeyed(by: \.id).flatMap { entry -> [Row] in
+                let place = MetalTreePlace.of(entry.id, in: parent)
+                return [Row(node: entry.element, place: place, parent: parent)]
+                    + (expanded.contains(entry.element.id) ? walk(entry.element.children, place) : [])
             }
         }
         return walk(items, nil)
@@ -87,13 +91,13 @@ public struct MetalTree: View {
 
     /// The keyboard's row: the last one used, else the chosen one, else the first.
     private var stop: String? {
-        let ids = rows.map(\.node.id)
-        if let current, ids.contains(current) { return current }
-        return ids.first(where: selection.contains) ?? ids.first
+        let rows = self.rows
+        if let current, rows.contains(where: { $0.place == current }) { return current }
+        return (rows.first { selection.contains($0.node.id) } ?? rows.first)?.place
     }
 
     public var body: some View {
-        MetalTreeList(nodes: items, level: 0, selection: selection, expanded: expanded, current: focused ? stop : nil,
+        MetalTreeList(nodes: items, parent: nil, level: 0, selection: selection, expanded: expanded, current: focused ? stop : nil,
                       choosable: mode != .none, open: { setOpen([$0], $1) }, press: press, act: act)
             .contentShape(Rectangle())
             .focusable()
@@ -108,7 +112,7 @@ public struct MetalTree: View {
 
     private func setOpen(_ ids: [String], _ to: Bool) {
         // The keyboard's row, when it goes into a drawer, becomes the drawer's branch.
-        if !to, let stop, let branch = rows.first(where: { ids.contains($0.node.id) && $0.node.holds([stop]) }) { current = branch.node.id }
+        if !to, let stop, let branch = rows.first(where: { ids.contains($0.node.id) && MetalTreePlace.holds($0.place, stop) }) { current = branch.place }
         // With motion off a drawer is open or shut: its rows don't travel.
         var change = Transaction(animation: reduceMotion ? nil : MetalMotion.resolve(to ? .settle : .release, reduceMotion: false).animation)
         change.disablesAnimations = reduceMotion
@@ -117,18 +121,18 @@ public struct MetalTree: View {
         }
     }
 
-    private func press(_ node: MetalTreeNode) {
+    private func press(_ node: MetalTreeNode, at place: String) {
         focused = true
-        current = node.id
+        current = place
         guard mode != .none else {
             if node.isBranch { setOpen([node.id], !expanded.contains(node.id)) }
             return
         }
         #if os(macOS)
         let flags = NSEvent.modifierFlags
-        pick(node, extend: flags.contains(.shift), toggle: flags.contains(.command) || flags.contains(.control))
+        pick(node, at: place, extend: flags.contains(.shift), toggle: flags.contains(.command) || flags.contains(.control))
         #else
-        pick(node, extend: false, toggle: mode == .multiple)
+        pick(node, at: place, extend: false, toggle: mode == .multiple)
         #endif
     }
 
@@ -137,15 +141,15 @@ public struct MetalTree: View {
         else if !node.disabled { onAction?(node.id) }
     }
 
-    private func pick(_ node: MetalTreeNode, extend: Bool, toggle: Bool) {
+    private func pick(_ node: MetalTreeNode, at place: String, extend: Bool, toggle: Bool) {
         guard mode != .none else { return }
-        let ids = rows.map(\.node.id)
-        if extend, mode == .multiple, let anchor, let from = ids.firstIndex(of: anchor), let to = ids.firstIndex(of: node.id) {
+        let rows = self.rows
+        if extend, mode == .multiple, let from = rows.firstIndex(where: { $0.place == anchor }), let to = rows.firstIndex(where: { $0.place == place }) {
             selection = Set(rows[min(from, to)...max(from, to)].map(\.node).filter { !$0.disabled }.map(\.id))
             return
         }
         guard !node.disabled else { return }
-        anchor = node.id
+        anchor = place
         if toggle, mode == .multiple {
             if selection.contains(node.id) { selection.remove(node.id) } else { selection.insert(node.id) }
         } else {
@@ -157,16 +161,16 @@ public struct MetalTree: View {
 
     private func key(_ press: KeyPress) -> KeyPress.Result {
         let rows = self.rows
-        guard let at = rows.firstIndex(where: { $0.node.id == stop }) else { return .ignored }
+        guard let at = rows.firstIndex(where: { $0.place == stop }) else { return .ignored }
         let row = rows[at], node = row.node
         let isOpen = expanded.contains(node.id)
         let command = press.modifiers.contains(.command) || press.modifiers.contains(.control)
 
         func go(_ to: Int) {
-            let next = rows[min(max(to, 0), rows.count - 1)].node
-            current = next.id
+            let next = rows[min(max(to, 0), rows.count - 1)]
+            current = next.place
             // The choice follows the arrows; with ⌘ or Control only the keyboard's row moves.
-            if !(command && mode == .multiple) { pick(next, extend: press.modifiers.contains(.shift), toggle: false) }
+            if !(command && mode == .multiple) { pick(next.node, at: next.place, extend: press.modifiers.contains(.shift), toggle: false) }
         }
 
         // Into a branch is the way the script reads.
@@ -180,17 +184,17 @@ public struct MetalTree: View {
         case .end: go(rows.count - 1)
         case inward:
             if node.isBranch, !isOpen { setOpen([node.id], true) }
-            else if rows.indices.contains(at + 1), rows[at + 1].parent == node.id { go(at + 1) }
+            else if rows.indices.contains(at + 1), rows[at + 1].parent == row.place { go(at + 1) }
         case outward:
             if node.isBranch, isOpen { setOpen([node.id], false) }
-            else if let parent = row.parent, let above = rows.firstIndex(where: { $0.node.id == parent }) { go(above) }
+            else if let parent = row.parent, let above = rows.firstIndex(where: { $0.place == parent }) { go(above) }
         case .return:
-            if !node.isBranch { pick(node, extend: false, toggle: false) }
+            if !node.isBranch { pick(node, at: row.place, extend: false, toggle: false) }
             act(node)
         case .space:
             // Inside a name being typed a space is part of the name.
             if !typed.isEmpty, Date().timeIntervalSince(typedAt) < MetalTreeMetrics.typing { find(" ", from: at, in: rows) }
-            else { pick(node, extend: false, toggle: mode == .multiple) }
+            else { pick(node, at: row.place, extend: false, toggle: mode == .multiple) }
         default:
             guard !command, let character = press.characters.first, !character.isNewline else {
                 if command, press.characters.lowercased() == "a", mode == .multiple {
@@ -217,8 +221,16 @@ public struct MetalTree: View {
         let text = Set(typed).count == 1 ? String(typed.prefix(1)) : typed
         let start = text.count == 1 ? at + 1 : at
         let order = rows[min(start, rows.count)...] + rows[..<min(start, rows.count)]
-        if let found = order.first(where: { $0.node.label.localizedLowercase.hasPrefix(text) }) { current = found.node.id }
+        if let found = order.first(where: { $0.node.label.localizedLowercase.hasPrefix(text) }) { current = found.place }
     }
+}
+
+/// Where a row is: its branch's place, then its own id, told apart from another with the same id beside it.
+private enum MetalTreePlace {
+    /// A character no id is likely to hold.
+    static let step = "\u{1F}"
+    static func of(_ id: String, in parent: String?) -> String { parent.map { $0 + step + id } ?? id }
+    static func holds(_ branch: String, _ row: String) -> Bool { row.hasPrefix(branch + step) }
 }
 
 private enum MetalTreeMetrics {
@@ -233,13 +245,15 @@ private enum MetalTreeMetrics {
 /// The rows of one level, each with its drawer.
 private struct MetalTreeList: View {
     let nodes: [MetalTreeNode]
+    /// The place of the branch they are in.
+    let parent: String?
     let level: Int
     let selection: Set<String>
     let expanded: Set<String>
     let current: String?
     let choosable: Bool
     let open: (String, Bool) -> Void
-    let press: (MetalTreeNode) -> Void
+    let press: (MetalTreeNode, String) -> Void
     let act: (MetalTreeNode) -> Void
     @MetalMotionPreference private var reduceMotion
 
@@ -249,17 +263,18 @@ private struct MetalTreeList: View {
             ForEach(nodes.metalKeyed(by: \.id)) { entry in
                 let node = entry.element
                 let isOpen = node.isBranch && expanded.contains(node.id)
+                let place = MetalTreePlace.of(entry.id, in: parent)
                 VStack(alignment: .leading, spacing: .zero) {
                     MetalTreeRow(node: node, level: level, isOpen: isOpen, chosen: selection.contains(node.id),
-                                 holds: node.isBranch && !isOpen && node.holds(selection), current: current == node.id,
-                                 choosable: choosable, open: open, press: press, act: act)
+                                 holds: node.isBranch && !isOpen && node.holds(selection), current: current == place,
+                                 choosable: choosable, open: open, press: { press($0, place) }, act: act)
                         .padding(.bottom, recipe.points("self.gap"))
                         .zIndex(Double.one)
                     // The drawer comes from under its row and goes back there. A resting row has no fill of its own,
                     // so the slot cuts the drawer off at the row's edge, or its words would cross the row's.
                     VStack(alignment: .leading, spacing: .zero) {
                         if isOpen, !node.children.isEmpty {
-                            MetalTreeList(nodes: node.children, level: level + 1, selection: selection, expanded: expanded,
+                            MetalTreeList(nodes: node.children, parent: place, level: level + 1, selection: selection, expanded: expanded,
                                           current: current, choosable: choosable, open: open, press: press, act: act)
                                 .background(alignment: .topLeading) { rail }
                                 .transition(reduceMotion ? .identity : .move(edge: .top))

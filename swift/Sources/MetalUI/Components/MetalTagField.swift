@@ -188,21 +188,23 @@ public struct MetalTagField: View {
     /// The first press picks up the last tag; the second takes it away.
     private func backspace() -> KeyPress.Result {
         guard query.isEmpty, !metalIsComposing, let last = tags.last else { return .ignored }
-        guard let current = picked, let at = tags.firstIndex(of: current) else { picked = last; return .handled }
+        guard let current = picked, let at = tags.metalFirsts(by: { $0 }).firstIndex(of: current) else { picked = last; return .handled }
         remove(current)
-        picked = tags.isEmpty ? nil : tags[min(at, tags.count - 1)]
+        let left = tags.metalFirsts { $0 }
+        picked = left.isEmpty ? nil : left[min(at, left.count - 1)]
         return .handled
     }
 
     private func step(_ by: Int) -> KeyPress.Result {
         guard query.isEmpty, !metalIsComposing, !tags.isEmpty else { return .ignored }
-        guard let current = picked, let at = tags.firstIndex(of: current) else {
+        let all = tags.metalFirsts { $0 }
+        guard let current = picked, let at = all.firstIndex(of: current) else {
             guard by < 0 else { return .ignored }
-            picked = tags.last
+            picked = all.last
             return .handled
         }
         // Past the last tag is the line itself; before the first there is nothing, so it stays.
-        picked = at + by < 0 ? current : tags.indices.contains(at + by) ? tags[at + by] : nil
+        picked = at + by < 0 ? current : all.indices.contains(at + by) ? all[at + by] : nil
         return .handled
     }
 

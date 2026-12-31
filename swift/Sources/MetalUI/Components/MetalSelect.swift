@@ -223,12 +223,13 @@ public struct MetalSelect<Value: Hashable>: View {
     }
 
     private func move(_ step: Int) {
-        guard !enabledOptions.isEmpty else { return }
-        guard let index = enabledOptions.firstIndex(where: { $0.value == highlighted }) else {
-            highlighted = step > .zero ? enabledOptions.first?.value : enabledOptions.last?.value
+        let enabled = enabledOptions.metalFirsts { $0.value }
+        guard !enabled.isEmpty else { return }
+        guard let index = enabled.firstIndex(where: { $0.value == highlighted }) else {
+            highlighted = step > .zero ? enabled.first?.value : enabled.last?.value
             return
         }
-        highlighted = enabledOptions[min(max(index + step, .zero), enabledOptions.count - 1)].value
+        highlighted = enabled[min(max(index + step, .zero), enabled.count - 1)].value
     }
 
     private func choose() {

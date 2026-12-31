@@ -9,6 +9,8 @@
 //   break <folder> --sheets          only puts the pictures taken so far on pages, twenty to each
 //   break <folder> --against <old>   lists the pictures that differ from the ones in another folder
 //
+// The "Keys" tries press the same keys every time. Their names say where the choice should end; the picture says where it did.
+//
 // Links go nowhere, and nothing here can open a file picker.
 import AppKit
 import MetalUI
@@ -18,6 +20,9 @@ import Vision
 struct Try {
     let name: String
     let use: Bool
+    /// Where to click before the picture, from the component's own corner, and the keys pressed after it, by code.
+    let click: CGPoint?
+    let keys: [UInt16]
     let make: @MainActor () -> AnyView
 }
 
@@ -81,8 +86,8 @@ enum Break {
     nonisolated(unsafe) static var beat = Date()
     static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, settle = 0.12
 
-    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, @ViewBuilder _ make: @escaping @MainActor () -> V) {
-        tries.append(Try(name: "\(component) / \(what)", use: use, make: { AnyView(make()) }))
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, keys: [UInt16] = [], @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, click: click, keys: keys, make: { AnyView(make()) }))
     }
 
     static func main() {
@@ -176,6 +181,7 @@ enum Break {
         desk.contentView = host
         desk.orderBack(nil); desk.makeKey()
         spin(settle)
+        if let click = one.click { press(desk, click, one.keys) }
         if after, one.use { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         var faults: [String] = [], read: [String] = []
         let size = seen.size
@@ -198,6 +204,25 @@ enum Break {
     }
 
     // MARK: use
+
+    /// One click and the keys after it, the same every time: for what the arrow keys should reach.
+    private static func press(_ desk: NSWindow, _ click: CGPoint, _ keys: [UInt16]) {
+        let at = CGPoint(x: inset + click.x, y: sheet.height - inset - click.y)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
+        }
+        // Past the wait for a second click, so a key doesn't arrive before the click has counted.
+        spin(NSEvent.doubleClickInterval + 0.1, hiding: desk)
+        let arrows: [UInt16: String] = [123: "\u{F702}", 124: "\u{F703}", 125: "\u{F701}", 126: "\u{F700}"]
+        for key in keys {
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                let said = arrows[key] ?? ""
+                if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: arrows[key] == nil ? [] : [.numericPad, .function], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, characters: said, charactersIgnoringModifiers: said, isARepeat: false, keyCode: key) { desk.sendEvent(event) }
+            }
+            spin(0.05, hiding: desk)
+        }
+        spin(0.4, hiding: desk)
+    }
 
     private static func play(_ desk: NSWindow, _ size: CGSize, _ seed: UInt64) {
         var dice = Dice(state: seed)

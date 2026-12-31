@@ -95,7 +95,7 @@ public struct MetalRadioKeys<Value: Hashable>: View {
 
     private func move(_ delta: Int) -> KeyPress.Result {
         guard enabled, !readOnly else { return .ignored }
-        let available = options.filter { !$0.disabled }
+        let available = options.filter { !$0.disabled }.metalFirsts { $0.value }
         guard !available.isEmpty else { return .ignored }
         let index = available.firstIndex { $0.value == (focused ?? selection) } ?? .zero
         let next = available[(index + delta + available.count) % available.count].value
