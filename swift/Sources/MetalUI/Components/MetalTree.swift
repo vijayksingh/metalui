@@ -272,10 +272,10 @@ private struct MetalTreeList: View {
 private struct MetalTreeSlot: Shape {
     let open: Bool
     func path(in rect: CGRect) -> Path {
-        let room = MetalRing.focusWidth + MetalSpace.s12
+        let room: CGFloat = MetalRing.focusWidth + MetalSpace.s12
         // The last row's shadow may fall below a closed branch; an open one ends where its rows do.
-        return Path(CGRect(x: rect.minX - room, y: rect.minY - room, width: rect.width + 2 * room,
-                           height: rect.height + room + (open ? .zero : room)))
+        let below: CGFloat = open ? .zero : room
+        return Path(CGRect(x: rect.minX - room, y: rect.minY - room, width: rect.width + room + room, height: rect.height + room + below))
     }
 }
 

@@ -115,9 +115,9 @@ public struct MetalPasscodeField: View {
         .accessibilityHidden(true)
     }
 
-    /// One edit from the input: the raw text it holds now.
-    private func accept(_ raw: String) {
-        guard !locked else { return }
+    /// One edit from the input: takes the raw text it holds now and returns the code it should hold.
+    private func accept(_ raw: String) -> String {
+        guard !locked else { return text }
         var next = kind.clean(raw)
         if next.hasPrefix(text) {
             let added = next.dropFirst(text.count)
@@ -125,10 +125,11 @@ public struct MetalPasscodeField: View {
             if added.count >= length || (refused && !added.isEmpty) { next = String(added) }
         }
         next = String(next.prefix(length))
-        guard next != text else { return }
+        guard next != text else { return next }
         refusedCode = nil
         text = next
         if next.count == length { onComplete(next) }
+        return next
     }
 
     private func submit() {
@@ -345,7 +346,8 @@ private struct MetalPasscodeInput: NSViewRepresentable {
     let kind: MetalPasscodeKind
     let masked: Bool
     @Binding var focused: Bool
-    let accept: (String) -> Void
+    /// Returns the code the input should hold, so a dropped character is never left behind in it.
+    let accept: (String) -> String
     let submit: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -378,7 +380,6 @@ private struct MetalPasscodeInput: NSViewRepresentable {
         var owner: MetalPasscodeInput
         init(_ owner: MetalPasscodeInput) { self.owner = owner }
 
-        /// The input holds exactly the accepted code, so a dropped character is never left behind in it.
         func show(_ code: String, in input: MetalPasscodeTextField) {
             guard input.stringValue != code else { return }
             input.stringValue = code
@@ -387,8 +388,7 @@ private struct MetalPasscodeInput: NSViewRepresentable {
 
         func controlTextDidChange(_ notification: Notification) {
             guard let input = notification.object as? MetalPasscodeTextField else { return }
-            owner.accept(input.stringValue)
-            DispatchQueue.main.async { self.show(self.owner.code, in: input) }
+            show(owner.accept(input.stringValue), in: input)
         }
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy command: Selector) -> Bool {
@@ -406,7 +406,8 @@ private struct MetalPasscodeInput: View {
     let kind: MetalPasscodeKind
     let masked: Bool
     @Binding var focused: Bool
-    let accept: (String) -> Void
+    /// Returns the code the input should hold, so a dropped character is never left behind in it.
+    let accept: (String) -> String
     let submit: () -> Void
     @State private var draft = ""
     @FocusState private var editing: Bool
@@ -429,9 +430,8 @@ private struct MetalPasscodeInput: View {
             .onAppear { draft = code }
             .onChange(of: draft) { _, raw in
                 guard raw != code else { return }
-                accept(raw)
-                // The input holds exactly the accepted code, so a dropped character is never left behind in it.
-                DispatchQueue.main.async { if draft != code { draft = code } }
+                let kept = accept(raw)
+                if draft != kept { draft = kept }
             }
             .onChange(of: code) { _, now in if draft != now { draft = now } }
             .onChange(of: editing) { _, now in focused = now }
