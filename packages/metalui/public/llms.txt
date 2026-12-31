@@ -72,6 +72,7 @@
 - [Number field](https://metalui.dev/r/number-field.md): A number you can type, step with plus and minus, or drag. The digits roll, and they shake at the limit.
 - [Numeric cue](https://metalui.dev/r/numeric-cue.md): An amount inside a sentence. Drag up or down to change it, sideways to convert the unit, or type it.
 - [Pagination](https://metalui.dev/r/pagination.md): Page numbers with previous and next. A raised marker glides to the page you pick, and long ranges fold.
+- [Passcode field](https://metalui.dev/r/passcode-field.md): A short code, one character to a socket. Each key drops into place as you type, and a pasted code fills the row.
 - [Past banner](https://metalui.dev/r/past-banner.md): The banner a canvas shows while you look at its past, with the moment you're seeing and a button back to now.
 - [Perfect preview](https://metalui.dev/r/perfect-preview.md): Draw a rough shape and hold the pen still. The clean shape appears as a faint outline, then replaces your stroke.
 - [Person cue](https://metalui.dev/r/person-cue.md): A person's name in a text that opens a picker with faces. The full name stays in the document.

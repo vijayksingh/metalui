@@ -487,6 +487,27 @@
   --spacing-number-field-gap: var(--mu-r-number-field-self-gap);
   --spacing-number-field-key-size: var(--mu-r-number-field-key-size);
   --spacing-number-field-key-glyph: var(--mu-r-number-field-key-glyph);
+  --spacing-passcode-field-gap: var(--mu-r-passcode-field-self-gap);
+  --spacing-passcode-field-large-width: var(--mu-r-passcode-field-large-width);
+  --spacing-passcode-field-large-height: var(--mu-r-passcode-field-large-height);
+  --spacing-passcode-field-large-radius: var(--mu-r-passcode-field-large-radius);
+  --radius-passcode-field-large-radius: var(--mu-r-passcode-field-large-radius);
+  --spacing-passcode-field-large-seat: var(--mu-r-passcode-field-large-seat);
+  --spacing-passcode-field-large-key-radius: var(--mu-r-passcode-field-large-key-radius);
+  --radius-passcode-field-large-key-radius: var(--mu-r-passcode-field-large-key-radius);
+  --spacing-passcode-field-large-mark: var(--mu-r-passcode-field-large-mark);
+  --spacing-passcode-field-large-glyph: var(--mu-r-passcode-field-large-glyph);
+  --spacing-passcode-field-large-pip: var(--mu-r-passcode-field-large-pip);
+  --spacing-passcode-field-regular-width: var(--mu-r-passcode-field-regular-width);
+  --spacing-passcode-field-regular-height: var(--mu-r-passcode-field-regular-height);
+  --spacing-passcode-field-regular-radius: var(--mu-r-passcode-field-regular-radius);
+  --radius-passcode-field-regular-radius: var(--mu-r-passcode-field-regular-radius);
+  --spacing-passcode-field-regular-seat: var(--mu-r-passcode-field-regular-seat);
+  --spacing-passcode-field-regular-key-radius: var(--mu-r-passcode-field-regular-key-radius);
+  --radius-passcode-field-regular-key-radius: var(--mu-r-passcode-field-regular-key-radius);
+  --spacing-passcode-field-regular-mark: var(--mu-r-passcode-field-regular-mark);
+  --spacing-passcode-field-regular-glyph: var(--mu-r-passcode-field-regular-glyph);
+  --spacing-passcode-field-regular-pip: var(--mu-r-passcode-field-regular-pip);
   --spacing-toggle-catch: var(--mu-r-toggle-self-catch);
   --spacing-toggle-latch: var(--mu-r-toggle-self-latch);
   --spacing-toggle-gap: var(--mu-r-toggle-self-gap);
@@ -1557,6 +1578,34 @@
 }
 @utility opacity-number-field-disabled {
   opacity: var(--mu-r-number-field-self-disabled);
+}
+@utility passcode-key {
+  position: absolute; display: grid; place-items: center; pointer-events: none; opacity: 0; transform: translateY(calc(var(--mu-motion-step) * -1)); transition: opacity var(--mu-spring-release-half) linear, transform var(--mu-spring-release-d) var(--mu-spring-release); &[data-seated] { opacity: 1; transform: none; transition: opacity var(--mu-spring-release-half) linear, transform var(--mu-spring-part-d) var(--mu-spring-part); transition-delay: calc(var(--mu-passcode-beat, 0) * var(--mu-r-passcode-field-self-beat)); } @media (prefers-reduced-motion: reduce) { transform: none; } :is([data-mu-motion=reduce], .rm) & { transform: none; }
+}
+@utility passcode-over {
+  position: absolute; inset: 0; border-radius: inherit;
+}
+@utility passcode-mark {
+  display: block; overflow: visible; fill: none; stroke: currentColor; stroke-width: var(--mu-r-checkbox-tick-pen); stroke-linecap: round; stroke-linejoin: round;
+}
+@utility passcode-raise {
+  transition: opacity var(--mu-spring-release-d) var(--mu-spring-release); [data-latched] > & { opacity: 0; transition-delay: calc(var(--mu-passcode-latch, 0) * var(--mu-r-passcode-field-self-beat)); }
+}
+@utility passcode-face {
+  transition: transform var(--mu-spring-release-d) var(--mu-spring-release); [data-latched] > & { transform: translateY(var(--mu-motion-press)); transition-delay: calc(var(--mu-passcode-latch, 0) * var(--mu-r-passcode-field-self-beat)); } @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+@utility opacity-passcode-field-disabled {
+  opacity: var(--mu-r-passcode-field-self-disabled);
+}
+@utility duration-passcode-field-beat {
+  --tw-duration: var(--mu-r-passcode-field-self-beat);
+  transition-duration: var(--mu-r-passcode-field-self-beat);
+}
+@utility stroke-width-passcode-field-large-width {
+  stroke-width: var(--mu-r-passcode-field-large-width);
+}
+@utility stroke-width-passcode-field-regular-width {
+  stroke-width: var(--mu-r-passcode-field-regular-width);
 }
 @utility toggle-travel {
   translate: 0 0; transition: translate var(--mu-spring-release-d) var(--mu-spring-release), background var(--mu-r-button-self-fade), box-shadow var(--mu-r-button-self-fade), color var(--mu-r-button-self-fade); &[data-pressed] { translate: 0 var(--mu-r-toggle-self-latch); transition: translate var(--mu-spring-part-d) var(--mu-spring-part), background var(--mu-r-button-self-fade), box-shadow var(--mu-r-button-self-fade), color var(--mu-r-button-self-fade); } &:active:not([data-disabled]) { translate: 0 var(--mu-r-toggle-self-catch); transition: translate var(--mu-r-toggle-self-press) linear; }

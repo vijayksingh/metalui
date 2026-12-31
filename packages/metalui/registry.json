@@ -1426,6 +1426,28 @@
       "docs": "Agent guide: https://metalui.dev/r/pagination.md. SwiftUI: MetalPagination in the MetalUI Swift package."
     },
     {
+      "name": "passcode-field",
+      "type": "registry:ui",
+      "title": "Passcode field",
+      "description": "A short code, one character to a socket. Each key drops into place as you type, and a pasted code fills the row.",
+      "dependencies": [
+        "@base-ui/react@^1.8.0"
+      ],
+      "registryDependencies": [
+        "https://metalui.dev/r/motion.json",
+        "https://metalui.dev/r/tick-glyph.json",
+        "https://metalui.dev/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/components/passcode-field/passcode-field.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/components/passcode-field/passcode-field.tsx"
+        }
+      ],
+      "docs": "Agent guide: https://metalui.dev/r/passcode-field.md. SwiftUI: MetalPasscodeField in the MetalUI Swift package."
+    },
+    {
       "name": "past-banner",
       "type": "registry:ui",
       "title": "Past banner",

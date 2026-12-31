@@ -844,6 +844,35 @@ public enum MetalRecipes {
         ]
     )
 
+    /// A short code someone was sent or chose, one character to a socket. An empty position is a socket sunk in the field well; typing seats a small raised key in it, dropping one grid step onto the part spring; deleting lifts it back out on the release spring. A pasted code seats left to right, a beat apart. Six and eight characters split in half, and the dash between the halves carries the result: it becomes the waiting arc, then the tick. Accepted: the keys latch flush, left to right. Refused: the keys rattle against their socket walls on the refusal spring and the sockets take the invalid ring; the code stays so it can be compared, and typing at the first socket starts over. Reduce Motion: keys fade in place and nothing rattles. (the field well (recipe well field); the compact and pressed button caps; the swap drum; the refusal; Base UI OTPField)
+    public static let passcodeField = MetalObjectRecipe(
+        name: "passcode-field",
+        layers: [
+
+        ],
+        props: [
+            "self.gap": .number(6.0),
+            "self.disabled": .text("0.4"),
+            "self.beat": .text("40ms"),
+            "large.width": .number(38.0),
+            "large.height": .number(44.0),
+            "large.radius": .number(12.0),
+            "large.seat": .number(3.0),
+            "large.key-radius": .number(9.0),
+            "large.mark": .number(20.0),
+            "large.glyph": .number(16.0),
+            "large.pip": .number(8.0),
+            "regular.width": .number(28.0),
+            "regular.height": .number(32.0),
+            "regular.radius": .number(9.0),
+            "regular.seat": .number(2.0),
+            "regular.key-radius": .number(7.0),
+            "regular.mark": .number(16.0),
+            "regular.glyph": .number(12.0),
+            "regular.pip": .number(6.0),
+        ]
+    )
+
     /// A latching push button: the button cap with a lamp at the start of its label (unlit, it says the button latches). Pressing sinks it past the catch; releasing into on it rises to the latch depth on the part spring (it may overshoot against the catch) in the button's pressed look and the lamp lights; releasing into off it rises all the way on the release spring and the lamp goes dark. A toggle group is the same key in a row. The look is the button recipe and the lamp is the LED part; this recipe adds the depths and the motion. (the button cap (recipe button); the LED part; latching push buttons; Base UI Toggle and ToggleGroup)
     public static let toggle = MetalObjectRecipe(
         name: "toggle",

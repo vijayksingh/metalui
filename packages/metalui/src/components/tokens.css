@@ -1057,6 +1057,26 @@
   --mu-r-number-field-self-disabled: 0.4;
   --mu-r-number-field-key-size: 26px;
   --mu-r-number-field-key-glyph: 12px;
+  /* passcode-field: the field well (recipe well field); the compact and pressed button caps; the swap drum; the refusal; Base UI OTPField */
+  --mu-r-passcode-field-self-gap: 6px;
+  --mu-r-passcode-field-self-disabled: 0.4;
+  --mu-r-passcode-field-self-beat: 40ms;
+  --mu-r-passcode-field-large-width: 38px;
+  --mu-r-passcode-field-large-height: 44px;
+  --mu-r-passcode-field-large-radius: 12px;
+  --mu-r-passcode-field-large-seat: 3px;
+  --mu-r-passcode-field-large-key-radius: 9px;
+  --mu-r-passcode-field-large-mark: 20px;
+  --mu-r-passcode-field-large-glyph: 16px;
+  --mu-r-passcode-field-large-pip: 8px;
+  --mu-r-passcode-field-regular-width: 28px;
+  --mu-r-passcode-field-regular-height: 32px;
+  --mu-r-passcode-field-regular-radius: 9px;
+  --mu-r-passcode-field-regular-seat: 2px;
+  --mu-r-passcode-field-regular-key-radius: 7px;
+  --mu-r-passcode-field-regular-mark: 16px;
+  --mu-r-passcode-field-regular-glyph: 12px;
+  --mu-r-passcode-field-regular-pip: 6px;
   /* toggle: the button cap (recipe button); the LED part; latching push buttons; Base UI Toggle and ToggleGroup */
   --mu-r-toggle-self-catch: 2px;
   --mu-r-toggle-self-latch: 1px;

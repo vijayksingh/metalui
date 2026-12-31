@@ -1,0 +1,21 @@
+{
+  "name": "passcode-field",
+  "title": "Passcode field",
+  "status": "alpha",
+  "layer": "component",
+  "description": "A short code, one character to a socket. Each key drops into place as you type, and a pasted code fills the row.",
+  "base": "@base-ui/react/otp-field",
+  "react": {
+    "export": "PasscodeField",
+    "files": [
+      "passcode-field.tsx"
+    ]
+  },
+  "swift": {
+    "symbol": "MetalPasscodeField",
+    "file": "swift/Sources/MetalUI/Components/MetalPasscodeField.swift",
+    "status": "alpha"
+  },
+  "agent": "passcode-field.agent.md",
+  "page": "/components/passcode-field"
+}

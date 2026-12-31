@@ -69,6 +69,7 @@ export const routes: RouteObject[] = [
       { path: 'components/progress', lazy: lazy(() => import('../pages/components/Progress')) },
       { path: 'components/spinner', lazy: lazy(() => import('../pages/components/Spinner')) },
       { path: 'components/number-field', lazy: lazy(() => import('../pages/components/NumberField')) },
+      { path: 'components/passcode-field', lazy: lazy(() => import('../pages/components/PasscodeField')) },
       { path: 'components/toggle', lazy: lazy(() => import('../pages/components/Toggle')) },
       { path: 'components/accordion', lazy: lazy(() => import('../pages/components/Accordion')) },
       { path: 'components/meter', lazy: lazy(() => import('../pages/components/Meter')) },

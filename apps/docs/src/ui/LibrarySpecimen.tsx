@@ -4,7 +4,7 @@ import {
   ColourCue, Combobox, CommandPalette, DateCue, DatePicker, Dialog, DrawTools,
   EnumCue, Fan, Field, FormField, IconButton, Kbd, Link, LinkCue, MarkLine,
   Menu, MenuItem, Menubar, Meter, NavigationMenu, NumberField, NumericCue,
-  Pagination, PersonCue, Popover, PreviewCard, Progress, Radio, RadioGroup,
+  Pagination, PasscodeField, PersonCue, Popover, PreviewCard, Progress, Radio, RadioGroup,
   RenameEditor, ScrollArea, Select, Settings, Sheet, Slider, Spinner, StatusBadge,
   Switch, Switcher, TabList, TabPanel, Tabs, TagCue, Textarea, ToastProvider,
   Toggle, Toolbar, ToolButton, ToolStrip, Tooltip, TooltipProvider, useToast,
@@ -60,6 +60,7 @@ export default function LibrarySpecimen({ name, active }: { name: string; active
     case 'switch': return <label className="mu-cluster gap-mu-related type-ui">Live sync<Switch aria-label="Live sync" checked={checked} onCheckedChange={setChecked} /></label>;
     case 'slider': return full(<Slider aria-label="Volume" value={number} onValueChange={setNumber} showValue startIcon={<Icon name="volume" />} format={n => `${n}%`} />);
     case 'number-field': return <NumberField aria-label="Copies" defaultValue={2} min={1} max={10} />;
+    case 'passcode-field': return <PasscodeField aria-label="Sign-in code" size="regular" defaultValue="482" />;
     case 'switcher': return <Switcher aria-label="Workspace view" value={value} onValueChange={setValue} options={OPTIONS} />;
     case 'calendar': return <DatePicker aria-label="Choose a date" defaultValue={TODAY_DATE} defaultMonth={TODAY_DATE} today={TODAY_DATE} />;
     case 'form-field': return full(<FormField name="sample-title"><FormField.Label>Project name</FormField.Label><Field size="regular"><Field.Input placeholder="Untitled project" /></Field><FormField.Description>You can change this later.</FormField.Description></FormField>);

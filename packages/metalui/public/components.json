@@ -936,6 +936,23 @@
       "agent": "https://metalui.dev/r/pagination.md"
     },
     {
+      "name": "passcode-field",
+      "title": "Passcode field",
+      "status": "alpha",
+      "description": "A short code, one character to a socket. Each key drops into place as you type, and a pasted code fills the row.",
+      "react": {
+        "package": "@unlocalhosted/metalui",
+        "export": "PasscodeField",
+        "base": "@base-ui/react/otp-field"
+      },
+      "swift": {
+        "package": "MetalUI",
+        "symbol": "MetalPasscodeField"
+      },
+      "registry": "https://metalui.dev/r/passcode-field.json",
+      "agent": "https://metalui.dev/r/passcode-field.md"
+    },
+    {
       "name": "past-banner",
       "title": "Past banner",
       "status": "alpha",
