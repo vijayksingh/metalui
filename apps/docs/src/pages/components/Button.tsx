@@ -495,7 +495,7 @@ function OneLine() {
           <span className="type-readout w-40 text-right text-ink">{w}</span>
         </div>
       }
-      caption="At this width the other button wraps onto two lines. Ours stays on one line. Drag the width to compare."
+      caption="At this width the other button wraps onto two lines. Ours stays on one line and ends in an ellipsis when there is no room. Drag the width to compare."
     >
       <div className="flex w-full flex-col gap-20">
         {[
