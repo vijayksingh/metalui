@@ -1,4 +1,5 @@
 import SwiftUI
+import os
 #if os(macOS)
 import AppKit
 #endif
@@ -26,10 +27,15 @@ extension Int {
 /// Two ends in either order. `a...b` traps when a is past b.
 func metalRange<Bound: Comparable>(_ a: Bound, _ b: Bound) -> ClosedRange<Bound> { Swift.min(a, b)...Swift.max(a, b) }
 
-/// Says in a debug build what a component was given and what it shows instead. It never stops the app.
+#if DEBUG
+private let metalSaid = OSAllocatedUnfairLock(initialState: Set<String>())
+#endif
+
+/// Says once, in a debug build, what a component was given and what it shows instead. It never stops the app.
 func metalWarn(_ message: @autoclosure () -> String) {
     #if DEBUG
-    print("MetalUI: \(message())")
+    let words = message()
+    if metalSaid.withLock({ $0.insert(words).inserted }) { print("MetalUI: \(words)") }
     #endif
 }
 
@@ -56,8 +62,8 @@ extension Sequence {
 /// Escape and Return belong to the input method until it is done.
 @MainActor var metalIsComposing: Bool {
     #if os(macOS)
-    (NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() ?? false
+    return (NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() ?? false
     #else
-    false
+    return false
     #endif
 }

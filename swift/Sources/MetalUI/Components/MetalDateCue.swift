@@ -16,7 +16,7 @@ private enum MetalCivilDay {
     }
     /// A day for a limit or for today, which has to be some day: words that name none are the day it is now.
     static func date(_ words: String) -> Date {
-        if let day = day(words) { return day }
+        if let real = day(words) { return real }
         metalWarn("a date cue needs days as YYYY-MM-DD, not \"\(words)\"; today is used")
         return calendar.startOfDay(for: Date())
     }

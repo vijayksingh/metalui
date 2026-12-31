@@ -381,7 +381,7 @@ private struct MetalTreeRow: View {
         }
         .foregroundStyle(colorway.tokens.ink3.color)
         .frame(width: slot, height: slot)
-        .contentShape(Rectangle().inset(by: min(.zero, (slot - MetalTreeMetrics.target) / 2)))
+        .contentShape(Rectangle().inset(by: min(CGFloat.zero, (CGFloat(slot) - MetalTreeMetrics.target) / 2)))
         // The chevron opens without choosing.
         .highPriorityGesture(TapGesture().onEnded { open(node.id, !isOpen) }, including: node.isBranch ? .all : .none)
         .accessibilityHidden(true)
