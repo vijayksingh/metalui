@@ -62,7 +62,7 @@ const GLYPH = { large: 'passcode-mark size-passcode-field-large-glyph', regular:
 
 const REJECTS: Record<PasscodeKind, RegExp> = { numeric: /[^0-9]/g, alpha: /[^a-z]/gi, alphanumeric: /[^a-z0-9]/gi };
 
-export interface PasscodeFieldProps extends Omit<BaseOTPField.Root.Props, 'className' | 'children' | 'length' | 'render' | 'validationType' | 'value' | 'defaultValue' | 'onValueChange' | 'onValueComplete' | 'onValueInvalid'> {
+export interface PasscodeFieldProps extends Omit<BaseOTPField.Root.Props, 'ref' | 'className' | 'children' | 'length' | 'render' | 'validationType' | 'value' | 'defaultValue' | 'onValueChange' | 'onValueComplete' | 'onValueInvalid'> {
   /** How many characters the code has. */
   length?: number;
   value?: string;
@@ -118,7 +118,8 @@ export function PasscodeField({
   const refused = phase === 'error' && refusedCode === code;
   /** A refused code was edited or is being retyped, so filling the last socket sends it again. */
   const retry = React.useRef(false);
-  const focusNext = React.useRef<number | null>(null);
+  /** Where the focus goes once the code is this one; dropped if the host sets another. */
+  const focusNext = React.useRef<{ index: number; code: string } | null>(null);
 
   const inputs = () => root.current?.querySelectorAll<HTMLInputElement>('.mu-passcode-input');
   const latest = React.useRef({ code });
@@ -134,9 +135,9 @@ export function PasscodeField({
   }, [phase]);
 
   React.useEffect(() => {
-    if (focusNext.current === null) return;
-    inputs()?.[focusNext.current]?.focus();
+    const next = focusNext.current;
     focusNext.current = null;
+    if (next?.code === code) inputs()?.[next.index]?.focus();
   }, [code]);
 
   const clean = (text: string) => {
@@ -154,7 +155,7 @@ export function PasscodeField({
     if (autoSubmit) inputs()?.[0]?.form?.requestSubmit();
   };
   const startOver = (first: string) => {
-    focusNext.current = Math.min(1, length - 1);
+    focusNext.current = { index: Math.min(1, length - 1), code: first };
     change(first);
   };
 
@@ -225,7 +226,7 @@ export function PasscodeField({
                   if (locked || disabled || index === 0 || pasted.length < length) return;
                   event.preventBaseUIHandler();
                   event.preventDefault();
-                  focusNext.current = length - 1;
+                  focusNext.current = { index: length - 1, code: pasted };
                   change(pasted);
                   complete(pasted);
                 }}

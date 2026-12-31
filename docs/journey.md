@@ -198,6 +198,16 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **Proof:** npm served it a few minutes after accepting it, with the same checksum. We installed it in an empty project, drew one icon from each of the three sets, and found every file the guide tells people to import. The new sections were looked at in light and dark, and the icons page at phone width too. They are not on the live site yet.
 - **Media hooks:** one install line, then an icon from each set moving.
 
+### Three controls the library lacked (31 December)
+
+- **The itch:** the owner: "lets start working on a few components for the library, ensure they are highest quality". We compared the 80 or so parts we have with what a mature library ships. Three everyday controls were missing: a field for a sign-in code, a field that holds several tags, and a tree.
+- **The code field:** every position is a socket sunk into the page, and typing a digit drops a small raised key into it. While the code is being checked, the dash between the halves gives way to an arc, and when the code is right the keys sink flush and the dash becomes a tick. A wrong code stays where it is, so it can be compared with the one that was sent. Typing at the start begins again, and typing anywhere else corrects that digit only.
+- **The tag field:** the word you type doesn't move when it becomes a tag. Only the key under it arrives. The first Backspace picks up the last tag and the second removes it, because the toolkit underneath deletes a whole tag on one press.
+- **The tree:** a branch opens like a drawer. Its rows slide out from under it and the rows below ride on the edge. Growing the list's height would lay out every row again on each frame, so the list takes its full height at once and only drawing positions move.
+- **What using them turned up:** clicking away with the suggestions open threw away the word being typed. A comma left the first suggestion highlighted, so the next Return would have added a tag nobody asked for. The red ring of an invalid form never reached the combobox, an old fault. The shake that says no ignored the site's own motion switch in every component that uses it. All four are fixed.
+- **Proof:** each was used by hand in the running site, in light and dark. The code field and the tag field were also looked at on a phone-sized screen, and all three with motion off. With motion on, six keys shake at a wrong code; with it off, none do. A tree closed at a fourteenth of its speed shows the rows below meeting the drawer's edge with no gap. No tests were run, and the SwiftUI versions haven't been seen running.
+- **Media hooks:** a pasted code landing key by key, then the tick. A word becoming a tag without moving. The tree's drawer at a tenth of the speed.
+
 ## Open gaps
 
 As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
@@ -206,6 +216,7 @@ As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed again on 27 December, for the reasons below.
 - The idle-performance check needs its budgets reviewed. The frosted gallery and its 100 icon pages have none yet. The two front pages each run three more floating animations than their budget allows: the two frosted icons and the morphing key added on 27 December. Their layout and style work stayed inside the budget. Either three older floating objects come off or the budget goes up.
 - Three feature tests no longer match the morphing page. Two look for the icon's name on the big icon in Try it, which the page stopped writing when it got its own player. One presses the only More button, and there are two now.
+- The SwiftUI versions of the code field, tag field and tree haven't been seen running. The SwiftUI code field edits only from the end, as Apple's own passcode entry does, so a wrong digit in the middle means deleting back to it.
 - The SwiftUI morphs haven't been seen running: no one has opened them in an app or the simulator since they were redrawn.
 - In SwiftUI at 16 points, a few icons (pause, group, tidy, send away) have a drawing of their own for that size. A morph draws the large version and swaps when it lands, so pause widens by about a third of a point and the other three change shape. Read from the code, not seen running.
 - Four more feature tests failed on GitHub for 0.6.0 (949 of 959 passed, three more on a second try): the hold-to-delete lid, the AI composer under reduced motion, the off-screen spinner and the icon detail pages. The lid, the spinner and the composer were each tried on the live site and work. The detail pages ran out of time taking screenshots. GitHub's slow machine is the likely cause of all four.
@@ -277,3 +288,4 @@ The November host fixes (chapter 7) are partly unseen in a running app.
 ## Shipped · 2026-W53
 
 - MetalUI's 287 icons install on their own, without the components: `npm install @unlocalhosted/metalui-icons`. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- (on main, not released) Three new components on web and SwiftUI: a field for sign-in codes and PINs, a field that holds several tags, and a tree whose branches open like drawers. [Ch. 9](#three-controls-the-library-lacked-31-december)

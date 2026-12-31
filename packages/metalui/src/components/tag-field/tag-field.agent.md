@@ -59,7 +59,7 @@ Reduce Motion: keys fade in place, nothing travels or rattles, and the well chan
 - ↩ takes the highlighted suggestion. A comma takes exactly what was typed. Leaving the field adds the word in progress, so a form never loses it.
 - ⌫ at the start of the line picks up the last tag; ⌫ again removes it. ← and → move along the tags, and typing returns to the input.
 - Escape closes the menu, then clears the word in progress. It never removes tags.
-- Pasting text with commas, tabs or line breaks adds each part.
+- Pasting text with commas, tabs or line breaks adds each part. Chinese, Japanese and Arabic commas count too.
 - Adding, removing and refusing are announced. Name the field with a form field's label, or `aria-label`.
 
 ## Rules

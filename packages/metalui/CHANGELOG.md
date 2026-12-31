@@ -6,6 +6,9 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Added
 
+- [Passcode field](https://metalui.dev/components/passcode-field): a sign-in code or a PIN, with a socket for each character. Each key drops into place as you type, and a pasted code fills the row. Pass the result of your check as `state`: a right code latches flush and the dash turns into a tick, a wrong one stays to be corrected. React and SwiftUI (`MetalPasscodeField`).
+- [Tag field](https://metalui.dev/components/tag-field): several tags, names or addresses in one field, typed, picked from suggestions or pasted as a list. Backspace picks up the last tag before it removes it, and a word still being typed is added when you leave. React and SwiftUI (`MetalTagField`).
+- [Tree](https://metalui.dev/components/tree): a nested list with one or several rows chosen, full keyboard control and branches that load when opened. A branch slides open like a drawer and only transforms move. React and SwiftUI (`MetalTree`).
 - `morphSeconds` from `@unlocalhosted/metalui/icons`: how long a morph plan takes on its spring, for drawing a morph yourself.
 
 ### Changed
@@ -15,6 +18,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Fixed
 
+- A [Combobox](https://metalui.dev/components/combobox) inside an invalid form field shows the red ring.
+- A refusal shake stays still under `data-mu-motion="reduce"` and `.rm`, as it already did under the system's Reduce Motion setting.
 - A morphing icon stops drawing when its change is over. Most changes were finished after 0.43 s and went on redrawing the same picture until 0.8 s.
 - A chevron turned by a quarter turn pivots. Half way round it used to look like a T.
 - Changing a chevron's direction again while it is still turning takes it back the way it came, at its usual speed. It used to turn over once more, slowly.

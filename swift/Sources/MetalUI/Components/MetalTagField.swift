@@ -128,14 +128,17 @@ public struct MetalTagField: View {
             .accessibilityHint(tags.isEmpty ? "" : "Left Arrow reaches the tags")
     }
 
+    /// A comma in any script, a tab or a line break ends a word.
+    private static let separators: Set<Character> = [",", "，", "、", "،", "\n", "\t"]
+
     private func typed(_ now: String) {
         if !now.isEmpty { picked = nil }
-        guard now.contains(where: { ",\n\t".contains($0) }) else {
+        guard now.contains(where: Self.separators.contains) else {
             highlight = 0
             open = suggestions != nil && !now.isEmpty
             return
         }
-        var words = now.split(omittingEmptySubsequences: false) { ",\n\t".contains($0) }.map(String.init)
+        var words = now.split(omittingEmptySubsequences: false, whereSeparator: Self.separators.contains).map(String.init)
         let rest = words.removeLast()
         let kept = add(words)
         query = (kept + [rest.trimmingCharacters(in: .whitespaces)]).filter { !$0.isEmpty }.joined(separator: " ")
@@ -295,7 +298,10 @@ public struct MetalTagField: View {
         let menu = MetalRecipes.menu
         let shape = RoundedRectangle(cornerRadius: menu.points("self.radius"), style: .continuous)
         return VStack(alignment: .leading, spacing: .zero) {
-            if rows.isEmpty { line("No matches", ink: colorway.tokens.ink3) }
+            if rows.isEmpty {
+                let twin = clean(query).flatMap { made in tags.first { same($0, made) } }
+                line(twin.map { "\($0) is already added" } ?? "No matches", ink: colorway.tokens.ink3)
+            }
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 line(row.isNew ? "Add “\(row.word)”" : row.word, ink: colorway.tokens.ink)
                     .background {

@@ -134,7 +134,7 @@ export default function PasscodeFieldPage() {
   return (
     <ComponentPage
       title="Passcode field"
-      lede="A code someone was sent, one character to a socket. Each key drops into place as you type. When the code is right, the keys latch and the dash between the halves turns into a tick."
+      lede="A code someone was sent, with a socket for each character. Each key drops into place as you type. When the code is right, the keys latch and the dash between the halves turns into a tick."
       play={{ lede: 'Type 482 915, or copy it and paste it at any socket. Then try a wrong code and correct one digit.', caption: 'a pairing code · checks itself when it is complete', wide: true, node: <Pairing /> }}
       more={[
         { id: 'kinds', title: 'Kinds and sizes', lede: 'A masked PIN, a code with letters, and the smaller size for a form.', node: <Kinds /> },

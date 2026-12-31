@@ -21,7 +21,7 @@ public enum MetalPasscodeKind: Sendable {
 
 public enum MetalPasscodeSize: String, Sendable { case large, regular }
 
-/// A short code, one character to a socket: the one someone was sent, or a PIN.
+/// A short code with a socket for each character: the one someone was sent, or a PIN.
 ///
 /// One real text input lies over the drawn sockets, so the keyboard, one-time-code autofill, paste and
 /// VoiceOver are the system's. It edits from the end: Backspace takes back the last character.

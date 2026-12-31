@@ -33,7 +33,7 @@ const ROW = [
   'not-data-selected:not-data-disabled:pointer-hover:recipe-icon-button-ghost-hover not-data-disabled:pointer-hover:text-ink',
   'data-selected:recipe-row-list-hover data-selected:text-ink data-disabled:opacity-tree-disabled data-disabled:cursor-default',
 ].join(' ');
-const CHEVRON = 'mu-tree-chevron grid flex-none place-items-center size-tree-chevron-slot text-ink3';
+const CHEVRON = 'mu-tree-chevron tree-chevron-hit relative grid flex-none place-items-center size-tree-chevron-slot text-ink3';
 const CHEVRON_GLYPH = 'size-tree-chevron-glyph';
 const ICON = 'mu-tree-icon grid flex-none place-items-center size-tree-icon-glyph [&>svg]:size-tree-icon-glyph';
 const LABEL = 'mu-tree-label min-w-0 truncate';
@@ -302,7 +302,9 @@ export function Tree({
           onFocus={() => setFocusId(node.id)}
           onClick={(event) => {
             if (selection === 'none') { if (branch) setOpen([node.id], !isOpen); return; }
-            pick(row, event.shiftKey ? 'range' : event.metaKey || event.ctrlKey ? 'toggle' : 'only');
+            // A finger has no ⌘: where several rows can be chosen, a tap adds one or takes it away.
+            const tap = (event.nativeEvent as PointerEvent).pointerType === 'touch';
+            pick(row, event.shiftKey ? 'range' : event.metaKey || event.ctrlKey || tap ? 'toggle' : 'only');
           }}
           onDoubleClick={() => {
             if (branch) { if (selection !== 'none') setOpen([node.id], !isOpen); }

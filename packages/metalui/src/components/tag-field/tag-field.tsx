@@ -52,7 +52,8 @@ const INPUT_TEXT = 'p-0 border-0 outline-none bg-transparent type-ui text-field-
 const LIST = 'mu-tag-field-list overflow-y-auto overscroll-contain outline-none';
 const EMPTY = 'mu-tag-field-empty px-menu-row-pad py-menu-heading-pad-bottom type-ui text-ink3 empty:hidden';
 
-const SEPARATORS = /[,\n\t]/;
+/** A comma in any script, a tab or a line break ends a word. */
+const SEPARATORS = /[,，、،\n\t]/;
 const GLIDE = 'mu-tag-glide';
 
 /** The words the field says or shows; replace them for another language. */
@@ -232,7 +233,8 @@ export function TagField({
   const exact = typed === null ? undefined : matches.find((s) => same(s, typed));
   // The words that begin with what was typed, then the ones that hold it.
   const [begin, hold] = [true, false].map((first) => matches.filter((s) => s !== exact && startsWith(s, tidy(query)) === first));
-  const offerNew = creatable && typed !== null && exact === undefined && !tags.some((t) => same(t, typed));
+  const twin = typed === null ? undefined : tags.find((t) => same(t, typed));
+  const offerNew = creatable && typed !== null && exact === undefined && twin === undefined;
   // An exact match goes first, so ↩ never takes a longer word than the one typed.
   const shown = [...(exact === undefined ? [] : [exact]), ...begin, ...hold, ...(offerNew ? [typed] : [])];
   const menu = suggestions !== undefined && open && (shown.length > 0 || query !== '');
@@ -335,7 +337,11 @@ export function TagField({
               event.preventDefault();
               setQuery(add((query + text).split(SEPARATORS)).join(' '));
             }}
-            onBlur={() => { if (creatable && typed !== null && !readOnly) setQuery(add([query]).join(' ')); }}
+            onBlur={(event) => {
+              // Going to another window isn't leaving the field: the input is still the page's active element.
+              if (document.activeElement === event.currentTarget || !creatable || typed === null || readOnly) return;
+              setQuery(add([query]).join(' '));
+            }}
           />
         </BaseCombobox.Chips>
         <span ref={lifted} aria-hidden className="absolute inset-0 pointer-events-none" />
@@ -346,7 +352,7 @@ export function TagField({
           <BaseCombobox.Popup className={`${menuParts.PLATE} relative mu-tag-field-pop combobox-pop-width`}>
             <ComboboxFit>
               <ListGlide />
-              <BaseCombobox.Empty className={EMPTY}>{emptyText}</BaseCombobox.Empty>
+              <BaseCombobox.Empty className={EMPTY}>{twin === undefined ? emptyText : say.already(twin)}</BaseCombobox.Empty>
               <BaseCombobox.List className={LIST} style={{ maxHeight: 'calc(var(--mu-r-combobox-self-max-rows) * var(--mu-r-menu-row-height))' }}>
                 {(item: string) => (
                   <BaseCombobox.Item key={item} value={item} className={menuParts.LIVE_ROW}>

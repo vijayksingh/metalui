@@ -66,7 +66,7 @@ To load a branch when it is opened, give it `branch: true`. When its id arrives 
 - Tab goes to one row: the last one used, else the chosen one, else the first. Tab again leaves the tree.
 - ↑ and ↓ move and choose. → opens a branch, then goes to its first row. ← closes it, or goes up to its parent. Home and End go to the ends. Typing a name goes to it.
 - ↩ opens or closes a branch, or runs `onAction`. Space chooses. `*` opens every branch at that level.
-- `multiple`: Shift extends from the last row chosen, ⌘ or Ctrl with a click adds or takes away one, ⌘ or Ctrl with an arrow moves without choosing, ⌘A chooses every row on screen.
+- `multiple`: Shift extends from the last row chosen, ⌘ or Ctrl with a click adds or takes away one, ⌘ or Ctrl with an arrow moves without choosing, ⌘A chooses every row on screen. On a touchscreen, a tap adds or takes away one.
 - Rows are `treeitem`s with their level, position and set size. Name the tree with `aria-label`.
 - Closing a branch that holds the focus moves the focus to the branch.
 

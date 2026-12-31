@@ -1,6 +1,6 @@
 # Passcode field
 
-A short code, one character to a socket. React: `PasscodeField` from `@unlocalhosted/metalui`, on Base UI OTPField. SwiftUI: `MetalPasscodeField`. The sockets are the `well` recipe's field look and the keys are the compact button cap; the `passcode-field` recipe adds the sizes and the timing between keys.
+A short code with a socket for each character. React: `PasscodeField` from `@unlocalhosted/metalui`, on Base UI OTPField. SwiftUI: `MetalPasscodeField`. The sockets are the `well` recipe's field look and the keys are the compact button cap; the `passcode-field` recipe adds the sizes and the timing between keys.
 
 ## Use it for
 

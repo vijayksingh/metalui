@@ -939,7 +939,7 @@
       "name": "passcode-field",
       "title": "Passcode field",
       "status": "alpha",
-      "description": "A short code, one character to a socket. Each key drops into place as you type, and a pasted code fills the row.",
+      "description": "A field for a sign-in code or a PIN, with a socket for each character. Each key drops into place as you type.",
       "react": {
         "package": "@unlocalhosted/metalui",
         "export": "PasscodeField",

@@ -1901,6 +1901,9 @@
 @utility tree-row-start {
   padding-inline-start: calc(var(--mu-r-tree-row-pad) + var(--mu-tree-level, 0) * var(--mu-r-tree-self-indent));
 }
+@utility tree-chevron-hit {
+  &::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--mu-r-tree-row-height); height: var(--mu-r-tree-row-height); translate: -50% -50%; }
+}
 @utility tree-light {
   animation: mu-tree-light var(--mu-spring-settle-d) var(--mu-spring-settle) both;
 }

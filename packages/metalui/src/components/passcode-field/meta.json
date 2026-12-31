@@ -3,7 +3,7 @@
   "title": "Passcode field",
   "status": "alpha",
   "layer": "component",
-  "description": "A short code, one character to a socket. Each key drops into place as you type, and a pasted code fills the row.",
+  "description": "A field for a sign-in code or a PIN, with a socket for each character. Each key drops into place as you type.",
   "base": "@base-ui/react/otp-field",
   "react": {
     "export": "PasscodeField",

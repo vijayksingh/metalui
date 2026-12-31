@@ -1,3 +1,5 @@
+import { motionReduced } from './reduced';
+
 /* ─────────────────────────────────────────────────────────
  * THE REFUSAL (a thing that will not do what was asked)
  *
@@ -13,7 +15,7 @@ const ID = 'mu-refusal';
 /** Shake `el` once on the refusal spring, a nest aside (to the right, or left with direction −1);
  *  restarts if it is already shaking. */
 export function refuse(el: Element | null, direction: 1 | -1 = 1, axis: 'x' | 'y' = 'x') {
-  if (!el || typeof (el as HTMLElement).animate !== 'function') return;
+  if (!el || typeof (el as HTMLElement).animate !== 'function' || motionReduced(el)) return;
   const style = getComputedStyle(el);
   const reach = direction * parseFloat(style.getPropertyValue('--mu-motion-nest')) * (parseFloat(style.getPropertyValue('--mu-travel-refusal')) || 0);
   const duration = parseFloat(style.getPropertyValue('--mu-spring-refusal-d')) * 1000;

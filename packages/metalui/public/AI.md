@@ -2791,7 +2791,7 @@ Reduce Motion: the thumb moves at once and the chevron stays complete and still.
 
 # Passcode field
 
-A short code, one character to a socket. React: `PasscodeField` from `@unlocalhosted/metalui`, on Base UI OTPField. SwiftUI: `MetalPasscodeField`. The sockets are the `well` recipe's field look and the keys are the compact button cap; the `passcode-field` recipe adds the sizes and the timing between keys.
+A short code with a socket for each character. React: `PasscodeField` from `@unlocalhosted/metalui`, on Base UI OTPField. SwiftUI: `MetalPasscodeField`. The sockets are the `well` recipe's field look and the keys are the compact button cap; the `passcode-field` recipe adds the sizes and the timing between keys.
 
 ## Use it for
 
@@ -4606,7 +4606,7 @@ Reduce Motion: keys fade in place, nothing travels or rattles, and the well chan
 - ↩ takes the highlighted suggestion. A comma takes exactly what was typed. Leaving the field adds the word in progress, so a form never loses it.
 - ⌫ at the start of the line picks up the last tag; ⌫ again removes it. ← and → move along the tags, and typing returns to the input.
 - Escape closes the menu, then clears the word in progress. It never removes tags.
-- Pasting text with commas, tabs or line breaks adds each part.
+- Pasting text with commas, tabs or line breaks adds each part. Chinese, Japanese and Arabic commas count too.
 - Adding, removing and refusing are announced. Name the field with a form field's label, or `aria-label`.
 
 ## Rules
@@ -5141,7 +5141,7 @@ To load a branch when it is opened, give it `branch: true`. When its id arrives 
 - Tab goes to one row: the last one used, else the chosen one, else the first. Tab again leaves the tree.
 - ↑ and ↓ move and choose. → opens a branch, then goes to its first row. ← closes it, or goes up to its parent. Home and End go to the ends. Typing a name goes to it.
 - ↩ opens or closes a branch, or runs `onAction`. Space chooses. `*` opens every branch at that level.
-- `multiple`: Shift extends from the last row chosen, ⌘ or Ctrl with a click adds or takes away one, ⌘ or Ctrl with an arrow moves without choosing, ⌘A chooses every row on screen.
+- `multiple`: Shift extends from the last row chosen, ⌘ or Ctrl with a click adds or takes away one, ⌘ or Ctrl with an arrow moves without choosing, ⌘A chooses every row on screen. On a touchscreen, a tap adds or takes away one.
 - Rows are `treeitem`s with their level, position and set size. Name the tree with `aria-label`.
 - Closing a branch that holds the focus moves the focus to the branch.
 
