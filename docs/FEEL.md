@@ -20,6 +20,8 @@ Springs and distances are named on the Transitions page. This page says when to 
   keyboard wait.
 - A menu or popover that a key opened is there at once. People who use keys do it all day.
 - What replaces something (the next month, the next tab) never leaves a blank frame. Start it part-way visible.
+- A rolling label rolls once. When the next change comes before it has settled, because a key is held or someone clicks
+  through the months, the new words are simply there.
 
 ## Travel exactly
 

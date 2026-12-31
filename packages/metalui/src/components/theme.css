@@ -3623,10 +3623,10 @@
   0% { transform: rotateX(var(--mu-r-folder-flap-open)); } 55% { transform: rotateX(-4deg); } 100% { transform: rotateX(var(--fx, var(--mu-r-folder-flap-rest))); }
 }
 @keyframes mu-tabs-in {
-  from { opacity: 0; transform: translateX(calc(var(--mu-tabs-dir, 0) * var(--mu-r-tabs-panel-drift))); } to { opacity: 1; transform: none; }
+  from { opacity: .3; transform: translateX(calc(var(--mu-tabs-dir, 0) * var(--mu-r-tabs-panel-drift))); } to { opacity: 1; transform: none; }
 }
 @keyframes mu-tabs-in-y {
-  from { opacity: 0; transform: translateY(calc(var(--mu-tabs-dir, 0) * var(--mu-r-tabs-panel-drift))); } to { opacity: 1; transform: none; }
+  from { opacity: .3; transform: translateY(calc(var(--mu-tabs-dir, 0) * var(--mu-r-tabs-panel-drift))); } to { opacity: 1; transform: none; }
 }
 @keyframes mu-tabs-fade {
   from { opacity: 0; } to { opacity: 1; }

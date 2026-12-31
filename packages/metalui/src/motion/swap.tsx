@@ -18,11 +18,16 @@ import { useIsoLayoutEffect } from './layout-effect';
  *   growing    0ms   width settles to the new face as the drum turns
  *   shrinking 83ms   width settles once the old face is half turned away
  * Icons ride the same drum as their label, so the whole face turns together.
+ * Changing again before it has settled (a held key, months clicked through):
+ * the new face is simply there. Rolling each one kept every one out of focus.
  * Reduced motion: a crossfade on the same spring; no turn, focus or footprint spring.
  * ───────────────────────────────────────────────────────── */
 
+/** A change this soon after the last one (ms) isn't rolled: about as long as one roll takes to read as done. */
+const BUSY = 260;
+
 type LayerState = 'enter' | 'in' | 'out';
-type Layer = { id: number; key: string; node: React.ReactNode; state: LayerState };
+type Layer = { id: number; key: string; node: React.ReactNode; state: LayerState; /** It arrived without a roll. */ snap?: boolean };
 
 /** Reads a duration custom property (resolved through var()) in ms. */
 function readMs(el: Element | null, name: string, fallback: number) {
@@ -42,11 +47,15 @@ function useSwapLayers(key: string, node: React.ReactNode, root: React.RefObject
   const seq = React.useRef(0);
   const [layers, setLayers] = React.useState<Layer[]>(() => [{ id: seq.current, key, node, state: 'in' }]);
 
+  const last = React.useRef({ key, at: -Infinity });
   React.useEffect(() => {
+    const now = performance.now(), busy = last.current.key !== key && now - last.current.at < BUSY;
+    if (last.current.key !== key) last.current = { key, at: now };
     setLayers((prev) => {
       const current = prev.find((l) => l.state !== 'out');
       if (current?.key === key) return current.node === node ? prev : prev.map((l) => (l === current ? { ...l, node } : l));
       seq.current += 1;
+      if (busy) return [{ id: seq.current, key, node, state: 'in', snap: true }];
       return [...prev.map((l) => (l.state === 'out' ? l : { ...l, state: 'out' as const })), { id: seq.current, key, node, state: 'enter' }];
     });
   }, [key, node]);
@@ -60,9 +69,9 @@ function useSwapLayers(key: string, node: React.ReactNode, root: React.RefObject
 
   // Only produce a new array when something changes, or this effect would re-run forever.
   React.useEffect(() => {
-    if (!layers.some((l) => l.state === 'out')) return;
+    if (!layers.some((l) => l.state === 'out' || l.snap)) return;
     const timer = window.setTimeout(
-      () => setLayers((prev) => (prev.some((l) => l.state === 'out') ? prev.filter((l) => l.state !== 'out') : prev)),
+      () => setLayers((prev) => (prev.some((l) => l.state === 'out' || l.snap) ? prev.filter((l) => l.state !== 'out').map((l) => ({ ...l, snap: undefined })) : prev)),
       readMs(root.current, '--mu-spring-settle-d', 440),
     );
     return () => clearTimeout(timer);
@@ -102,6 +111,8 @@ export function SwapText({ value, className }: SwapTextProps) {
   const measure = React.useRef<HTMLSpanElement>(null);
   const [width, setWidth] = React.useState<number>();
   const layers = useSwapLayers(value, value, root);
+  // Without a roll the footprint doesn't travel either, and the words aren't cut to the width the last ones had.
+  const snap = layers.length === 1 && layers[0].snap;
   const shrinkTimer = React.useRef(0);
   /** The words are wider than their place will ever be. */
   const [tight, setTight] = React.useState(false);
@@ -144,9 +155,9 @@ export function SwapText({ value, className }: SwapTextProps) {
   }, []);
 
   return (
-    <span ref={root} className={className ? `${TEXT} ${className}` : TEXT} style={{ width }}>
+    <span ref={root} className={`${TEXT}${snap ? ' transition-none!' : ''}${className ? ` ${className}` : ''}`} style={{ width }}>
       {layers.map((l) => (
-        <span key={l.id} className={layers.length > 1 && !tight ? WORDS : `${WORDS} ${YIELDS}`} data-state={l.state} aria-hidden={l.state === 'out' || undefined}>
+        <span key={l.id} className={(layers.length > 1 || snap) && !tight ? WORDS : `${WORDS} ${YIELDS}`} data-state={l.state} aria-hidden={l.state === 'out' || undefined}>
           {l.node}
         </span>
       ))}
