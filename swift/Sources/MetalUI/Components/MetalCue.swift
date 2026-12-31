@@ -51,7 +51,6 @@ public struct MetalCueTag: View {
     public var body: some View {
         tagText
             .font(.metal(MetalType.content))
-            .lineLimit(1)
             .padding(.horizontal, MetalCue.tagPadX)
             .padding(.vertical, MetalCue.tagPadY)
             .background {

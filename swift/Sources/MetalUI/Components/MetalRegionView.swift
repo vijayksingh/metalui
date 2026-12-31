@@ -111,6 +111,8 @@ public struct MetalRegionView<Rows: View>: View {
                 Text(name.isEmpty ? "name this region" : name)
                     .font(.metal(MetalType.display))
                     .foregroundColor((name.isEmpty ? t.ink3 : t.ink).color)
+                    // The name before its rule: side by side they would split the row in half.
+                    .metalYields()
             }
             Text((state == .over ? dropRule ?? rule : rule)?.uppercased() ?? "")
                 .font(.metal(MetalType.label)).tracking(MetalType.label.trackingPoints)
@@ -118,7 +120,7 @@ public struct MetalRegionView<Rows: View>: View {
                 .lineLimit(1).truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let count, count > 0 {
-                Text("\(count)").font(.metal(MetalType.readout)).monospacedDigit().foregroundColor(t.ink3.color)
+                Text("\(count)").font(.metal(MetalType.readout)).monospacedDigit().foregroundColor(t.ink3.color).fixedSize().layoutPriority(2)
             }
         }
         .padding(.top, MetalRegion.headPadTop)
