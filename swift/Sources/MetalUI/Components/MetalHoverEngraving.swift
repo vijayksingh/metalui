@@ -45,9 +45,11 @@ public struct MetalHoverEngraving: View {
         let lip = MetalRecipes.label.textShadows("engraved", colorway: MetalRecipeColorway(colorway)).first
         let role = MetalType.label
         HStack(spacing: recipe.points("self.gap")) {
-            (Text(kind).foregroundColor((recipe.color("emphasis.color", colorway: MetalRecipeColorway(colorway)) ?? t.engravingEmphasis).color) + Text((kind.isEmpty || details.isEmpty ? "" : " · ") + details.joined(separator: " · ")).foregroundColor(t.engrave.color))
-                .font(.metal(role)).tracking(role.trackingPoints)
-                .shadow(color: (lip?.color ?? t.lip).color, radius: lip?.blur ?? .zero, x: lip?.x ?? .zero, y: lip?.y ?? .zero)
+            if !kind.isEmpty || !details.isEmpty {
+                (Text(kind).foregroundColor((recipe.color("emphasis.color", colorway: MetalRecipeColorway(colorway)) ?? t.engravingEmphasis).color) + Text((kind.isEmpty || details.isEmpty ? "" : " · ") + details.joined(separator: " · ")).foregroundColor(t.engrave.color))
+                    .font(.metal(role)).tracking(role.trackingPoints)
+                    .shadow(color: (lip?.color ?? t.lip).color, radius: lip?.blur ?? .zero, x: lip?.x ?? .zero, y: lip?.y ?? .zero)
+            }
             if !tags.isEmpty {
                 HStack(spacing: recipe.points("tag.gap")) {
                     ForEach(tags.metalKeyed { $0 }) { entry in

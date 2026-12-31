@@ -288,6 +288,9 @@ extension Break {
         add("Ordinary", "narrow link card", use: false) { MetalLinkFace("https://example.com/plan", width: 140) }
         add("Ordinary", "tool strip with nothing in it", use: false) { HStack { MetalToolStrip(label: "note", items: [], entrance: false); Text("aside") } }
         add("Ordinary", "tooltip with a key and no name", use: false) { Color.gray.frame(width: 20, height: 20).metalTooltipChip("", shortcut: "⌘D").padding(60) }
+        add("Ordinary", "lens bar in a very narrow place", use: false) { Hold(MetalLensMode.allCases[0]) { m in MetalLensBar(query: "Notes about the tide", count: 12, source: MetalLensSource("VIA MODEL"), mode: m, onPin: {}) {} }.frame(width: 180, alignment: .leading) }
+        add("Ordinary", "lens bar with a short name", use: false) { Hold(MetalLensMode.allCases[0]) { m in MetalLensBar(query: "tide", count: 4, mode: m, onPin: {}) {} } }
+        add("Ordinary", "tool strip that fills up", use: false) { Later("", "note") { words in MetalToolStrip(label: words, items: words.isEmpty ? [] : (0..<4).map { MetalToolStripItem("Item \($0)", icon: .document) {} }, count: words.isEmpty ? nil : 2) } }
         // Exact clicks and keys: the words under each say where the choice ended.
         add("Keys", "tree, four down past two alike: Outside", use: false, click: CGPoint(x: 90, y: 14), keys: [125, 125, 125, 125]) {
             Hold(Set(["a"])) { o in Hold(Set<String>()) { v in VStack(alignment: .leading, spacing: 12) {

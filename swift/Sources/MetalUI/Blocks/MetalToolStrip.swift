@@ -52,6 +52,29 @@ private struct MetalToolStripSizeKey: PreferenceKey {
 
 /// A graphite action strip. Supply parent-space bounds after every canvas pan or zoom.
 public struct MetalToolStrip: View {
+    private let strip: MetalToolStripPlate
+
+    public init(label: String, items: [MetalToolStripItem], count: Int? = nil, maxVisible: Int = .max,
+                anchor: CGRect? = nil, viewport: CGRect? = nil, entrance: Bool = true) {
+        strip = MetalToolStripPlate(label: label, items: items, count: count, maxVisible: max(0, maxVisible),
+                                    anchor: anchor, viewport: viewport, entrance: entrance)
+    }
+    public init(label: String, selection: [MetalToolStripSelection], sets: [String: [MetalToolStripItem]], order: [String],
+                maxVisible: Int = .max, anchor: CGRect? = nil, viewport: CGRect? = nil, entrance: Bool = true) {
+        self.init(label: label, items: metalVerbsFor(selection, sets: sets, order: order), count: selection.isEmpty ? nil : selection.count,
+                  maxVisible: maxVisible, anchor: anchor, viewport: viewport, entrance: entrance)
+    }
+
+    /// With no tools and no count there is no strip: its empty plate would be a dot. Its size and its entrance are
+    /// kept inside, so the next selection's strip arrives like the first one.
+    public var body: some View {
+        if !strip.items.isEmpty || strip.count != nil {
+            strip.transition(.asymmetric(insertion: .identity, removal: .opacity))
+        }
+    }
+}
+
+private struct MetalToolStripPlate: View {
     let label: String
     let items: [MetalToolStripItem]
     let count: Int?
@@ -66,15 +89,10 @@ public struct MetalToolStrip: View {
     @Namespace private var keys
     @FocusState private var focusedKey: String?
 
-    public init(label: String, items: [MetalToolStripItem], count: Int? = nil, maxVisible: Int = .max,
-                anchor: CGRect? = nil, viewport: CGRect? = nil, entrance: Bool = true) {
-        self.label = label; self.items = items; self.count = count; self.maxVisible = max(0, maxVisible)
+    // Its state is private, so the initialiser Swift writes would be too.
+    init(label: String, items: [MetalToolStripItem], count: Int?, maxVisible: Int, anchor: CGRect?, viewport: CGRect?, entrance: Bool) {
+        self.label = label; self.items = items; self.count = count; self.maxVisible = maxVisible
         self.anchor = anchor; self.viewport = viewport; self.entrance = entrance
-    }
-    public init(label: String, selection: [MetalToolStripSelection], sets: [String: [MetalToolStripItem]], order: [String],
-                maxVisible: Int = .max, anchor: CGRect? = nil, viewport: CGRect? = nil, entrance: Bool = true) {
-        self.init(label: label, items: metalVerbsFor(selection, sets: sets, order: order), count: selection.count,
-                  maxVisible: maxVisible, anchor: anchor, viewport: viewport, entrance: entrance)
     }
 
     // Two tools with one id both show, each in its own place.
@@ -97,7 +115,7 @@ public struct MetalToolStrip: View {
     }
     private var visible: [MetalKeyed<MetalToolStripItem>] { overflow.isEmpty ? normal : Array(normal.prefix(max(0, capacity - 1))) }
 
-    public var body: some View {
+    var body: some View {
         let travel = MetalMotion.resolve(.part, reduceMotion: reduceMotion).allowsTravel
         let strip = HStack(spacing: MetalToolStripMetrics.gap) {
             if let count { MetalLabel("\(count) selected", style: .onGraphite).padding(.horizontal, MetalToolStripMetrics.pad) }
@@ -139,9 +157,7 @@ public struct MetalToolStrip: View {
             return .handled
         }
         #endif
-        // With no tools and no count there is no strip: its empty plate would be a dot.
-        if keyed.isEmpty, count == nil { EmptyView() }
-        else if let anchor, let viewport { strip.position(position(anchor, viewport)) } else { strip }
+        if let anchor, let viewport { strip.position(position(anchor, viewport)) } else { strip }
     }
     private func moveFocus(_ step: Int) {
         let ids = visible.map(\.id) + (overflow.isEmpty ? [] : ["__more"]) + danger.map(\.id)

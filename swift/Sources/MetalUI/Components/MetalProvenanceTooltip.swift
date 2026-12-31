@@ -39,12 +39,13 @@ private struct MetalProvenanceModifier: ViewModifier {
     @MetalMotionPreference private var reduceMotion
     @State private var shown = false
     @State private var dwell: Task<Void, Never>?
+    private var said: String { ([source] + detail).compactMap(\.metalWords).joined(separator: ", ") }
 
     func body(content: Content) -> some View {
         content
             .onHover { hovering in
                 dwell?.cancel()
-                guard hovering && enabled else { withMetalAnimation(.settle, reduceMotion: reduceMotion) { shown = false }; return }
+                guard hovering && enabled && !said.isEmpty else { withMetalAnimation(.settle, reduceMotion: reduceMotion) { shown = false }; return }
                 dwell = Task { @MainActor in
                     try? await Task.sleep(nanoseconds: UInt64(MetalProvenance.delayMs * 1_000_000))
                     guard !Task.isCancelled else { return }
@@ -58,7 +59,7 @@ private struct MetalProvenanceModifier: ViewModifier {
                     .alignmentGuide(.top) { d in d[.bottom] + (clearsChip ? MetalProvenance.chipOffset : MetalProvenance.offset) }
                     .opacity(shown ? .one : .zero)
             }
-            .accessibilityCustomContent(LocalizedStringKey("Source"), [source, detail.joined(separator: ", ")].filter { !$0.isEmpty }.joined(separator: ", "), importance: .high)
+            .accessibilityCustomContent(AccessibilityCustomContentKey("Source"), said.isEmpty ? nil : Text(verbatim: said), importance: .high)
     }
 }
 

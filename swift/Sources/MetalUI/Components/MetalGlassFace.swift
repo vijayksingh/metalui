@@ -311,9 +311,13 @@ public struct MetalLinkFace: View {
 
     private var openFace: some View {
         MetalChip(.glassAction) {
-            MetalChipLead { MetalIcon(.external, size: MetalRecipes.button.points("compact.glyph")) }
-            // On a narrow card the glyph says it alone.
-            MetalChipText { Text(openLabel).metalYieldsOrGoes(under: metalFewestLetters) }
+            // On a narrow card the glyph says it alone, so the words carry the gap and take it with them.
+            HStack(spacing: .zero) {
+                MetalChipLead { MetalIcon(.external, size: MetalRecipes.button.points("compact.glyph")) }
+                MetalChipText {
+                    Text(openLabel).padding(.leading, MetalRecipes.chip.points("glass.gap")).metalYieldsOrGoes(under: metalFewestLetters)
+                }
+            }
         }
     }
 

@@ -58,15 +58,15 @@ public struct MetalLensBar: View {
         let travel = MetalMotion.resolve(.surface, reduceMotion: reduceMotion).allowsTravel
         HStack(spacing: MetalLensBarMetrics.gap) {
             MetalIcon(.search, size: MetalLensBarMetrics.glyph).foregroundStyle(t.ink2.color)
-            // In a narrow place the source goes first, then the count. The name keeps its first letters, and the views
-            // scroll in what is left. Each carries its own gap, so one that goes leaves no hole.
-            HStack(spacing: .zero) {
-                Text(query).font(.metal(MetalType.title)).foregroundColor(t.ink.color)
-                    .metalYields(atMost: MetalLensBarMetrics.queryMax, keeps: metalFewLetters)
+            // Each carries its own gap, so one that goes leaves no hole.
+            MetalLensRow {
+                Text(query).font(.metal(MetalType.title)).foregroundColor(t.ink.color).lineLimit(1)
+                    .layoutValue(key: MetalLensPart.self, value: .name)
                 if let count {
                     Text("\(count) \(count == 1 ? "MATCH" : "MATCHES")").font(.metal(label)).tracking(label.trackingPoints).foregroundColor(t.engrave.color)
                         .padding(.leading, MetalLensBarMetrics.gap)
                         .metalWholeOrGoes()
+                        .layoutValue(key: MetalLensPart.self, value: .count)
                 }
                 if let source {
                     HStack(spacing: MetalLensBarMetrics.noteLedGap) {
@@ -79,11 +79,12 @@ public struct MetalLensBar: View {
                     }
                     .padding(.leading, MetalLensBarMetrics.gap)
                     .metalYieldsOrGoes()
+                    .layoutValue(key: MetalLensPart.self, value: .source)
                 }
                 if !modes.isEmpty {
                     MetalSwitcher("View", selection: $mode, options: modes.map { ($0, $0.title) }, size: .compact)
                         .padding(.leading, MetalLensBarMetrics.gap)
-                        .layoutPriority(1)
+                        .layoutValue(key: MetalLensPart.self, value: .views)
                 }
             }
             if let onPin { MetalLensBarButton(icon: .pin, label: "Pin as a live region", action: onPin) }
@@ -100,6 +101,66 @@ public struct MetalLensBar: View {
         .onAppear { withMetalAnimation(.surface, reduceMotion: reduceMotion) { arrived = true } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Lens: \(query)")
+    }
+}
+
+private struct MetalLensPart: LayoutValueKey {
+    enum Part { case name, count, source, views }
+    static let defaultValue = Part.name
+}
+
+/// The name, the count, the source and the views on one line. Short of room, the source goes first and then the count.
+/// The name keeps its first letters and the views about one word; what is over goes to the name, then to the views,
+/// which scroll. An `HStack` shares by how far each can shrink, so one more digit in the count could cut the name.
+private struct MetalLensRow: Layout {
+    /// One view's name and the start of the next, enough to see that it scrolls.
+    private static let viewsLeast = metalFewLetters * 1.5
+
+    static var layoutProperties: LayoutProperties {
+        var properties = LayoutProperties()
+        properties.stackOrientation = .horizontal
+        return properties
+    }
+
+    private func widths(_ room: CGFloat?, _ subviews: Subviews) -> [CGFloat] {
+        typealias Part = MetalLensPart.Part
+        var wants: [Part: CGFloat] = [:]
+        for item in subviews {
+            let part = item[MetalLensPart.self], own = item.sizeThatFits(.unspecified).width
+            wants[part] = part == .name ? min(own, MetalLensBarMetrics.queryMax) : own
+        }
+        var gets = wants
+        if let room, room.isFinite, wants.values.reduce(.zero, +) > room + 0.01 {
+            let name = wants[.name] ?? .zero, count = wants[.count] ?? .zero, views = wants[.views] ?? .zero
+            var left = max(.zero, room)
+            func take(_ part: Part, _ most: CGFloat) {
+                let more = max(.zero, min(most - (gets[part] ?? .zero), left))
+                gets[part, default: .zero] += more
+                left -= more
+            }
+            gets = [:]
+            take(.name, min(name, metalFewLetters))
+            take(.views, min(views, Self.viewsLeast))
+            if left >= count { take(.count, count) }
+            take(.name, name)
+            take(.views, views)
+            take(.source, left)
+        }
+        return subviews.map { gets[$0[MetalLensPart.self]] ?? .zero }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = zip(subviews, widths(proposal.width, subviews)).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)) }
+        return CGSize(width: sizes.map(\.width).reduce(.zero, +), height: sizes.map(\.height).max() ?? .zero)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        for (item, width) in zip(subviews, widths(proposal.width, subviews)) {
+            let offer = ProposedViewSize(width: width, height: nil)
+            item.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: offer)
+            x += item.sizeThatFits(offer).width
+        }
     }
 }
 

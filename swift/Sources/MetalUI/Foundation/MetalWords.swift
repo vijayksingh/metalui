@@ -20,8 +20,6 @@ struct MetalYield: Layout {
     var hugs = true
     /// Shortened to less than this, it isn't shown at all: one cut letter says nothing.
     var least = CGFloat.zero
-    /// It keeps this much, or its own width if that is less, whatever its neighbours ask for.
-    var keeps = CGFloat.zero
 
     /// The content's own width, by the height it was asked at.
     typealias Cache = [CGFloat: CGFloat]
@@ -41,9 +39,9 @@ struct MetalYield: Layout {
         guard let most, most.isFinite else { return hugged }
         let own = cache[height ?? -1] ?? content.sizeThatFits(hugged).width
         cache[height ?? -1] = own
-        // Half a point short is rounding, not a tight place.
-        guard own > most + 0.5 else { return hugged }
-        return ProposedViewSize(width: most < least ? .zero : max(most, min(own, keeps)), height: height)
+        // A hair short is rounding, not a tight place.
+        guard own > most + 0.01 else { return hugged }
+        return ProposedViewSize(width: most < least ? .zero : max(.zero, most), height: height)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
@@ -78,9 +76,9 @@ extension View {
         MetalYield(ownHeight: ownHeight, hugs: hugs) { lineLimit(1) }.layoutPriority(hugs ? 1 : 0)
     }
 
-    /// The same, never wider than `most`. Beside something that asks for the whole row, it still keeps `keeps`.
-    func metalYields(atMost most: CGFloat, keeps: CGFloat = .zero) -> some View {
-        MetalYield(room: .atMost(most), keeps: keeps) { lineLimit(1) }.layoutPriority(1)
+    /// The same, never wider than `most`.
+    func metalYields(atMost most: CGFloat) -> some View {
+        MetalYield(room: .atMost(most)) { lineLimit(1) }.layoutPriority(1)
     }
 
     /// Words that matter less than their neighbour's. They take what is left, and go when that is less than `least`.
@@ -90,7 +88,7 @@ extension View {
 
     /// A count, or anything else that says nothing once it is shortened: whole, or not there.
     func metalWholeOrGoes() -> some View {
-        MetalYield(least: .infinity) { lineLimit(1) }.clipped().layoutPriority(1)
+        MetalYield(least: .infinity) { lineLimit(1) }.clipped()
     }
 
     /// The same for something that floats over its object: it may be wider than the object, but no wider than `most`.

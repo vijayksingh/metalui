@@ -68,6 +68,7 @@ private struct MetalTooltipModifier: ViewModifier {
     @Environment(\.metalTooltipsHeld) private var held
     /// The control's own edge, else its container's, else above.
     private var edge: VerticalEdge { named ?? inherited ?? .top }
+    private var said: String { [label, shortcut].compactMap { $0?.metalWords }.joined(separator: ", ") }
 
     func body(content: Content) -> some View {
         content
@@ -81,7 +82,7 @@ private struct MetalTooltipModifier: ViewModifier {
             }
             .onHover { hovering in
                 pending?.cancel()
-                if hovering {
+                if hovering, !said.isEmpty {
                     pending = Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(Int(MetalTooltipMetrics.delayMs)))
                         guard !Task.isCancelled else { return }
@@ -94,7 +95,7 @@ private struct MetalTooltipModifier: ViewModifier {
             .simultaneousGesture(TapGesture().onEnded { pending?.cancel(); shown = false })
             // Held, a showing name goes for good: it doesn't return when the hold ends.
             .onChange(of: held) { _, now in if now { pending?.cancel(); shown = false } }
-            .accessibilityHint(shortcut.map { "\(label), \($0)" } ?? label)
+            .accessibilityHint(said)
     }
 
     private var chip: some View {
