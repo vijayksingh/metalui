@@ -22,8 +22,8 @@ An app's commands under a few words across the top. React: `Menubar` from `@unlo
 |---|---|---|
 | rest | quiet words | – |
 | hover (nothing open) | that key lifts | – |
-| open | the plate below the key; one highlight under the key | the plate fades in on settle |
-| moving across while open | the highlight follows; the next menu opens | the highlight glides on the settle spring; the next menu opens at once as the last fades on release |
+| open | the plate below the key; one highlight under the key | the plate grows from its key |
+| moving across while open | the highlight follows; the next menu opens | the highlight glides on the chrome spring; the next menu opens at once as the last fades on release |
 | close | Esc, a click outside, or a choice | the plate fades on release |
 
 Reduce Motion: the highlight moves at once.

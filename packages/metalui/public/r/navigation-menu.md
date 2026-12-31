@@ -21,7 +21,7 @@ A site's sections across the top, with panels of links. React: `NavigationMenu` 
 | State | Look | Motion |
 |---|---|---|
 | hover / open key | the key lifts | – |
-| open | the plate under the key; chevron turned over | rises one nest on the surface spring; shared glyph morphs to turn 180 on the settle spring |
+| open | the plate under the key; chevron turned over | rises one nest on the chrome spring; shared glyph morphs to turn 180 on the settle spring |
 | to the next key | the plate under it at the new panel's size | slides and resizes on the settle spring; content moves two grid steps the way you went and crossfades |
 | close | – | fades on the release spring |
 | current page | its link lifted (`active`) | – |

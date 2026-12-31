@@ -15,9 +15,9 @@ import { oneLine } from '../../text/words';
  *
  *   list      the switcher track: a well, tabs in ink2, the active one a raised thumb in ink
  *   hover     the label turns ink
- *   switch    the thumb glides to the new tab on the part spring (a track with ends, so it
- *             may overshoot against the stop); the new panel comes in from the side the thumb
- *             went: 6 px drift and a fade on the settle spring. The old panel leaves at once.
+ *   switch    the thumb glides to the new tab on the chrome spring and
+ *             lands exactly; the new panel comes in from the side the thumb
+ *             went: 6 px drift and a fade on the same spring. The old panel leaves at once.
  *   first     the first panel shows without motion
  *   focus     a 1.5 ring on the tab; ← → move and choose, Home / End jump; Tab goes into the panel
  *   disabled  40 %

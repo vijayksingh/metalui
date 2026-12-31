@@ -5,14 +5,14 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Surface, type SurfaceMaterial, type SurfaceRadius } from '../surface/surface';
 
 /* DIALOG: a modal layer on Base UI Dialog. A scrim behind a surface near the top of the viewport;
- * it rises a step on the surface spring and closes on release. Focus stays inside; Escape and a
+ * it settles a step into place and is gone in 100 ms. Focus stays inside; Escape and a
  * click outside close it. It owns its layout (width, padding, gaps), so callers only fill it.
  * Slots: Dialog.Root, Dialog.Popup, Dialog.Title, Dialog.Actions. */
 
-/* Styled with the theme's utilities (the dialog recipe): the scrim fades and the popup rises a step on
- * the surface spring, and leaves on release. */
-const SCRIM = 'mu-dialog-scrim fixed inset-0 z-dialog-scrim-z bg-dialog-scrim-color backdrop-dialog-scrim-blur reduce-transparency:bg-dialog-scrim-opaque reduce-transparency:backdrop-blur-none transition-opacity ease-surface duration-surface data-starting-style:opacity-0 data-ending-style:opacity-0';
-const POPUP = 'mu-dialog wrap-anywhere dialog-frame fixed z-dialog-scrim-z dialog-top left-1/2 -translate-x-1/2 outline-none transition-dialog data-starting-style:dialog-enter data-ending-style:dialog-enter data-ending-style:duration-release data-ending-style:ease-release';
+/* Styled with the theme's utilities (the dialog recipe): the scrim fades and the popup settles a step
+ * into place. Both are gone in a tenth of a second. */
+const SCRIM = 'mu-dialog-scrim fixed inset-0 z-dialog-scrim-z bg-dialog-scrim-color backdrop-dialog-scrim-blur reduce-transparency:bg-dialog-scrim-opaque reduce-transparency:backdrop-blur-none surface-scrim';
+const POPUP = 'mu-dialog wrap-anywhere dialog-frame fixed z-dialog-scrim-z dialog-top left-1/2 -translate-x-1/2 outline-none transition-dialog data-starting-style:dialog-enter data-ending-style:dialog-gone';
 
 export interface DialogRootProps {
   open: boolean;

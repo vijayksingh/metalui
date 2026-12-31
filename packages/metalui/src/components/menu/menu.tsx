@@ -10,21 +10,21 @@ import { usePortalColorway } from '../../theme/portal-colorway';
 
 /* ─────────────────────────────────────────────────────────
  * MENU and CORRECTION POPOVER (the brief, 04 §8, §18; the reference design's #pop) on Base UI Menu
- *   open      from a trigger (6 below it) or at the pointer (right-click): fades in on settle
+ *   open      from a trigger (6 below it) or at the pointer (right-click): grows from there on chrome
  *   heading   what the menu acts on, engraved: "NOTE · TASK BY RECOGNIZER 0.82"
  *   rows      pointer and keyboard share one highlighted state; ↑ ↓ and type-ahead; ↩ chooses
  *   choose    the row runs and the menu closes (fades on release); focus returns to the trigger
  *   ⎋ / click outside  closes, nothing runs
  * ───────────────────────────────────────────────────────── */
 
-/* Styled with the theme's utilities (the menu recipe): a frosted plate that fades in on settle and out on
- * release; rows highlight under the pointer or the keys; destructive rows are red. */
+/* Styled with the theme's utilities (the menu recipe): a frosted plate that grows out of its trigger as a
+ * popover does, and is simply there when a key opened it; rows highlight under the pointer or the keys; destructive rows are red. */
 const POSITIONER = 'mu-menu-positioner z-menu-z';
-const PLATE = 'mu-menu menu-in-window box-border min-w-menu-min-width p-menu-pad rounded-menu-radius outline-none recipe-menu backdrop-menu-blur menu-origin transition-opacity ease-settle duration-settle data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:ease-release data-ending-style:duration-release reduce-transparency:opaque-frost';
+const PLATE = 'mu-menu menu-in-window box-border min-w-menu-min-width p-menu-pad rounded-menu-radius outline-none recipe-menu backdrop-menu-blur popover-origin transition-popover data-starting-style:popover-away data-ending-style:popover-gone reduce-transparency:opaque-frost';
 const HEADING = 'mu-menu-heading wrap-anywhere pt-menu-heading-pad-top px-menu-heading-pad-x pb-menu-heading-pad-bottom type-label engraved';
 const ROW_BASE = 'mu-menu-row mu-icon-trigger flex items-center gap-menu-row-gap h-menu-row-height px-menu-row-pad rounded-menu-row-radius type-menu-row text-ink cursor-default outline-none select-none data-danger:text-danger data-disabled:opacity-menu-row-disabled';
 /* A still row (docs, previews) lights where it stands; a live list has one highlight that glides row to
- * row on the settle spring (free travel, no bounce), and its rows paint over it. */
+ * row on the chrome spring (no bounce, never a step behind), and its rows paint over it. */
 const ROW = `${ROW_BASE} data-highlighted:recipe-menu-row-hover`;
 const LIVE_ROW = `${ROW_BASE} relative z-1`;
 const GLYPH = 'mu-menu-glyph inline-grid flex-none text-ink2 in-data-danger:text-danger [&>svg]:size-menu-row-glyph';
@@ -37,7 +37,7 @@ export const menuParts = { PLATE, HEADING, ROW, LIVE_ROW, GLYPH, LABEL, KEY, SEP
 
 /** The one highlight of a live list (Menu, Select): put it first inside the popup. */
 export function ListGlide() {
-  return <SlidingIndicator activeSelector="[data-highlighted]" watch={['data-highlighted']} spring="settle" className="rounded-menu-row-radius recipe-menu-row-hover" />;
+  return <SlidingIndicator activeSelector="[data-highlighted]" watch={['data-highlighted']} className="rounded-menu-row-radius recipe-menu-row-hover" />;
 }
 
 function offset() {

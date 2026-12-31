@@ -12,7 +12,7 @@ import { Bench, PageHeader, Rules, Section, TokenTable } from '../../ui/doc';
  *   T1  the drum        SwapText + SwapIcon   face turns one step (4), focus 2; both faces
  *                                            ride settle from the same frame: they sum to 1
  *   T2  footprint       SwapText              width on settle; grows first, shrinks after settle-half
- *   T3  selection glide SlidingIndicator      part spring in a track, settle when free
+ *   T3  selection glide SlidingIndicator      chrome spring, no overshoot
  * Other recipes are patterns each component applies; their specimens live on Motion.
  * ───────────────────────────────────────────────────────── */
 
@@ -53,13 +53,13 @@ function Segmented({ value, onChange }: { value: number; onChange: (i: number) =
 }
 
 const RECIPES: React.ReactNode[][] = [
-  ['T1 · The drum', 'A control’s face changes: label, digits, an authored icon', 'The face turns one step (4) and defocuses half of it (2). The drum is one object: both faces ride the settle spring from the same frame, so what leaves and what arrives always add up to one whole face. A wire icon from the set does not ride the drum: it morphs (T11). A solid character glyph (the keeper) is not in the morph family and does ride it.', 'SwapText · SwapIcon'],
+  ['T1 · The drum', 'A control’s face changes: label, digits, an authored icon', 'The face turns one step (4) and defocuses half of it (2). The drum is one object: both faces ride the settle spring from the same frame, so what leaves and what arrives always add up to one whole face. A wire icon from the set does not ride the drum: it morphs (T11). A solid character glyph is not in the morph family and does ride it.', 'SwapText · SwapIcon'],
   ['T2 · Footprint', 'A control grows or shrinks to new content', 'Width on settle. Growing: the surface makes room as the drum turns. Shrinking: waits until the old face is half turned away (settle half, 83ms).', 'SwapText'],
-  ['T3 · Selection glide', 'One of a set becomes selected', 'The selection is a part that travels. In a track with ends: part spring, may overshoot against the stop. Free travel (lists, navigation): settle. Placed without motion on first paint.', 'SlidingIndicator'],
+  ['T3 · Selection glide', 'One of a set becomes selected', 'The selection is a part that travels. It travels on the chrome spring and lands exactly: a bounce grows with the distance, so a far jump would run past the end of its track. Placed without motion on first paint.', 'SlidingIndicator'],
   ['T4 · Press', 'A cap is pressed', 'Down the cap’s depth (1) in 50ms linear; the shadow collapses into a well. Back on release. Kept under reduced motion.', 'Button'],
   ['T5a · Hover lift', 'An object is hovered or picked up', 'Rises one step (4) on the settle spring, with no overshoot; the ambient shadow grows with it. It happens a hundred times a day, so it must be still again by the time the pointer has left.', 'Pattern'],
   ['T5b · Land', 'A dragged object is dropped into place', 'Settles onto the table or into a region on the object spring, with its small overshoot: the table is its stop. Rare by design; open canvas lands on settle.', 'Pattern'],
-  ['T6 · Rise', 'A menu, popover, palette or tooltip opens', 'Rises one nest (6) from its trigger, from one nest smaller than itself, on the surface spring; its shadow grows from the trigger’s contact to the floating ambient. Closes on release, back the way it came.', 'Pattern'],
+  ['T6 · Rise', 'A menu, popover, palette or tooltip opens', 'Rises one nest (6) from its trigger, a little smaller than itself, on the chrome spring. Its fade is done in 140 ms, so it can be read while it lands. It is gone in 100 ms. Opened by a key, it is simply there.', 'Pattern'],
   ['T7 · Panel', 'A drawer or panel enters a region', 'Travels its own extent from its edge on the surface spring, content already inside. Leaves on release the same way.', 'Pattern'],
   ['T8 · View change', 'A panel changes view (tabs, steps)', 'Two steps (8) toward the new view, focus 4, overlapping like the drum; the container height settles.', 'Pattern'],
   ['T9 · Arrive and leave', 'Rows, toasts, badges', 'Rise one nest from below on settle; leave on release the way they came. Several items: each starts as the one before is half gone (release half).', 'Pattern'],
@@ -133,8 +133,8 @@ export default function Transitions() {
         </Bench>
       </Section>
 
-      <Section title="T3 · Selection glide" lede="The selection is a part that travels; it never teleports. Riding a track with ends, like this segmented control, it may overshoot a little against the stop. Traveling freely, like this site’s navigation, it settles.">
-        <Bench caption={`segmented · part spring · ${(SP.part.duration * k).toFixed(2)}s`}>
+      <Section title="T3 · Selection glide" lede="The selection is a part that travels; it never teleports. It lands exactly where it is going, in a track like this one or down a list like this site’s navigation.">
+        <Bench caption={`segmented · chrome spring · ${(SP.chrome.duration * k).toFixed(2)}s`}>
           <Segmented value={layout} onChange={setLayout} />
         </Bench>
       </Section>

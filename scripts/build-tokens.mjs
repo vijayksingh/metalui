@@ -394,6 +394,14 @@ ${RECIPES.css.selfGraphite.replace(/^/gm, '  ')}
   }
 }
 `;
+// A value kept on the page can only read other values the page has. One that leans on a variable set further down
+// (inside a component) is thrown away whole by the browser, without a word: the toast lost its motion that way.
+// The object's own colour is the exception: those recipes are written again on the element that sets it.
+{
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, ''), known = new Set([...plain.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])), lost = [];
+  for (const [, name, value] of plain.matchAll(/(--[\w-]+)\s*:\s*([^;{}]*);/g)) for (const [, read] of value.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) if (!known.has(read) && read !== '--mu-self') lost.push(`${name} reads ${read}`);
+  if (lost.length) throw new Error(`tokens.css: nothing on the page sets these, so the browser drops the whole value:\n  ${lost.join('\n  ')}`);
+}
 emit('packages/metalui/src/components/tokens.css', css);
 
 // ---------- Tailwind v4 theme ----------

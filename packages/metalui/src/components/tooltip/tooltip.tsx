@@ -7,10 +7,10 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 /* ─────────────────────────────────────────────────────────
  * TOOLTIP (the brief; the reference design's #tip and .tb[data-tip]) on Base UI Tooltip
  *   rest      nothing
- *   120 ms    hovered or focused: a label chip in the colorway fades in on settle, 10 from the trigger
+ *   120 ms    hovered or focused: a label chip in the colorway fades in (100 ms), 10 from the trigger
  *   group     inside one TooltipProvider, moving to the next trigger shows the next at once
  *   edge      flips to the other side near the edge (Base UI collision avoidance)
- *   leave     fades out on settle; a press hides it
+ *   leave     fades out as fast; a press hides it
  * "SELECT · V": the name, then the key dimmed. Never interactive: pointer passes through.
  * wrap: a longer note (where a thing came from) wraps at 280, its detail in Tooltip.Dim.
  * ───────────────────────────────────────────────────────── */
@@ -46,7 +46,7 @@ export interface TooltipProps {
   className?: string;
 }
 
-/* Styled with the theme's utilities (the tooltip recipe): the chip fades in and out on settle. */
+/* Styled with the theme's utilities (the tooltip recipe): the chip fades in and out in a tenth of a second. */
 const POSITIONER = 'mu-tooltip-positioner z-tooltip-z';
 const POPUP = 'mu-tooltip box-border wrap-anywhere overflow-x-clip text-ellipsis max-w-tooltip-max-width py-tooltip-pad-y px-tooltip-pad-x rounded-tooltip-radius pointer-events-none type-tooltip text-tooltip-ink recipe-tooltip transition-tooltip data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none';
 const KEY = 'mu-tooltip-key text-tooltip-key-ink';

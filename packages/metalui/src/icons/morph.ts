@@ -579,7 +579,8 @@ export function planMorph(from: MorphFrame, to: MorphIconName, weight = 1.7, tur
   const spun = (a: MorphTurn, b: MorphTurn, u: number, end: number): MorphPlan => {
     if (a === b) return plan;
     const A = morphParts(to, weight, a), B = morphParts(to, weight, b), axis = turnAxis(A, B);
-    return { ...plan, spin: { of: to, from: a, to: b, weight }, kind: 'turn', score: { key: '', draw: (axis === undefined ? pivot(b - a) : flip(axis === 1))(A, B), from: u, to: end } };
+    // A chevron turns with the thing it opens, so it keeps that spring and not the slow one of a changing icon.
+    return { ...plan, spin: { of: to, from: a, to: b, weight }, spring: 'settle', kind: 'turn', score: { key: '', draw: (axis === undefined ? pivot(b - a) : flip(axis === 1))(A, B), from: u, to: end } };
   };
   if (was.spin?.of === to) {
     const { from: a, to: b, u } = was.spin;

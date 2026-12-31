@@ -15,7 +15,7 @@ The dimple checkbox. React: `Checkbox` (earlier `Dimple`) from `@unlocalhosted/m
 |---|---|---|
 | rest | a recessed well, 16, radius 6 | – |
 | hover | the well darkens a step | 160 ms |
-| checked | a dark pressed key; a pen draws the white tick on | the check glyph's tick, drawn along its route: a 40 ms beat (`tick.delay`), the short leg into the corner (`tick.down`, 90 ms, ease-press), a dwell at the corner (`tick.pace`, 30 ms), then the long leg on the part spring, overshooting a little at the tail and settling back to the tip |
+| checked | a dark pressed key; a pen draws the white tick on | the check glyph's tick, drawn along its route: the short leg into the corner (`tick.down`, 90 ms, ease-press), a dwell at the corner (`tick.pace`, 30 ms), then the long leg on the part spring, overshooting a little at the tail and settling back to the tip |
 | unticked (from checked) | the tick draws back from the tail to the corner and out, then the key goes light | `tick.withdraw` (140 ms, shared by the legs' lengths, ease-press) with the same dwell at the corner, then the 160 ms fade |
 | doing | a half-filled green square inside the well | – |
 | mixed (a group parent, some ticked) | the dark key with a white dash: the tick laid flat across its width | the dash draws left to right on the part spring (no dwell: the pen only pauses where it turns); mixed → checked bends the dash into the tick on the settle spring, and back; mixed → unticked withdraws it right to left |

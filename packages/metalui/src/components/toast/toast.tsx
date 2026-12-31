@@ -114,7 +114,7 @@ export function useToast() {
  * depth, fans them out, follows a swipe, and moves them in and out; the Undo cap presses by the material's travel. */
 const VIEWPORT = 'mu-toast-viewport fixed inset-x-0 bottom-toast-bottom z-toast-z h-0 outline-none toast-deck-viewport';
 const TOAST = 'mu-toast group/toast flex items-center gap-toast-gap min-h-toast-height ps-toast-pad-left pe-toast-pad-right not-has-[button]:pe-toast-pad-left rounded-pill whitespace-nowrap type-toast text-toast-ink recipe-toast backdrop-toast-blur reduce-transparency:opaque-frost';
-const DECK = 'toast-deck transition-toast toast-bump outline-none focus-visible:toast-undo-focus touch-none select-none';
+const DECK = 'toast-deck toast-bump outline-none focus-visible:toast-undo-focus touch-none select-none';
 const CONTENT = 'mu-toast-content toast-content';
 const TEXT = 'mu-toast-text inline-flex items-center gap-toast-text-gap';
 const SUB = 'mu-toast-sub text-toast-sub-ink';

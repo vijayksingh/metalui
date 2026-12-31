@@ -25,9 +25,9 @@ import { uniqueKeys } from '../../text/values';
  *   disabled  40 %, no pointer
  *   invalid   a thin red ring inside the cap (a required value is missing)
  *   list      the menu's frosted plate. With room, it opens with the chosen row over the
- *             trigger; without, below it. It grows from the trigger on the surface spring
+ *             trigger; without, below it. It grows from the trigger on the chrome spring
  *             (scale .97 → 1, opacity), and fades out fast on close
- *   rows      the menu's rows under one highlight that glides row to row on the settle spring;
+ *   rows      the menu's rows under one highlight that glides row to row on the chrome spring;
  *             pointer and keys move it; ↑ ↓, Home, End,
  *             type-ahead; ↩ or a click chooses and closes; ⎋ closes without choosing
  *   chosen    the shared tick drawn by the checkbox pen, in a slot before the label

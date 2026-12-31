@@ -8,18 +8,17 @@ import { motionReduced } from './reduced';
  * SLIDING INDICATOR STORYBOARD (selection A → B in a group)
  *
  *      0ms   the thumb leaves A and travels to B's box
- *            in a track with ends (segments, tabs, switch): part spring
- *              k170 c16, near 198ms, overshoots ~9% against the stop
- *            free travel (lists, navigation): settle spring k380 c36,
- *              near 214ms, no overshoot: nothing to bounce against
+ *            on the chrome spring k640 c51, near 187ms, no overshoot:
+ *            a bounce grows with the distance, and a far jump ran past
+ *            the end of its track
  *      0ms   A's label fades to ink2, B's to ink
  * First paint, resize and font load: the thumb is placed without motion.
  * Reduced motion: the thumb moves instantly; labels still recolor.
  * ───────────────────────────────────────────────────────── */
 
-/* Selection glide (Transitions T3): the selection is a part that travels, on the part spring; free
- * travel has no stop to bounce against, so it settles. Reduce Motion: it moves at once. */
-const INDICATOR = 'mu-indicator absolute top-0 left-0 z-0 pointer-events-none data-animate:indicator-glide data-animate:data-[spring=settle]:indicator-glide-settle data-animate:motion-reduce:transition-none';
+/* Selection glide (Transitions T3): the selection travels fast and lands exactly. It is chosen
+ * many times a day, so it never trails the pointer. Reduce Motion: it moves at once. */
+const INDICATOR = 'mu-indicator absolute top-0 left-0 z-0 pointer-events-none data-animate:indicator-glide data-animate:motion-reduce:transition-none';
 const activeItem = '[aria-checked="true"],[aria-selected="true"],[aria-current="page"]';
 const ariaState = ['aria-checked', 'aria-selected', 'aria-current'];
 
@@ -28,10 +27,7 @@ export interface SlidingIndicatorProps {
   activeSelector?: string;
   /** The indicator's material and shape, e.g. "material-thumb rounded-pill". */
   className?: string;
-  /**
-   * "part" when the thumb rides a track with ends (switcher, tabs, switch): it may
-   * overshoot against the stop. "settle" for free travel (lists, navigation).
-   */
+  /** @deprecated Every selection travels the same way now. This does nothing. */
   spring?: 'part' | 'settle';
   /** The attributes that mark the active item. Defaults to the ARIA ones; a list highlight watches data-highlighted. */
   watch?: string[];
@@ -42,7 +38,7 @@ export interface SlidingIndicatorProps {
  * controls, tabs, navigation. Place it as the first child of a positioned
  * group; it follows ARIA state, so the items stay ordinary buttons or links.
  */
-export function SlidingIndicator({ activeSelector = activeItem, className, spring = 'part', watch = ariaState }: SlidingIndicatorProps) {
+export function SlidingIndicator({ activeSelector = activeItem, className, watch = ariaState }: SlidingIndicatorProps) {
   const self = React.useRef<HTMLSpanElement>(null);
   const [box, setBox] = React.useState<{ x: number; y: number; w: number; h: number; animate: boolean; shown: boolean } | null>(null);
   const watched = watch.join(' ');
@@ -80,7 +76,6 @@ export function SlidingIndicator({ activeSelector = activeItem, className, sprin
       aria-hidden="true"
       className={className ? `${INDICATOR} ${className}` : INDICATOR}
       data-animate={box?.animate || undefined}
-      data-spring={spring}
       style={box?.shown ? { width: box.w, height: box.h, transform: `translate(${box.x}px, ${box.y}px)` } : { visibility: 'hidden' }}
     />
   );

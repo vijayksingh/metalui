@@ -12,8 +12,8 @@ import { oneLine } from '../../text/words';
  *
  *   rest      a well track; options in ink2, the selected one a raised thumb in ink
  *   hover     the label turns ink (settle)
- *   select    the thumb glides to the new option on the part spring (a track with
- *             ends, so it may overshoot against the stop); labels recolour on settle
+ *   select    the thumb glides to the new option on the chrome spring and
+ *             lands exactly, however far it came; labels recolour on settle
  *   focus     a 1.5 ring with no offset (a dense strip); arrows move the selection
  *   disabled  40 %
  * First paint and resizing place the thumb without motion. Reduce Motion: it moves at once.

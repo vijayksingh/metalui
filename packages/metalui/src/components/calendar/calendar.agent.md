@@ -24,7 +24,7 @@ A calendar for one day, a range or independent days, and a segmented field that 
 |---|---|---|
 | hover | the day sinks a touch (the switcher's track) | – |
 | chosen | the switcher's raised thumb look | lands into it on the part spring (from 0.9) |
-| later month | title turns up; the grid comes from the right | drum and settle spring, fading in |
+| later month | title turns up; the grid comes from the right | drum and chrome spring; the numbers can be read from the first frame |
 | earlier month | title turns down; the grid comes from the left | the same, mirrored |
 | focus | the green ring on the day | – |
 | picker chosen | the popover closes; the field's text turns | the drum |

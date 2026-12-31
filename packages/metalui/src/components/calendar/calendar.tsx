@@ -18,7 +18,7 @@ import { knownLocale, knownTimeZone, realDate, whole, within } from '../../text/
  *   choose    the chosen day takes the switcher's raised thumb look and lands into it on the part
  *             spring (a day is not a track: the choice lands where it is, never glides across weeks)
  *   month     the title turns on the drum (up for later, down for earlier); the grid comes in two
- *             grid steps from the side you are heading to as it fades in, on the settle spring
+ *             grid steps from the side you are heading to on the chrome spring, never quite gone
  *   keys      arrows by day and week, Page Up / Down by month, Home / End to the week's ends,
  *             Enter or Space chooses; moving past the month turns it
  *   limits    days outside the month in ink3; days out of range disabled at 40 %

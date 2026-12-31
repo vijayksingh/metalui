@@ -21,12 +21,13 @@ import { TickGlyph } from '../../icons/TickGlyph';
  * that fades or wipes in. The drawn length is stroke-dashoffset on the route; the key's cascade
  * delay (the group) comes first.
  *    0 ms   release: the key is dark (it went dark at press)
- *   40 ms   tick.delay, a beat: the pen touches down at the short leg's start
- *  130 ms   tick.down (90), easing into the corner (ease-press): the short leg is drawn
- *  160 ms   tick.pace (30), a dwell at the corner: the pen changes direction
- *  160 ms+  the long leg up and out on the part spring; the tail runs a little past the tip
+ *    0 ms   the pen is already down at the short leg's start
+ *   60 ms   tick.down (60), easing into the corner (ease-press): the short leg is drawn
+ *   75 ms   tick.pace (15), a dwell at the corner: the pen changes direction
+ *   75 ms+  the long leg up and out on the part spring; the tail runs a little past the tip
  *           (the spring's overshoot, ~9 %) and comes back to it
- *  760 ms   exact rest (the part spring's 600 ms)
+ * ~200 ms   it reads as a tick
+ *  675 ms   exact rest (the part spring's 600 ms)
  * UNTICK, the same route backwards, then the key lets go.
  *    0 ms   release: the key stays dark
  *  ~95 ms   the tail withdraws to the corner (tick.withdraw, 140, shared by the legs' lengths, ease-press)

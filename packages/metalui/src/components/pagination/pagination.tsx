@@ -10,7 +10,7 @@ import { whole, within } from '../../text/values';
  *
  *   rest      the switcher's sunk track: previous key, page numbers, next key
  *   current   the switcher's raised thumb under the current page (aria-current="page")
- *   choose    another page: the thumb glides there on the part spring (a track with ends)
+ *   choose    another page: the thumb glides there on the chrome spring
  *   long      first and last pages, the current one and its neighbours; quiet ellipses between
  *   ends      the previous or next key is disabled on the first or last page
  *   focus     the switcher's focus ring on each key

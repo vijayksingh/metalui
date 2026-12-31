@@ -24,7 +24,7 @@ A frosted plate of rows. React: `Menu`, `ContextMenu`, `MenuItem`, `MenuSeparato
 
 | State | Look | Motion |
 |---|---|---|
-| opens | plate at the trigger or pointer; focus on the plate (first row on ↓) | fades in on settle; no travel |
+| opens | plate at the trigger or pointer; focus on the plate (first row on ↓) | grows from the trigger's side on the chrome spring, its fade done in 140 ms; opened by a key it is simply there |
 | highlighted (pointer or keyboard, one state) | `--mu-menu-row-hover` | instant |
 | disabled row | 40 % | – |
 | choose (click, ↩) | runs, closes | fades out on release |

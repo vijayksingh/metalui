@@ -20,7 +20,7 @@ A question that must be answered before going on. React: `AlertDialog` from `@un
 
 | State | Look | Motion |
 |---|---|---|
-| opening | scrim and plate | the dialog's rise on the surface spring |
+| opening | scrim and plate | the dialog's step into place on the settle spring |
 | open | focus on Cancel | – |
 | click outside | it stays | the plate shakes once on the refusal spring, one nest (6) aside |
 | Cancel or Esc | closes, nothing done | release spring |

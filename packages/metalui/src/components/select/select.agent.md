@@ -28,9 +28,9 @@ A trigger that is a raised cap (the button cap, it is clicked): the value (with 
 | focus | focus ring (keyboard) | – |
 | disabled | 40 % | – |
 | invalid | a thin red ring inside the cap | – |
-| list opens | the chosen row over the trigger when there is room, else below | scale .97 → 1 and fade, surface spring |
+| list opens | the chosen row over the trigger when there is room, else below | scale .96 → 1 on the chrome spring, its fade done in 140 ms |
 | list closes | – | fade .12 s |
-| highlight | one soft highlight shared by pointer and keys | glides row to row, settle spring, no bounce |
+| highlight | one soft highlight shared by pointer and keys | glides row to row, chrome spring, no bounce |
 | chosen row | shared tick before the label | same pen draw/withdraw as Checkbox |
 
 Keys: ↵, Space or ↓ opens; ↑ ↓, Home, End, type-ahead move; ↵ chooses; ⎋ closes. Reduce Motion: fade only.

@@ -705,9 +705,9 @@ public enum MetalRecipes {
             "tick.pen": .text("2.4"),
             "tick.rotate": .text("0deg"),
             "tick.color": .text("#FFFFFF"),
-            "tick.delay": .text("40ms"),
-            "tick.down": .text("90ms"),
-            "tick.pace": .text("30ms"),
+            "tick.delay": .text("0ms"),
+            "tick.down": .text("60ms"),
+            "tick.pace": .text("15ms"),
             "tick.withdraw": .text("140ms"),
             "ghost.x": .number(-27.0),
             "ghost.y": .number(3.5),
@@ -776,8 +776,8 @@ public enum MetalRecipes {
             "self.offset": .number(6.0),
             "self.gap": .number(4.0),
             "self.body-gap": .number(12.0),
-            "self.enter-scale": .text("0.97"),
-            "self.transition": .text("opacity var(--mu-spring-surface-d) var(--mu-spring-surface), translate var(--mu-spring-surface-d) var(--mu-spring-surface), scale var(--mu-spring-surface-d) var(--mu-spring-surface)"),
+            "self.enter-scale": .text("0.96"),
+            "self.transition": .text("opacity var(--mu-motion-appear) ease-out, translate var(--mu-spring-chrome-d) var(--mu-spring-chrome), scale var(--mu-spring-chrome-d) var(--mu-spring-chrome)"),
         ]
     )
 
@@ -1676,6 +1676,9 @@ public enum MetalRecipes {
             .init(part: "hold", state: nil, colorway: nil, fill: .solid(.color(MetalRGBA(80.0, 0.0, 0.0, 0.25)))), // mu-recipe:button:71 rgba(80,0,0,.25)
         ],
         props: [
+            "light.cap": .perColorway(bone: "rgba(255,255,255,.6)", graphite: "rgba(255,255,255,.06)"),
+            "light.shadow": .perColorway(bone: "0 1px 1px rgba(20,20,22,.07), 0 5px 12px -3px rgba(20,20,22,.2)", graphite: "0 1px 1px rgba(0,0,0,.35), 0 6px 14px -3px rgba(0,0,0,.6)"),
+            "light.dark": .text("rgba(255,255,255,.1)"),
             "self.height": .number(32.0),
             "self.pad": .number(15.0),
             "self.gap": .number(6.0),
@@ -2335,8 +2338,8 @@ public enum MetalRecipes {
             "scrim.z": .text("50"),
             "self.top": .text("16svh"),
             "self.enter-y": .number(-6.0),
-            "self.enter-scale": .text("0.985"),
-            "self.transition": .text("opacity var(--mu-spring-surface-d) var(--mu-spring-surface), transform var(--mu-spring-surface-d) var(--mu-spring-surface)"),
+            "self.enter-scale": .text("0.97"),
+            "self.transition": .text("opacity var(--mu-motion-appear) ease-out, transform var(--mu-spring-settle-d) var(--mu-spring-settle)"),
             "self.width": .number(360.0),
             "self.pad": .number(20.0),
             "self.gap": .number(14.0),
@@ -2464,7 +2467,7 @@ public enum MetalRecipes {
             "self.tracking": .text("0.05em"),
             "self.ink": .perColorway(bone: "#1B1B1D", graphite: "#E9E9EB"),
             "self.z": .text("70"),
-            "self.transition": .text("opacity var(--mu-spring-settle-d) var(--mu-spring-settle)"),
+            "self.transition": .text("opacity var(--mu-motion-vanish) ease-out"),
             "key.ink": .perColorway(bone: "#6E6E72", graphite: "#8E8E93"),
         ]
     )
@@ -2564,7 +2567,6 @@ public enum MetalRecipes {
             "self.blur": .text("blur(22px)"),
             "self.rise": .number(8.0),
             "self.scale": .text("0.97"),
-            "self.transition": .text("opacity var(--mu-spring-settle-d) var(--mu-spring-settle), transform var(--mu-toast-spring-d) var(--mu-toast-spring)"),
             "deck.step-scale": .text("0.95"),
             "deck.peek": .number(8.0),
             "deck.dim": .text("0.2"),

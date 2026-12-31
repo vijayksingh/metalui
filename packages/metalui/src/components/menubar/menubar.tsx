@@ -12,7 +12,7 @@ import { oneLine } from '../../text/words';
  *   rest      quiet text keys (File, Edit, View); a hovered key lifts on its own (the list row's
  *             lifted look)
  *   open      a key opens the menu's frosted plate below it
- *   across    while a menu is open, one highlight glides between the keys on the settle spring as
+ *   across    while a menu is open, one highlight glides between the keys on the chrome spring as
  *             the pointer or ← → move across; the next menu opens at once as the last one fades
  *             on release, as a native bar does
  *   close     Esc or a click outside closes it; focus returns to the key
@@ -33,7 +33,7 @@ export interface MenubarProps extends Omit<BaseMenubar.Props, 'className'> {
 function Root({ className, children, ...props }: MenubarProps) {
   return (
     <BaseMenubar className={className ? `${BAR} ${className}` : BAR} {...props}>
-      <SlidingIndicator activeSelector="[data-popup-open]" watch={['data-popup-open']} spring="settle" className={GLIDE} />
+      <SlidingIndicator activeSelector="[data-popup-open]" watch={['data-popup-open']} className={GLIDE} />
       {children}
     </BaseMenubar>
   );

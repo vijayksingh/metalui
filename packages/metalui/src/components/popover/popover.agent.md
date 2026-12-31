@@ -20,7 +20,7 @@ A small panel that comes out of its trigger. React: `Popover` from `@unlocalhost
 | State | Look | Motion |
 |---|---|---|
 | closed | nothing | – |
-| opening | the plate starts one nest (6) back toward its trigger, at 0.97, transparent, grown from the trigger's side | rises and fades in together on the surface spring (no overshoot) |
+| opening | the plate starts one nest (6) back toward its trigger, at 0.96, transparent, grown from the trigger's side | rises on the chrome spring while its fade is done in 140 ms (no overshoot) |
 | open | at rest beside the trigger; focus inside | – |
 | closing | fades out where it is | release spring; no travel back |
 | flipped | if there is no room, it opens on the other side and rises from that side | same |

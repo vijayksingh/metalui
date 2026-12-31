@@ -10,7 +10,7 @@ import { usePortalColorway } from '../../theme/portal-colorway';
  *
  *    0 ms   the trigger is pressed; the plate appears one nest (6) back toward the trigger,
  *           at 0.97, grown from the trigger's side (transform-origin), transparent
- *   ~0 ms   it rises into place and fades in together on the surface spring (no overshoot)
+ *   ~0 ms   it rises into place on the chrome spring (no overshoot); its fade is done in 140 ms
  *  ~290 ms  near rest; focus is in the plate (the first field, or the plate itself)
  *   close   Esc, click outside, a Close part, or the trigger again: it fades out on the
  *           release spring and does not travel back; focus returns to the trigger

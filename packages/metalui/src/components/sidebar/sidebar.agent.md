@@ -22,7 +22,7 @@ An app's side place for moving between places. React: `Sidebar` from `@unlocalho
 | State | Look | Motion |
 |---|---|---|
 | current | the lifted highlight under it | – |
-| choose another | the highlight under it | glides on the settle spring |
+| choose another | the highlight under it | glides on the chrome spring |
 | collapse | the rail | words fade on the release spring, then the width settles |
 | expand | the full width | width settles, then the words fade in |
 | rail, hover or focus | the name in a tooltip | the tooltip's own |

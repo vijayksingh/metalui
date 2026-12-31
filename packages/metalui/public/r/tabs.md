@@ -22,8 +22,8 @@ Switches which panel is shown. React: `Tabs`, `TabList`, `TabPanel` from `@unloc
 |---|---|---|
 | rest | the track; active tab on the thumb | – |
 | hover | label ink | .16 s |
-| switch | thumb on the new tab | part spring glide, may overshoot against the end |
-| new panel | – | 6 px drift from the side the thumb went, and a fade, settle spring |
+| switch | thumb on the new tab | glides on the chrome spring and lands exactly |
+| new panel | – | 6 px drift from the side the thumb went, and a fade, chrome spring |
 | first panel | – | none |
 | focus | 1.5 ring on the tab | – |
 | disabled | 40 % | – |

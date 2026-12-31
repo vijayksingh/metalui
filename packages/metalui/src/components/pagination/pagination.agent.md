@@ -22,7 +22,7 @@ Moving through pages of results. React: `Pagination` from `@unlocalhosted/metalu
 | State | Look | Motion |
 |---|---|---|
 | current | the raised thumb under its number | – |
-| choose a page | the thumb under the new number | glides on the part spring |
+| choose a page | the thumb under the new number | glides on the chrome spring |
 | first / last page | previous / next disabled (40 %) | – |
 | focus | the switcher's focus ring | – |
 

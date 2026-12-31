@@ -306,7 +306,7 @@ A question that must be answered before going on. React: `AlertDialog` from `@un
 
 | State | Look | Motion |
 |---|---|---|
-| opening | scrim and plate | the dialog's rise on the surface spring |
+| opening | scrim and plate | the dialog's step into place on the settle spring |
 | open | focus on Cancel | – |
 | click outside | it stays | the plate shakes once on the refusal spring, one nest (6) aside |
 | Cancel or Esc | closes, nothing done | release spring |
@@ -804,7 +804,7 @@ A calendar for one day, a range or independent days, and a segmented field that 
 |---|---|---|
 | hover | the day sinks a touch (the switcher's track) | – |
 | chosen | the switcher's raised thumb look | lands into it on the part spring (from 0.9) |
-| later month | title turns up; the grid comes from the right | drum and settle spring, fading in |
+| later month | title turns up; the grid comes from the right | drum and chrome spring; the numbers can be read from the first frame |
 | earlier month | title turns down; the grid comes from the left | the same, mirrored |
 | focus | the green ring on the day | – |
 | picker chosen | the popover closes; the field's text turns | the drum |
@@ -937,7 +937,7 @@ The dimple checkbox. React: `Checkbox` (earlier `Dimple`) from `@unlocalhosted/m
 |---|---|---|
 | rest | a recessed well, 16, radius 6 | – |
 | hover | the well darkens a step | 160 ms |
-| checked | a dark pressed key; a pen draws the white tick on | the check glyph's tick, drawn along its route: a 40 ms beat (`tick.delay`), the short leg into the corner (`tick.down`, 90 ms, ease-press), a dwell at the corner (`tick.pace`, 30 ms), then the long leg on the part spring, overshooting a little at the tail and settling back to the tip |
+| checked | a dark pressed key; a pen draws the white tick on | the check glyph's tick, drawn along its route: the short leg into the corner (`tick.down`, 90 ms, ease-press), a dwell at the corner (`tick.pace`, 30 ms), then the long leg on the part spring, overshooting a little at the tail and settling back to the tip |
 | unticked (from checked) | the tick draws back from the tail to the corner and out, then the key goes light | `tick.withdraw` (140 ms, shared by the legs' lengths, ease-press) with the same dwell at the corner, then the 160 ms fade |
 | doing | a half-filled green square inside the well | – |
 | mixed (a group parent, some ticked) | the dark key with a white dash: the tick laid flat across its width | the dash draws left to right on the part spring (no dwell: the pen only pauses where it turns); mixed → checked bends the dash into the tick on the settle spring, and back; mixed → unticked withdraws it right to left |
@@ -1371,7 +1371,7 @@ A modal layer. React: `Dialog` with parts `Dialog.Root` (open, onOpenChange) and
 ## Behaviour
 
 - Focus moves in and stays in; Escape and a click on the scrim close it; focus returns to the opener.
-- The popup rises a step (−6, from .985) on the surface spring and closes on release; under Reduce Motion it fades in place.
+- The popup settles a step into place (−6, from .97) on the settle spring, its fade done in 140 ms, and is gone in 100 ms; under Reduce Motion it fades in place.
 - Name it: `aria-label` on the popup.
 
 ## Rename canvas
@@ -2437,7 +2437,7 @@ A frosted plate of rows. React: `Menu`, `ContextMenu`, `MenuItem`, `MenuSeparato
 
 | State | Look | Motion |
 |---|---|---|
-| opens | plate at the trigger or pointer; focus on the plate (first row on ↓) | fades in on settle; no travel |
+| opens | plate at the trigger or pointer; focus on the plate (first row on ↓) | grows from the trigger's side on the chrome spring, its fade done in 140 ms; opened by a key it is simply there |
 | highlighted (pointer or keyboard, one state) | `--mu-menu-row-hover` | instant |
 | disabled row | 40 % | – |
 | choose (click, ↩) | runs, closes | fades out on release |
@@ -2523,8 +2523,8 @@ An app's commands under a few words across the top. React: `Menubar` from `@unlo
 |---|---|---|
 | rest | quiet words | – |
 | hover (nothing open) | that key lifts | – |
-| open | the plate below the key; one highlight under the key | the plate fades in on settle |
-| moving across while open | the highlight follows; the next menu opens | the highlight glides on the settle spring; the next menu opens at once as the last fades on release |
+| open | the plate below the key; one highlight under the key | the plate grows from its key |
+| moving across while open | the highlight follows; the next menu opens | the highlight glides on the chrome spring; the next menu opens at once as the last fades on release |
 | close | Esc, a click outside, or a choice | the plate fades on release |
 
 Reduce Motion: the highlight moves at once.
@@ -2619,7 +2619,7 @@ A site's sections across the top, with panels of links. React: `NavigationMenu` 
 | State | Look | Motion |
 |---|---|---|
 | hover / open key | the key lifts | – |
-| open | the plate under the key; chevron turned over | rises one nest on the surface spring; shared glyph morphs to turn 180 on the settle spring |
+| open | the plate under the key; chevron turned over | rises one nest on the chrome spring; shared glyph morphs to turn 180 on the settle spring |
 | to the next key | the plate under it at the new panel's size | slides and resizes on the settle spring; content moves two grid steps the way you went and crossfades |
 | close | – | fades on the release spring |
 | current page | its link lifted (`active`) | – |
@@ -2764,7 +2764,7 @@ Moving through pages of results. React: `Pagination` from `@unlocalhosted/metalu
 | State | Look | Motion |
 |---|---|---|
 | current | the raised thumb under its number | – |
-| choose a page | the thumb under the new number | glides on the part spring |
+| choose a page | the thumb under the new number | glides on the chrome spring |
 | first / last page | previous / next disabled (40 %) | – |
 | focus | the switcher's focus ring | – |
 
@@ -2988,7 +2988,7 @@ A small panel that comes out of its trigger. React: `Popover` from `@unlocalhost
 | State | Look | Motion |
 |---|---|---|
 | closed | nothing | – |
-| opening | the plate starts one nest (6) back toward its trigger, at 0.97, transparent, grown from the trigger's side | rises and fades in together on the surface spring (no overshoot) |
+| opening | the plate starts one nest (6) back toward its trigger, at 0.96, transparent, grown from the trigger's side | rises on the chrome spring while its fade is done in 140 ms (no overshoot) |
 | open | at rest beside the trigger; focus inside | – |
 | closing | fades out where it is | release spring; no travel back |
 | flipped | if there is no room, it opens on the other side and rises from that side | same |
@@ -3471,9 +3471,9 @@ A trigger that is a raised cap (the button cap, it is clicked): the value (with 
 | focus | focus ring (keyboard) | – |
 | disabled | 40 % | – |
 | invalid | a thin red ring inside the cap | – |
-| list opens | the chosen row over the trigger when there is room, else below | scale .97 → 1 and fade, surface spring |
+| list opens | the chosen row over the trigger when there is room, else below | scale .96 → 1 on the chrome spring, its fade done in 140 ms |
 | list closes | – | fade .12 s |
-| highlight | one soft highlight shared by pointer and keys | glides row to row, settle spring, no bounce |
+| highlight | one soft highlight shared by pointer and keys | glides row to row, chrome spring, no bounce |
 | chosen row | shared tick before the label | same pen draw/withdraw as Checkbox |
 
 Keys: ↵, Space or ↓ opens; ↑ ↓, Home, End, type-ahead move; ↵ chooses; ⎋ closes. Reduce Motion: fade only.
@@ -3694,7 +3694,7 @@ An app's side place for moving between places. React: `Sidebar` from `@unlocalho
 | State | Look | Motion |
 |---|---|---|
 | current | the lifted highlight under it | – |
-| choose another | the highlight under it | glides on the settle spring |
+| choose another | the highlight under it | glides on the chrome spring |
 | collapse | the rail | words fade on the release spring, then the width settles |
 | expand | the full width | width settles, then the words fade in |
 | rail, hover or focus | the name in a tooltip | the tooltip's own |
@@ -4397,7 +4397,7 @@ A pill of pills: one of a few options, always visible. React: `Switcher` from `@
 |---|---|---|
 | rest | ink2 labels, the thumb under the selection | – |
 | hover | the label turns ink | settle |
-| selected | the thumb glides to it | part spring (a track with ends: may overshoot against the stop) |
+| selected | the thumb glides to it | chrome spring; it lands exactly, however far it came |
 | focus | a 1.5 ring with no offset | – |
 | disabled | 40 % | – |
 
@@ -4511,8 +4511,8 @@ Switches which panel is shown. React: `Tabs`, `TabList`, `TabPanel` from `@unloc
 |---|---|---|
 | rest | the track; active tab on the thumb | – |
 | hover | label ink | .16 s |
-| switch | thumb on the new tab | part spring glide, may overshoot against the end |
-| new panel | – | 6 px drift from the side the thumb went, and a fade, settle spring |
+| switch | thumb on the new tab | glides on the chrome spring and lands exactly |
+| new panel | – | 6 px drift from the side the thumb went, and a fade, chrome spring |
 | first panel | – | none |
 | focus | 1.5 ring on the tab | – |
 | disabled | 40 % | – |
@@ -5034,9 +5034,9 @@ Names an icon-only control and its key, one hover away. React: `Tooltip`, `Toolt
 | State | Look | Motion |
 |---|---|---|
 | rest | nothing | – |
-| hover / focus, 120 ms | the chip | fades in on settle |
+| hover / focus, 120 ms | the chip | fades in, 100 ms |
 | next trigger in the group | the next chip at once | instant |
-| leave / press | gone | fades out on settle |
+| leave / press | gone | fades out, 100 ms |
 
 ## API
 

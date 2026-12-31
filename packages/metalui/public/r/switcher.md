@@ -24,7 +24,7 @@ A pill of pills: one of a few options, always visible. React: `Switcher` from `@
 |---|---|---|
 | rest | ink2 labels, the thumb under the selection | – |
 | hover | the label turns ink | settle |
-| selected | the thumb glides to it | part spring (a track with ends: may overshoot against the stop) |
+| selected | the thumb glides to it | chrome spring; it lands exactly, however far it came |
 | focus | a 1.5 ring with no offset | – |
 | disabled | 40 % | – |
 

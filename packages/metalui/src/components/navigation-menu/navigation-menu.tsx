@@ -10,7 +10,7 @@ import { WRAP, oneLine } from '../../text/words';
  *
  *   keys      the menubar's quiet keys; a key with a panel carries a chevron that turns over on the
  *             settle spring while its panel is open; a plain link is a key too
- *   open      the panel, the menu's frosted plate, rises one nest into place on the surface spring
+ *   open      the panel, the menu's frosted plate, rises one nest into place on the chrome spring
  *   across    moving to the next key: the plate slides under it and takes the new panel's size on
  *             the settle spring, while the content moves two grid steps the way you went and
  *             crossfades

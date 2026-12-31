@@ -9,7 +9,7 @@ import { refuse } from '../../motion/refuse';
 /* ─────────────────────────────────────────────────────────
  * ALERT DIALOG, a question that must be answered, on Base UI AlertDialog
  *
- *   open      the scrim fades and the plate rises a step on the surface spring (the dialog's
+ *   open      the scrim fades and the plate settles a step into place (the dialog's
  *             own motion); focus starts on Cancel, the safe answer
  *   outside   a click on the scrim does not close it: the plate shakes once on the refusal
  *             spring, one nest (6) aside, ringing out against where it stands
@@ -20,8 +20,8 @@ import { refuse } from '../../motion/refuse';
  * Slots: AlertDialog.Root, Popup, Title, Description, Actions, Cancel, Confirm.
  * ───────────────────────────────────────────────────────── */
 
-const SCRIM = 'mu-alert-dialog-scrim fixed inset-0 z-dialog-scrim-z bg-dialog-scrim-color backdrop-dialog-scrim-blur reduce-transparency:bg-dialog-scrim-opaque reduce-transparency:backdrop-blur-none transition-opacity ease-surface duration-surface data-starting-style:opacity-0 data-ending-style:opacity-0';
-const POPUP = 'mu-alert-dialog mu-dialog wrap-anywhere dialog-frame fixed z-dialog-scrim-z dialog-top left-1/2 -translate-x-1/2 outline-none transition-dialog data-starting-style:dialog-enter data-ending-style:dialog-enter data-ending-style:duration-release data-ending-style:ease-release';
+const SCRIM = 'mu-alert-dialog-scrim fixed inset-0 z-dialog-scrim-z bg-dialog-scrim-color backdrop-dialog-scrim-blur reduce-transparency:bg-dialog-scrim-opaque reduce-transparency:backdrop-blur-none surface-scrim';
+const POPUP = 'mu-alert-dialog mu-dialog wrap-anywhere dialog-frame fixed z-dialog-scrim-z dialog-top left-1/2 -translate-x-1/2 outline-none transition-dialog data-starting-style:dialog-enter data-ending-style:dialog-gone';
 const DESCRIPTION = 'mu-alert-dialog-description alert-dialog-description type-body text-ink2';
 
 interface Ctx { cancel: React.RefObject<HTMLButtonElement | null>; popup: React.RefObject<HTMLDivElement | null> }

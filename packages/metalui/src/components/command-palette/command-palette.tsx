@@ -10,7 +10,7 @@ import { oneLine } from '../../text/words';
 /* ─────────────────────────────────────────────────────────
  * COMMAND PALETTE (the reference's openPalette)
  * Base UI Dialog around an inline Combobox (the list is always open inside the plate).
- *   open      rises one nest (y −6, scale .985) on the surface spring over a page scrim at .25;
+ *   open      rises one nest (y −6, scale .985) on the chrome spring over a page scrim at .25;
  *             focus lands in the field with the query already there (initial query)
  *   type      the list refilters at once; the first row is selected again (demo: idx = 0)
  *   ↑ ↓       move the selection; hover moves it too (demo: mousemove sets idx)
@@ -19,10 +19,10 @@ import { oneLine } from '../../text/words';
  *   selected  a raised cap with a 2.5 green-deep bar; instant (the list is scanned, not watched)
  * ───────────────────────────────────────────────────────── */
 
-/* Every value is the palette group. The plate rises one nest from its trigger on the surface spring over
+/* Every value is the palette group. The plate rises one nest from its trigger on the chrome spring over
  * a page scrim, and closes on release. */
-const SCRIM = 'mu-palette-scrim fixed inset-0 palette-scrim transition-opacity duration-surface ease-surface data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-release data-ending-style:ease-release';
-const POPUP = 'mu-palette fixed palette-at p-palette-pad rounded-card outline-none material-frost-plate palette-motion data-starting-style:palette-away data-ending-style:palette-away data-ending-style:palette-motion-release';
+const SCRIM = 'mu-palette-scrim fixed inset-0 palette-scrim surface-scrim';
+const POPUP = 'mu-palette fixed palette-at p-palette-pad rounded-card outline-none material-frost-plate palette-motion data-starting-style:palette-away data-ending-style:palette-gone';
 /* The field: a 44 well in the content role, caret green-deep. */
 const FIELD = 'mu-palette-field flex items-center gap-palette-field-gap h-palette-field-height ps-palette-field-pad-start pe-palette-field-pad-end rounded-palette-field-radius material-well cursor-text';
 const FIELD_GLYPH = 'mu-palette-field-glyph inline-grid flex-none text-ink3 [&>svg]:size-palette-field-glyph';

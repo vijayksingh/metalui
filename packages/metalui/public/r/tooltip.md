@@ -26,9 +26,9 @@ Names an icon-only control and its key, one hover away. React: `Tooltip`, `Toolt
 | State | Look | Motion |
 |---|---|---|
 | rest | nothing | – |
-| hover / focus, 120 ms | the chip | fades in on settle |
+| hover / focus, 120 ms | the chip | fades in, 100 ms |
 | next trigger in the group | the next chip at once | instant |
-| leave / press | gone | fades out on settle |
+| leave / press | gone | fades out, 100 ms |
 
 ## API
 

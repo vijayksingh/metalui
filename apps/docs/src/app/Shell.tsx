@@ -157,7 +157,7 @@ export function Shell() {
       <div className={library ? 'shell library-shell' : 'shell'}>
         <aside className="side" id="side" aria-label="Documentation" data-open={menuOpen || undefined} onPointerLeave={() => setHovered(null)}>
           {/* One hover highlight for the whole nav, gliding link to link like a list's (settle spring). */}
-          <SlidingIndicator activeSelector="[data-hovered]" watch={['data-hovered']} spring="settle" className="side-glide" />
+          <SlidingIndicator activeSelector="[data-hovered]" watch={['data-hovered']} className="side-glide" />
           {NAV.map((group) => (
             <div className="grp" key={group.label}>
               {group.to ? <Link to={group.to === '/components' ? libraryDestination : group.to} aria-current={pathname === group.to ? 'page' : section === group && !group.items.some(within) ? 'location' : undefined} onClick={() => setMenuOpen(false)} data-hovered={hovered === group.to || undefined} onPointerEnter={() => setHovered(group.to!)}>{group.label}</Link> : <span className="eng">{group.label}</span>}

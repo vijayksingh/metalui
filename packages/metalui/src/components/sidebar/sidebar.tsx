@@ -12,7 +12,7 @@ import { Tooltip } from '../tooltip/tooltip';
  *
  *   rest      a header, sections under engraved titles, items (a glyph and a word), a footer
  *   current   one lifted highlight under the current item (aria-current="page")
- *   choose    the highlight glides to the newly chosen item on the settle spring (free travel)
+ *   choose    the highlight glides to the newly chosen item on the chrome spring
  *   collapse  to a rail: the words fade out on the release spring first, then the width settles to
  *             the rail; expanding, the width grows first and the words fade back in
  *   rail      each item keeps its name for assistive tech and shows it in a tooltip
@@ -52,7 +52,7 @@ function Root({ collapsed = false, className, children, ...aria }: SidebarProps)
       <nav aria-label={aria['aria-label']} data-collapsed={collapsed ? '' : undefined} className={className ? `${ROOT} ${className}` : ROOT}>
         {head}
         <div className={LIST}>
-          <SlidingIndicator spring="settle" className={GLIDE} />
+          <SlidingIndicator className={GLIDE} />
           {body}
         </div>
         {foot}
