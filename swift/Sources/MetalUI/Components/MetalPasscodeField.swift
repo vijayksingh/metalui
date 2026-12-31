@@ -311,7 +311,7 @@ private struct MetalPasscodeMark: View {
 #if os(macOS)
 /// AppKit selects a field's whole text on focus, which would let one key replace a half-typed code.
 /// This keeps the insertion point at the end and draws neither text nor caret: the sockets do.
-@MainActor private final class MetalPasscodeEditing {
+private final class MetalPasscodeEditing {
     var focusChanged: ((Bool) -> Void)?
     /// The window shares one editor between its fields, so what is hidden here is put back on the way out.
     private var shown: (caret: NSColor, selection: [NSAttributedString.Key: Any])?
