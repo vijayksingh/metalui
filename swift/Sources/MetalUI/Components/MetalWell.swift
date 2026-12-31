@@ -25,7 +25,9 @@ public struct MetalWell<Content: View>: View {
 
     public var body: some View {
         let recipe = MetalRecipes.well
-        let shape = RoundedRectangle(cornerRadius: radius ?? recipe.points("radius.\(variant.rawValue)"), style: .continuous)
+        // As round as it was asked to be; a radius that isn't a number is the recipe's.
+        let asked = radius.flatMap { $0.isNaN ? nil : max(.zero, $0) }
+        let shape = RoundedRectangle(cornerRadius: asked ?? recipe.points("radius.\(variant.rawValue)"), style: .continuous)
         if variant == .region {
             content.background { regionPaper(shape: shape) }
         } else {

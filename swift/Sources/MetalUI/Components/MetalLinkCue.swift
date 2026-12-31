@@ -74,7 +74,7 @@ public struct MetalLinkCue: View {
                 HStack(alignment: presentation == .documentLine ? .firstTextBaseline : .center, spacing: MetalCue.urlGap) {
                     if presentation == .documentLine { MetalCueInlineGlyph(side: meaningSide) { MetalIcon(.link, size: meaningSide) } }
                     else { MetalIcon(.link, size: MetalCue.urlGlyph) }
-                    Text(destination?.host ?? value).font(.metal(chipRole))
+                    Text(destination?.host ?? value).font(.metal(chipRole)).lineLimit(1)
                 }
                 .foregroundStyle(colorway.tokens.cueUrlInk.color)
                 .padding(.leading, MetalCue.urlPadStart).padding(.trailing, MetalCue.urlPadEnd)
@@ -89,7 +89,7 @@ public struct MetalLinkCue: View {
                 SwiftUI.Link(destination: destination) { destinationLabel }
                     .buttonStyle(.plain).disabled(!enabled).focusable(enabled).focused($navigationFocused).focusEffectDisabled()
                     .onKeyPress(.return) { guard enabled else { return .ignored }; openURL(destination); return .handled }
-                    .overlay { if navigationFocused { Capsule().strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth).padding(-MetalButtonMetrics.focusOffset) } }
+                    .overlay { if navigationFocused { MetalRounded(radius: MetalCue.urlHeight / 2).inset(by: MetalRing.focusWidth / 2 - MetalButtonMetrics.focusOffset).stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
             } else { destinationLabel.accessibilityAddTraits(.isLink) }
         }
         .foregroundStyle(colorway.tokens.ink.color)
@@ -115,8 +115,9 @@ public struct MetalLinkCue: View {
                 editKey.modifier(MetalCueGlyphBaseline(side: glyph))
             }.metalYields(ownHeight: false)
         } else {
-            navigation.frame(width: reserved, alignment: .leading)
+            navigation.frame(minWidth: .zero, idealWidth: reserved, maxWidth: reserved, alignment: .leading)
                 .overlay(alignment: .topTrailing) { editKey.offset(y: -(glyph + MetalSpace.s2)) }
+                .layoutPriority(1)
         }
     }
     public var body: some View {

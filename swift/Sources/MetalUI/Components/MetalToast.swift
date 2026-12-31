@@ -30,7 +30,7 @@ public struct MetalToastModel: Identifiable, Equatable {
     public init(_ title: String, sub: String? = nil, tone: Tone = .default, undo: (() -> Void)? = nil, undoShortcut: Bool = true, glyph: MetalIconName? = nil, timeout: Double? = nil, id: UUID = UUID()) {
         self.id = id; self.glyph = glyph; self.timeout = timeout
         self.title = title
-        self.sub = sub
+        self.sub = sub?.metalWords
         self.tone = tone
         self.undo = undo
         self.actionLabel = Self.undoLabel
@@ -41,7 +41,7 @@ public struct MetalToastModel: Identifiable, Equatable {
     public init(_ title: String, sub: String? = nil, tone: Tone = .default, action: String, glyph: MetalIconName? = nil, timeout: Double? = nil, id: UUID = UUID(), perform: @escaping () -> Void) {
         self.id = id; self.glyph = glyph; self.timeout = timeout
         self.title = title
-        self.sub = sub
+        self.sub = sub?.metalWords
         self.tone = tone
         self.undo = perform
         self.actionLabel = action

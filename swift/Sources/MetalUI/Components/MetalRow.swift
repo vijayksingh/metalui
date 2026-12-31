@@ -45,8 +45,9 @@ public struct MetalRow<Lead: View, Content: View, Trail: View>: View {
         HStack(alignment: variant == .option ? .center : .top,
                spacing: recipe.points("\(part).gap")) {
             lead.fixedSize()
+            // The text keeps a few letters however long the trail is.
             content
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(minWidth: metalFewestLetters, maxWidth: .infinity, alignment: .leading)
                 .environment(\.metalRowChecked, checked)
             // Any number of views, or none: each keeps to one line and asks for its room before the text does.
             trail.lineLimit(1).layoutPriority(1)

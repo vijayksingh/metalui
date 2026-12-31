@@ -64,7 +64,7 @@ public struct MetalLink: View {
                     MetalIcon(download ? .download : external ? .external : .arrow, size: MetalRecipes.button.points("compact.glyph"))
                         .padding(.leading, (Double((r.text("out.gap") ?? "").replacingOccurrences(of: "em", with: "")) ?? .zero) * MetalType.ui.size)
                 }
-                if download, let fileSize { Text(" · \(fileSize)").foregroundStyle(colorway.tokens.ink3.color) }
+                if download, let fileSize = fileSize?.metalWords { Text(" · \(fileSize)").foregroundStyle(colorway.tokens.ink3.color) }
             }
         }
         .buttonStyle(MetalLinkPressStyle(disabled: disabled))

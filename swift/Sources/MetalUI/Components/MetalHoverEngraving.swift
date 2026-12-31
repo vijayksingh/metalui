@@ -31,8 +31,8 @@ public struct MetalHoverEngraving: View {
 
     public init(kind: String, details: [String] = [], tags: [String] = [], status: (MetalEngravingStatus, String)? = nil) {
         self.kind = kind
-        self.details = details
-        self.tags = tags
+        self.details = details.compactMap(\.metalWords)
+        self.tags = tags.compactMap(\.metalWords)
         self.status = status
     }
 

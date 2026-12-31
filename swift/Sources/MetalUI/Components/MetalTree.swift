@@ -255,15 +255,19 @@ private struct MetalTreeList: View {
                                  choosable: choosable, open: open, press: press, act: act)
                         .padding(.bottom, recipe.points("self.gap"))
                         .zIndex(Double.one)
-                    if isOpen, !node.children.isEmpty {
-                        // The drawer comes from under its row and goes back there.
-                        MetalTreeList(nodes: node.children, level: level + 1, selection: selection, expanded: expanded,
-                                      current: current, choosable: choosable, open: open, press: press, act: act)
-                            .background(alignment: .topLeading) { rail }
-                            .transition(reduceMotion ? .identity : .move(edge: .top))
+                    // The drawer comes from under its row and goes back there. A resting row has no fill of its own,
+                    // so the slot cuts the drawer off at the row's edge, or its words would cross the row's.
+                    VStack(alignment: .leading, spacing: .zero) {
+                        if isOpen, !node.children.isEmpty {
+                            MetalTreeList(nodes: node.children, level: level + 1, selection: selection, expanded: expanded,
+                                          current: current, choosable: choosable, open: open, press: press, act: act)
+                                .background(alignment: .topLeading) { rail }
+                                .transition(reduceMotion ? .identity : .move(edge: .top))
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .clipShape(MetalTreeSlot())
                 }
-                .clipShape(MetalTreeSlot(open: isOpen))
             }
         }
     }
@@ -288,12 +292,10 @@ private struct MetalTreeList: View {
 /// Clips a branch to its own height, so a drawer never shows above the row it comes from, and leaves the
 /// sides free for the row's focus ring and shadow.
 private struct MetalTreeSlot: Shape {
-    let open: Bool
     func path(in rect: CGRect) -> Path {
-        let room: CGFloat = MetalRing.focusWidth + MetalSpace.s12
-        // The last row's shadow may fall below a closed branch; an open one ends where its rows do.
-        let below: CGFloat = open ? .zero : room
-        return Path(CGRect(x: rect.minX - room, y: rect.minY - room, width: rect.width + room + room, height: rect.height + room + below))
+        // Room at the sides for a chosen row's shadow, and above for the first row's focus ring.
+        let side: CGFloat = MetalRing.focusWidth + MetalSpace.s12, above: CGFloat = MetalRing.focusWidth
+        return Path(CGRect(x: rect.minX - side, y: rect.minY - above, width: rect.width + side + side, height: rect.height + above))
     }
 }
 

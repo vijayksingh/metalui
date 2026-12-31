@@ -48,10 +48,9 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         let recipe = MetalRecipes.switcher
         let cw = MetalRecipeColorway(colorway)
         let h = recipe.points(size == .compact ? "option.height" : "option.height-regular")
-        let layout = vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: .zero)) : AnyLayout(HStackLayout(spacing: .zero))
         let radius = h / 2 + recipe.points("self.pad")
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let strip = layout {
+        let strip = MetalStripRow(inset: recipe.points("self.pad") * 2, vertical: vertical) {
             ForEach(options, id: \.value) { option in
                 let on = option.value == selection
                 Button {
@@ -94,7 +93,7 @@ struct MetalSwitchTrack<Value: Hashable>: View {
         }
         .padding(recipe.points("self.pad"))
         return Group {
-            if vertical { strip.metalYields(ownHeight: false) } else { strip.metalScrollsWhenTight(in: shape, showing: selection) }
+            if vertical { strip.metalYields(ownHeight: false) } else { strip.metalScrollsWhenTight(in: shape, showing: selection, words: true) }
         }
         .metalObjectRecipe(recipe, part: "self", in: shape)
         .opacity(isEnabled ? Double.one : recipe.scalar("option.disabled"))

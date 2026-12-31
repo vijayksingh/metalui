@@ -18,6 +18,8 @@ struct MetalYield: Layout {
     var ownHeight = true
     /// False takes the width it is offered, like any other view.
     var hugs = true
+    /// Shortened to less than this, it isn't shown at all: one cut letter says nothing.
+    var least = CGFloat.zero
 
     /// The content's own width, by the height it was asked at.
     typealias Cache = [CGFloat: CGFloat]
@@ -37,12 +39,14 @@ struct MetalYield: Layout {
         guard let most, most.isFinite else { return hugged }
         let own = cache[height ?? -1] ?? content.sizeThatFits(hugged).width
         cache[height ?? -1] = own
-        return own > most ? ProposedViewSize(width: max(.zero, most), height: height) : hugged
+        guard own > most else { return hugged }
+        return ProposedViewSize(width: most < least ? .zero : max(.zero, most), height: height)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         guard let content = subviews.first else { return .zero }
-        return content.sizeThatFits(offer(proposal, to: content, &cache))
+        let offered = offer(proposal, to: content, &cache), size = content.sizeThatFits(offered)
+        return least > .zero && offered.width == .zero ? CGSize(width: .zero, height: size.height) : size
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
@@ -76,19 +80,94 @@ extension View {
         MetalYield(room: .atMost(most)) { lineLimit(1) }.layoutPriority(1)
     }
 
+    /// Words that matter less than their neighbour's. They take what is left, and go when that is only a few letters.
+    func metalYieldsOrGoes() -> some View {
+        MetalYield(least: metalFewLetters) { lineLimit(1) }.clipped()
+    }
+
     /// The same for something that floats over its object: it may be wider than the object, but no wider than `most`.
     func metalYields(floating most: CGFloat) -> some View {
         MetalYield(room: .floating(most)) { lineLimit(1) }
     }
 
     /// A row of controls that scrolls sideways when it has more than fits, inside the shape that holds it.
-    func metalScrollsWhenTight<S: Shape>(in shape: S) -> some View {
-        modifier(MetalStripScroll(shape: shape, chosen: Int?.none))
+    /// `words` is for a `MetalStripRow`, where no one item may be wider than the place.
+    func metalScrollsWhenTight<S: Shape>(in shape: S, words: Bool = false) -> some View {
+        modifier(MetalStripScroll(shape: shape, chosen: Int?.none, words: words))
     }
 
     /// The same, bringing the chosen item into view.
-    func metalScrollsWhenTight<S: Shape, Chosen: Hashable>(in shape: S, showing chosen: Chosen) -> some View {
-        modifier(MetalStripScroll(shape: shape, chosen: Optional(chosen)))
+    func metalScrollsWhenTight<S: Shape, Chosen: Hashable>(in shape: S, showing chosen: Chosen, words: Bool = false) -> some View {
+        modifier(MetalStripScroll(shape: shape, chosen: Optional(chosen), words: words))
+    }
+}
+
+/// About eight letters: the least of a word worth showing.
+let metalFewLetters: CGFloat = 64
+/// About four letters and an ellipsis: what a row's own words keep beside a long trail.
+let metalFewestLetters: CGFloat = 32
+
+private struct MetalStripWidthKey: EnvironmentKey { static let defaultValue = CGFloat.infinity }
+private extension EnvironmentValues {
+    /// The width of the strip a row is scrolling in, which the scroller itself can't tell it.
+    var metalStripWidth: CGFloat {
+        get { self[MetalStripWidthKey.self] }
+        set { self[MetalStripWidthKey.self] = newValue }
+    }
+}
+
+/// The items of a strip whose words can be any length: tabs, crumbs, menu words. An item wider than the strip ends
+/// in an ellipsis. Scrolled, it would be cut at both ends and never show whole.
+struct MetalStripRow<Content: View>: View {
+    let spacing: CGFloat
+    /// What the strip keeps around the row, both sides together.
+    let inset: CGFloat
+    let vertical: Bool
+    let content: Content
+    @Environment(\.metalStripWidth) private var strip
+
+    init(spacing: CGFloat = .zero, inset: CGFloat = .zero, vertical: Bool = false, @ViewBuilder content: () -> Content) {
+        self.spacing = spacing; self.inset = inset; self.vertical = vertical; self.content = content()
+    }
+
+    var body: some View {
+        let layout = vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+            : AnyLayout(MetalStripRowLayout(spacing: spacing, most: strip - inset))
+        layout { content }.lineLimit(1)
+    }
+}
+
+/// An `HStack` that offers each item the whole strip, not a share of it.
+private struct MetalStripRowLayout: Layout {
+    let spacing: CGFloat
+    let most: CGFloat
+
+    static var layoutProperties: LayoutProperties {
+        var properties = LayoutProperties()
+        properties.stackOrientation = .horizontal
+        return properties
+    }
+
+    private func sizes(_ width: CGFloat?, _ subviews: Subviews) -> [CGSize] {
+        let limit = max(.zero, min(most, width ?? .infinity))
+        return subviews.map { item in
+            let own = item.sizeThatFits(.unspecified)
+            return own.width > limit ? item.sizeThatFits(ProposedViewSize(width: limit, height: nil)) : own
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let items = sizes(proposal.width, subviews)
+        return CGSize(width: items.map(\.width).reduce(.zero, +) + spacing * CGFloat(max(0, items.count - 1)),
+                      height: items.map(\.height).max() ?? .zero)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        for (item, size) in zip(subviews, sizes(proposal.width, subviews)) {
+            item.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(width: size.width, height: bounds.height))
+            x += size.width + spacing
+        }
     }
 }
 
@@ -97,16 +176,17 @@ extension View {
 private struct MetalStripScroll<S: Shape, Chosen: Hashable>: ViewModifier {
     let shape: S
     let chosen: Chosen?
+    let words: Bool
     @State private var own = CGSize.zero
     @State private var room = CGFloat.infinity
     @MetalMotionPreference private var reduceMotion
 
     func body(content: Content) -> some View {
         let tight = own.width > room + 0.5
-        MetalStripRoom(own: tight ? own : nil) {
+        MetalStripRoom(own: tight ? own : nil, words: words) {
             if tight {
                 ScrollViewReader { reader in
-                    ScrollView(.horizontal, showsIndicators: false) { measured(content) }
+                    ScrollView(.horizontal, showsIndicators: false) { measured(content).environment(\.metalStripWidth, room) }
                         .scrollClipDisabled()
                         .clipShape(MetalStripClip(shape: shape))
                         .onAppear { if let chosen { reader.scrollTo(chosen, anchor: .center) } }
@@ -116,12 +196,16 @@ private struct MetalStripScroll<S: Shape, Chosen: Hashable>: ViewModifier {
                         }
                 }
             } else { measured(content) }
+            // As wide as the place, however short the row is: the row's own width says nothing about the room it has.
+            Color.clear.onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { room = $0 }
+                .allowsHitTesting(false).accessibilityHidden(true)
         }
-        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { room = $0 }
+        // Beside something that stretches it is asked first. Otherwise it gets half the row, and scrolls with room to spare.
+        .layoutPriority(1)
     }
 
     private func measured(_ content: Content) -> some View {
-        content.fixedSize().onGeometryChange(for: CGSize.self, of: { $0.size }) { own = $0 }
+        content.fixedSize(horizontal: !words, vertical: true).onGeometryChange(for: CGSize.self, of: { $0.size }) { own = $0 }
     }
 }
 
@@ -129,14 +213,20 @@ private struct MetalStripScroll<S: Shape, Chosen: Hashable>: ViewModifier {
 private struct MetalStripRoom: Layout {
     /// The row's own size, once it is inside a scroller and can't say.
     let own: CGSize?
+    /// Whether the row is told how wide its place is.
+    let words: Bool
+
+    private func offer(_ proposal: ProposedViewSize) -> ProposedViewSize { ProposedViewSize(width: words ? proposal.width : nil, height: nil) }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let size = own ?? subviews.first?.sizeThatFits(.unspecified) ?? .zero
+        let size = own ?? subviews.first?.sizeThatFits(offer(proposal)) ?? .zero
         return CGSize(width: min(size.width, max(.zero, proposal.width ?? size.width)), height: size.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: bounds.origin, proposal: own == nil ? .unspecified : ProposedViewSize(bounds.size))
+        subviews.first?.place(at: bounds.origin, proposal: own == nil ? offer(proposal) : ProposedViewSize(bounds.size))
+        let room = proposal.width.flatMap { $0.isFinite ? max(.zero, $0) : nil } ?? 10_000
+        subviews.last?.place(at: bounds.origin, proposal: ProposedViewSize(width: room, height: .zero))
     }
 }
 

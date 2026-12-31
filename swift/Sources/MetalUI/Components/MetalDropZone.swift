@@ -70,11 +70,11 @@ public struct MetalDropZone: View {
                         choose.fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.horizontal, recipe.points("compact.pad-x"))
-                    .frame(maxWidth: .infinity, minHeight: recipe.points("compact.height"))
+                    .frame(maxWidth: .infinity, minHeight: recipe.points("compact.height")).fixedSize(horizontal: false, vertical: true)
                 } else {
                     VStack(spacing: recipe.points("self.gap")) { glyph; words; choose }
                         .padding(recipe.points("self.pad"))
-                        .frame(maxWidth: .infinity, minHeight: recipe.points("self.min-height"))
+                        .frame(maxWidth: .infinity, minHeight: recipe.points("self.min-height")).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .metalObjectRecipe(MetalRecipes.well, part: "self", state: "field", in: shape)

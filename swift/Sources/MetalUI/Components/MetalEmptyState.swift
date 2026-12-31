@@ -22,7 +22,7 @@ public struct MetalEmptyState<Icon: View, Action: View>: View {
     /// Any glyph or mark for the well, such as a host's own character.
     public init(_ title: String, description: String? = nil, compact: Bool = false,
                 @ViewBuilder icon: () -> Icon, @ViewBuilder action: () -> Action = { EmptyView() }) {
-        self.title = title; self.description = description; self.compact = compact
+        self.title = title; self.description = description?.metalWords; self.compact = compact
         self.icon = icon(); self.action = action()
     }
 
@@ -98,7 +98,7 @@ extension MetalEmptyState where Icon == EmptyView {
     /// No well: the words and the action.
     public init(_ title: String, description: String? = nil, compact: Bool = false,
                 @ViewBuilder action: () -> Action = { EmptyView() }) {
-        self.title = title; self.description = description; self.compact = compact
+        self.title = title; self.description = description?.metalWords; self.compact = compact
         self.icon = nil; self.action = action()
     }
 }

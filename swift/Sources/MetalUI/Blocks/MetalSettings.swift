@@ -67,6 +67,8 @@ public struct MetalSettings: View {
             .padding(.horizontal, MetalSettingsMetrics.rowPadX)
             .padding(.vertical, MetalSettingsMetrics.rowPadY)
             .frame(minHeight: MetalSettingsMetrics.rowMin)
+            // In a short place a row keeps its height. Without this its words lie across the next row.
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

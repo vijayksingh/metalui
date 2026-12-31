@@ -239,15 +239,16 @@ public struct MetalLinkFace: View {
                        underlay: hasPreview ? preview?.image : nil,
                        underlayOpacity: r.scalar("preview.image-opacity")) {
             ZStack(alignment: .topLeading) {
-                MetalChip(.glass) {
-                    MetalChipLead(led: .link) { EmptyView() }
-                    MetalChipText { Text(tag.uppercased()) }
+                // One row: apart, each took the whole width and long words lay over each other.
+                HStack(alignment: .top, spacing: 0) {
+                    MetalChip(.glass) {
+                        MetalChipLead(led: .link) { EmptyView() }
+                        MetalChipText { Text(tag.uppercased()) }
+                    }
+                    Spacer(minLength: r.points("meta.gap"))
+                    openControl(host: host)
                 }
                 .padding(r.points("chip.inset"))
-                HStack {
-                    Spacer(minLength: 0)
-                    openControl(host: host).padding(r.points("chip.inset"))
-                }
                 VStack(alignment: .leading, spacing: r.points("meta.gap")) {
                     Spacer(minLength: 0)
                     if hasPreview, let title {
@@ -388,7 +389,7 @@ public struct MetalCodeFace: View {
         let all = code.components(separatedBy: "\n")
         let lines = Array(all.prefix(Int(r.points("code.number"))))
         let classes = diff ?? (language == "diff" ? Self.diffClasses(code) : [])
-        let label = "Code" + (language.map { " · " + $0 } ?? "") + " · \(all.count) " + (all.count == 1 ? "line" : "lines")
+        let label = "Code" + (language?.metalWords.map { " · " + $0 } ?? "") + " · \(all.count) " + (all.count == 1 ? "line" : "lines")
         let lineHeight = r.lineHeight("code.font")
         MetalGlassBody(screen: "screen", screenRecipe: r) {
             ZStack(alignment: .topLeading) {

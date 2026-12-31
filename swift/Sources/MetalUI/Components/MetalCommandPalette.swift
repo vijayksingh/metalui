@@ -278,12 +278,17 @@ public struct MetalCommandPalette: View {
 
     private func footer(_ t: MetalColorwayTokens) -> some View {
         HStack(spacing: MetalPaletteMetrics.footGap) {
-            HStack(spacing: MetalPaletteMetrics.footKeyGap) { MetalKbd("↑", size: .small); MetalKbd("↓", size: .small); engraving("MOVE", t) }
-            HStack(spacing: MetalPaletteMetrics.footKeyGap) { MetalKbd("↩", size: .small); engraving("OPEN", t) }
-            if pinnable { HStack(spacing: MetalPaletteMetrics.footKeyGap) { MetalKbd("⇧↩", size: .small); engraving("PIN", t) } }
+            // The keys keep their words; the status takes what is left.
+            Group {
+                HStack(spacing: MetalPaletteMetrics.footKeyGap) { MetalKbd("↑", size: .small); MetalKbd("↓", size: .small); engraving("MOVE", t) }
+                HStack(spacing: MetalPaletteMetrics.footKeyGap) { MetalKbd("↩", size: .small); engraving("OPEN", t) }
+                if pinnable { HStack(spacing: MetalPaletteMetrics.footKeyGap) { MetalKbd("⇧↩", size: .small); engraving("PIN", t) } }
+            }
+            .layoutPriority(1)
             Spacer(minLength: 0)
-            if let status { engraving(status, t) }
+            if let status { engraving(status, t).metalYieldsOrGoes() }
         }
+        .lineLimit(1)
         .padding(.top, MetalPaletteMetrics.footPadTop)
         .padding(.bottom, MetalPaletteMetrics.footPadBottom)
         .padding(.horizontal, MetalPaletteMetrics.rowPad)

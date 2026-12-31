@@ -30,7 +30,7 @@ public struct MetalRadioGroup<Value: Hashable>: View {
     }
 
     public var body: some View {
-        let layout = axis == .vertical ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        let layout = axis == .vertical ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         layout {
             ForEach(options) { option in
                 Button {

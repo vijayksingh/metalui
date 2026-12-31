@@ -48,7 +48,7 @@ public struct MetalMeter: View {
                 HStack {
                     Text(label).font(.metal(MetalType.ui)).foregroundColor(colorway.tokens.ink.color)
                     Spacer()
-                    if showValue { Text(words).font(.metal(MetalType.meta)).monospacedDigit().foregroundColor(colorway.tokens.ink2.color) }
+                    if showValue { Text(words).font(.metal(MetalType.meta)).monospacedDigit().foregroundColor(colorway.tokens.ink2.color).lineLimit(1).layoutPriority(1) }
                 }
             }
             HStack(spacing: recipe.points("self.gap")) {

@@ -10,7 +10,7 @@ public struct MetalProvenanceTooltip: View {
 
     public init(source: String, detail: [String] = []) {
         self.source = source
-        self.detail = detail
+        self.detail = detail.compactMap(\.metalWords)
     }
 
     public var body: some View {

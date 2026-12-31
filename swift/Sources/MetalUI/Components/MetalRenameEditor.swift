@@ -34,7 +34,8 @@ public struct MetalRenameEditor: View {
         _original = State(initialValue: value); self.file = file; self.label = label; self.validate = validate
         self.onRename = onRename; self.onRenamed = onRenamed; self.onDone = onDone
         self.onCancel = onCancel; self.onPendingChange = onPendingChange
-        _draft = State(initialValue: value)
+        // The field is one line, and a name with a line break in it would show half of two.
+        _draft = State(initialValue: value.components(separatedBy: .newlines).joined(separator: " "))
     }
     private var name: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var validation: String? { name.isEmpty ? nil : validate(name) }

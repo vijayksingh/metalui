@@ -17,6 +17,8 @@ public struct MetalTimeScrubber: View {
     let title: String?
     @State private var wound: Bool
     @State private var initialCurl: Double?
+    /// The bar as it is drawn: the recipe's length, or its place's when that is shorter. The dial unwinds to the same.
+    @State private var barWidth = CGFloat(MetalScrubberMetrics.width)
 
     @Environment(\.metalColorway) private var colorway
     @MetalMotionPreference private var reduceMotion
@@ -37,7 +39,7 @@ public struct MetalTimeScrubber: View {
         self.onScrubChange = onScrubChange
         self.isScrubbing = isScrubbing
         self.shape = shape
-        self.title = title
+        self.title = title?.metalWords
         _wound = State(initialValue: shape == .dial)
     }
 
@@ -112,7 +114,7 @@ public struct MetalTimeScrubber: View {
                         largeStep: MetalScrubberMetrics.largeStepMs / 1000,
                         curl: shape == .dial ? .one : .zero,
                         initialCurl: initialCurl,
-                        barLength: MetalScrubberMetrics.width - MetalRecipes.dial.points("self.knob"),
+                        barLength: Double(barWidth) - MetalRecipes.dial.points("self.knob"),
                         marks: real, ticks: dayTicks, tickStyle: .engraved,
                         label: title ?? "Time", valueText: { _ in named },
                         onCurlRest: { curl in
@@ -130,7 +132,7 @@ public struct MetalTimeScrubber: View {
                         label: title ?? "Time", valueText: { _ in named },
                         onFocusChange: onFocusChange, onDragChange: onScrubChange,
                         isExternallyDragging: isScrubbing)
-                    .frame(width: MetalScrubberMetrics.width)
+                    .frame(minWidth: .zero, idealWidth: MetalScrubberMetrics.width, maxWidth: MetalScrubberMetrics.width)
                 }
             }
             // As a bar the track sits in a slot one dial knob tall over the bar's room below its
@@ -138,7 +140,14 @@ public struct MetalTimeScrubber: View {
             .frame(height: wound ? nil : MetalRecipes.dial.points("self.knob"))
             .padding(.bottom, wound ? .zero : MetalTimeScrubberLayout.room)
             readoutView(readout, shape: shape)
+            // The place's width in either shape, so a dial in a narrow place unwinds to the bar that fits it.
+            Color.clear.onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { room in
+                barWidth = CGFloat(min(MetalScrubberMetrics.width, max(MetalRecipes.dial.points("self.knob") * 2, Double(room))))
+            }
+            .allowsHitTesting(false).accessibilityHidden(true)
         }
+        // Asked before a stretchy neighbour, which would otherwise take half of a bar that fits.
+        .layoutPriority(1)
         .animation(MetalMotion.resolve(.surface, reduceMotion: reduceMotion).animation, value: shape)
         .onChange(of: shape) { _, next in
             if next == .dial && !wound { initialCurl = .zero; wound = true }

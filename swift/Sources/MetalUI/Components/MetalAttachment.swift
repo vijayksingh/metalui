@@ -88,6 +88,7 @@ public struct MetalAttachment: View {
         }
         .padding(recipe.points("self.pad"))
         .frame(maxWidth: .infinity, minHeight: recipe.points("self.height"))
+        .fixedSize(horizontal: false, vertical: true)
         .metalObjectRecipe(MetalRecipes.surface, part: "self", state: "raise-sm", in: shape)
         .opacity(leaving || !landed ? .zero : .one)
         .offset(y: reduceMotion ? .zero : leaving ? MetalMotionTokens.nest : landed ? .zero : -MetalMotionTokens.nest)

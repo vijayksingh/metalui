@@ -75,6 +75,7 @@ public struct MetalTagField: View {
             }
             .padding(points("pad"))
             .frame(maxWidth: .infinity, minHeight: points("min-height"), alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
             .contentShape(Rectangle())
             .onTapGesture { if isEnabled { focused = true } }
         }

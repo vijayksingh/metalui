@@ -38,7 +38,13 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - SwiftUI: a long word stays inside its place, as on the web. Labels, badges, chips, menus and tips end it with an ellipsis, and tabs, toolbars and paths scroll sideways.
 - SwiftUI: a spinner or a perfect-shape preview with an endless time, page numbers at the largest count and a spatial field with a frame far away no longer stop the app.
 - SwiftUI: a calendar given a broken date opens on today, a readout with no number shows a dash, and a line, mark or lasso that isn't anywhere isn't drawn.
-- SwiftUI: the focus ring of a fully round control no longer has a small tick at each end.
+- SwiftUI: the focus ring of a fully round control no longer has a small tick at each end, and in a button group or a split button it follows the bar's rounded ends.
+- SwiftUI: a tab, crumb or menu word longer than its row ends in an ellipsis. It used to be cut at both ends.
+- SwiftUI: settings rows, attachments, tag fields and drop zones keep their height in a short place, so their words don't lie across what comes next.
+- SwiftUI: the two tags of a link card share one row, the time scrubber and a link in a sentence shrink with their place, and a connector's label is a solid chip, as on the web. A colour a swatch can't read shows a clear chip where it used to show black.
+- SwiftUI: a long name no longer leaves the words beside it one sliver of a letter, in regions, rows and the search opener.
+- SwiftUI: a closing branch of a tree goes back under its row. Its words used to cross the row's.
+- SwiftUI: the tool strip says "2 selected", as on the web, and two tools with one id both show.
 - A long word stays inside its place in every component. Buttons, tabs and keys end it with an ellipsis, and titles, errors and descriptions wrap. Tabs, toolbars and page numbers with too many items scroll sideways, and menus stay inside the window.
 - A number that isn't one no longer reaches the page as `NaN`. A readout shows a dash, a slider or a dial starts at its lower end, and limits work in either order.
 - A bad date, language, time zone, colour or unit no longer takes the page down in [Calendar](https://metalui.dev/components/calendar), Date picker, Day, Weather and the inline cues. A cue shows the words it was given and warns once in the console. Colour, date and number cues used to throw.

@@ -1,7 +1,7 @@
 import SwiftUI
 
 // WIP: MetalBreadcrumbs is a placeholder that keeps the React API's shape (a path and a selection
-// callback). It lays out buttons and chevrons in an HStack, not yet the fold menu or the arrival from
+// callback). It lays out buttons and chevrons in a row, not yet the fold menu or the arrival from
 // breadcrumbs.agent.md. Web is the reference.
 
 /// Where you are, as a path you can climb. Work in progress: see breadcrumbs.agent.md.
@@ -15,7 +15,7 @@ public struct MetalBreadcrumbs: View {
     }
 
     public var body: some View {
-        HStack(spacing: MetalRecipes.breadcrumbs.points("self.gap")) {
+        MetalStripRow(spacing: MetalRecipes.breadcrumbs.points("self.gap")) {
             ForEach(Array(path.enumerated()), id: \.offset) { i, name in
                 if i == path.count - 1 {
                     Text(name).lineLimit(1).accessibilityAddTraits(.isHeader)
@@ -27,6 +27,6 @@ public struct MetalBreadcrumbs: View {
             }
         }
         // The place you are in is the last one: a path too long for its row opens there.
-        .metalScrollsWhenTight(in: Rectangle(), showing: path.count - 1)
+        .metalScrollsWhenTight(in: Rectangle(), showing: path.count - 1, words: true)
     }
 }

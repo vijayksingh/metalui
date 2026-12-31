@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Retains one handled track while its readout moves from above the bar to beside the disc.
-/// In a narrow slot the dial's readout goes above it, as on the web's wrapping coil.
+/// In a narrow slot the dial's readout goes above it, as on the web's wrapping coil. The third view only measures the place.
 struct MetalTimeScrubberLayout: Layout {
     let shape: MetalTimeScrubber.Shape
 
@@ -9,9 +9,15 @@ struct MetalTimeScrubberLayout: Layout {
     /// dial both keep it), so the track always sits flush with the bottom and its line never moves.
     static var room: Double { MetalScrubberMetrics.height / 2 - MetalRecipes.dial.points("self.knob") / 2 }
 
+    /// A bar is as long as its place when that is shorter than the bar; a dial keeps its size.
+    private func measure(_ width: CGFloat?, _ subviews: Subviews) -> (CGSize, CGSize) {
+        let room = shape == .bar ? ProposedViewSize(width: width, height: nil) : .unspecified
+        return (subviews[0].sizeThatFits(room), subviews[1].sizeThatFits(room))
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard subviews.count == 2 else { return .zero }
-        let dial = subviews[0].sizeThatFits(.unspecified), read = subviews[1].sizeThatFits(.unspecified)
+        guard subviews.count == 3 else { return .zero }
+        let (dial, read) = measure(proposal.width, subviews)
         let gap = MetalScrubberMetrics.readoutGap
         if shape == .bar {
             return CGSize(width: max(dial.width, read.width),
@@ -24,12 +30,14 @@ struct MetalTimeScrubberLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard subviews.count == 2 else { return }
-        let dial = subviews[0].sizeThatFits(.unspecified), read = subviews[1].sizeThatFits(.unspecified)
+        guard subviews.count == 3 else { return }
+        let (dial, read) = measure(bounds.width, subviews)
         let gap = MetalScrubberMetrics.readoutGap
         let stacked = shape == .bar || bounds.width < dial.width + gap + read.width
         let stackedOrigin = read.height + gap
         let centeredOrigin = (bounds.height - dial.height) / 2
+        let room = proposal.width.flatMap { $0.isFinite ? max(.zero, $0) : nil } ?? CGFloat(MetalScrubberMetrics.width)
+        subviews[2].place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: room, height: .zero))
         // As a bar the track sits flush with the bottom, its line at the scrubber's centre (the
         // tools' centre line) with the readout over its top, as the bar has always sat; a dial
         // still unwinding keeps the same footing, so nothing jumps when the shape turns.

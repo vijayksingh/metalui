@@ -400,6 +400,7 @@ private struct WeatherNow: View {
                 }
                 if let readout { Text(readout).font(.metal(MetalType.readout)).foregroundColor(t.ink2.color) }
             }
+            .lineLimit(1)
             .padding(.bottom, r.points(tile ? "tile.lift" : "screen.lift"))
         }
         .padding(.horizontal, r.points(tile ? "tile.inset" : "screen.inset"))
@@ -503,6 +504,7 @@ public struct MetalWeather: View {
             .frame(minWidth: .zero, idealWidth: r.points("self.width"), maxWidth: r.points("self.width"), alignment: .top)
             .frame(height: r.points("self.height"), alignment: .top)
         }
+        .layoutPriority(1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Weather in \(place)")
     }
@@ -511,7 +513,7 @@ public struct MetalWeather: View {
         let t = colorway.tokens
         return HStack(alignment: .top, spacing: r.points("self.gap")) {
             VStack(alignment: .leading, spacing: r.points("header.gap")) {
-                Text(place).font(.metal(MetalType.display)).foregroundColor(t.ink.color)
+                Text(place).font(.metal(MetalType.display)).foregroundColor(t.ink.color).lineLimit(1)
                 if let summary { Text(summary).font(.metal(MetalType.meta)).foregroundColor(t.ink2.color) }
             }
             Spacer(minLength: .zero)
@@ -519,9 +521,11 @@ public struct MetalWeather: View {
                 HStack(spacing: r.points("header.led-gap")) {
                     MetalLED(live ? .live : .off)
                     Text(live ? "Live" : "Paused").font(.metal(MetalType.meta)).foregroundColor(t.ink2.color)
-                    if let clock { Text(clock).font(.metal(MetalType.readout)).foregroundColor(t.ink2.color) }
+                    if let clock { Text(clock).font(.metal(MetalType.readout)).foregroundColor(t.ink2.color).metalYields(atMost: metalFewLetters * 1.5) }
                 }
+                .lineLimit(1)
                 .frame(height: r.points("header.height"))
+                .layoutPriority(1)
             }
         }
         .padding(.horizontal, r.points("header.inset"))

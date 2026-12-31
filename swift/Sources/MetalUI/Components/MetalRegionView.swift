@@ -117,7 +117,7 @@ public struct MetalRegionView<Rows: View>: View {
             Text((state == .over ? dropRule ?? rule : rule)?.uppercased() ?? "")
                 .font(.metal(MetalType.label)).tracking(MetalType.label.trackingPoints)
                 .foregroundColor(state == .over ? MetalRegion.overRule.color : t.engrave.color)
-                .lineLimit(1).truncationMode(.tail)
+                .metalYieldsOrGoes()
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let count, count > 0 {
                 Text("\(count)").font(.metal(MetalType.readout)).monospacedDigit().foregroundColor(t.ink3.color).fixedSize().layoutPriority(2)

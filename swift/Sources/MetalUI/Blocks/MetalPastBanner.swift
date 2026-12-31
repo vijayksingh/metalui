@@ -48,6 +48,8 @@ public struct MetalPastBanner: View {
                 .onHover { hovering = $0 }
                 .keyboardShortcut(.escape, modifiers: [])
                 .accessibilityLabel("Back to Now")
+                // The way back keeps its words; the moment gives way.
+                .layoutPriority(2)
             }
             .padding(.leading, MetalPastBannerMetrics.padStart)
             .padding(.trailing, MetalPastBannerMetrics.padEnd)

@@ -155,7 +155,7 @@ struct MetalTooltipChip: View {
         let recipe = MetalRecipes.tooltip
         let cw = MetalRecipeColorway(colorway)
         return (Text(label.uppercased()).foregroundColor((recipe.color("self.ink", colorway: cw) ?? colorway.tokens.ink).color)
-            + Text(shortcut.map { " · \($0)" } ?? "").foregroundColor((recipe.color("key.ink", colorway: cw) ?? colorway.tokens.ink3).color))
+            + Text(shortcut?.metalWords.map { " · \($0)" } ?? "").foregroundColor((recipe.color("key.ink", colorway: cw) ?? colorway.tokens.ink3).color))
             .font(.metal(MetalType.label))
             .tracking(MetalType.label.trackingPoints)
             .metalYields(floating: MetalRecipes.tooltip.points("self.max-width"))

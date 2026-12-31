@@ -89,13 +89,16 @@ public struct MetalConnector: View {
                     .position(end.point)
                     .onTapGesture { onEndPress(side) }
             }
-            if let label, !label.isEmpty {
+            if let label = label?.metalWords {
+                // A solid chip, as on the web: through frost the line crossed the words.
                 Text(label)
-                    .font(.system(size: recipe.points("label.font-size") / zoom))
-                    .metalYields(atMost: MetalRecipes.tooltip.points("self.max-width") / zoom)
-                    .padding(.horizontal, recipe.points("label.pad-x") / zoom)
-                    .padding(.vertical, recipe.points("label.pad-y") / zoom)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: recipe.points("label.radius") / zoom))
+                    .metalType(MetalType.ui).foregroundStyle(colorway.tokens.ink.color)
+                    .metalYields(atMost: MetalRecipes.tooltip.points("self.max-width"))
+                    .padding(.horizontal, recipe.points("label.pad-x"))
+                    .padding(.vertical, recipe.points("label.pad-y"))
+                    .metalRecipe(MetalRecipe(fill: colorway.tokens.capBg, shadows: colorway.tokens.capSh),
+                                 in: RoundedRectangle(cornerRadius: recipe.points("label.radius"), style: .continuous))
+                    .scaleEffect(1 / zoom)
                     .position(mid)
             }
         }

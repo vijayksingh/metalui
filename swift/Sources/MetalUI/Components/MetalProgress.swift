@@ -60,6 +60,7 @@ public struct MetalProgress: View {
                     if showValue, value != nil {
                         Text("\(Int((ratio * 100).rounded()))%")
                             .font(.metal(MetalType.meta)).monospacedDigit().foregroundStyle(colorway.tokens.ink2.color)
+                            .lineLimit(1).layoutPriority(1)
                             .contentTransition(.numericText(value: ratio))
                             .animation(reduceMotion ? nil : (state == .idle || state == .cancelled ? MetalSprings.release.animation : MetalSprings.settle.animation), value: ratio)
                     }

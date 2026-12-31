@@ -22,6 +22,11 @@ extension Optional where Wrapped: BinaryFloatingPoint {
     var metalSize: Wrapped? { flatMap { $0.isFinite && $0 > 0 ? $0 : nil } }
 }
 
+extension String {
+    /// These words, or nil when there are none to show, so no separator is left standing by itself.
+    var metalWords: String? { allSatisfy(\.isWhitespace) ? nil : self }
+}
+
 extension Date {
     /// This date, or nil when it isn't one. A failed parse can leave a time that isn't a number, and outside the
     /// years 1 to 9999 the calendar starts repeating days.

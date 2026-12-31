@@ -255,7 +255,8 @@ public struct MetalToolbarSearch: View {
                 MetalIcon(.search, size: glyph)
                 Text(placeholder).font(.metal(role))
                 Spacer(minLength: 0)
-                MetalKbd(shortcut, size: .small, surface: .strip)
+                // At most half the well, so a long shortcut can't push the words out.
+                MetalKbd(shortcut, size: .small, surface: .strip).metalYields(atMost: r.points("search.min-width") / 2)
             }
             .foregroundStyle((r.color("search.ink") ?? colorway.tokens.ink3).color)
             .padding(.leading, r.points("search.pad-left"))

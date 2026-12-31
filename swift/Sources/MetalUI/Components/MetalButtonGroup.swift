@@ -5,6 +5,7 @@ struct MetalButtonGroupContext {
     let cap: MetalButtonCap
     let size: MetalButtonSize
     let pressed: (UUID, Bool) -> Void
+    let focused: (UUID, Bool) -> Void
 }
 private struct MetalButtonGroupContextKey: EnvironmentKey { static let defaultValue: MetalButtonGroupContext? = nil }
 struct MetalButtonGroupAnchors: PreferenceKey {
@@ -33,6 +34,7 @@ public struct MetalButtonGroup<Content: View>: View {
     private let size: MetalButtonSize
     private let rocker: Bool
     @State private var pressed: UUID?
+    @State private var focused: UUID?
     @State private var tilt: Double = .zero
     @MetalMotionPreference private var reduceMotion
 
@@ -49,7 +51,8 @@ public struct MetalButtonGroup<Content: View>: View {
         let part = cap == .primary ? "primary" : size == .compact ? "compact" : "self"
         let angle = Double(MetalRecipes.buttonGroup.text("rocker.angle")?.replacingOccurrences(of: "deg", with: "") ?? "") ?? .zero
         HStack(spacing: MetalRecipes.buttonGroup.points("tray.gap")) { content }
-            .environment(\.metalButtonGroup, MetalButtonGroupContext(cap: cap, size: size, pressed: { id, down in pressed = down ? id : nil }))
+            .environment(\.metalButtonGroup, MetalButtonGroupContext(cap: cap, size: size, pressed: { id, down in pressed = down ? id : nil },
+                                                                       focused: { id, on in if on { focused = id } else if focused == id { focused = nil } }))
             .clipShape(shape)
             .background { Color.clear.metalObjectRecipe(MetalRecipes.button, part: part, in: shape) }
             .overlayPreferenceValue(MetalButtonGroupAnchors.self) { anchors in
@@ -64,6 +67,13 @@ public struct MetalButtonGroup<Content: View>: View {
                                     .frame(width: width, height: max(.zero, geometry.size.height - inset - inset))
                                     .offset(x: frame.maxX - width, y: inset)
                             }
+                        }
+                        // The ring follows the part of the bar's outline that is this key's.
+                        if let focused, let frame = frames[focused] {
+                            let bar = CGRect(origin: .zero, size: geometry.size)
+                            let key = MetalRounded(radius: bar.height / 2).path(in: bar)
+                                .intersection(Path(CGRect(x: frame.minX, y: bar.minY, width: frame.width, height: bar.height)))
+                            key.stroke(MetalShared.focus.color, lineWidth: MetalRecipes.button.points("self.focus-width") * 2).clipShape(key)
                         }
                     }
                     .onChange(of: pressed) { _, id in

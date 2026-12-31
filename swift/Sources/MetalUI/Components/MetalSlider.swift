@@ -217,9 +217,11 @@ public struct MetalSlider: View {
                 Color.clear.metalObjectRecipe(MetalRecipes.well, part: "self", state: "track", in: Capsule())
                     .frame(width: vertical ? track : extent, height: vertical ? extent : track)
                     .offset(x: vertical ? (cross - track) / 2 : .zero, y: vertical ? .zero : (cross - track) / 2)
-                Color.clear.metalObjectRecipe(fillRecipe, part: "fill", in: Capsule())
+                // The track's own ends round the fill. A stretched capsule would flatten them, and show beside a knob at the start.
+                Color.clear.metalObjectRecipe(fillRecipe, part: "fill", in: Rectangle())
                     .frame(width: vertical ? track : extent, height: vertical ? extent : track)
                     .modifier(placement(true, upper, .zero))
+                    .clipShape(Capsule())
                     .offset(x: vertical ? (cross - track) / 2 : .zero, y: vertical ? .zero : (cross - track) / 2)
                 Canvas { context, _ in
                     let thickness = recipe.points("mark.w")

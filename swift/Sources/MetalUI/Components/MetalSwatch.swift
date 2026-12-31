@@ -23,7 +23,8 @@ public struct MetalSwatch: View {
 
     public var body: some View {
         let r = MetalRecipes.swatch
-        let own = MetalRGBA(hex: hex) ?? MetalRGBA(0, 0, 0, 1)
+        // A colour it can't read is a clear chip, as on the web. Black would be a claim.
+        let own = MetalRGBA(hex: hex) ?? MetalRGBA(0, 0, 0, 0)
         let size = r.points("self.size")
         let radius = r.points("self.radius")
         let ledSize = r.points("led.size")

@@ -77,27 +77,30 @@ public struct MetalToolStrip: View {
                   maxVisible: maxVisible, anchor: anchor, viewport: viewport, entrance: entrance)
     }
 
-    private var normal: [MetalToolStripItem] { items.filter { !$0.destructive } }
-    private var danger: [MetalToolStripItem] { items.filter(\.destructive) }
+    // Two tools with one id both show, each in its own place.
+    private var keyed: [MetalKeyed<MetalToolStripItem>] { items.metalKeyed(by: \.id) }
+    private var normal: [MetalKeyed<MetalToolStripItem>] { keyed.filter { !$0.element.destructive } }
+    private var danger: [MetalKeyed<MetalToolStripItem>] { keyed.filter(\.element.destructive) }
     private var capacity: Int {
         guard let viewport else { return maxVisible }
         let key = MetalToolStripMetrics.buttonHeight + MetalToolStripMetrics.gap
-        let reserve = Double(danger.count) * key + MetalToolStripMetrics.pad * 2 + (count == nil ? 0 : key)
+        // "3 selected" is about as wide as two and a half keys.
+        let reserve = Double(danger.count) * key + MetalToolStripMetrics.pad * 2 + (count == nil ? 0 : key * 2.5)
         return min(maxVisible, max(1, Int(whole: (Double((viewport.width - reserve) / key)).rounded(.down))))
     }
-    private var overflow: [MetalToolStripItem] { normal.count > capacity ? Array(normal.dropFirst(max(0, capacity - 1))) : [] }
+    private var overflow: [MetalKeyed<MetalToolStripItem>] { normal.count > capacity ? Array(normal.dropFirst(max(0, capacity - 1))) : [] }
     private var overflowMenu: [MetalMenuItem] {
-        overflow.flatMap { item in
+        overflow.map(\.element).flatMap { item in
             if item.menu.isEmpty { return [MetalMenuItem(item.disabledReason.map { "\(item.label) · \($0)" } ?? item.label, icon: item.icon, shortcut: item.shortcut, disabled: item.disabledReason != nil || item.busy, action: item.action)] }
             return item.menu.map { row in row.isSeparator ? .separator : MetalMenuItem("\(item.label) · \(row.label)", icon: row.icon, shortcut: row.shortcut, disabled: row.disabled || item.disabledReason != nil || item.busy, action: row.action ?? {}) }
         }
     }
-    private var visible: [MetalToolStripItem] { overflow.isEmpty ? normal : Array(normal.prefix(max(0, capacity - 1))) }
+    private var visible: [MetalKeyed<MetalToolStripItem>] { overflow.isEmpty ? normal : Array(normal.prefix(max(0, capacity - 1))) }
 
     public var body: some View {
         let travel = MetalMotion.resolve(.part, reduceMotion: reduceMotion).allowsTravel
         let strip = HStack(spacing: MetalToolStripMetrics.gap) {
-            if let count { MetalLabel("\(count)", style: .onGraphite).accessibilityLabel("\(count) selected") }
+            if let count { MetalLabel("\(count) selected", style: .onGraphite).padding(.horizontal, MetalToolStripMetrics.pad) }
             ForEach(visible) { item in key(item) }
             if !overflow.isEmpty {
                 MetalToolStripKey(item: MetalToolStripItem("More", id: "__more", icon: .more,
@@ -144,8 +147,8 @@ public struct MetalToolStrip: View {
         let current = focusedKey.flatMap { ids.firstIndex(of: $0) } ?? 0
         focusedKey = ids[(current + step + ids.count) % ids.count]
     }
-    private func key(_ item: MetalToolStripItem) -> some View {
-        MetalToolStripKey(item: item).focused($focusedKey, equals: item.id).matchedGeometryEffect(id: item.id, in: keys, properties: .position).transition(.opacity)
+    private func key(_ item: MetalKeyed<MetalToolStripItem>) -> some View {
+        MetalToolStripKey(item: item.element).focused($focusedKey, equals: item.id).matchedGeometryEffect(id: item.id, in: keys, properties: .position).transition(.opacity)
     }
     private func position(_ anchor: CGRect, _ viewport: CGRect) -> CGPoint {
         let padding = MetalToolStripMetrics.pad, gap = MetalToolStripMetrics.gapAbove

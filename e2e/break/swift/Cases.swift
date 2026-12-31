@@ -129,6 +129,8 @@ extension Break {
         for (what, n) in numbers { add("Progress ring", what) { MetalProgress("Copying", value: n, total: n, shape: .ring) } }
         for (what, n) in numbers { add("Progress buffered", what) { MetalProgress("Copying", value: 20, shape: .buffered, buffer: n) } }
         for (what, c) in counts { add("Progress steps", what) { MetalProgress("Copying", value: 20, shape: .segmented, steps: c) } }
+        for (what, s) in texts { add("Progress label", what) { MetalProgress(s, value: 0.4) } }
+        for (what, s) in texts { add("Meter label", what) { MetalMeter(s, value: 0.4) } }
         for (what, n) in numbers { add("Meter", what) { MetalMeter("Storage", value: n, warn: n, danger: n) } }
         for (what, c) in counts { add("Meter segments", what) { MetalMeter("Storage", value: 40, segments: c) } }
         add("Meter", "a range with one value") { MetalMeter("Storage", value: 4, in: 4...4) }
@@ -271,5 +273,14 @@ extension Break {
         add("Ordinary", "connector label", use: false) { MetalConnector(from: .init(CGPoint(x: 10, y: 20), attached: true), to: .init(CGPoint(x: 250, y: 90), attached: true), label: "Leads to").frame(width: 300, height: 120) }
         add("Ordinary", "select", use: false) { Hold(Optional(1)) { v in MetalSelect("Priority", selection: v, options: [MetalSelectOption(1, label: "High"), MetalSelectOption(2, label: "Low")]) } }
         add("Ordinary", "code field", use: false) { Hold("123") { t in MetalPasscodeField("Code", text: t) } }
+        add("Ordinary", "one crumb whose words grow", use: false) { Later("Plan", "Plan for the tide table") { MetalBreadcrumbs(path: [$0]) { _ in } } }
+        add("Ordinary", "switcher whose words grow, beside words", use: false) { Later("Day", "The whole day") { words in HStack { Hold(0) { v in MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: words), (value: 1, title: "Week"), (value: 2, title: "Month")]) }; Text("aside") } } }
+        add("Ordinary", "switcher read from right to left", use: false) { Hold(1) { v in MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 1, title: "Week"), (value: 2, title: "Month")]) }.environment(\.layoutDirection, .rightToLeft) }
+        add("Ordinary", "menu words", use: false) { MetalMenubar { MetalButton("File") {}; MetalButton("Edit") {}; MetalButton("View") {} } }
+        add("Ordinary", "slider at its start", use: false) { Hold(0) { v in MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, label: "Level", valueText: { "\(Int($0))" }).frame(height: 60) } }
+        add("Ordinary", "link card", use: false) { MetalLinkFace("https://example.com/plan") }
+        add("Ordinary", "weather tile", use: false) { MetalWeatherTile(sky: MetalWeatherSky(), hour: 12, temp: "19°", name: "Lisbon", meta: "Feels 18°", running: false, accessibilityLabel: "Lisbon, 19°") }
+        add("Ordinary", "region with a longer name", use: false) { MetalRegionView(name: "The plan for the week", rule: "Due before Friday", count: 3) { MetalRegionRow("Harbour plan", meta: "Friday") } }
+        add("Ordinary", "settings in a short place", use: false) { MetalSettings { MetalSettings.Section("Canvas") { MetalSettings.Row("Snap to the grid while moving more than one thing at once", detail: "Objects land on the nearest line, and the ones beside them keep their distance from it") { MetalButton("Change", size: .compact) {} }; MetalSettings.Row("Show the size while resizing", detail: "Width and height, under the pointer") { MetalButton("Change", size: .compact) {} } } } }
     }
 }

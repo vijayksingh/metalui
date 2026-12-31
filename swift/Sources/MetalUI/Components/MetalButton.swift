@@ -61,6 +61,7 @@ private struct MetalButtonBody: View {
 
     var body: some View {
         let pressing = isEnabled && (configuration.isPressed || keyboardPressed)
+        let ringed = (isFocused || focused) && isEnabled
         let isDown = toggleTravel ? (pressing || latched) : isEnabled && (pressing || holding || waiting || latched)
         let depth = toggleTravel ? (pressing ? MetalRecipes.toggle.points("self.catch") : latched ? MetalRecipes.toggle.points("self.latch") : .zero) : isDown ? MetalRecipes.button.points("self.travel") : .zero
         let travel: Animation? = toggleTravel && pressing ? .linear(duration: MetalRecipes.toggle.durationSeconds("self.press")) : MetalMotion.resolve(toggleTravel && latched ? .part : .release, reduceMotion: reduceMotion).animation
@@ -109,9 +110,10 @@ private struct MetalButtonBody: View {
                 .animation(.easeInOut(duration: Measurement(value: MetalButtonMetrics.fadeMs, unit: UnitDuration.milliseconds).converted(to: .seconds).value), value: isDown)
             }
             .overlay {
-                if (isFocused || focused) && isEnabled {
-                    MetalRounded(radius: group != nil ? .zero : strip ? recipe.points("strip.radius") : height / 2)
-                        .inset(by: group != nil ? recipe.points("self.focus-width") / 2 : -(recipe.points("self.focus-offset") + recipe.points("self.focus-width") / 2))
+                // In a group the bar draws it: only the bar knows which of its ends this key has.
+                if ringed && group == nil {
+                    MetalRounded(radius: strip ? recipe.points("strip.radius") : height / 2)
+                        .inset(by: -(recipe.points("self.focus-offset") + recipe.points("self.focus-width") / 2))
                         .stroke(MetalShared.focus.color, lineWidth: recipe.points("self.focus-width"))
                 }
             }
@@ -121,6 +123,8 @@ private struct MetalButtonBody: View {
             .opacity(isEnabled ? Double.one : recipe.scalar("self.disabled"))
             .anchorPreference(key: MetalButtonGroupAnchors.self, value: .bounds) { group == nil ? [:] : [segmentID: $0] }
             .onChange(of: isDown) { _, down in group?.pressed(segmentID, down) }
+            .onChange(of: ringed, initial: true) { _, on in group?.focused(segmentID, on) }
+            .onDisappear { group?.focused(segmentID, false) }
     }
 
     private func foreground(_ tokens: MetalColorwayTokens) -> Color {
