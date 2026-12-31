@@ -499,7 +499,9 @@ public struct MetalWeather: View {
                 Spacer(minLength: .zero)
             }
             .padding(r.points("self.pad"))
-            .frame(width: r.points("self.width"), height: r.points("self.height"), alignment: .top)
+            // Its own width where there is room, and its place's where there isn't: a phone is narrower than the card.
+            .frame(minWidth: .zero, idealWidth: r.points("self.width"), maxWidth: r.points("self.width"), alignment: .top)
+            .frame(height: r.points("self.height"), alignment: .top)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Weather in \(place)")
@@ -530,7 +532,7 @@ public struct MetalWeather: View {
         MetalWell(.field, radius: r.points("screen.radius")) {
             ZStack(alignment: .bottom) {
                 WeatherSkyDots(cols: 46, rows: 28, horizon: 21, hour: hour, sky: sky, running: running, tick: tick)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .frame(minWidth: .zero, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 WeatherNow(temp: temp, condition: condition, readout: readout, tile: false)
             }
             .frame(height: r.points("screen.height"))
@@ -583,7 +585,7 @@ public struct MetalWeather: View {
                     Text(degrees(Double(lo + span)))
                 }
                 .font(.metal(MetalType.readout)).foregroundColor(t.ink2.color)
-                .frame(width: r.points("week.bar"))
+                .frame(minWidth: .zero, maxWidth: r.points("week.bar"))
                 WeatherEngraved(text: "High").frame(width: r.points("week.value"), alignment: .leading)
             }
             .frame(height: r.points("week.row"))
@@ -622,9 +624,15 @@ public struct MetalWeather: View {
                 .frame(width: r.points("week.glyph"), height: r.points("week.glyph"))
             Text(degrees(Double(day.low))).font(.metal(MetalType.ui)).foregroundColor(t.ink2.color)
                 .frame(width: r.points("week.value"), alignment: .trailing)
-            MetalDotDisplay(cols: span + 1, rows: 1, dots: dots,
-                            inks: [.init(.off), .init(Self.paint(day.kind)), .init(.ink)])
-                .frame(width: r.points("week.bar"), height: r.points("week.bar-height"))
+            // The bar is the column that gives way, and all of its days stay on it.
+            GeometryReader { place in
+                MetalDotDisplay(cols: span + 1, rows: 1, dots: dots,
+                                inks: [.init(.off), .init(Self.paint(day.kind)), .init(.ink)])
+                    .frame(width: r.points("week.bar"), height: r.points("week.bar-height"))
+                    .scaleEffect(min(Double.one, Double(place.size.width) / max(Double.one, r.points("week.bar"))), anchor: .leading)
+            }
+            .frame(minWidth: .zero, maxWidth: r.points("week.bar"))
+            .frame(height: r.points("week.bar-height"))
             Text(degrees(Double(day.high))).font(.metal(MetalType.title)).foregroundColor(t.ink.color)
                 .frame(width: r.points("week.value"), alignment: .leading)
         }

@@ -334,7 +334,7 @@ private struct MetalTreeRow: View {
             }
             Spacer(minLength: .zero)
             if let trail = node.trail {
-                Text(trail).metalType(MetalType.meta).monospacedDigit().foregroundStyle(colorway.tokens.ink3.color)
+                Text(trail).metalType(MetalType.meta).monospacedDigit().lineLimit(1).foregroundStyle(colorway.tokens.ink3.color)
             }
         }
         .padding(.leading, recipe.points("row.pad") + CGFloat(min(level, MetalTreeMetrics.deepest)) * recipe.points("self.indent"))
