@@ -5,7 +5,7 @@ import { MorphIcon } from '../../icons/MorphIcon';
 import { TickGlyph } from '../../icons/TickGlyph';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { menuParts, ListGlide } from '../menu/menu';
-import { usePortalColorway } from '../../theme/portal-colorway';
+import { usePortalScope } from '../../theme/portal-colorway';
 import { oneLine } from '../../text/words';
 import { uniqueKeys } from '../../text/values';
 
@@ -113,7 +113,7 @@ export function Select<V extends string = string>({
   options, value, defaultValue, onValueChange, placeholder, size = 'regular', disabled, invalid, className, name, ...aria
 }: SelectProps<V>) {
   const [anchor, setAnchor] = React.useState<HTMLButtonElement | null>(null);
-  const colorway = usePortalColorway(anchor);
+  const scope = usePortalScope(anchor);
   const flat = isGroups(options) ? options.flatMap((g) => g.options) : options;
   const byValue = React.useMemo(() => new Map(flat.map((o) => [o.value, o])), [flat]);
   return (
@@ -141,7 +141,7 @@ export function Select<V extends string = string>({
         </BaseSelect.Value>
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
-        <BaseSelect.Positioner data-mu-colorway={colorway} className={POSITIONER} sideOffset={offset()} collisionPadding={8}>
+        <BaseSelect.Positioner {...scope} className={POSITIONER} sideOffset={offset()} collisionPadding={8}>
           <BaseSelect.Popup className={POP}>
             <ListGlide />
             {isGroups(options)

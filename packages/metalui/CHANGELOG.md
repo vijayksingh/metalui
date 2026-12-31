@@ -14,7 +14,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 ### Changed
 
 - Menus, [Select](https://metalui.dev/components/select), [Combobox](https://metalui.dev/components/combobox), [Popover](https://metalui.dev/components/popover), dialogs, the command palette and the navigation menu open quicker. They grow from their trigger, can be read in 140 ms and are gone in 100 ms. A menu or popover opened by a key is there at once. React and SwiftUI.
-- [Button](https://metalui.dev/components/button): under the pointer a cap gains light on its face and shadow under it. React and SwiftUI.
+- [Button](https://metalui.dev/components/button), [Toggle](https://metalui.dev/components/toggle) and the tool [Icon button](https://metalui.dev/components/icon-button): under the pointer a cap gains light on its face and shadow under it, and keeps still. A key in a [Button group](https://metalui.dev/components/button-group) shows its hover on bone too. React and SwiftUI.
 - The thumb of [Tabs](https://metalui.dev/components/tabs), [Switcher](https://metalui.dev/components/switcher) and [Pagination](https://metalui.dev/components/pagination) lands exactly where it's going. It used to run past the end of its track on a long jump. `SlidingIndicator`'s `spring` prop does nothing now and is deprecated.
 - [Checkbox](https://metalui.dev/components/checkbox): the tick is drawn in about 200 ms, down from about 300 ms.
 - A chevron turns in about 200 ms, together with what it opens.
@@ -25,6 +25,9 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Fixed
 
+- [Dialog](https://metalui.dev/components/dialog), [Sheet](https://metalui.dev/components/sheet) and [Command palette](https://metalui.dev/components/command-palette): a click right after closing reaches the page. The fading scrim used to take it.
+- [Navigation menu](https://metalui.dev/components/navigation-menu): its panel takes the colorway of the place it opens from. Menus, selects and comboboxes take its reduced-motion setting too.
+- [Switch](https://metalui.dev/components/switch): a disabled switch no longer stretches when pressed. [Checkbox](https://metalui.dev/components/checkbox): pressing a ticked box dims the tick.
 - [Toast](https://metalui.dev/components/toast): a toast rises into place and the ones behind it step back. The motion was written and never played.
 - [Calendar](https://metalui.dev/components/calendar): the grid no longer goes blank for a moment when the month changes.
 - [Passcode field](https://metalui.dev/components/passcode-field): a length over 32 counts as 32.

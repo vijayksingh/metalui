@@ -56,7 +56,7 @@ const REGULAR = 'gap-button-gap h-button-height px-button-pad rounded-pill type-
 
 const CAPS: Record<ButtonCap, string> = {
   standard: `${REGULAR} text-ink recipe-button button-light ${PRESS} not-data-disabled:active:recipe-button-pressed`,
-  primary: `${REGULAR} text-button-primary-ink recipe-button-primary button-light button-light-dark ${PRESS} not-data-disabled:active:recipe-button-primary-pressed`,
+  primary: `${REGULAR} text-button-primary-ink recipe-button-primary button-light button-light-primary ${PRESS} not-data-disabled:active:recipe-button-primary-pressed`,
   destructive: `${REGULAR} text-button-destructive-ink recipe-button-destructive button-light button-light-dark ${PRESS} not-data-disabled:active:recipe-button-destructive-pressed`,
   link: 'gap-button-gap [&>svg]:size-button-compact-glyph h-auto p-0 rounded-none bg-transparent type-button-link text-button-link-ink transition-button',
   graphite: `[&>svg]:size-button-compact-glyph gap-button-gap h-button-graphite-height px-button-graphite-pad rounded-pill type-button-graphite text-button-graphite-ink recipe-button-graphite transition-button button-light button-light-dark ${PRESS}`,
@@ -166,7 +166,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(function Button
     </span>}
   </>;
   const square = iconOnly ? ['strip', 'strip-danger'].includes(cap) ? 'w-button-strip-height px-0!' : cap === 'graphite' ? 'w-button-graphite-height px-0!' : size === 'compact' ? 'w-button-compact-height px-0!' : 'w-button-height px-0!' : '';
-  const own = `mu-button mu-icon-trigger ${buttonClasses(cap, size)} ${square} ${pressed} ${face === 'waiting' ? 'translate-y-button-travel cursor-default' : ''} ${holdEnabled ? `relative overflow-clip data-holding:translate-y-button-travel ${cap === 'strip-danger' ? 'data-holding:recipe-button-strip-pressed' : 'data-holding:recipe-button-destructive-pressed'} data-holding:duration-button-press data-holding:ease-linear` : ''}`;
+  const own = `mu-button mu-icon-trigger ${buttonClasses(cap, size)} ${square} ${pressed} ${face === 'waiting' ? 'translate-y-button-travel cursor-default' : ''} ${holdEnabled ? `relative data-holding:translate-y-button-travel ${cap === 'strip-danger' ? 'data-holding:recipe-button-strip-pressed' : 'data-holding:recipe-button-destructive-pressed'} data-holding:duration-button-press data-holding:ease-linear` : ''}`;
   return (
     <>
     <BaseButton
@@ -208,7 +208,10 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(function Button
       }}
     >
       {holdEnabled ? <>
-        <span ref={fill} aria-hidden style={{ transform: 'scaleX(0)' }} className="absolute inset-0 rounded-pill recipe-button-hold origin-left pointer-events-none" />
+        {/* The fill is clipped by its own box, so the cap can still cast its shadow. */}
+        <span aria-hidden className="absolute inset-0 rounded-pill overflow-clip pointer-events-none">
+          <span ref={fill} style={{ transform: 'scaleX(0)' }} className="absolute inset-0 rounded-pill recipe-button-hold origin-left" />
+        </span>
         <span className={size === 'compact' ? 'relative inline-flex min-w-0 items-center gap-button-compact-gap [&>svg]:size-button-compact-glyph' : 'relative inline-flex min-w-0 items-center gap-button-gap [&>svg]:size-button-glyph'}>{content}</span>
       </> : content}
     </BaseButton>

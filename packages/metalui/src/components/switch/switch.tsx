@@ -36,8 +36,8 @@ const SIZE = {
 };
 const THUMB_BASE = 'mu-switch-thumb block rounded-pill recipe-switch-thumb transition-switch-thumb reduced-motion:transition-none';
 const THUMB = {
-  regular: 'h-switch-thumb-size w-switch-thumb-size group-data-checked/sw:switch-thumb-on group-active/sw:switch-thumb-pressed group-active/sw:group-data-checked/sw:switch-thumb-on-pressed',
-  small: 'h-switch-small-thumb w-switch-small-thumb group-data-checked/sw:switch-small-thumb-on group-active/sw:switch-small-thumb-pressed group-active/sw:group-data-checked/sw:switch-small-thumb-on-pressed',
+  regular: 'h-switch-thumb-size w-switch-thumb-size group-data-checked/sw:switch-thumb-on group-not-data-disabled/sw:group-active/sw:switch-thumb-pressed group-not-data-disabled/sw:group-active/sw:group-data-checked/sw:switch-thumb-on-pressed',
+  small: 'h-switch-small-thumb w-switch-small-thumb group-data-checked/sw:switch-small-thumb-on group-not-data-disabled/sw:group-active/sw:switch-small-thumb-pressed group-not-data-disabled/sw:group-active/sw:group-data-checked/sw:switch-small-thumb-on-pressed',
 };
 
 /** A setting that is on or off, taking effect at once. */

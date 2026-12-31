@@ -4,6 +4,7 @@ import * as React from 'react';
 import { MorphIcon } from '../../icons/MorphIcon';
 import { NavigationMenu as BaseNav } from '@base-ui/react/navigation-menu';
 import { WRAP, oneLine } from '../../text/words';
+import { usePortalScope } from '../../theme/portal-colorway';
 
 /* ─────────────────────────────────────────────────────────
  * NAVIGATION MENU, a site's sections across the top, with panels of links
@@ -42,11 +43,13 @@ export interface NavigationMenuProps extends Omit<BaseNav.Root.Props, 'className
 }
 
 function Root({ className, children, ...props }: NavigationMenuProps) {
+  const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
+  const scope = usePortalScope(anchor);
   return (
     <BaseNav.Root className={className ? `${ROOT} ${className}` : ROOT} {...props}>
-      <BaseNav.List className={LIST}>{children}</BaseNav.List>
+      <BaseNav.List ref={setAnchor} className={LIST}>{children}</BaseNav.List>
       <BaseNav.Portal>
-        <BaseNav.Positioner className={POSITIONER} sideOffset={offset()} collisionPadding={8}>
+        <BaseNav.Positioner {...scope} className={POSITIONER} sideOffset={offset()} collisionPadding={8}>
           <BaseNav.Popup className={POPUP}>
             <BaseNav.Viewport className={VIEWPORT} />
           </BaseNav.Popup>

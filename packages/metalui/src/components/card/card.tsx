@@ -14,6 +14,7 @@ import { useRender } from '@base-ui/react/use-render';
  *   pressed   it comes back down (press time)
  *   focus     the green ring, from the title's link
  *   selected  one of a set: the green ring, 3 out
+ *             (the link reaches one step below the card, so its bottom edge never leaves the pointer)
  * Reduce Motion: no lift; the shadow still grows.
  * An object: it stands for a person's thing. It uses the raised surface.
  * Slots: Card.Root, Card.Media, Card.Title, Card.Description, Card.Footer.

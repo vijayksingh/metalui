@@ -83,7 +83,7 @@ private struct MetalButtonBody: View {
             .frame(width: width)
             .frame(height: height)
             .contentShape(shape)
-            .background { if group != nil && hovering && isEnabled && !isDown { Color.clear.metalObjectRecipe(MetalRecipes.buttonGroup, part: "key", state: "hover", in: shape).allowsHitTesting(false) } }
+            .background { if group != nil && hovering && isEnabled && !isDown { Color.clear.metalObjectRecipe(MetalRecipes.buttonGroup, part: "key", state: cap == .primary ? "hover-primary" : "hover", in: shape).allowsHitTesting(false) } }
             .onHover { hovering = $0 }
             .background {
                 ZStack {

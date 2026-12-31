@@ -500,7 +500,7 @@ public enum MetalMotionTokens {
     public static let nest: Double = 6.0
     public static let content: Double = 8.0
     public static let fanStagger: Double = 0.01
-    /// A whole surface summoned over other work fades in this long (seconds); instant under Reduce Motion.
+    /// A whole surface summoned over other work fades in this long (seconds), under Reduce Motion too.
     public static let appear: Double = 0.14
     /// …and fades out this long when put away.
     public static let vanish: Double = 0.1
@@ -709,6 +709,7 @@ public enum MetalRecipes {
             "tick.down": .text("60ms"),
             "tick.pace": .text("15ms"),
             "tick.withdraw": .text("140ms"),
+            "tick.press": .text(".45"),
             "ghost.x": .number(-27.0),
             "ghost.y": .number(3.5),
             "ghost.size": .number(14.0),
@@ -1069,7 +1070,10 @@ public enum MetalRecipes {
     public static let buttonGroup = MetalObjectRecipe(
         name: "button-group",
         layers: [
-            .init(part: "key", state: "hover", colorway: nil, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.06)))), // mu-recipe:button-group:0 rgba(255,255,255,.06)
+            .init(part: "key", state: "hover", colorway: .bone, fill: .solid(.color(MetalRGBA(20.0, 20.0, 22.0, 0.045)))), // mu-recipe:button-group:0 rgba(20,20,22,.045)
+            .init(part: "key", state: "hover", colorway: .graphite, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.06)))), // mu-recipe:button-group:1 rgba(255,255,255,.06)
+            .init(part: "key", state: "hover-primary", colorway: .bone, fill: .solid(.color(MetalRGBA(255.0, 255.0, 255.0, 0.1)))), // mu-recipe:button-group:2 rgba(255,255,255,.1)
+            .init(part: "key", state: "hover-primary", colorway: .graphite, fill: .solid(.color(MetalRGBA(20.0, 20.0, 22.0, 0.06)))), // mu-recipe:button-group:3 rgba(20,20,22,.06)
         ],
         props: [
             "tray.pad": .number(0.0),
@@ -2189,9 +2193,8 @@ public enum MetalRecipes {
             "tool.press": .number(1.0),
             "tool.press-time": .text("50ms"),
             "tool.shadow-time": .text("90ms"),
-            "tool.lift": .number(-1.0),
             "tool.glint": .text("rgba(255,255,255,.16)"),
-            "tool.transition": .text("translate var(--mu-r-icon-button-tool-press-time) linear, box-shadow var(--mu-r-icon-button-tool-shadow-time) var(--mu-ease-press), transform var(--mu-spring-release-d) var(--mu-spring-release)"),
+            "tool.transition": .text("translate var(--mu-r-icon-button-tool-press-time) linear, box-shadow var(--mu-r-icon-button-tool-shadow-time) var(--mu-ease-press)"),
             "led.size": .number(4.0),
             "led.inset": .number(5.0),
             "ghost.size": .number(28.0),

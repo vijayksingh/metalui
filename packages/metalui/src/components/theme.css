@@ -912,7 +912,6 @@
   --spacing-icon-button-tool-glyph: var(--mu-r-icon-button-tool-glyph);
   --color-icon-button-tool-ink: var(--mu-r-icon-button-tool-ink);
   --spacing-icon-button-tool-press: var(--mu-r-icon-button-tool-press);
-  --spacing-icon-button-tool-lift: var(--mu-r-icon-button-tool-lift);
   --color-icon-button-tool-glint: var(--mu-r-icon-button-tool-glint);
   --spacing-icon-button-led-size: var(--mu-r-icon-button-led-size);
   --spacing-icon-button-led-inset: var(--mu-r-icon-button-led-inset);
@@ -1454,7 +1453,7 @@
   background: var(--mu-r-checkbox-doing-background);
 }
 @utility checkbox-tick {
-  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--mu-r-checkbox-tick-color); stroke-width: var(--mu-r-checkbox-tick-pen); stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--mu-r-checkbox-tick-rotate));
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: var(--mu-r-checkbox-tick-color); stroke-width: var(--mu-r-checkbox-tick-pen); stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--mu-r-checkbox-tick-rotate)); [data-checked]:active:not([data-disabled]):not([data-readonly]) & { opacity: var(--mu-r-checkbox-tick-press); }
 }
 @utility checkbox-doing {
   &::before { content: ''; position: absolute; inset: var(--mu-r-checkbox-doing-inset); border-radius: var(--mu-r-checkbox-doing-radius); background: var(--mu-r-checkbox-doing-background); opacity: var(--mu-r-checkbox-doing-opacity); }
@@ -1491,6 +1490,9 @@
 @utility duration-checkbox-tick-withdraw {
   --tw-duration: var(--mu-r-checkbox-tick-withdraw);
   transition-duration: var(--mu-r-checkbox-tick-withdraw);
+}
+@utility opacity-checkbox-tick-press {
+  opacity: var(--mu-r-checkbox-tick-press);
 }
 @utility opacity-checkbox-doing-opacity {
   opacity: var(--mu-r-checkbox-doing-opacity);
@@ -1541,7 +1543,7 @@
   opacity: 0; translate: calc(var(--mu-popover-dx) * var(--mu-travel-surface)) calc(var(--mu-popover-dy) * var(--mu-travel-surface)); scale: calc(1 - (1 - var(--mu-r-popover-self-enter-scale)) * var(--mu-travel-surface));
 }
 @utility popover-gone {
-  opacity: 0; transition: opacity var(--mu-motion-vanish) ease-out;
+  opacity: 0; pointer-events: none; transition: opacity var(--mu-motion-vanish) ease-out;
 }
 @utility opacity-popover-enter-scale {
   opacity: var(--mu-r-popover-self-enter-scale);
@@ -1672,7 +1674,7 @@
   max-height: var(--mu-r-sheet-self-max-height);
 }
 @utility sheet-motion {
-  translate: var(--drawer-swipe-movement-x, 0px) var(--drawer-swipe-movement-y, 0px); opacity: 1; transition: translate var(--mu-spring-settle-d) var(--mu-spring-settle), opacity var(--mu-spring-surface-d) var(--mu-spring-surface); &[data-starting-style] { transition: translate var(--mu-spring-surface-d) var(--mu-spring-surface), opacity var(--mu-spring-surface-d) var(--mu-spring-surface); } &[data-swiping] { transition: none; } &[data-ending-style] { transition: translate calc(var(--mu-spring-release-d) * var(--drawer-swipe-strength, 1)) var(--mu-spring-release), opacity calc(var(--mu-spring-release-d) * var(--drawer-swipe-strength, 1)) var(--mu-spring-release); } &[data-side=right][data-starting-style], &[data-side=right][data-ending-style] { translate: calc(100% * var(--mu-travel-surface)) 0; opacity: var(--mu-travel-surface); } &[data-side=bottom][data-starting-style], &[data-side=bottom][data-ending-style] { translate: 0 calc(100% * var(--mu-travel-surface)); opacity: var(--mu-travel-surface); }
+  translate: var(--drawer-swipe-movement-x, 0px) var(--drawer-swipe-movement-y, 0px); opacity: 1; transition: translate var(--mu-spring-settle-d) var(--mu-spring-settle), opacity var(--mu-spring-surface-d) var(--mu-spring-surface); &[data-starting-style] { transition: translate var(--mu-spring-surface-d) var(--mu-spring-surface), opacity var(--mu-spring-surface-d) var(--mu-spring-surface); } &[data-swiping] { transition: none; } &[data-ending-style] { pointer-events: none; transition: translate calc(var(--mu-spring-release-d) * var(--drawer-swipe-strength, 1)) var(--mu-spring-release), opacity calc(var(--mu-spring-release-d) * var(--drawer-swipe-strength, 1)) var(--mu-spring-release); } &[data-side=right][data-starting-style], &[data-side=right][data-ending-style] { translate: calc(100% * var(--mu-travel-surface)) 0; opacity: var(--mu-travel-surface); } &[data-side=bottom][data-starting-style], &[data-side=bottom][data-ending-style] { translate: 0 calc(100% * var(--mu-travel-surface)); opacity: var(--mu-travel-surface); }
 }
 @utility stroke-width-sheet-width {
   stroke-width: var(--mu-r-sheet-self-width);
@@ -1775,8 +1777,11 @@
 @utility recipe-button-group-key-hover {
   background: var(--mu-r-button-group-key-hover-background);
 }
+@utility recipe-button-group-key-hover-primary {
+  background: var(--mu-r-button-group-key-hover-primary-background);
+}
 @utility button-group-bar {
-  position: relative; --mu-group-pressed-background: var(--mu-r-button-self-pressed-background); --mu-group-pressed-shadow: var(--mu-r-button-self-pressed-shadow); &[data-cap=primary] { --mu-group-pressed-background: var(--mu-r-button-primary-pressed-background); --mu-group-pressed-shadow: var(--mu-r-button-primary-pressed-shadow); color: var(--mu-r-button-primary-ink); } & :is(.mu-button, .mu-toggle) { position: relative; background: transparent; box-shadow: none; border-radius: 0; color: inherit; outline-offset: calc(-1 * var(--mu-r-button-self-focus-width)); } & :is(.mu-button, .mu-toggle):not([data-disabled]):not(:disabled):is(:active, [data-pressed], [data-popup-open], [data-state=waiting]) { background: var(--mu-group-pressed-background); box-shadow: var(--mu-group-pressed-shadow); } & .mu-button[data-popup-open] { translate: 0 var(--mu-r-button-self-travel); } @media (hover: hover) and (pointer: fine) { & :is(.mu-button, .mu-toggle):not([data-disabled]):not(:disabled):not(:active):not([data-pressed]):not([data-popup-open]):not([data-state=waiting]):hover { background: var(--mu-r-button-group-key-hover-background); } } &[data-size=compact][data-cap=standard] { --mu-group-pressed-background: var(--mu-r-button-compact-background); --mu-group-pressed-shadow: var(--mu-r-button-compact-pressed-shadow); } & :is(.mu-button, .mu-toggle):focus-visible { outline-offset: calc(-1 * var(--mu-r-button-self-focus-width)); }
+  position: relative; --mu-group-hover: var(--mu-r-button-group-key-hover-background); --mu-group-pressed-background: var(--mu-r-button-self-pressed-background); --mu-group-pressed-shadow: var(--mu-r-button-self-pressed-shadow); &[data-cap=primary] { --mu-group-hover: var(--mu-r-button-group-key-hover-primary-background); --mu-group-pressed-background: var(--mu-r-button-primary-pressed-background); --mu-group-pressed-shadow: var(--mu-r-button-primary-pressed-shadow); color: var(--mu-r-button-primary-ink); } & :is(.mu-button, .mu-toggle) { position: relative; background: transparent; box-shadow: none; border-radius: 0; color: inherit; outline-offset: calc(-1 * var(--mu-r-button-self-focus-width)); } & :is(.mu-button, .mu-toggle):not([data-disabled]):not(:disabled):is(:active, [data-pressed], [data-popup-open], [data-state=waiting]) { background: var(--mu-group-pressed-background); box-shadow: var(--mu-group-pressed-shadow); } & .mu-button[data-popup-open] { translate: 0 var(--mu-r-button-self-travel); } @media (hover: hover) and (pointer: fine) { & :is(.mu-button, .mu-toggle):not([data-disabled]):not(:disabled):not(:active):not([data-pressed]):not([data-popup-open]):not([data-state=waiting]):hover { background: var(--mu-group-hover); } } &[data-size=compact][data-cap=standard] { --mu-group-pressed-background: var(--mu-r-button-compact-background); --mu-group-pressed-shadow: var(--mu-r-button-compact-pressed-shadow); } & :is(.mu-button, .mu-toggle):focus-visible { outline-offset: calc(-1 * var(--mu-r-button-self-focus-width)); }
 }
 @utility button-group-seam {
   position: relative; &:not(:last-child)::after { content: ""; position: absolute; inset-block: var(--mu-r-button-group-seam-inset); inset-inline-end: 0; width: var(--mu-r-button-group-seam-width); background: var(--mu-r-rule-self-background); box-shadow: var(--mu-r-rule-self-shadow); pointer-events: none; z-index: 1; }
@@ -1848,7 +1853,7 @@
   translate: 0 0; transition: translate var(--mu-spring-settle-d) var(--mu-spring-settle); &::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: var(--mu-r-card-lift-shadow); opacity: 0; transition: opacity var(--mu-spring-settle-d) var(--mu-spring-settle); } @media (hover: hover) and (pointer: fine) { &:has(.mu-card-link):hover { translate: 0 calc(var(--mu-motion-step) * -1 * var(--mu-travel-settle)); } } @media (hover: hover) and (pointer: fine) { &:has(.mu-card-link):hover::after { opacity: 1; } } &:has(.mu-card-link:active) { translate: 0 0; transition-duration: var(--mu-r-button-self-press); }
 }
 @utility card-stretch {
-  &::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
+  &::before { content: ''; position: absolute; inset: 0 0 calc(-1 * var(--mu-motion-step)); border-radius: inherit; z-index: 0; }
 }
 @utility card-media-bleed {
   display: block; width: calc(100% + 2 * var(--mu-r-card-self-pad)); max-width: none; margin: calc(var(--mu-r-card-self-pad) * -1) calc(var(--mu-r-card-self-pad) * -1) calc(var(--mu-r-card-self-footer-gap) - var(--mu-r-card-self-gap)); border-radius: var(--mu-r-surface-radius-card) var(--mu-r-surface-radius-card) 0 0; object-fit: cover;
@@ -2165,7 +2170,7 @@
   background: var(--mu-r-button-light-primary-background);
 }
 @utility button-light {
-  :where(&) { position: relative; } isolation: isolate; .mu-button-group &::before { box-shadow: none; } &::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--mu-button-light, var(--mu-r-button-light-background)); box-shadow: var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-disabled])::before { opacity: 1; } }
+  :where(&) { position: relative; } isolation: isolate; .mu-button-group &::before { display: none; } &::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--mu-button-light, var(--mu-r-button-light-background)); box-shadow: var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; } &:active::before { transition-duration: 0s; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-disabled]):not([aria-disabled=true]):not([data-pressed])::before { opacity: 1; } }
 }
 @utility button-light-dark {
   --mu-button-light: var(--mu-r-button-light-dark-background);
@@ -2555,7 +2560,7 @@
   background: var(--mu-r-icon-button-mini-hover-background);
 }
 @utility icon-button-tool-hover {
-  :where(&) { position: relative; } &::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 var(--mu-r-icon-button-tool-glint); opacity: 0; transition: opacity var(--mu-spring-release-d) var(--mu-spring-release); pointer-events: none; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-pressed]):not(:disabled) { transform: translateY(var(--mu-r-icon-button-tool-lift)); transition: translate var(--mu-r-icon-button-tool-press-time) linear, box-shadow var(--mu-r-icon-button-tool-shadow-time) var(--mu-ease-press), transform var(--mu-spring-settle-d) var(--mu-spring-settle); } &:hover:not([data-pressed]):not(:disabled)::before { opacity: 1; transition: opacity var(--mu-spring-settle-d) var(--mu-spring-settle); } } @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) { &:hover { transform: none; } }
+  :where(&) { position: relative; } &::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--mu-r-button-light-dark-background); box-shadow: inset 0 1px 0 var(--mu-r-icon-button-tool-glint), var(--mu-r-button-light-shadow); opacity: 0; transition: opacity var(--mu-motion-appear) ease-out; pointer-events: none; } @media (hover: hover) and (pointer: fine) { &:hover:not(:active):not([data-pressed]):not(:disabled)::before { opacity: 1; } }
 }
 @utility icon-button-mini-hit {
   &::after { content: ""; position: absolute; left: 50%; top: 50%; width: var(--mu-r-icon-button-mini-hit); height: var(--mu-r-icon-button-mini-hit); translate: -50% -50%; }
@@ -2652,7 +2657,7 @@
   top: var(--mu-r-dialog-self-top);
 }
 @utility dialog-gone {
-  opacity: 0; transition: opacity var(--mu-motion-vanish) ease-out;
+  opacity: 0; pointer-events: none; transition: opacity var(--mu-motion-vanish) ease-out;
 }
 @utility dialog-enter {
   opacity: 0; transform: translateY(calc(var(--mu-r-dialog-self-enter-y) * var(--mu-travel-surface))) scale(calc(1 - (1 - var(--mu-r-dialog-self-enter-scale)) * var(--mu-travel-surface)));
@@ -3635,7 +3640,7 @@
   from { opacity: .3; transform: translateY(calc(var(--mu-tabs-dir, 0) * var(--mu-r-tabs-panel-drift))); } to { opacity: 1; transform: none; }
 }
 @keyframes mu-tabs-fade {
-  from { opacity: 0; } to { opacity: 1; }
+  from { opacity: .3; } to { opacity: 1; }
 }
 
 /* The layout groups as theme values, and each spring's duration (duration-settle, …). */
@@ -4068,7 +4073,7 @@
   transition: opacity var(--mu-motion-appear) ease-out, transform var(--mu-spring-chrome-d) var(--mu-spring-chrome);
 }
 @utility palette-gone {
-  opacity: 0; transition: opacity var(--mu-motion-vanish) ease-out;
+  opacity: 0; pointer-events: none; transition: opacity var(--mu-motion-vanish) ease-out;
 }
 @utility palette-away {
   opacity: 0; transform: translateY(calc(var(--mu-palette-enter-rise) * -1 * var(--mu-travel-surface))) scale(calc(1 - (1 - var(--mu-palette-enter-scale)) * var(--mu-travel-surface)));
@@ -4095,7 +4100,7 @@
   transition: transform var(--mu-spring-chrome-d) var(--mu-spring-chrome), width var(--mu-spring-chrome-d) var(--mu-spring-chrome), height var(--mu-spring-chrome-d) var(--mu-spring-chrome);
 }
 @utility surface-scrim {
-  transition: opacity var(--mu-motion-appear) ease-out; &[data-starting-style], &[data-ending-style] { opacity: 0; } &[data-ending-style] { transition-duration: var(--mu-motion-vanish); }
+  transition: opacity var(--mu-motion-appear) ease-out; &[data-starting-style], &[data-ending-style] { opacity: 0; } &[data-ending-style] { pointer-events: none; transition-duration: var(--mu-motion-vanish); }
 }
 @utility swap-footprint {
   transition: width var(--mu-spring-settle-d) var(--mu-spring-settle);

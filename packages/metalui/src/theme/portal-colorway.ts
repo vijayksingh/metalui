@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useReducedMotion } from '../motion/reduced';
 
 /** Carry an anchor's nearest explicit colorway across a DOM portal.
  * Copy the result onto the portal's positioner; never move a popup inside a clipped host.
@@ -20,4 +21,11 @@ export function usePortalColorway(anchor?: Element | null): string | undefined {
     return () => observer.disconnect();
   }, [anchor]);
   return React.useSyncExternalStore(subscribe, snapshot, () => undefined);
+}
+
+/** The colorway and the motion switch of an anchor's place, for the positioner of what it opens. */
+export function usePortalScope(anchor?: Element | null): { 'data-mu-colorway'?: string; 'data-mu-motion'?: 'reduce' } {
+  const colorway = usePortalColorway(anchor);
+  const reduced = useReducedMotion(anchor);
+  return { 'data-mu-colorway': colorway, 'data-mu-motion': reduced ? 'reduce' : undefined };
 }

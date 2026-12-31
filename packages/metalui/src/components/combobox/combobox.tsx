@@ -5,7 +5,7 @@ import { Icon } from '../../icons/Icon';
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { menuParts, ListGlide } from '../menu/menu';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
-import { usePortalColorway } from '../../theme/portal-colorway';
+import { usePortalScope } from '../../theme/portal-colorway';
 
 /* ─────────────────────────────────────────────────────────
  * COMBOBOX, type to find one of many, on Base UI Combobox
@@ -85,7 +85,7 @@ export interface ComboboxProps<Item extends string = string> {
 /** Type to find one of many. */
 export function Combobox<Item extends string = string>({ items, value, defaultValue, onValueChange, placeholder, disabled, defaultOpen, autoFocus, renderItem, size = 'regular', invalid, emptyText = 'No matches', className, ...aria }: ComboboxProps<Item>) {
   const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
-  const colorway = usePortalColorway(anchor);
+  const scope = usePortalScope(anchor);
   const group = `${GROUP} ${SIZE[size]}`;
   // An item is its own value, so a repeat in the host's list is the same choice.
   const choices = React.useMemo(() => [...new Set(items)], [items]);
@@ -98,7 +98,7 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
         </BaseCombobox.Clear>
       </BaseCombobox.InputGroup>
       <BaseCombobox.Portal>
-        <BaseCombobox.Positioner data-mu-colorway={colorway} className={POSITIONER} sideOffset={offset()} collisionPadding={8}>
+        <BaseCombobox.Positioner {...scope} className={POSITIONER} sideOffset={offset()} collisionPadding={8}>
           <BaseCombobox.Popup className={POP}>
             <ComboboxFit>
               <ListGlide />

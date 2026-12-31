@@ -93,8 +93,8 @@
   --mu-motion-focus-content: 4px; /* defocus for a content change (half the travel) */
   --mu-motion-stagger: var(--mu-spring-release-half); /* offset between items: each starts as the previous is half gone */
   --mu-motion-fan-stagger: 10ms; /* one beat between adjacent tool caps opening from the fan (folding has none) */
-  --mu-motion-appear: 140ms; /* a whole surface summoned over other work: it fades and settles in, quick enough to feel instant while it visibly arrives instead of replacing what was behind it; instant under Reduce Motion */
-  --mu-motion-vanish: 100ms; /* that surface put away: a quicker fade out (exits are quicker than entries); instant under Reduce Motion */
+  --mu-motion-appear: 140ms; /* a whole surface summoned over other work: it fades and settles in, quick enough to feel instant while it visibly arrives instead of replacing what was behind it; kept under Reduce Motion, where a fade is not travel */
+  --mu-motion-vanish: 100ms; /* that surface put away: a quicker fade out (exits are quicker than entries); kept under Reduce Motion */
   --mu-motion-hop-duration: 250ms; /* a hop: one short throw from stop to stop (a light down a list, a thing from one region to another), easing out */
   --mu-motion-hop-duration-far: 340ms; /* a far hop's flight: long enough to feel it rise, hang and fall */
   --mu-motion-hop-lift: 14px; /* the most a hop's arc bows: its control point sits min(0.8 × distance, 14) off the straight line, so the arc peaks at half that */
@@ -988,6 +988,7 @@
   --mu-r-checkbox-tick-down: 60ms;
   --mu-r-checkbox-tick-pace: 15ms;
   --mu-r-checkbox-tick-withdraw: 140ms;
+  --mu-r-checkbox-tick-press: .45;
   --mu-r-checkbox-ghost-x: -27px;
   --mu-r-checkbox-ghost-y: 3.5px;
   --mu-r-checkbox-ghost-size: 14px;
@@ -1167,8 +1168,6 @@
   --mu-r-link-out-nudge: 2px;
   --mu-r-link-self-pressed: 0.64;
   /* button-group: button raised and pressed recipes; rule engraved seam; field well window; part spring; existing cap dimensions */
-  --mu-r-button-group-key-hover-background:
-    /* mu-recipe:button-group:0 */ rgba(255,255,255,.06);
   --mu-r-button-group-tray-pad: 0px;
   --mu-r-button-group-tray-gap: 0px;
   --mu-r-button-group-key-radius: 0px;
@@ -1691,9 +1690,8 @@
   --mu-r-icon-button-tool-press: 1px;
   --mu-r-icon-button-tool-press-time: 50ms;
   --mu-r-icon-button-tool-shadow-time: 90ms;
-  --mu-r-icon-button-tool-lift: -1px;
   --mu-r-icon-button-tool-glint: rgba(255,255,255,.16);
-  --mu-r-icon-button-tool-transition: translate var(--mu-r-icon-button-tool-press-time) linear, box-shadow var(--mu-r-icon-button-tool-shadow-time) var(--mu-ease-press), transform var(--mu-spring-release-d) var(--mu-spring-release);
+  --mu-r-icon-button-tool-transition: translate var(--mu-r-icon-button-tool-press-time) linear, box-shadow var(--mu-r-icon-button-tool-shadow-time) var(--mu-ease-press);
   --mu-r-icon-button-led-size: 4px;
   --mu-r-icon-button-led-inset: 5px;
   --mu-r-icon-button-ghost-size: 28px;
@@ -2293,6 +2291,10 @@
   --mu-r-form-field-error-ink: #C23B30;
   --mu-r-skeleton-sheen-ink: rgba(255,255,255,.6);
   --mu-r-link-underline-ink: rgba(27,27,29,.3);
+  --mu-r-button-group-key-hover-background:
+    /* mu-recipe:button-group:0 */ rgba(20,20,22,.045);
+  --mu-r-button-group-key-hover-primary-background:
+    /* mu-recipe:button-group:2 */ rgba(255,255,255,.1);
   --mu-r-avatar-ring-ink: #F6F5F2;
   --mu-r-card-lift-shadow: 0 14px 28px -12px rgba(40,34,24,.28);
   --mu-r-table-select-tint: rgba(63,185,122,.08);
@@ -2848,6 +2850,10 @@
   --mu-r-form-field-error-ink: #FF8A77;
   --mu-r-skeleton-sheen-ink: rgba(255,255,255,.05);
   --mu-r-link-underline-ink: rgba(255,255,255,.3);
+  --mu-r-button-group-key-hover-background:
+    /* mu-recipe:button-group:1 */ rgba(255,255,255,.06);
+  --mu-r-button-group-key-hover-primary-background:
+    /* mu-recipe:button-group:3 */ rgba(20,20,22,.06);
   --mu-r-avatar-ring-ink: #252527;
   --mu-r-card-lift-shadow: 0 14px 28px -12px rgba(0,0,0,.6);
   --mu-r-table-select-tint: rgba(63,185,122,.12);
@@ -3402,6 +3408,10 @@
     --mu-r-form-field-error-ink: #FF8A77;
     --mu-r-skeleton-sheen-ink: rgba(255,255,255,.05);
     --mu-r-link-underline-ink: rgba(255,255,255,.3);
+    --mu-r-button-group-key-hover-background:
+      rgba(255,255,255,.06);
+    --mu-r-button-group-key-hover-primary-background:
+      rgba(20,20,22,.06);
     --mu-r-avatar-ring-ink: #252527;
     --mu-r-card-lift-shadow: 0 14px 28px -12px rgba(0,0,0,.6);
     --mu-r-table-select-tint: rgba(63,185,122,.12);

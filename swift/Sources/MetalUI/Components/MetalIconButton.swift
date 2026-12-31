@@ -82,10 +82,9 @@ private struct MetalIconButtonStyle: ButtonStyle {
         let inkKey = tool ? "tool.ink" : hovering ? (mini && accept ? "mini.accept-ink" : "\(part).ink-hover") : "\(part).ink"
         let ink = recipe.color(inkKey, colorway: cw)?.color ?? .clear
         let travel = MetalMotion.resolve(.release, reduceMotion: reduceMotion).allowsTravel
-        // Under a pointer a tool key lifts one point toward the finger and its top edge catches
-        // light; a key that is held (latched or pressed) does not. Settle spring in, release out.
+        // Under a pointer a tool key gains light and its top edge catches it; a key that is held
+        // (latched or pressed) does not. It keeps still, so it never slips out from under the pointer.
         let lifted = tool && hovering && !down && isEnabled
-        let liftMotion = MetalMotion.resolve(lifted ? .settle : .release, reduceMotion: reduceMotion)
         configuration.label
             .font(mini ? recipe.font("mini.font") : nil)
             .foregroundColor(ink)
@@ -114,18 +113,25 @@ private struct MetalIconButtonStyle: ButtonStyle {
             }
             .overlay {
                 if tool {
+                    // The light a cap gains under the pointer (MetalButton).
+                    Color.clear.metalObjectRecipe(MetalRecipes.button, part: "light", state: "dark", in: shape)
+                        .opacity(lifted ? Double.one : .zero)
+                        .allowsHitTesting(false)
+                        .animation(down ? nil : .easeOut(duration: MetalMotionTokens.appear), value: lifted)
+                }
+            }
+            .overlay {
+                if tool {
                     shape.inset(by: MetalRing.focusWidth / 4)
                         .stroke(recipe.color("tool.glint", colorway: cw)?.color ?? .clear, lineWidth: MetalRing.focusWidth / 2 + MetalRing.focusWidth / 4)
                         .mask(LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .center))
                         .opacity(lifted ? .one : .zero)
                         .allowsHitTesting(false)
-                        .animation(liftMotion.animation, value: lifted)
+                        .animation(.easeOut(duration: MetalMotionTokens.appear), value: lifted)
                 }
             }
-            .offset(y: down && travel ? recipe.points("tool.press")
-                    : lifted && liftMotion.allowsTravel ? recipe.points("tool.lift") : .zero)
+            .offset(y: down && travel ? recipe.points("tool.press") : .zero)
             .animation(.linear(duration: recipe.durationSeconds("tool.press-time")), value: down)
-            .animation(liftMotion.animation, value: lifted)
             .onHover { hovering = $0 }
             .opacity(isEnabled ? .one : MetalRecipes.button.scalar("self.disabled"))
     }

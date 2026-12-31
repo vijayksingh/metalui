@@ -24,7 +24,7 @@ import { oneLine } from '../../text/words';
  * The cap is the button recipe and the lamp the LED part; the toggle recipe adds depths and motion.
  * ───────────────────────────────────────────────────────── */
 
-const KEY = `mu-toggle ${buttonParts.FRAME} ${buttonParts.REGULAR} text-ink recipe-button toggle-travel data-pressed:recipe-button-pressed not-data-disabled:active:recipe-button-pressed`;
+const KEY = `mu-toggle ${buttonParts.FRAME} ${buttonParts.REGULAR} text-ink recipe-button button-light toggle-travel data-pressed:recipe-button-pressed not-data-disabled:active:recipe-button-pressed`;
 const GROUP = 'mu-toggle-group inline-flex flex-wrap items-center gap-toggle-gap';
 
 export interface ToggleProps extends Omit<BaseToggle.Props, 'className'> {

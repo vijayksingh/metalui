@@ -6,7 +6,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu';
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { Kbd } from '../kbd/kbd';
 import { TickGlyph } from '../../icons/TickGlyph';
-import { usePortalColorway } from '../../theme/portal-colorway';
+import { usePortalScope } from '../../theme/portal-colorway';
 
 /* ─────────────────────────────────────────────────────────
  * MENU and CORRECTION POPOVER (the brief, 04 §8, §18; the reference design's #pop) on Base UI Menu
@@ -79,12 +79,12 @@ export interface MenuProps {
 /** A menu from a trigger: a frosted plate of rows 6 below it. */
 export function Menu({ trigger, heading, side = 'bottom', align = 'start', children, open, onOpenChange, offset: gap, className }: MenuProps) {
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
-  const colorway = usePortalColorway(anchor);
+  const scope = usePortalScope(anchor);
   return (
     <BaseMenu.Root open={open} onOpenChange={onOpenChange ? (o) => onOpenChange(o) : undefined}>
       <BaseMenu.Trigger ref={setAnchor} render={trigger} />
       <BaseMenu.Portal>
-        <BaseMenu.Positioner data-mu-colorway={colorway} className={POSITIONER} side={side} align={align} sideOffset={gap ?? offset()} collisionPadding={8}>
+        <BaseMenu.Positioner {...scope} className={POSITIONER} side={side} align={align} sideOffset={gap ?? offset()} collisionPadding={8}>
           <Plate heading={heading} className={className}>{children}</Plate>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
@@ -107,12 +107,12 @@ export interface ContextMenuProps {
  */
 export function ContextMenu({ menu, heading, children }: ContextMenuProps) {
   const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
-  const colorway = usePortalColorway(anchor);
+  const scope = usePortalScope(anchor);
   return (
     <BaseContextMenu.Root>
       <BaseContextMenu.Trigger ref={setAnchor} render={children} />
       <BaseContextMenu.Portal>
-        <BaseContextMenu.Positioner data-mu-colorway={colorway} className={POSITIONER} collisionPadding={8}>
+        <BaseContextMenu.Positioner {...scope} className={POSITIONER} collisionPadding={8}>
           <Plate heading={heading}>{menu}</Plate>
         </BaseContextMenu.Positioner>
       </BaseContextMenu.Portal>

@@ -9,7 +9,10 @@ Springs and distances are named on the Transitions page. This page says when to 
 
 - A press shows in the frame it happens. The change it asked for starts in the same frame.
 - A cap answers the pointer before it's pressed: more light on its face and more shadow under it. It doesn't move, so it
-  can't slip out from under the pointer.
+  can't slip out from under the pointer. A card with a link does rise a step, and its link reaches a step below it for
+  that reason.
+- The light goes out in the frame the cap sinks. A cap that is busy, disabled or latched doesn't light up.
+- What can't be used doesn't react at all. A disabled switch doesn't stretch.
 - A thing you drag stays under your finger. Two pixels behind is the most.
 
 ## Arrive quickly, and be readable on the way
@@ -18,10 +21,18 @@ Springs and distances are named on the Transitions page. This page says when to 
   (`--mu-motion-appear`), long before the movement is. A slow fade shows two layers of words on top of each other.
 - It's gone in 100 ms (`--mu-motion-vanish`) and doesn't travel. Focus comes back when it has gone, so a slow exit makes the
   keyboard wait.
+- From the moment it starts to leave, it lets clicks through. A closing dialog used to swallow them for 150 ms.
 - A menu or popover that a key opened is there at once. People who use keys do it all day.
 - What replaces something (the next month, the next tab) never leaves a blank frame. Start it part-way visible.
 - A rolling label rolls once. When the next change comes before it has settled, because a key is held or someone clicks
   through the months, the new words are simply there.
+
+## With reduced motion
+
+- Travel goes, fades stay. A fade tells people what changed and doesn't move anything, so `--mu-motion-appear` and
+  `--mu-motion-vanish` keep their times.
+- The switch belongs to a place. What opens from a part of the page set to reduced motion, or to the other colourway,
+  opens the same way (`usePortalScope`).
 
 ## Travel exactly
 
