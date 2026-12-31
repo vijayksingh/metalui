@@ -18,6 +18,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - The thumb of [Tabs](https://metalui.dev/components/tabs), [Switcher](https://metalui.dev/components/switcher) and [Pagination](https://metalui.dev/components/pagination) lands exactly where it's going. It used to run past the end of its track on a long jump. `SlidingIndicator`'s `spring` prop does nothing now and is deprecated.
 - [Checkbox](https://metalui.dev/components/checkbox): the tick is drawn in about 200 ms, down from about 300 ms.
 - A chevron turns in about 200 ms, together with what it opens.
+- [Table](https://metalui.dev/components/table): sorted rows slide in a short way. They used to cross in one spot, words on top of words.
 - [Sidebar](https://metalui.dev/components/sidebar): it folds at once. Its words are gone in 100 ms and are never cut on the way back.
 - A label that changes again before it has finished rolling shows the new words at once, so a value can be read while a key is held.
 - [Morphing icons](https://metalui.dev/icons/morph): the three dots go round the middle one and land on the tips of the cross, so the icon keeps its size on the way. The plus or minus of a zoom icon is drawn out of the lens's rim. A tick reads as a tick about 30 ms sooner, and the night reaches the sun sooner.
@@ -25,6 +26,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ### Fixed
 
+- [Attachment](https://metalui.dev/components/attachment): the card no longer jumps when its status changes. The new words wrapped to the width of the old ones. [Tag field](https://metalui.dev/components/tag-field): a removed tag is gone before the next one takes its place.
 - [Dialog](https://metalui.dev/components/dialog), [Sheet](https://metalui.dev/components/sheet) and [Command palette](https://metalui.dev/components/command-palette): a click right after closing reaches the page. The fading scrim used to take it.
 - [Navigation menu](https://metalui.dev/components/navigation-menu): its panel takes the colorway of the place it opens from. Menus, selects and comboboxes take its reduced-motion setting too.
 - [Switch](https://metalui.dev/components/switch): a disabled switch no longer stretches when pressed. [Checkbox](https://metalui.dev/components/checkbox): pressing a ticked box dims the tick.

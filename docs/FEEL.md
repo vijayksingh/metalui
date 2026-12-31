@@ -24,6 +24,9 @@ Springs and distances are named on the Transitions page. This page says when to 
 - From the moment it starts to leave, it lets clicks through. A closing dialog used to swallow them for 150 ms.
 - A menu or popover that a key opened is there at once. People who use keys do it all day.
 - What replaces something (the next month, the next tab) never leaves a blank frame. Start it part-way visible.
+- Things that change places (sorted rows) come in from the side they were on, a short way. Sent all the way, they cross in
+  one spot and nothing can be read.
+- What leaves is gone before its neighbour closes the gap, so their words never lie on top of each other.
 - A rolling label rolls once. When the next change comes before it has settled, because a key is held or someone clicks
   through the months, the new words are simply there.
 

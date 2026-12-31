@@ -12,7 +12,7 @@ import { NO_VALUE, realDate, uniqueKeys } from '../../text/values';
  *   rest      engraved column labels over rows parted by engraved hairlines
  *   hover     a row sinks a touch (the switcher's track look)
  *   sort      a sortable label is a button; its shared arrow morphs on the settle spring, and every row
- *             travels from where it was to where it now belongs on the settle spring
+ *             that moved comes in from the side it was on, a short way, on the settle spring
  *   select    the row checkbox; select-all in the head is mixed when some are chosen; chosen rows
  *             carry a quiet green tint
  *   empty     one quiet line says there is nothing
@@ -83,7 +83,7 @@ const plainWords = (value: unknown) => { const words = plain(value); return type
 function readMotion(el: Element) {
   const s = getComputedStyle(el);
   const ms = parseFloat(s.getPropertyValue('--mu-spring-settle-d')) * 1000 * (parseFloat(s.getPropertyValue('--mu-travel-settle')) || 0);
-  return { ms, easing: s.getPropertyValue('--mu-spring-settle').trim() || 'ease-out' };
+  return { ms, easing: s.getPropertyValue('--mu-spring-settle').trim() || 'ease-out', appear: parseFloat(s.getPropertyValue('--mu-motion-appear')) || 140, drift: parseFloat(s.getPropertyValue('--mu-motion-content')) || 8 };
 }
 
 /** Rows of things, sortable and selectable. */
@@ -106,18 +106,20 @@ export function Table<Row>({ columns, rows, rowKey, caption, captionHidden, sort
     });
   }, [rows, columns, current]);
 
-  // Each row travels from where it was to where it now is (FLIP), measured inside the table body.
+  // Each row comes from the side it was on, a short way. Travelling all the way, they crossed in one place and nothing could be read.
   useIsoLayoutEffect(() => {
     const tb = body.current;
     if (!tb) return;
     const next = new Map<string, number>();
-    const { ms, easing } = readMotion(tb);
+    const { ms, easing, appear, drift } = readMotion(tb);
     tb.querySelectorAll<HTMLTableRowElement>('tr[data-key]').forEach((tr) => {
       const key = tr.dataset.key!;
       const top = tr.offsetTop;
       const was = tops.current.get(key);
       next.set(key, top);
-      if (was != null && was !== top && ms > 0) tr.animate([{ transform: `translateY(${was - top}px)` }, { transform: 'none' }], { duration: ms, easing });
+      if (was == null || was === top || ms <= 0) return;
+      tr.animate([{ transform: `translateY(${Math.sign(was - top) * drift}px)` }, { transform: 'none' }], { duration: ms, easing });
+      tr.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: appear, easing: 'ease-out' });
     });
     tops.current = next;
   }, [sorted]);

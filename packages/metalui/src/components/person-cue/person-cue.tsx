@@ -5,7 +5,7 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { Icon } from '../../icons/Icon';
 import { TickGlyph } from '../../icons/TickGlyph';
 import { SwapText } from '../../motion/swap';
-import { usePortalColorway } from '../../theme/portal-colorway';
+import { usePortalScope } from '../../theme/portal-colorway';
 import { Tooltip } from '../tooltip/tooltip';
 import { Mark, useReadingLine } from '../mark/mark';
 import { MARK_GLYPH_SIZE } from '../mark/identity.generated';
@@ -55,7 +55,7 @@ export const PersonCue = React.forwardRef<HTMLButtonElement, PersonCueProps>(fun
   const [open, setOpen] = React.useState(false);
   const [hintOpen, setHintOpen] = React.useState(false);
   const [anchor, setAnchor] = React.useState<HTMLButtonElement | null>(null);
-  const colorway = usePortalColorway(anchor);
+  const scope = usePortalScope(anchor);
   const callbacks = React.useRef(props); callbacks.current = props;
   const transaction = React.useRef<{ original: string; vocabulary: string } | null>(null);
   const vocabulary = JSON.stringify(choices.map(choice => [choice.value, !!choice.disabled]));
@@ -99,7 +99,7 @@ export const PersonCue = React.forwardRef<HTMLButtonElement, PersonCueProps>(fun
       <Tooltip label="Choose a known person · Arrows or type a name" open={hint && hintOpen && !open && mutable} onOpenChange={next => setHintOpen(next)}><span className="col-start-1 row-start-1 min-w-0 max-w-full justify-self-start"><Mark kind="duration" meaning="person" meaningLabel={value} meaningGlyph={glyph(current)} raw={raw}><SwapText value={value} /></Mark></span></Tooltip>
     </BaseSelect.Trigger>
     <BaseSelect.Portal>
-      <BaseSelect.Positioner data-mu-colorway={colorway} className="mu-menu-positioner z-menu-z" align="start" sideOffset={offset()}>
+      <BaseSelect.Positioner {...scope} className="mu-menu-positioner z-menu-z" align="start" sideOffset={offset()}>
         <BaseSelect.Popup className={`${menuParts.PLATE} relative`} aria-label={label}>
           <ListGlide />
           {choices.map((choice, at) => <BaseSelect.Item key={at} value={choice.value} disabled={choice.disabled} aria-label={choice.label && choice.label !== choice.value ? `${choice.label} (${choice.value})` : choice.value} className={menuParts.LIVE_ROW}>

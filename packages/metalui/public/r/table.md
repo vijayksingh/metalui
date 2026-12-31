@@ -22,7 +22,7 @@ Rows of a person's things, read across and compared down. React: `Table` from `@
 | State | Look | Motion |
 |---|---|---|
 | hover | the row sinks a touch | – |
-| sort | the arrow points the way; rows reorder | shared arrow morph on the settle spring; each row travels from where it was on the settle spring |
+| sort | the arrow points the way; rows reorder | shared arrow morph on the settle spring; each row that moved comes in from the side it was on, a short way, on the settle spring |
 | selected | a quiet green tint; head checkbox mixed or ticked | the checkbox's own |
 | empty | one quiet line | – |
 

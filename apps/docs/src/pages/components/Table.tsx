@@ -51,7 +51,7 @@ export default function TablePage() {
   return (
     <ComponentPage
       title="Table"
-      lede="Rows of things, read across and compared down. Sort by a column and every row travels to its new place, so you can follow it; choose rows with the checkbox."
+      lede="Rows of things, read across and compared down. Sort by a column and the rows slide into their new order; choose rows with the checkbox."
       play={{ lede: 'Sort by Days or Notes (twice to reverse), and choose rows.', caption: 'five trips · one chosen · and an empty table', wide: true, node: (
         <div className="grid w-full justify-items-center gap-32">
           <Trips caption="Trips" />
@@ -77,7 +77,7 @@ export default function TablePage() {
       ]}
       rules={[
         { id: 'TB4', title: 'Shared selection and direction', body: 'Sort direction morphs the shared arrow on settle. Select-all draws the shared dash when some rows are chosen.', origin: 'The icon set' },
-        { id: 'TB1', title: 'Rows travel when sorted', body: 'Each row moves from where it was to where it now belongs, so the eye can follow it.', origin: 'Ours' },
+        { id: 'TB1', title: 'Rows slide into order', body: 'A row that moved comes in from the side it was on, a short way. Sent all the way, they all crossed in one place and nothing could be read.', origin: 'Ours' },
         { id: 'TB2', title: 'Numbers line up', body: 'Right-aligned with tabular figures.', origin: 'Ours' },
         { id: 'TB3', title: 'Say when it is empty', body: 'One quiet line saying what would be here and how to start.', origin: 'Ours' },
       ]}

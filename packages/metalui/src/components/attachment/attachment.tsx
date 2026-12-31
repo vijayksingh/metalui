@@ -100,7 +100,7 @@ export function Attachment({ name, size, progress, uploadState, error, onRetry, 
         )}
         <span className={META} data-failed={failed ? '' : undefined} role={failed ? 'alert' : state === 'complete' ? 'status' : undefined} aria-label={meta}>
           <span aria-hidden className="flex-none pointer-events-none"><MorphIcon name={glyph} size={14} /></span>
-          <span aria-hidden className="min-w-0 flex-1 wrap-anywhere"><SwapText value={meta} className="max-w-full whitespace-normal [&>.mu-swap-layer]:inline-block [&>.mu-swap-layer]:max-w-full [&>.mu-swap-layer]:whitespace-normal" /></span>
+          <span aria-hidden className="min-w-0 flex-1 wrap-anywhere">{/* The line has the whole row, so new words never wrap to the width the last ones had. */}<SwapText value={meta} className="w-full! whitespace-normal [&>.mu-swap-layer]:inline-block [&>.mu-swap-layer]:max-w-full [&>.mu-swap-layer]:whitespace-normal" /></span>
           <span className="sr-only">{meta}</span>
         </span>
         {failed && onRetry && <Button size="compact" icon={<Icon name="retry" />} className="justify-self-start mt-mu-space-4" disabled={leaving} onClick={onRetry}>Try again</Button>}

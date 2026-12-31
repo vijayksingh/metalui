@@ -10,7 +10,7 @@ import { motionReduced } from '../../motion/reduced';
 import { refuse } from '../../motion/refuse';
 import { ComboboxFit } from '../combobox/combobox';
 import { menuParts, ListGlide } from '../menu/menu';
-import { usePortalColorway } from '../../theme/portal-colorway';
+import { usePortalScope } from '../../theme/portal-colorway';
 
 /* ─────────────────────────────────────────────────────────
  * TAG FIELD, several short values in one field, on Base UI Combobox (multiple)
@@ -131,7 +131,7 @@ export function TagField({
   const shut = React.useRef(false);
   const input = React.useRef<HTMLInputElement>(null);
   const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
-  const colorway = usePortalColorway(anchor);
+  const scope = usePortalScope(anchor);
   const { contains, startsWith } = BaseCombobox.useFilter({ sensitivity: 'base' });
 
   /* ── where each tag is ───────────────────────────────── */
@@ -168,7 +168,7 @@ export function TagField({
         Object.assign(ghost.style, { position: 'absolute', left: `${was.x}px`, top: `${was.y}px` });
         lifted.current.append(ghost);
         const lift = parseFloat(css.getPropertyValue('--mu-motion-step')) || 0;
-        const leave = ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${-lift}px)` }], { ...ease('release'), fill: 'forwards' });
+        const leave = ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${-lift}px)` }], { duration: cssMs('--mu-motion-vanish', 100, box), easing: 'ease-out', fill: 'forwards' });
         leave.finished.then(() => ghost.remove(), () => ghost.remove());
         return;
       }
@@ -357,7 +357,7 @@ export function TagField({
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{said}</span>
       </BaseCombobox.InputGroup>
       <BaseCombobox.Portal>
-        <BaseCombobox.Positioner data-mu-colorway={colorway} className="mu-menu-positioner z-menu-z" sideOffset={6} collisionPadding={8}>
+        <BaseCombobox.Positioner {...scope} className="mu-menu-positioner z-menu-z" sideOffset={6} collisionPadding={8}>
           <BaseCombobox.Popup className={`${menuParts.PLATE} relative mu-tag-field-pop combobox-pop-width`}>
             <ComboboxFit>
               <ListGlide />
