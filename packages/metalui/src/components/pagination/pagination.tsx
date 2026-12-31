@@ -21,7 +21,7 @@ import { whole, within } from '../../text/values';
 const { TRACK, THUMB, OPTION } = trackParts;
 const KEY = `mu-icon-trigger ${OPTION.regular} justify-center min-w-pagination-page-min-width tabular-nums`;
 const GAP = 'mu-pagination-gap inline-grid place-items-center min-w-pagination-page-min-width type-switcher-option text-ink3 select-none';
-const ARROW = 'size-pagination-arrow-size';
+const ARROW = 'size-pagination-arrow-size rtl:-scale-y-100';
 
 export interface PaginationProps {
   /** The page shown, from 1. */

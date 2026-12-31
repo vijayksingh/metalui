@@ -1560,10 +1560,10 @@
   margin: calc(var(--mu-r-alert-dialog-self-text-gap) - var(--mu-r-dialog-self-gap)) 0 0;
 }
 @utility transition-progress-fill {
-  transform-origin: left; transition: transform calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle); &[data-draining] { transition: transform calc(var(--mu-spring-release-d) * var(--mu-travel-settle)) var(--mu-spring-release); }
+  transform-origin: left; &:dir(rtl) { transform-origin: right; } transition: transform calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle); &[data-draining] { transition: transform calc(var(--mu-spring-release-d) * var(--mu-travel-settle)) var(--mu-spring-release); }
 }
 @utility progress-segment {
-  position: absolute; inset-block: 0; left: 0; width: calc(var(--mu-r-progress-segment-ratio) * 100%); animation: mu-progress-sweep var(--mu-r-progress-segment-sweep) ease-in-out infinite; @media (prefers-reduced-motion: reduce) { left: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%); animation: mu-progress-breathe var(--mu-r-progress-segment-breathe) ease-in-out infinite alternate; } [data-mu-motion=reduce] & { left: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%); animation: mu-progress-breathe var(--mu-r-progress-segment-breathe) ease-in-out infinite alternate; } &[data-reduced] { left: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%); animation: mu-progress-breathe var(--mu-r-progress-segment-breathe) ease-in-out infinite alternate; } &[data-paused] { animation: none; animation-play-state: paused; left: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%); translate: 0 0; }
+  position: absolute; inset-block: 0; &:dir(rtl) { --mu-way: -1; } inset-inline-start: 0; width: calc(var(--mu-r-progress-segment-ratio) * 100%); animation: mu-progress-sweep var(--mu-r-progress-segment-sweep) ease-in-out infinite; @media (prefers-reduced-motion: reduce) { inset-inline-start: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%); animation: mu-progress-breathe var(--mu-r-progress-segment-breathe) ease-in-out infinite alternate; } [data-mu-motion=reduce] & { inset-inline-start: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%); animation: mu-progress-breathe var(--mu-r-progress-segment-breathe) ease-in-out infinite alternate; } &[data-reduced] { inset-inline-start: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%); animation: mu-progress-breathe var(--mu-r-progress-segment-breathe) ease-in-out infinite alternate; } &[data-paused] { animation: none; animation-play-state: paused; inset-inline-start: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%); translate: 0 0; }
 }
 @utility progress-state {
   &[data-state=failed] { --mu-r-switch-self-on-background: var(--mu-invalid); } &[data-state=paused] .mu-progress-fill { opacity: var(--mu-r-progress-segment-dim); } &[data-size=compact] { --mu-r-progress-self-height: var(--mu-r-progress-compact-height); }
@@ -1764,13 +1764,13 @@
   color: inherit; text-decoration: none; outline-offset: var(--mu-r-link-underline-offset); opacity: 1; transition: opacity var(--mu-spring-release-d) var(--mu-spring-release); &[data-kind=standalone] { display: inline-flex; align-items: baseline; } &:is(:active,[data-preview=pressed]) { opacity: var(--mu-r-link-self-pressed); } &[aria-disabled=true] { color: var(--mu-ink3); cursor: default; } &[aria-current=page] { color: var(--mu-ink); }
 }
 @utility link-line {
-  position: relative; display: inline-block; max-width: 100%; vertical-align: baseline; text-decoration-line: underline; text-decoration-thickness: var(--mu-r-link-underline-thickness); text-underline-offset: var(--mu-r-link-underline-offset); text-decoration-color: var(--mu-r-link-underline-ink); &::before { content: ""; position: absolute; inset: 0; background: var(--mu-menu-row-hover); opacity: 0; pointer-events: none; transition: opacity var(--mu-spring-settle-d) var(--mu-spring-settle); } &::after { content: ""; position: absolute; inset-inline: 0; bottom: calc(var(--mu-r-link-underline-offset) * -1); height: calc(var(--mu-r-link-underline-thickness) * 2); background: currentColor; transform: scaleX(0); opacity: 0; transform-origin: var(--mu-link-origin, left); transition: transform var(--mu-spring-settle-d) var(--mu-spring-settle), opacity var(--mu-spring-settle-d) var(--mu-spring-settle); pointer-events: none; } @media (hover: hover) and (pointer: fine) { .mu-link:hover:not([aria-disabled=true]):not([aria-current=page]) > &::before { opacity: 1; } } .mu-link[data-preview=hover]:not([aria-disabled=true]):not([aria-current=page]) > &::before { opacity: 1; } @media (hover: hover) and (pointer: fine) { .mu-link:hover:not([aria-disabled=true]):not([aria-current=page]) > &::after { transform: scaleX(1); opacity: 1; } } .mu-link[data-preview=hover]:not([aria-disabled=true]):not([aria-current=page]) > &::after { transform: scaleX(1); opacity: 1; } .mu-link:is(:active,[data-preview=pressed]):not([aria-disabled=true]) > & { translate: 0 calc(var(--mu-r-button-self-travel) * var(--mu-travel-release)); } .mu-link[data-visited]:visited > & { text-decoration-color: var(--mu-ink3); } .mu-link[aria-current=page] > &, .mu-link[aria-disabled=true] > & { text-decoration-line: none; } .mu-link[data-kind=quiet] > & { text-decoration-color: var(--mu-ink3); } .mu-link[aria-disabled=true] > &::after { display: none; } .mu-link[data-reduced] > &::after { transition-property: opacity; }
+  position: relative; display: inline-block; max-width: 100%; vertical-align: baseline; text-decoration-line: underline; text-decoration-thickness: var(--mu-r-link-underline-thickness); text-underline-offset: var(--mu-r-link-underline-offset); text-decoration-color: var(--mu-r-link-underline-ink); &::before { content: ""; position: absolute; inset: 0; background: var(--mu-menu-row-hover); opacity: 0; pointer-events: none; transition: opacity var(--mu-spring-settle-d) var(--mu-spring-settle); } &::after { content: ""; position: absolute; inset-inline: 0; bottom: calc(var(--mu-r-link-underline-offset) * -1); height: calc(var(--mu-r-link-underline-thickness) * 2); background: currentColor; transform: scaleX(0); opacity: 0; transform-origin: var(--mu-link-origin, left); transition: transform var(--mu-spring-settle-d) var(--mu-spring-settle), opacity var(--mu-spring-settle-d) var(--mu-spring-settle); pointer-events: none; } &:dir(rtl)::after { transform-origin: var(--mu-link-origin, right); } @media (hover: hover) and (pointer: fine) { .mu-link:hover:not([aria-disabled=true]):not([aria-current=page]) > &::before { opacity: 1; } } .mu-link[data-preview=hover]:not([aria-disabled=true]):not([aria-current=page]) > &::before { opacity: 1; } @media (hover: hover) and (pointer: fine) { .mu-link:hover:not([aria-disabled=true]):not([aria-current=page]) > &::after { transform: scaleX(1); opacity: 1; } } .mu-link[data-preview=hover]:not([aria-disabled=true]):not([aria-current=page]) > &::after { transform: scaleX(1); opacity: 1; } .mu-link:is(:active,[data-preview=pressed]):not([aria-disabled=true]) > & { translate: 0 calc(var(--mu-r-button-self-travel) * var(--mu-travel-release)); } .mu-link[data-visited]:visited > & { text-decoration-color: var(--mu-ink3); } .mu-link[aria-current=page] > &, .mu-link[aria-disabled=true] > & { text-decoration-line: none; } .mu-link[data-kind=quiet] > & { text-decoration-color: var(--mu-ink3); } .mu-link[aria-disabled=true] > &::after { display: none; } .mu-link[data-reduced] > &::after { transition-property: opacity; }
 }
 @utility link-out {
   display: inline-flex; align-items: baseline; vertical-align: baseline; margin-inline-start: var(--mu-r-link-out-gap); & > svg { width: var(--mu-r-link-out-size); height: var(--mu-r-link-out-size); }
 }
 @utility link-loading {
-  position: absolute; inset-inline: 0; bottom: calc(var(--mu-r-link-underline-offset) * -1); height: calc(var(--mu-r-link-underline-thickness) * 2); overflow: clip; pointer-events: none; &::after { content: ""; position: absolute; inset-block: 0; left: 0; width: calc(var(--mu-r-progress-segment-ratio) * 100%); background: currentColor; animation: mu-progress-sweep var(--mu-r-progress-segment-sweep) var(--mu-spring-settle) infinite; } &[data-paused]::after { animation-play-state: paused; } &[data-reduced]::after { animation: none; width: 100%; }
+  position: absolute; inset-inline: 0; bottom: calc(var(--mu-r-link-underline-offset) * -1); height: calc(var(--mu-r-link-underline-thickness) * 2); overflow: clip; pointer-events: none; &:dir(rtl) { --mu-way: -1; } &::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: calc(var(--mu-r-progress-segment-ratio) * 100%); background: currentColor; animation: mu-progress-sweep var(--mu-r-progress-segment-sweep) var(--mu-spring-settle) infinite; } &[data-paused]::after { animation-play-state: paused; } &[data-reduced]::after { animation: none; width: 100%; }
 }
 @utility duration-link-underline-fade {
   --tw-duration: var(--mu-r-link-underline-fade);
@@ -1798,7 +1798,7 @@
   stroke-width: var(--mu-r-button-group-chevron-width);
 }
 @utility breadcrumb-arrive {
-  animation: mu-breadcrumb-arrive var(--mu-spring-settle-d) var(--mu-spring-settle) both;
+  &:dir(rtl) { --mu-way: -1; } animation: mu-breadcrumb-arrive var(--mu-spring-settle-d) var(--mu-spring-settle) both;
 }
 @utility navigation-menu-positioner {
   transition: top var(--mu-spring-settle-d) var(--mu-spring-settle), left var(--mu-spring-settle-d) var(--mu-spring-settle), right var(--mu-spring-settle-d) var(--mu-spring-settle), bottom var(--mu-spring-settle-d) var(--mu-spring-settle); &[data-instant] { transition: none; } @media (prefers-reduced-motion: reduce) { transition: none; }
@@ -1822,10 +1822,10 @@
   animation: mu-calendar-land var(--mu-spring-part-d) var(--mu-spring-part) both;
 }
 @utility calendar-arrive-later {
-  animation: mu-calendar-later var(--mu-spring-chrome-d) var(--mu-spring-chrome) both;
+  &:dir(rtl) { --mu-way: -1; } animation: mu-calendar-later var(--mu-spring-chrome-d) var(--mu-spring-chrome) both;
 }
 @utility calendar-arrive-earlier {
-  animation: mu-calendar-earlier var(--mu-spring-chrome-d) var(--mu-spring-chrome) both;
+  &:dir(rtl) { --mu-way: -1; } animation: mu-calendar-earlier var(--mu-spring-chrome-d) var(--mu-spring-chrome) both;
 }
 @utility calendar-today {
   &::after { content: ''; position: absolute; left: 50%; bottom: var(--mu-r-calendar-today-offset); width: var(--mu-r-calendar-today-size); height: var(--mu-r-calendar-today-size); margin-left: calc(var(--mu-r-calendar-today-size) / -2); border-radius: 50%; background: var(--mu-led-green); }
@@ -2521,7 +2521,7 @@
   & > .mu-mark-meaning { animation: mu-mark-pop var(--mu-spring-object-d) var(--mu-spring-object) both; } @media (prefers-reduced-motion: reduce) { & > .mu-mark-meaning { animation: none; } } :is([data-mu-motion=reduce], .rm) & > .mu-mark-meaning { animation: none; } &[data-kind=derived-tag]:not([data-inferred]) > .mu-mark-tab { animation: mu-mark-stamp var(--mu-spring-part-d) var(--mu-spring-part) both; } @media (prefers-reduced-motion: reduce) { & > .mu-mark-tab { animation: none; } } :is([data-mu-motion=reduce], .rm) & > .mu-mark-tab { animation: none; }
 }
 @utility mark-recognition-line {
-  position: absolute; inset-inline: 0; bottom: calc(var(--mu-zero-length) - var(--mu-cue-underline-offset)); height: var(--mu-cue-quiet-thickness); background: currentColor; opacity: 0; transform-origin: 0 50%; pointer-events: none; animation: mu-mark-draw var(--mu-spring-settle-d) var(--mu-spring-settle) both; [data-raw] > & { opacity: 0; } @media (prefers-reduced-motion: reduce) { animation: none; } :is([data-mu-motion=reduce], .rm) & { animation: none; }
+  position: absolute; inset-inline: 0; bottom: calc(var(--mu-zero-length) - var(--mu-cue-underline-offset)); height: var(--mu-cue-quiet-thickness); background: currentColor; opacity: 0; transform-origin: 0 50%; &:dir(rtl) { transform-origin: 100% 50%; } pointer-events: none; animation: mu-mark-draw var(--mu-spring-settle-d) var(--mu-spring-settle) both; [data-raw] > & { opacity: 0; } @media (prefers-reduced-motion: reduce) { animation: none; } :is([data-mu-motion=reduce], .rm) & { animation: none; }
 }
 @utility mark-format {
   display: inline-grid; grid-template-columns: minmax(0, 1fr); font-variant-numeric: tabular-nums;
@@ -3076,22 +3076,22 @@
   box-shadow: var(--mu-r-switch-thumb-shadow);
 }
 @utility switch-thumb-on {
-  translate: var(--mu-r-switch-thumb-travel) 0;
+  translate: var(--mu-r-switch-thumb-travel) 0; &:dir(rtl) { translate: calc(var(--mu-r-switch-thumb-travel) * -1) 0; }
 }
 @utility switch-thumb-pressed {
   width: calc(var(--mu-r-switch-thumb-size) + var(--mu-r-switch-thumb-stretch));
 }
 @utility switch-thumb-on-pressed {
-  translate: calc(var(--mu-r-switch-thumb-travel) - var(--mu-r-switch-thumb-stretch)) 0;
+  translate: calc(var(--mu-r-switch-thumb-travel) - var(--mu-r-switch-thumb-stretch)) 0; &:dir(rtl) { translate: calc(var(--mu-r-switch-thumb-stretch) - var(--mu-r-switch-thumb-travel)) 0; }
 }
 @utility switch-small-thumb-on {
-  translate: var(--mu-r-switch-small-travel) 0;
+  translate: var(--mu-r-switch-small-travel) 0; &:dir(rtl) { translate: calc(var(--mu-r-switch-small-travel) * -1) 0; }
 }
 @utility switch-small-thumb-pressed {
   width: calc(var(--mu-r-switch-small-thumb) + var(--mu-r-switch-thumb-stretch));
 }
 @utility switch-small-thumb-on-pressed {
-  translate: calc(var(--mu-r-switch-small-travel) - var(--mu-r-switch-thumb-stretch)) 0;
+  translate: calc(var(--mu-r-switch-small-travel) - var(--mu-r-switch-thumb-stretch)) 0; &:dir(rtl) { translate: calc(var(--mu-r-switch-thumb-stretch) - var(--mu-r-switch-small-travel)) 0; }
 }
 @utility transition-switch-track {
   transition: background var(--mu-spring-settle-d) var(--mu-spring-settle), box-shadow var(--mu-spring-settle-d) var(--mu-spring-settle);
@@ -3477,7 +3477,7 @@
   from { translate: calc(var(--mu-motion-nest) * var(--mu-travel-refusal)) 0; } to { translate: 0 0; }
 }
 @keyframes mu-progress-sweep {
-  from { translate: -100% 0; } to { translate: calc(100% / var(--mu-r-progress-segment-ratio)) 0; }
+  from { translate: calc(-100% * var(--mu-way, 1)) 0; } to { translate: calc(100% / var(--mu-r-progress-segment-ratio) * var(--mu-way, 1)) 0; }
 }
 @keyframes mu-progress-breathe {
   from { opacity: var(--mu-r-progress-segment-dim); } to { opacity: 1; }
@@ -3507,16 +3507,16 @@
   to { translate: 100% 0; }
 }
 @keyframes mu-breadcrumb-arrive {
-  from { opacity: 0; translate: calc(var(--mu-motion-step) * var(--mu-travel-settle)) 0; } to { opacity: 1; translate: 0 0; }
+  from { opacity: 0; translate: calc(var(--mu-motion-step) * var(--mu-travel-settle) * var(--mu-way, 1)) 0; } to { opacity: 1; translate: 0 0; }
 }
 @keyframes mu-calendar-land {
   from { scale: calc(1 - (1 - var(--mu-r-calendar-land-scale)) * var(--mu-travel-part)); } to { scale: 1; }
 }
 @keyframes mu-calendar-later {
-  from { opacity: .3; translate: calc(var(--mu-motion-content) * var(--mu-travel-settle)) 0; } to { opacity: 1; translate: 0 0; }
+  from { opacity: .3; translate: calc(var(--mu-motion-content) * var(--mu-travel-settle) * var(--mu-way, 1)) 0; } to { opacity: 1; translate: 0 0; }
 }
 @keyframes mu-calendar-earlier {
-  from { opacity: .3; translate: calc(var(--mu-motion-content) * -1 * var(--mu-travel-settle)) 0; } to { opacity: 1; translate: 0 0; }
+  from { opacity: .3; translate: calc(var(--mu-motion-content) * -1 * var(--mu-travel-settle) * var(--mu-way, 1)) 0; } to { opacity: 1; translate: 0 0; }
 }
 @keyframes mu-attachment-land {
   from { opacity: 0; translate: 0 calc(var(--mu-motion-nest) * -1 * var(--mu-travel-object)); } to { opacity: 1; translate: 0 0; }

@@ -1,11 +1,6 @@
 {
-  "logical-inline: .link-loading::after ‖ left: 0": 1,
   "logical-inline: .connector-layer ‖ left: 0": 1,
   "logical-inline: .perfect-layer ‖ left: 0": 1,
-  "logical-inline: .progress-segment ‖ left: 0": 1,
-  "logical-inline: [data-mu-motion=reduce] .progress-segment ‖ left: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%)": 1,
-  "logical-inline: .progress-segment[data-reduced] ‖ left: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%)": 1,
-  "logical-inline: .progress-segment[data-paused] ‖ left: calc((1 - var(--mu-r-progress-segment-ratio)) * 50%)": 1,
   "logical-inline: .slider-layout[data-orientation=vertical] .mu-slider-track ‖ right: auto": 1,
   "logical-inline: .slider-layout[data-orientation=vertical] .mu-slider-marks ‖ right: auto": 1,
   "logical-inline: .slider-layout[data-orientation=vertical] .mu-slider-ticks ‖ right: auto": 1,

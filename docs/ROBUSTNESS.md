@@ -122,6 +122,10 @@ For words, `Foundation/MetalWords.swift`:
 A recipe answers zero or nothing for a name it doesn't have. Three sunk fields and two focus rings were never drawn
 because of that. A debug build now prints the name, so read what the tool prints as well as its pictures.
 
+On the web `dir="rtl"` turns the layout round. The arrow keys follow only when the app is wrapped in `DirectionProvider`,
+which this package exports: Base UI asks it and not the page. A slider asks the page itself. To check a page, load it both
+ways: everything but words, code and canvas should sit at the mirror image of its usual place.
+
 In an app that reads from right to left SwiftUI turns rows, offsets, positions and shapes round, and still measures from
 the left. Put `metalFromLeft()` on whatever is drawn at a measured place: a frame, an anchor, a click. Put it on what no
 script turns round either: a tick, a drawing, code, a size such as 320 × 200, a row of keys such as ⌘ K.

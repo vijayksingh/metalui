@@ -19,6 +19,18 @@ The package is ESM only (no `require()`; use `import`). Using Tailwind v3? Impor
 
 MetalUI also ships [SwiftUI through Swift Package Manager](https://github.com/vijayksingh/metalui#swiftui), [source for the shadcn registry](https://metalui.dev), and [agent guides](https://metalui.dev/AI.md). See [documentation](https://metalui.dev) and [source](https://github.com/vijayksingh/metalui). MIT licensed.
 
+## Right to left
+
+Set `dir="rtl"` on the page and wrap the app in `DirectionProvider`. The components turn round with the page, and the provider tells the arrow keys in tabs, toolbars and menus.
+
+```tsx
+import { DirectionProvider } from '@unlocalhosted/metalui';
+
+<DirectionProvider direction="rtl">
+  <App />
+</DirectionProvider>
+```
+
 ## Layout and spacing
 
 MetalUI has three layout classes: `mu-stack` for vertical content, `mu-cluster` for wrapping rows, and `mu-auto-grid` for columns that fit their parent. Compose existing controls with semantic gaps (`gap-mu-related`, `gap-mu-group`, `gap-mu-section`) or approved steps such as `gap-mu-space-8` and `p-mu-space-24`.

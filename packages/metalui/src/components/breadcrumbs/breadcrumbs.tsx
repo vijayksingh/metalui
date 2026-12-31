@@ -44,7 +44,7 @@ const LIST = 'm-0 p-0 list-none flex flex-wrap items-center gap-breadcrumbs-gap 
 const ITEM = 'mu-breadcrumb inline-flex max-w-full items-center gap-breadcrumbs-gap data-arrive:breadcrumb-arrive';
 const LINK = `mu-breadcrumb-link ${ONE_LINE} text-ink2 no-underline outline-none transition-colors duration-settle pointer-hover:text-ink focus-visible:focus-ring`;
 const CURRENT = `mu-breadcrumb-current ${ONE_LINE} text-ink`;
-const SEP = 'mu-breadcrumb-sep size-breadcrumbs-sep-size flex-none text-ink3';
+const SEP = 'mu-breadcrumb-sep size-breadcrumbs-sep-size flex-none text-ink3 rtl:-scale-y-100';
 const FOLD = 'mu-breadcrumb-fold mu-icon-trigger inline-grid place-items-center h-breadcrumbs-fold-height px-breadcrumbs-fold-pad rounded-breadcrumbs-fold-radius border-0 bg-transparent text-ink2 cursor-pointer outline-none pointer-hover:recipe-row-list-hover pointer-hover:text-ink focus-visible:focus-ring data-popup-open:recipe-row-list-hover';
 
 function Sep() {

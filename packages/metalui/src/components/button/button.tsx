@@ -210,7 +210,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(function Button
       {holdEnabled ? <>
         {/* The fill is clipped by its own box, so the cap can still cast its shadow. */}
         <span aria-hidden className="absolute inset-0 rounded-pill overflow-clip pointer-events-none">
-          <span ref={fill} style={{ transform: 'scaleX(0)' }} className="absolute inset-0 rounded-pill recipe-button-hold origin-left" />
+          <span ref={fill} style={{ transform: 'scaleX(0)' }} className="absolute inset-0 rounded-pill recipe-button-hold origin-left rtl:origin-right" />
         </span>
         <span className={size === 'compact' ? 'relative inline-flex min-w-0 items-center gap-button-compact-gap [&>svg]:size-button-compact-glyph' : 'relative inline-flex min-w-0 items-center gap-button-gap [&>svg]:size-button-glyph'}>{content}</span>
       </> : content}

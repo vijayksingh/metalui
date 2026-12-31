@@ -23,7 +23,7 @@ const ROOT = 'mu-accordion grid grid-cols-1';
 const ITEM = 'mu-accordion-item relative [&+&]:before:absolute [&+&]:before:inset-x-accordion-trigger-pad-x [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:recipe-rule';
 const HEADER = 'mu-accordion-header m-0';
 const TRIGGER = 'mu-accordion-trigger group/acc flex w-full items-center gap-accordion-trigger-gap min-h-accordion-trigger-height py-mu-space-6 px-accordion-trigger-pad-x rounded-accordion-trigger-radius border-0 bg-transparent type-ui text-ink text-start cursor-pointer outline-none transition-row pointer-hover:recipe-row-panel-hover focus-visible:focus-ring data-disabled:opacity-accordion-trigger-disabled data-disabled:cursor-default';
-const CHEVRON = 'mu-accordion-chevron ms-auto flex-none size-accordion-chevron-size text-ink2';
+const CHEVRON = 'mu-accordion-chevron ms-auto flex-none size-accordion-chevron-size text-ink2 rtl:-scale-x-100';
 const PANEL = 'mu-accordion-panel accordion-panel';
 const BODY = 'mu-accordion-body px-accordion-panel-pad-x pb-accordion-panel-pad-bottom type-body text-ink2 wrap-anywhere';
 

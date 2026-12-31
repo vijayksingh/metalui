@@ -46,7 +46,8 @@ export const SizeReadout = React.forwardRef<HTMLSpanElement, SizeReadoutProps>(f
 ) {
   const [w, h] = [width, height].map((n) => (Number.isFinite(n) ? Math.round(n) : NO_VALUE));
   return (
-    <Surface ref={ref} as="span" material="chrome" radius="pill" className={className ? `${READOUT} max-w-full ${className}` : `${READOUT} max-w-full`} {...props}>
+    // A size is read across, then down, in every script: turned round, 320 × 214 says something else.
+    <Surface ref={ref} as="span" dir="ltr" material="chrome" radius="pill" className={className ? `${READOUT} max-w-full ${className}` : `${READOUT} max-w-full`} {...props}>
       {led && <Led kind="live" />}
       {value !== undefined ? <><V>{value}</V>{unit !== undefined && <Mark>{unit}</Mark>}</> : copied ? (
         <><V>COPIED</V><Mark>·</Mark><V>{copied} {w}</V><Mark>×</Mark><V>{h}</V></>

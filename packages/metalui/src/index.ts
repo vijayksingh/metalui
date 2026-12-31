@@ -5,6 +5,8 @@ export { useAwake } from './motion/awake';
 export { motionReduced, useReducedMotion } from './motion/reduced';
 export { leaveRow, type RowLeaveOptions } from './motion/leave';
 export { usePortalColorway } from './theme/portal-colorway';
+/** Around an app that reads from right to left, beside `dir="rtl"`: the arrow keys in tabs, toolbars and menus follow it. */
+export { DirectionProvider } from '@base-ui/react/direction-provider';
 export { DotDisplay, useDotTick, type DotDisplayProps, type DotColour, type DotInk } from './components/dot-display/dot-display';
 export { Label, type LabelProps, type LabelVariant } from './components/label/label';
 export { Rule, type RuleProps } from './components/rule/rule';

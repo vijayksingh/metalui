@@ -89,7 +89,7 @@ export const CodeCard = React.forwardRef<HTMLDivElement, CodeCardProps>(function
           <Chip.Lead led="code" />
           <Chip.Text>{label}</Chip.Text>
         </Chip>
-        <pre className={CODE} dangerouslySetInnerHTML={{ __html: tintCode(code, maxLines, diff ?? (lang === 'diff' ? diffClasses(code) : undefined)) }} />
+        <pre dir="ltr" className={CODE} dangerouslySetInnerHTML={{ __html: tintCode(code, maxLines, diff ?? (lang === 'diff' ? diffClasses(code) : undefined)) }} />
       </GlassFace.Screen>
     </GlassFace.Root>
   );

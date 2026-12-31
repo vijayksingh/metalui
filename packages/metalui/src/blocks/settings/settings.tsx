@@ -72,7 +72,8 @@ function Row({ name, detail, children, id }: SettingsRowProps) {
 function Keys({ name, keys }: { name: React.ReactNode; keys: string[] }) {
   return (
     <Row name={name}>
-      {listed(keys).map((k, i) => <Kbd key={`${i}-${k}`}>{k}</Kbd>)}
+      {/* ⌘ K is written this way round in every script. */}
+      <span dir="ltr" className={CONTROL}>{listed(keys).map((k, i) => <Kbd key={`${i}-${k}`}>{k}</Kbd>)}</span>
     </Row>
   );
 }

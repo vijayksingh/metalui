@@ -83,10 +83,13 @@ function Root<T extends Amount = number>({ value, defaultValue, min: hostMin = 0
   const amount = (Array.isArray(given) ? values : values[0]) as T;
   const fraction = (v: number) => Math.max(0, Math.min(1, (v - min) / Math.max(Number.EPSILON, max - min)));
   const inside = (v: number) => v >= min && v <= max;
-  const inheritedDirection = useDirection();
-  const direction = props.dir === 'rtl' || props.dir === 'ltr' ? props.dir : inheritedDirection;
-  const rtl = direction === 'rtl';
   const [control, setControl] = React.useState<HTMLDivElement | null>(null);
+  // Without a DirectionProvider Base UI answers "ltr", also on a page that reads from right to left. So the page is asked.
+  const [pageDirection, setPageDirection] = React.useState('ltr');
+  React.useLayoutEffect(() => { const holder = control?.closest('.mu-slider')?.parentElement; if (holder) setPageDirection(getComputedStyle(holder).direction); }, [control]);
+  const inheritedDirection = useDirection();
+  const direction = props.dir === 'rtl' || props.dir === 'ltr' ? props.dir : inheritedDirection === 'rtl' || pageDirection === 'rtl' ? 'rtl' : 'ltr';
+  const rtl = direction === 'rtl';
   const [geometry, setGeometry] = React.useState<Geometry>({ width: 0, height: 0, knob: 0 });
   const reduced = useReducedMotion(control);
   const [acts, setActs] = React.useState({ start: 0, end: 0 });

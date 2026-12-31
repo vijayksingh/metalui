@@ -169,6 +169,8 @@ function Scrubber({ start, end, value, onValueChange, marks = [], format = defau
         {value != null && <Button cap="link" icon={<Icon name="clock" />} className="pointer-events-auto" onClick={() => onValueChange(null)}>NOW</Button>}
       </div>
       <Slider.Root
+        // Time goes from the left in every script, as in a film's timeline. The dial can't turn round, and the bar becomes the dial.
+        dir="ltr"
         className={SLIDER}
         value={value ?? end}
         min={start}

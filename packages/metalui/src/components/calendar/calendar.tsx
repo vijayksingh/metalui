@@ -254,7 +254,7 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
   const arrive = dir === 'later' ? 'calendar-arrive-later' : dir === 'earlier' ? 'calendar-arrive-earlier' : '';
   return <div className={className ? `${ROOT} ${className}` : ROOT} aria-label={aria['aria-label']} role="group">
     <div className={HEAD}>
-      <button type="button" className={STEP} aria-label="Previous month" onClick={() => stepMonth(-1)} disabled={month <= FIRST_MONTH || min != null && month <= startOfMonth(min)}><Icon name="chevron" turn={90} className="size-calendar-step-glyph" /></button>
+      <button type="button" className={STEP} aria-label="Previous month" onClick={() => stepMonth(-1)} disabled={month <= FIRST_MONTH || min != null && month <= startOfMonth(min)}><Icon name="chevron" turn={90} className="size-calendar-step-glyph rtl:-scale-y-100" /></button>
       <Popover open={jump} onOpenChange={setJump}>
         <Popover.Trigger><button type="button" aria-label={`Choose month and year: ${titleFormat.format(month)}`} className="border-0 bg-transparent p-0 cursor-pointer rounded-calendar-day-radius focus-visible:focus-ring"><span id={titleId} aria-live="polite" className={dir === 'earlier' ? `${TITLE} swap-down` : TITLE}><SwapText value={titleFormat.format(month)} /></span></button></Popover.Trigger>
         <Popover.Content><div className="mu-stack p-mu-space-12">
@@ -262,7 +262,7 @@ export function Calendar<M extends CalendarMode = 'single'>({ mode = 'single' as
           <div className="mu-auto-grid gap-mu-space-4">{Array.from({ length: 12 }, (_, i) => { const d = localDate(month.getFullYear(), i, 1); return <button type="button" className={buttonClasses('standard', 'compact')} key={i} disabled={!!min && monthKey(d) < monthKey(min) || !!max && monthKey(d) > monthKey(max)} onClick={() => { showMonth(d); setFocused(d); setJump(false); }}>{new Intl.DateTimeFormat(locale, { month: 'long' }).format(d)}</button>; })}</div>
         </div></Popover.Content>
       </Popover>
-      <button type="button" className={STEP} aria-label="Next month" onClick={() => stepMonth(1)} disabled={month >= LAST_MONTH || max != null && monthKey(month) + count - 1 >= monthKey(max)}><Icon name="chevron" turn={270} className="size-calendar-step-glyph" /></button>
+      <button type="button" className={STEP} aria-label="Next month" onClick={() => stepMonth(1)} disabled={month >= LAST_MONTH || max != null && monthKey(month) + count - 1 >= monthKey(max)}><Icon name="chevron" turn={270} className="size-calendar-step-glyph rtl:-scale-y-100" /></button>
     </div>
     <div ref={grids} className="mu-cluster items-start gap-mu-group" onMouseLeave={() => setPreview(null)}>
       {panels.map(({ at, days }, index) => <div className={GRID_WRAP} key={monthKey(at)}>

@@ -44,9 +44,7 @@ public struct MetalSizeReadout: View {
                     .fill(MetalShared.ledGreen.gradient(diameter: MetalPresence.readoutLed))
                     .frame(width: MetalPresence.readoutLed, height: MetalPresence.readoutLed)
             }
-            // A size is read across, then down, in every script: turned round, 320 × 200 says something else.
             label
-                .environment(\.layoutDirection, .leftToRight)
                 .font(.metal(role))
                 .tracking(MetalPresence.readoutTracking * role.size)
                 .monospacedDigit()
@@ -57,6 +55,8 @@ public struct MetalSizeReadout: View {
         .padding(.trailing, MetalPresence.readoutPadEnd)
         .frame(height: MetalPresence.readoutHeight)
         .metalObjectRecipe(MetalRecipes.surface, part: "self", state: MetalSurfaceMaterial.chrome.rawValue, in: Capsule(style: .continuous))
+        // A size is read across, then down, in every script: turned round, 320 × 200 says something else.
+        .metalFromLeft()
         .metalYields(floating: MetalRecipes.tooltip.points("self.max-width"))
     }
 }
