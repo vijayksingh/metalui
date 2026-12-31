@@ -47,7 +47,7 @@ private func recentTags(_ tags: [String]) -> [String] {
     private func choose() { if enabled, filtered.indices.contains(highlight) { onChoose(filtered[highlight]) } }
     public var body: some View {
         let pad = MetalRecipes.field.points("regular.pad-left")
-        VStack(alignment: .leading, spacing: MetalSpace.s8) {
+        ScrollViewReader { proxy in VStack(alignment: .leading, spacing: MetalSpace.s8) {
             MetalWell(.field) {
                 TextField("Find a recent tag", text: $query).textFieldStyle(.plain)
                     .font(.metal(MetalType.ui)).padding(.horizontal, pad)
@@ -58,35 +58,37 @@ private func recentTags(_ tags: [String]) -> [String] {
                     .onKeyPress(keys: [.upArrow, .downArrow]) { key in
                         guard enabled, !filtered.isEmpty else { return .ignored }
                         highlight = min(filtered.count - 1, max(0, highlight + (key.key == .upArrow ? -1 : 1)))
+                        // Only the keys bring a row into view. If the pointer did, the list would pull against the wheel.
+                        proxy.scrollTo(filtered[highlight])
                         return .handled
                     }
             }
             if filtered.isEmpty { Text("No recent tags").font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink2.color) }
             else { list }
-        }.onAppear { focused = true }.onChange(of: query) { _, _ in highlight = 0 }
+        }.onAppear { focused = true }.onChange(of: query) { _, _ in
+            highlight = 0
+            if let first = filtered.first { proxy.scrollTo(first) }
+        } }
     }
     private var list: some View {
         let recipe = MetalRecipes.menu
-        return ScrollViewReader { proxy in
-            VStack(alignment: .leading, spacing: .zero) {
-                ForEach(Array(filtered.enumerated()), id: \.element) { index, tag in
-                    Button { if enabled { onChoose(tag) } } label: {
-                        MetalCueTag(tag)
-                            .padding(.horizontal, recipe.points("row.pad"))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .frame(height: recipe.points("row.height"))
-                            .background { if index == highlight { MetalListGlide().matchedGeometryEffect(id: "highlight", in: glide) } }
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .onHover { if $0 { highlight = index } }
-                    .accessibilityLabel(tag)
-                    .accessibilityHint(index == highlight ? "Current choice" : "Recent tag")
+        return VStack(alignment: .leading, spacing: .zero) {
+            ForEach(Array(filtered.enumerated()), id: \.element) { index, tag in
+                Button { if enabled { onChoose(tag) } } label: {
+                    MetalCueTag(tag).lineLimit(1)
+                        .padding(.horizontal, recipe.points("row.pad"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(height: recipe.points("row.height"))
+                        .background { if index == highlight { MetalListGlide().matchedGeometryEffect(id: "highlight", in: glide) } }
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .onHover { if $0 { highlight = index } }
+                .accessibilityLabel(tag)
+                .accessibilityHint(index == highlight ? "Current choice" : "Recent tag")
             }
-            .metalAnimation(.chrome, value: highlight)
-            .metalScrollsWhenTall(atMost: recipe.points("row.height") * CGFloat(Self.shown), room: MetalSpace.s4)
-            .onChange(of: highlight) { _, now in if filtered.indices.contains(now) { proxy.scrollTo(filtered[now]) } }
         }
+        .metalAnimation(.chrome, value: highlight)
+        .metalScrollsWhenTall(atMost: recipe.points("row.height") * CGFloat(Self.shown))
     }
 }

@@ -1,4 +1,5 @@
 // The hard values, one component to a line, so a line that stops compiling can be left out by itself.
+import AppKit
 import MetalUI
 import SwiftUI
 
@@ -345,6 +346,7 @@ extension Break {
         add("Alike", "checkbox group", shows: alike) { Hold(Set(["a"])) { v in MetalCheckboxGroup(options: alike.map { (value: "a", label: $0) }, selection: v, all: "All") } }
         add("Alike", "tree", shows: alike) { Hold(Set(["a"])) { o in Hold(Set<String>()) { v in MetalTree("Files", items: alike.map { MetalTreeNode("b", $0) }, selection: v, expanded: o) } } }
         add("Alike", "command palette", shows: alike) { Hold("") { q in MetalCommandPalette(query: q, items: alike.map { MetalCommandPaletteItem(id: "same", label: $0, section: "Recent", icon: .document) }, onRun: { _, _ in }, onClose: {}).frame(height: 300) } }
+        add("Alike", "fan picker, open: three keys", use: false) { Hold(1) { v in MetalFan("Fan", initialOpen: .picker) { MetalFanPicker("Fan", value: v, options: [MetalFanOption(1, "Harbour", icon: .document), MetalFanOption(1, "Crane", icon: .search), MetalFanOption(2, "Tide", icon: .close)]) }.padding(100) } }
         add("Alike", "table", shows: alike) { MetalTable(alike.map { Alike(name: $0) }) { row in Text(row.name) } }
     }
 
@@ -352,19 +354,22 @@ extension Break {
     static func layers() {
         for (what, s) in texts { add("Dialog", what) { MetalDialogPopup(s) { Text(s) } actions: { MetalButton(s) {}; MetalButton("Save", cap: .primary) {} } } }
         add("Dialog", "sixty lines", shows: ["Rename", "Line 1", "Save"]) { MetalDialogPopup("Rename") { Lines(count: 60) } actions: { MetalButton("Save", cap: .primary) {} } }
+        // Asked for its own height, as a Mac sheet asks: it is held to the screen, not to the 210 points a try has here.
+        add("Dialog", "a hundred lines at its own height", within: (NSScreen.screens.map(\.visibleFrame.height).min() ?? 900) * 0.6 + 140) { MetalDialogPopup("Rename") { Lines(count: 100) } actions: { MetalButton("Save", cap: .primary) {} }.fixedSize(horizontal: false, vertical: true) }
         add("Dialog", "three lines", shows: ["Rename", "Line 3", "Save"]) { MetalDialogPopup("Rename") { Lines(count: 3) } actions: { MetalButton("Save", cap: .primary) {} } }
-        add("Dialog", "nothing inside", shows: ["Rename", "Save"]) { MetalDialogPopup("Rename") { Lines(count: 0) } actions: { MetalButton("Save", cap: .primary) {} } }
+        add("Dialog", "a title of three lines over sixty", shows: ["Rename", "together", "Save"]) { MetalDialogPopup("Rename the harbour plan, the tide table and the crane schedule for the spring season all together") { Lines(count: 60) } actions: { MetalButton("Save", cap: .primary) {} } }
+        add("Dialog", "nothing inside", shows: ["Rename", "Save"], within: 112) { MetalDialogPopup("Rename") { Lines(count: 0) } actions: { MetalButton("Save", cap: .primary) {} } }
         add("Dialog", "only a title", shows: ["Rename"]) { MetalDialogPopup("Rename") { EmptyView() } actions: { EmptyView() } }
         for (what, s) in texts { add("Recent tag cue", what) { MetalTagCue(s, recentTags: [s, s, "#harbour"], label: s, onChange: { _ in }) } }
         for (what, s) in texts { add("Recent tags", what, shows: ["harbour"]) { MetalTagCuePicker(s, recentTags: [s, "#" + word, "#harbour", "#harbour"], onChoose: { _ in }) } }
         add("Recent tags", "none") { MetalTagCuePicker("Tags", recentTags: [], onChoose: { _ in }) }
-        add("Recent tags", "forty", shows: ["tag1"]) { MetalTagCuePicker("Tags", recentTags: (1...40).map { "#tag\($0)" }, onChoose: { _ in }) }
+        add("Recent tags", "forty", shows: ["tag1"], lacks: ["tag20"]) { MetalTagCuePicker("Tags", recentTags: (1...40).map { "#tag\($0)" }, onChoose: { _ in }) }
         add("Keys", "recent tags, two down: tide is lit", use: false, click: CGPoint(x: 200, y: 16), keys: [125, 125]) { MetalTagCuePicker("Tags", recentTags: ["#harbour", "#crane", "#tide", "#berry"], onChoose: { _ in }) }
         add("Keys", "recent tags, twelve down of forty: tag13 is lit and in view", use: false, click: CGPoint(x: 200, y: 16), keys: Array(repeating: 125, count: 12), shows: ["tag13"]) { MetalTagCuePicker("Tags", recentTags: (1...40).map { "#tag\($0)" }, onChoose: { _ in }) }
         for (what, s) in texts { add("Toast stack", what) { MetalToastDeckView(stack([s, "Second", "Third", "Fourth", "Fifth"])) } }
         for (what, s) in texts { add("Toast stack fanned", what) { MetalToastDeckView(stack([s, "Second", "Third", "Fourth", "Fifth"]), expanded: true) } }
         add("Toast stack", "none") { MetalToastDeckView(MetalToastDeck()) }
-        add("Toast stack", "one id twice", shows: ["Second"]) { MetalToastDeckView(stack(["First", "Between", "Second"], id: UUID()), expanded: true) }
+        add("Toast stack", "one id twice", shows: ["Second", "Between"], lacks: ["First"]) { MetalToastDeckView(stack(["First", "Between", "Second"], id: UUID()), expanded: true) }
     }
 
     /// The smaller pieces a host puts together itself.
@@ -376,6 +381,7 @@ extension Break {
         add("Picks", "ink and width") { Hold(MetalInk.red) { ink in Hold(MetalInkWidth.regular) { width in VStack(alignment: .leading) { MetalInkPicks(value: ink); MetalWidthPicks(value: width, ink: ink.wrappedValue) } } } }
         for (what, n) in numbers { add("Waiting shape", what) { MetalWaitingShape(width: n, height: n) } }
         for (what, n) in numbers { add("Waiting host", what) { MetalWaitingPresentation(state: .waiting, showDelay: n, minVisible: n, longAfter: n) { _, long in Text(long ? "Still working" : "Working") } } }
+        for (what, n) in numbers { add("Waiting host, then done", what) { Later("waiting", "done") { now in MetalWaitingPresentation(state: now == "done" ? .done : .waiting, showDelay: 0, minVisible: n) { state, _ in Text(state == .done ? "Done" : "Working") } } } }
         for (what, n) in numbers { add("Life icon", what) { MetalLifeIcon(.coffee, size: n) } }
         for (what, n) in numbers { add("Drawing icon", what) { MetalDrawingIcon(.document, size: n) } }
         add("Dot clock", "running") { MetalDotClock { frame in MetalDotDisplay(cols: 8, rows: 4, dots: (0..<32).map { UInt8(clamping: ($0 + frame) % 200) }, inks: [MetalDotInk(.rain)]) } }

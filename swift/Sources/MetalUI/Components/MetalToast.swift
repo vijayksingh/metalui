@@ -270,10 +270,16 @@ public final class MetalToastDeck {
             cards[0].count += 1; cards[0].revision += 1
             return front.id
         }
-        // Shown again under an id that is still up, it comes to the front: one id is one card.
-        cards.removeAll { $0.id == model.id }
-        cards.insert(Card(id: model.id, model: model, count: 1), at: 0)
+        insert(model)
         return model.id
+    }
+
+    /// In front. Under an id that is still up it takes that card's place, and its clock starts again: one id is one card.
+    private func insert(_ model: MetalToastModel) {
+        var card = Card(id: model.id, model: model, count: 1)
+        if let old = cards.first(where: { $0.id == model.id }) { card.revision = old.revision + 1 }
+        cards.removeAll { $0.id == model.id }
+        cards.insert(card, at: 0)
     }
 
     /// Replaces one live card in place; never creates a card after dismissal.
@@ -289,8 +295,7 @@ public final class MetalToastDeck {
                                success: (Value) -> MetalToastModel, error failure: (Error) -> MetalToastModel) async throws -> Value {
         let pending = loading.holding()
         let id = pending.id
-        cards.removeAll { $0.id == id }
-        cards.insert(Card(id: id, model: pending, count: 1), at: 0)
+        insert(pending)
         do { let value = try await operation(); update(id, success(value)); return value }
         catch { update(id, failure(error)); throw error }
     }

@@ -27,6 +27,9 @@ struct Try {
     let keys: [UInt16]
     /// Words that must be read off the picture: rows sharing an id were dropped once, and no picture looked wrong for it.
     let shows: [String]
+    /// Words that must not be there, and the most height it may take.
+    let lacks: [String]
+    let within: CGFloat
     let make: @MainActor () -> AnyView
 }
 
@@ -96,8 +99,8 @@ enum Break {
     nonisolated(unsafe) static var beat = Date()
     static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, settle = 0.12
 
-    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], @ViewBuilder _ make: @escaping @MainActor () -> V) {
-        tries.append(Try(name: "\(component) / \(what)", use: use, click: click, keys: keys, shows: shows, make: { AnyView(make()) }))
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, click: click, keys: keys, shows: shows, lacks: lacks, within: within, make: { AnyView(make()) }))
     }
 
     static func main() {
@@ -208,7 +211,11 @@ enum Break {
             faults.append("says “\(said.prefix(60))”"); break
         }
         let said = read.joined(separator: " ").lowercased()
-        for word in one.shows where !said.contains(word.lowercased()) { faults.append("doesn't show “\(word)”") }
+        // Whole words: "Line 1" isn't there because "Line 12" is.
+        func has(_ word: String) -> Bool { said.range(of: "(?<![a-z0-9])\(NSRegularExpression.escapedPattern(for: word.lowercased()))(?![a-z0-9])", options: .regularExpression) != nil }
+        for word in one.shows where !has(word) { faults.append("doesn't show “\(word)”") }
+        for word in one.lacks where has(word) { faults.append("still shows “\(word)”") }
+        if size.height > one.within { faults.append("\(Int(min(size.height, 99_999))) tall, more than \(Int(one.within))") }
         if one.use, !after { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         for extra in NSApp.windows where extra !== desk { extra.close() }
         desk.contentView = nil; desk.close()

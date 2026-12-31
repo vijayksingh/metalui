@@ -18,10 +18,10 @@ const fileType = (f) => (f.endsWith('.css') ? 'registry:file' : 'registry:ui');
 // Files that components share without being components: each becomes one registry item.
 const shared = {
   colorway: {
-    title: 'MetalUI portal colorway',
-    description: 'Reactive inheritance of an anchor colorway across DOM portals.',
+    title: 'MetalUI layers',
+    description: 'What opens over the page: it takes the colorway of its anchor, and scrolls only when it is taller than the window.',
     dependsOn: [],
-    files: ['theme/portal-colorway.ts'],
+    files: ['theme/portal-colorway.ts', 'theme/tall.ts'],
   },
   motion: {
     title: 'MetalUI motion',

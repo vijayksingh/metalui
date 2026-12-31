@@ -111,7 +111,7 @@ public struct MetalWaitingShape: View {
     private let width: CGFloat?
     private let height: CGFloat
     public init(width: CGFloat? = nil, height: CGFloat = MetalRecipes.skeleton.points("self.line")) {
-        self.width = width.metalSize; self.height = Optional(height).metalSize ?? CGFloat(MetalRecipes.skeleton.points("self.line"))
+        self.width = width.flatMap { $0.isFinite ? max($0, .zero) : nil }; self.height = max(height.finite(or: CGFloat(MetalRecipes.skeleton.points("self.line"))), .zero)
     }
     public var body: some View {
         Color.clear

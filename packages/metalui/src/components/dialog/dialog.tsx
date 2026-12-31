@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Surface, type SurfaceMaterial, type SurfaceRadius } from '../surface/surface';
+import { useTall } from '../../theme/tall';
 
 /* DIALOG: a modal layer on Base UI Dialog. A scrim behind a surface near the top of the viewport;
  * it settles a step into place and is gone in 100 ms. Focus stays inside; Escape and a
@@ -38,8 +39,9 @@ export interface DialogPopupProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 function Popup({ material = 'plate', radius = 'card', className, children, ...props }: DialogPopupProps) {
+  const popup = useTall<HTMLDivElement>();
   return (
-    <BaseDialog.Popup {...props} className={className ? `${POPUP} ${className}` : POPUP} render={<Surface material={material} radius={radius} />}>
+    <BaseDialog.Popup ref={popup} {...props} className={className ? `${POPUP} ${className}` : POPUP} render={<Surface material={material} radius={radius} />}>
       {children}
     </BaseDialog.Popup>
   );

@@ -5,6 +5,7 @@ import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog';
 import { Surface } from '../surface/surface';
 import { Button, type ButtonProps } from '../button/button';
 import { refuse } from '../../motion/refuse';
+import { useTall } from '../../theme/tall';
 
 /* ─────────────────────────────────────────────────────────
  * ALERT DIALOG, a question that must be answered, on Base UI AlertDialog
@@ -52,8 +53,9 @@ export interface AlertDialogPopupProps extends Omit<BaseAlertDialog.Popup.Props,
 
 function Popup({ className, children, ...props }: AlertDialogPopupProps) {
   const ctx = React.useContext(AlertCtx)!;
+  const popup = useTall(ctx.popup);
   return (
-    <BaseAlertDialog.Popup ref={ctx.popup} initialFocus={ctx.cancel} {...props} className={className ? `${POPUP} ${className}` : POPUP} render={<Surface material="plate" radius="card" />}>
+    <BaseAlertDialog.Popup ref={popup} initialFocus={ctx.cancel} {...props} className={className ? `${POPUP} ${className}` : POPUP} render={<Surface material="plate" radius="card" />}>
       {children}
     </BaseAlertDialog.Popup>
   );

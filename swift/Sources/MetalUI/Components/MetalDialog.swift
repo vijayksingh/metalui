@@ -32,13 +32,15 @@ public struct MetalDialogPopup<Popup: View, Actions: View>: View {
                     .font(.metal(MetalType.title))
                     .foregroundStyle(colorway.tokens.ink.color)
                     .accessibilityAddTraits(.isHeader)
+                    // In a short place the body gives way first, not the title.
+                    .layoutPriority(1)
                 if Popup.self != EmptyView.self {
                     popup.metalScrollsWhenTall(atMost: tallest, gap: recipe.points("self.gap"), room: ringRoom)
                 }
                 if Actions.self != EmptyView.self { HStack(spacing: recipe.points("actions.gap")) {
                     Spacer(minLength: .zero)
                     actions
-                }.padding(.top, recipe.points("self.gap")) }
+                }.padding(.top, recipe.points("self.gap")).layoutPriority(1) }
             }
             .padding(recipe.points("self.pad"))
             // Its own width, or its place when that is narrower.
@@ -52,10 +54,11 @@ public struct MetalDialogPopup<Popup: View, Actions: View>: View {
     /// A focused field at the body's edge draws its ring this far outside it.
     private var ringRoom: CGFloat { MetalRing.focusWidth + MetalSpace.s4 }
 
-    /// A Mac sheet is as tall as what is in it, so it is held to the screen here; elsewhere the sheet has its own height.
+    /// A Mac sheet is as tall as what is in it, so it is held here to the smallest screen it could open on; elsewhere the
+    /// sheet has a height of its own.
     private var tallest: CGFloat {
         #if os(macOS)
-        (NSScreen.main?.visibleFrame.height).map { $0 * MetalDialogMetrics.bodyShare } ?? .infinity
+        (NSScreen.screens.map(\.visibleFrame.height).min() ?? CGFloat(MetalPaletteMetrics.screenFallbackHeight)) * MetalDialogMetrics.bodyShare
         #else
         .infinity
         #endif

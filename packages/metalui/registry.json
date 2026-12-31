@@ -19,14 +19,19 @@
     {
       "name": "colorway",
       "type": "registry:lib",
-      "title": "MetalUI portal colorway",
-      "description": "Reactive inheritance of an anchor colorway across DOM portals.",
+      "title": "MetalUI layers",
+      "description": "What opens over the page: it takes the colorway of its anchor, and scrolls only when it is taller than the window.",
       "registryDependencies": [],
       "files": [
         {
           "path": "packages/metalui/src/theme/portal-colorway.ts",
           "type": "registry:ui",
           "target": "components/metalui/theme/portal-colorway.ts"
+        },
+        {
+          "path": "packages/metalui/src/theme/tall.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/theme/tall.ts"
         }
       ]
     },
@@ -298,6 +303,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/surface.json",
         "https://metalui.dev/r/tokens.json"
@@ -755,6 +761,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/surface.json",
         "https://metalui.dev/r/tokens.json"
       ],

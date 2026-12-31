@@ -261,20 +261,33 @@ private struct MetalTall<Content: View>: View {
     let gap: CGFloat
     let room: CGFloat
     let content: Content
+    @State private var whole = CGFloat.zero
+    @State private var shown = CGFloat.zero
     @Environment(\.metalSnapshot) private var snapshot
 
     var body: some View {
+        // While all of it shows, nothing scrolls and nothing is cut: a list a field opens, or a shadow, may pass the edge.
+        let tall = whole > shown + 0.5
         MetalTallLayout(limit: limit, gap: gap) {
             // A still can't draw what is inside a scroll view.
             if snapshot { content }
             else {
-                ScrollView { content.frame(maxWidth: .infinity, alignment: .leading) }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .scrollClipDisabled()
-                    .clipShape(Rectangle().inset(by: -room))
+                ScrollView {
+                    content.frame(maxWidth: .infinity, alignment: .leading)
+                        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { whole = $0 }
+                }
+                .scrollDisabled(!tall)
+                .scrollClipDisabled()
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { shown = $0 }
+                .clipShape(MetalTallClip(room: tall ? room : 400))
             }
         }
     }
+}
+
+private struct MetalTallClip: Shape {
+    let room: CGFloat
+    func path(in rect: CGRect) -> Path { Path(rect.insetBy(dx: -room, dy: -room)) }
 }
 
 private struct MetalTallLayout: Layout {
