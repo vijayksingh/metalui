@@ -35,6 +35,7 @@ public struct MetalPasscodeField: View {
     private let kind: MetalPasscodeKind
     private let size: MetalPasscodeSize
     private let masked: Bool
+    private let invalid: Bool
     private let state: MetalButtonState?
     private let waitingLabel: String
     private let doneLabel: String
@@ -51,10 +52,12 @@ public struct MetalPasscodeField: View {
     /// - Parameters:
     ///   - split: characters per group. Six and eight split in half on their own; 0 keeps one row.
     ///   - state: idle, waiting, done or error once a check exists; nil when nothing is checked here.
+    ///   - masked: the sockets show a pip, and the input is a secure one: it can't be copied or read aloud.
+    ///   - invalid: the form refuses the value, whatever `state` says.
     ///   - onComplete: every socket is filled. Runs again when a refused code has been corrected.
     public init(_ label: String, text: Binding<String>, length: Int = 6, split: Int? = nil,
                 kind: MetalPasscodeKind = .numeric, size: MetalPasscodeSize = .large, masked: Bool = false,
-                state: MetalButtonState? = nil, waitingLabel: String = "Checking the code",
+                invalid: Bool = false, state: MetalButtonState? = nil, waitingLabel: String = "Checking the code",
                 doneLabel: String = "Code accepted", errorLabel: String = "Code not accepted",
                 onComplete: @escaping (String) -> Void = { _ in }) {
         self.label = label
@@ -64,6 +67,7 @@ public struct MetalPasscodeField: View {
         self.kind = kind
         self.size = size
         self.masked = masked
+        self.invalid = invalid
         self.state = state
         self.waitingLabel = waitingLabel
         self.doneLabel = doneLabel
@@ -80,11 +84,12 @@ public struct MetalPasscodeField: View {
     public var body: some View {
         MetalWaitingPresentation(state: state ?? .idle) { phase, _ in
             sockets(phase: phase)
-                .onChange(of: phase) { _, now in land(now) }
+                .onChange(of: phase) { _, now in land(now); announce(now) }
         }
         .overlay {
-            MetalPasscodeInput(label: label, code: text, length: length, kind: kind, masked: masked,
+            MetalPasscodeInput(label: label, code: text, length: length, kind: kind, masked: masked, locked: locked,
                                focused: $focused, accept: accept, submit: submit)
+                .id(masked) // a secure input is another kind of input
                 #if os(macOS)
                 .allowsHitTesting(false) // a click would move the insertion point; the tap below only focuses
                 #endif
@@ -94,7 +99,6 @@ public struct MetalPasscodeField: View {
         .onTapGesture { focused = true }
         #endif
         .opacity(isEnabled ? Double.one : MetalRecipes.passcodeField.scalar("self.disabled"))
-        .onChange(of: state) { _, now in announce(now) }
         // A code reads left to right in every script.
         .environment(\.layoutDirection, .leftToRight)
     }
@@ -106,7 +110,7 @@ public struct MetalPasscodeField: View {
                     MetalPasscodeMark(phase: gaps == 1 ? phase : .idle, dash: true, size: size)
                 }
                 MetalPasscodeSocket(code: text, index: index, size: size, masked: masked,
-                                    latched: phase == .done, refused: refused,
+                                    latched: phase == .done, refused: refused || invalid,
                                     active: focused && !locked && index == min(text.count, length - 1),
                                     refusals: refusals)
             }
@@ -145,12 +149,13 @@ public struct MetalPasscodeField: View {
         if MetalMotion.resolve(.refusal, reduceMotion: reduceMotion).allowsTravel { refusals += 1 }
     }
 
-    private func announce(_ state: MetalButtonState?) {
-        switch state {
+    /// Told when it is shown, so a check that answers at once is never announced as waiting.
+    private func announce(_ phase: MetalButtonState) {
+        switch phase {
         case .waiting: AccessibilityNotification.Announcement(waitingLabel).post()
         case .done: AccessibilityNotification.Announcement(doneLabel).post()
         case .error: AccessibilityNotification.Announcement(errorLabel).post()
-        case .idle, .none: break
+        case .idle: break
         }
     }
 }
@@ -305,37 +310,64 @@ private struct MetalPasscodeMark: View {
 
 #if os(macOS)
 /// AppKit selects a field's whole text on focus, which would let one key replace a half-typed code.
-/// This field keeps its insertion point at the end and draws neither text nor caret: the sockets do.
-private final class MetalPasscodeTextField: NSTextField {
+/// This keeps the insertion point at the end and draws neither text nor caret: the sockets do.
+private final class MetalPasscodeEditing {
     var focusChanged: ((Bool) -> Void)?
     /// The window shares one editor between its fields, so what is hidden here is put back on the way out.
     private var shown: (caret: NSColor, selection: [NSAttributedString.Key: Any])?
 
-    override func becomeFirstResponder() -> Bool {
-        let accepted = super.becomeFirstResponder()
-        if accepted {
-            focusChanged?(true)
-            DispatchQueue.main.async { [weak self] in self?.holdAtEnd() }
-        }
-        return accepted
+    func began(in field: NSTextField) {
+        focusChanged?(true)
+        DispatchQueue.main.async { [weak self, weak field] in if let field { self?.holdAtEnd(of: field) } }
     }
 
-    func holdAtEnd() {
-        guard let editor = currentEditor() as? NSTextView else { return }
+    func holdAtEnd(of field: NSTextField) {
+        guard let editor = field.currentEditor() as? NSTextView else { return }
         if shown == nil { shown = (editor.insertionPointColor, editor.selectedTextAttributes) }
         editor.insertionPointColor = .clear
         editor.selectedTextAttributes = [.foregroundColor: NSColor.clear]
         editor.setSelectedRange(NSRange(location: (editor.string as NSString).length, length: 0))
     }
 
-    override func textDidEndEditing(_ notification: Notification) {
-        if let editor = notification.object as? NSTextView, let shown {
+    func restore(_ editor: NSTextView?) {
+        if let editor, let shown {
             editor.insertionPointColor = shown.caret
             editor.selectedTextAttributes = shown.selection
         }
         shown = nil
+    }
+}
+
+private final class MetalPasscodeTextField: NSTextField {
+    let editing = MetalPasscodeEditing()
+
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted { editing.began(in: self) }
+        return accepted
+    }
+
+    override func textDidEndEditing(_ notification: Notification) {
+        editing.restore(notification.object as? NSTextView)
         super.textDidEndEditing(notification)
-        focusChanged?(false)
+        editing.focusChanged?(false)
+    }
+}
+
+/// The same input for a masked code: the system neither copies it nor reads it aloud.
+private final class MetalPasscodeSecureField: NSSecureTextField {
+    let editing = MetalPasscodeEditing()
+
+    override func becomeFirstResponder() -> Bool {
+        let accepted = super.becomeFirstResponder()
+        if accepted { editing.began(in: self) }
+        return accepted
+    }
+
+    override func textDidEndEditing(_ notification: Notification) {
+        editing.restore(notification.object as? NSTextView)
+        super.textDidEndEditing(notification)
+        editing.focusChanged?(false)
     }
 }
 
@@ -345,6 +377,8 @@ private struct MetalPasscodeInput: NSViewRepresentable {
     let length: Int
     let kind: MetalPasscodeKind
     let masked: Bool
+    /// A check is running or done. The input keeps its focus and its keyboard, and takes nothing.
+    let locked: Bool
     @Binding var focused: Bool
     /// Returns the code the input should hold, so a dropped character is never left behind in it.
     let accept: (String) -> String
@@ -352,42 +386,63 @@ private struct MetalPasscodeInput: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-    func makeNSView(context: Context) -> MetalPasscodeTextField {
-        let input = MetalPasscodeTextField(string: code)
+    func makeNSView(context: Context) -> NSTextField {
+        let input: NSTextField
+        let editing: MetalPasscodeEditing
+        if masked {
+            let secure = MetalPasscodeSecureField()
+            input = secure
+            editing = secure.editing
+        } else {
+            let plain = MetalPasscodeTextField()
+            plain.contentType = .oneTimeCode
+            input = plain
+            editing = plain.editing
+        }
+        input.stringValue = code
         input.isBezeled = false
         input.drawsBackground = false
         input.focusRingType = .none
         input.usesSingleLineMode = true
         input.textColor = .clear
-        input.contentType = masked ? nil : .oneTimeCode
         input.delegate = context.coordinator
-        input.focusChanged = { now in context.coordinator.owner.focused = now }
+        context.coordinator.editing = editing
+        editing.focusChanged = { [weak coordinator = context.coordinator] now in coordinator?.owner.focused = now }
         return input
     }
 
-    func updateNSView(_ input: MetalPasscodeTextField, context: Context) {
+    func updateNSView(_ input: NSTextField, context: Context) {
         context.coordinator.owner = self
         context.coordinator.show(code, in: input)
         input.isEnabled = context.environment.isEnabled
         input.setAccessibilityLabel(label)
         input.setAccessibilityHelp("\(code.count) of \(length) characters")
-        if focused, input.currentEditor() == nil {
-            DispatchQueue.main.async { input.window?.makeFirstResponder(input) }
+        if focused, input.isEnabled, input.currentEditor() == nil {
+            DispatchQueue.main.async { [weak input] in
+                guard let input, input.currentEditor() == nil else { return }
+                input.window?.makeFirstResponder(input)
+            }
         }
     }
 
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var owner: MetalPasscodeInput
+        var editing: MetalPasscodeEditing?
         init(_ owner: MetalPasscodeInput) { self.owner = owner }
 
-        func show(_ code: String, in input: MetalPasscodeTextField) {
-            guard input.stringValue != code else { return }
+        /// A character still being composed (an accent, a script typed in steps) is left alone until it is done.
+        private func composing(_ input: NSTextField) -> Bool {
+            (input.currentEditor() as? NSTextView)?.hasMarkedText() ?? false
+        }
+
+        func show(_ code: String, in input: NSTextField) {
+            guard input.stringValue != code, !composing(input) else { return }
             input.stringValue = code
-            input.holdAtEnd()
+            editing?.holdAtEnd(of: input)
         }
 
         func controlTextDidChange(_ notification: Notification) {
-            guard let input = notification.object as? MetalPasscodeTextField else { return }
+            guard let input = notification.object as? NSTextField, !composing(input) else { return }
             show(owner.accept(input.stringValue), in: input)
         }
 
@@ -405,6 +460,8 @@ private struct MetalPasscodeInput: View {
     let length: Int
     let kind: MetalPasscodeKind
     let masked: Bool
+    /// A check is running or done. The input keeps its focus and its keyboard, and takes nothing.
+    let locked: Bool
     @Binding var focused: Bool
     /// Returns the code the input should hold, so a dropped character is never left behind in it.
     let accept: (String) -> String
@@ -413,7 +470,9 @@ private struct MetalPasscodeInput: View {
     @FocusState private var editing: Bool
 
     var body: some View {
-        TextField(label, text: $draft)
+        Group {
+            if masked { SecureField(label, text: $draft) } else { TextField(label, text: $draft) }
+        }
             .focused($editing)
             .textFieldStyle(.plain)
             .foregroundStyle(.clear)
@@ -434,9 +493,11 @@ private struct MetalPasscodeInput: View {
                 if draft != kept { draft = kept }
             }
             .onChange(of: code) { _, now in if draft != now { draft = now } }
-            .onChange(of: editing) { _, now in focused = now }
+            .onChange(of: editing) { _, now in if focused != now { focused = now } }
+            .onChange(of: focused) { _, now in if editing != now { editing = now } }
             .accessibilityLabel(label)
             .accessibilityValue("\(code.count) of \(length) characters")
+            .accessibilityRespondsToUserInteraction(!locked)
     }
 }
 #endif

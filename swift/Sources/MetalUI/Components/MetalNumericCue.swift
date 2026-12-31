@@ -23,8 +23,8 @@ public struct MetalNumericCueUnit {
     public init(id: String, label: String, factor: Double, step: Double = 1,
                 smallStep: Double = 0.1, largeStep: Double = 10,
                 format: @escaping (Double) -> String, source: @escaping (Double) -> String) {
-        precondition(factor.isFinite && factor > 0)
-        self.id = id; self.label = label; self.factor = factor
+        if !(factor.isFinite && factor > 0) { metalWarn("the unit \"\(id)\" needs a positive factor, not \(factor); it counts as 1") }
+        self.id = id; self.label = label; self.factor = factor.isFinite && factor > 0 ? factor : 1
         self.step = step; self.smallStep = smallStep; self.largeStep = largeStep
         self.format = format; self.source = source
     }
@@ -73,8 +73,8 @@ public struct MetalNumericCue: View {
                 locale: Locale = .current, resolved: String? = nil, hint: Bool = true, onOpenPicker: (() -> Void)? = nil, onBegin: @escaping () -> Void = {},
                 onSourceChange: @escaping (String) -> Void = { _ in }, onCommit: @escaping () -> Void = {},
                 onCancel: @escaping (MetalNumericCueCancelReason) -> Void = { _ in }) {
-        precondition(!units.isEmpty && !footprint.isEmpty && bounds.lowerBound.isFinite && bounds.upperBound.isFinite)
-        self.label = label; _value = value; self.units = units; self.bounds = bounds; self.footprint = footprint
+        self.label = label; _value = value; self.footprint = footprint.isEmpty ? [label] : footprint
+        self.units = units.isEmpty ? [Self.plain] : units; self.bounds = Self.real(bounds)
         self.kind = kind; self.meaning = meaning; self.raw = raw; self.readOnly = readOnly; self.allowTyping = allowTyping; self.locale = locale; self.resolved = resolved; self.hint = hint; self.onOpenPicker = onOpenPicker
         self.onBegin = { onBegin(); return true }; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
     }
@@ -86,13 +86,21 @@ public struct MetalNumericCue: View {
                 locale: Locale = .current, resolved: String? = nil, hint: Bool = true, onOpenPicker: (() -> Void)? = nil, onBegin: @escaping () -> Bool,
                 onSourceChange: @escaping (String) -> Void = { _ in }, onCommit: @escaping () -> Void = {},
                 onCancel: @escaping (MetalNumericCueCancelReason) -> Void = { _ in }) {
-        precondition(!units.isEmpty && !footprint.isEmpty && bounds.lowerBound.isFinite && bounds.upperBound.isFinite)
-        self.label = label; _value = value; self.units = units; self.bounds = bounds; self.footprint = footprint
+        self.label = label; _value = value; self.footprint = footprint.isEmpty ? [label] : footprint
+        self.units = units.isEmpty ? [Self.plain] : units; self.bounds = Self.real(bounds)
         self.kind = kind; self.meaning = meaning; self.raw = raw; self.readOnly = readOnly; self.allowTyping = allowTyping; self.locale = locale; self.resolved = resolved; self.hint = hint; self.onOpenPicker = onOpenPicker
         self.onBegin = onBegin; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
     }
     private var unit: MetalNumericCueUnit { units.first { $0.id == value.unit } ?? units[0] }
-    private var displayed: Double { value.value / unit.factor }
+    private var displayed: Double { value.value.finite(or: bounds.lowerBound) / unit.factor }
+    /// With no unit given the number stands as it is.
+    private static var plain: MetalNumericCueUnit {
+        MetalNumericCueUnit(id: "", label: "", factor: 1, format: { $0.formatted() }, source: { $0.formatted() })
+    }
+    private static func real(_ bounds: ClosedRange<Double>) -> ClosedRange<Double> {
+        let most = Double(Int32.max)
+        return bounds.lowerBound.finite(or: -most)...bounds.upperBound.finite(or: most)
+    }
     private var words: String { unit.source(displayed) }
     private var formatted: String { unit.format(displayed) }
     private var mutable: Bool { enabled && !readOnly }
@@ -212,10 +220,10 @@ public struct MetalNumericCue: View {
         if axis == nil { axis = abs(x) > abs(y) ? .horizontal : .vertical }
         let stops: Int
         if axis == .horizontal {
-            stops = Int(x / MetalSpace.s16)
+            stops = Int(whole: (Double(x) / Double(MetalSpace.s16)).rounded(.towardZero))
             while stops != lastStop { let direction = stops > lastStop ? 1 : -1; lastStop += direction; convert(direction) }
         } else {
-            stops = Int(-y / MetalSpace.s2)
+            stops = Int(whole: (Double(-y) / Double(MetalSpace.s2)).rounded(.towardZero))
             var amount = unit.step
             #if os(macOS)
             if NSEvent.modifierFlags.contains(.shift) { amount = unit.largeStep }

@@ -59,9 +59,11 @@ public struct MetalTimeScrubber: View {
         let calendar = Calendar.current
         var starts: [Date] = []
         var day = calendar.startOfDay(for: range.lowerBound)
+        // Over a long span only every so many days are walked, so a century costs no more than a year.
+        let every = max(1, Int(whole: span / 86_400 / 400))
         while day < range.upperBound {
             starts.append(day)
-            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            guard let next = calendar.date(byAdding: .day, value: every, to: day) else { break }
             day = next
         }
         // One set for both shapes: the dial takes the bar's track over at curl 0, so its ticks are

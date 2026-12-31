@@ -25,7 +25,7 @@ public struct MetalColourCue: View {
     public init(_ label: String, value: Binding<String>, readOnly: Bool = false, raw: Bool = false,
                 onBegin: (() -> Bool)? = nil, onSourceChange: ((String) -> Bool)? = nil,
                 onCommit: (() -> Void)? = nil, onCancel: ((String) -> Void)? = nil) {
-        precondition(Self.valid(value.wrappedValue), "MetalColourCue needs a full six-digit hex value")
+        if !Self.valid(value.wrappedValue) { metalWarn("\(label) needs a colour as #RRGGBB, not \"\(value.wrappedValue)\"; it is shown as plain words") }
         self.label = label; _value = value; self.readOnly = readOnly; self.raw = raw
         self.onBegin = onBegin; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
     }
@@ -72,7 +72,11 @@ public struct MetalColourCue: View {
         .accessibilityLabel("\(label), \(value)\(readOnly ? ", read only" : "")")
         .help(readOnly ? "Read only" : "Open colour well; drag hue or use arrow keys")
     }
+    /// Words that name no colour are shown as they are, with no well to open.
     public var body: some View {
+        if Self.valid(value) { cue } else { Text(value).font(.metal(MetalType.content)) }
+    }
+    private var cue: some View {
         let padding = MetalSpace.s16
         return MetalPopover(label, isPresented: $presented, trigger: { trigger }) {
             MetalWell(.field) {

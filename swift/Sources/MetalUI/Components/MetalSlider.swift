@@ -105,7 +105,12 @@ public struct MetalSlider: View {
                 centered: Bool = false, detents: Bool = false, label: String,
                 valueText: @escaping (Double) -> String, onFocusChange: ((Bool) -> Void)? = nil,
                 onDragChange: ((Bool) -> Void)? = nil, isExternallyDragging: Bool = false) {
-        _values = values; self.range = range; self.step = step; self.largeStep = largeStep
+        // A value that isn't a number, or no value at all, sits at the start of the track.
+        _values = Binding(get: {
+            let real = values.wrappedValue.map { $0.finite(or: range.lowerBound) }
+            return real.isEmpty ? [range.lowerBound] : real
+        }, set: { values.wrappedValue = $0 })
+        self.range = range; self.step = step.finite(or: .zero); self.largeStep = largeStep.finite(or: .zero)
         self.minStepsBetweenValues = minStepsBetweenValues; self.disabledThumbs = disabledThumbs; self.thumbLabels = thumbLabels
         self.marks = marks; self.ticks = ticks; self.tickStyle = tickStyle; self.size = size
         self.startIcon = startIcon; self.endIcon = endIcon; self.knobIcon = knobIcon

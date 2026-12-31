@@ -22,7 +22,7 @@ public struct MetalSizeReadout: View {
     }
 
     public var body: some View {
-        let w = Int(size.width.rounded()), h = Int(size.height.rounded())
+        let w = Int(whole: Double(size.width)), h = Int(whole: Double(size.height))
         let labels = MetalRecipes.label, cw = MetalRecipeColorway(colorway)
         let ink = labels.color("readout.color", colorway: cw)?.color ?? .clear
         let dim = labels.color("readout-dim.color", colorway: cw)?.color ?? .clear

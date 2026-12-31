@@ -114,7 +114,7 @@ public enum MetalWeatherScene {
         }
     }
 
-    private static func round(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
+    private static func round(_ x: Double) -> Int { Int(whole: (x + 0.5).rounded(.down)) }
     private static func wrap(_ v: Int, _ n: Int) -> Int { ((v % n) + n) % n }
     private static func wrap(_ v: Double, _ n: Double) -> Double {
         let r = v.truncatingRemainder(dividingBy: n)
@@ -139,7 +139,7 @@ public enum MetalWeatherScene {
             grid[y * cols + x] = layer.rawValue
         }
         func put(_ x: Int, _ y: Int, _ layer: Layer) { put(Double(x), Double(y), layer) }
-        let h = wrap(hour, 24)
+        let h = wrap(hour.finite(or: 12), 24)
         let day = h >= sunrise && h <= sunset
         let td = (h - sunrise) / (sunset - sunrise)
         let tn = wrap(h - sunset, 24) / (24 - (sunset - sunrise))
@@ -209,7 +209,7 @@ public enum MetalWeatherScene {
 
         let drift = Double(dir * tick) * (0.25 + wind * 0.7)
         let clouds: [(cx: Int, cy: Int, w: Int, layer: Layer)] = sky.clouds.map { c in
-            let w = max(2, round(c.size * (0.55 + 0.45 * Double(cols) / 46)))
+            let w = min(cols, max(2, round(c.size * (0.55 + 0.45 * Double(cols) / 46))))
             let cx = wrap(round(c.x * Double(cols) + drift), cols + 2 * w + 4) - w - 2
             return (cx, round(c.y * Double(hz)), w, c.dark ? .cloudDark : .cloud)
         }
@@ -562,7 +562,7 @@ public struct MetalWeather: View {
 
     private var span: Int { min(20, max(1, scale.upperBound - scale.lowerBound)) }
 
-    private func degrees(_ n: Double) -> String { "\(Int((n + 0.5).rounded(.down)))°" }
+    private func degrees(_ n: Double) -> String { n.isFinite ? "\(Int(whole: (n + 0.5).rounded(.down)))°" : "–" }
 
     private func week(_ r: MetalObjectRecipe) -> some View {
         let t = colorway.tokens
@@ -606,7 +606,7 @@ public struct MetalWeather: View {
         var dots = [UInt8](repeating: 0, count: span + 1)
         for d in 0...span where lo + d >= day.low && lo + d <= day.high { dots[d] = 1 }
         if today, let now {
-            let at = Int((now + 0.5).rounded(.down)) - lo
+            let at = Int(whole: (now + 0.5).rounded(.down), fallback: lo - 1) - lo
             if dots.indices.contains(at) { dots[at] = 2 }
         }
         let glyphScale = r.points("week.glyph") / r.points("hour.glyph")

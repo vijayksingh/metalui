@@ -61,6 +61,7 @@ public struct MetalTree: View {
     @State private var typedAt = Date.distantPast
     @FocusState private var focused: Bool
     @MetalMotionPreference private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
 
     public init(_ label: String, items: [MetalTreeNode], selection: Binding<Set<String>>, expanded: Binding<Set<String>>,
                 mode: MetalTreeMode = .single, onAction: ((String) -> Void)? = nil) {
@@ -106,7 +107,12 @@ public struct MetalTree: View {
     // MARK: Opening and choosing
 
     private func setOpen(_ ids: [String], _ to: Bool) {
-        withMetalAnimation(to ? .settle : .release, reduceMotion: reduceMotion) {
+        // The keyboard's row, when it goes into a drawer, becomes the drawer's branch.
+        if !to, let stop, let branch = rows.first(where: { ids.contains($0.node.id) && $0.node.holds([stop]) }) { current = branch.node.id }
+        // With motion off a drawer is open or shut: its rows don't travel.
+        var change = Transaction(animation: reduceMotion ? nil : MetalMotion.resolve(to ? .settle : .release, reduceMotion: false).animation)
+        change.disablesAnimations = reduceMotion
+        withTransaction(change) {
             if to { expanded.formUnion(ids) } else { expanded.subtract(ids) }
         }
     }
@@ -163,21 +169,28 @@ public struct MetalTree: View {
             if !(command && mode == .multiple) { pick(next, extend: press.modifiers.contains(.shift), toggle: false) }
         }
 
+        // Into a branch is the way the script reads.
+        let inward: KeyEquivalent = direction == .rightToLeft ? .leftArrow : .rightArrow
+        let outward: KeyEquivalent = direction == .rightToLeft ? .rightArrow : .leftArrow
+
         switch press.key {
         case .downArrow: go(at + 1)
         case .upArrow: go(at - 1)
         case .home: go(0)
         case .end: go(rows.count - 1)
-        case .rightArrow:
+        case inward:
             if node.isBranch, !isOpen { setOpen([node.id], true) }
             else if rows.indices.contains(at + 1), rows[at + 1].parent == node.id { go(at + 1) }
-        case .leftArrow:
+        case outward:
             if node.isBranch, isOpen { setOpen([node.id], false) }
             else if let parent = row.parent, let above = rows.firstIndex(where: { $0.node.id == parent }) { go(above) }
         case .return:
             if !node.isBranch { pick(node, extend: false, toggle: false) }
             act(node)
-        case .space: pick(node, extend: false, toggle: mode == .multiple)
+        case .space:
+            // Inside a name being typed a space is part of the name.
+            if !typed.isEmpty, Date().timeIntervalSince(typedAt) < MetalTreeMetrics.typing { find(" ", from: at, in: rows) }
+            else { pick(node, extend: false, toggle: mode == .multiple) }
         default:
             guard !command, let character = press.characters.first, !character.isNewline else {
                 if command, press.characters.lowercased() == "a", mode == .multiple {
@@ -190,7 +203,7 @@ public struct MetalTree: View {
                 setOpen(rows.filter { $0.parent == row.parent && $0.node.isBranch }.map(\.node.id), true)
                 return .handled
             }
-            guard character.isLetter || character.isNumber || (character == " " && !typed.isEmpty) else { return .ignored }
+            guard character.isLetter || character.isNumber || character.isPunctuation || character.isSymbol else { return .ignored }
             find(String(character), from: at, in: rows)
         }
         return .handled
@@ -211,6 +224,10 @@ public struct MetalTree: View {
 private enum MetalTreeMetrics {
     /// How long a typed name waits for its next letter, in seconds.
     static let typing: TimeInterval = 0.6
+    /// Past this many levels rows stop stepping in, so a deep branch keeps room for its names.
+    static let deepest = 10
+    /// The smallest side a pointer or a finger is asked to hit.
+    static let target: CGFloat = 24
 }
 
 /// The rows of one level, each with its drawer.
@@ -229,7 +246,8 @@ private struct MetalTreeList: View {
     var body: some View {
         let recipe = MetalRecipes.tree
         VStack(alignment: .leading, spacing: .zero) {
-            ForEach(nodes) { node in
+            ForEach(nodes.metalKeyed(by: \.id)) { entry in
+                let node = entry.element
                 let isOpen = node.isBranch && expanded.contains(node.id)
                 VStack(alignment: .leading, spacing: .zero) {
                     MetalTreeRow(node: node, level: level, isOpen: isOpen, chosen: selection.contains(node.id),
@@ -255,7 +273,7 @@ private struct MetalTreeList: View {
         let thickness = MetalRecipes.rule.points("self.thickness")
         // Down the middle of the branch's own chevron.
         let middle = (recipe.points("chevron.slot") - thickness) / 2
-        let start = recipe.points("row.pad") + CGFloat(level) * recipe.points("self.indent") + middle
+        let start = recipe.points("row.pad") + CGFloat(min(level, MetalTreeMetrics.deepest)) * recipe.points("self.indent") + middle
         return Color.clear
             .frame(width: thickness)
             .frame(maxHeight: .infinity)
@@ -292,6 +310,7 @@ private struct MetalTreeRow: View {
     let act: (MetalTreeNode) -> Void
     @State private var hovering = false
     @Environment(\.metalColorway) private var colorway
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
         let recipe = MetalRecipes.tree
@@ -310,14 +329,15 @@ private struct MetalTreeRow: View {
             if holds {
                 Circle().fill(MetalShared.greenDeep.color)
                     .frame(width: recipe.points("holds.size"), height: recipe.points("holds.size"))
-                    .transition(.opacity)
+                    // It comes on once the drawer that hides the choice has shut.
+                    .transition(.asymmetric(insertion: .opacity.animation(MetalMotion.resolve(.settle, reduceMotion: true).animation?.delay(MetalSprings.release.duration)), removal: .opacity))
             }
             Spacer(minLength: .zero)
             if let trail = node.trail {
                 Text(trail).metalType(MetalType.meta).monospacedDigit().foregroundStyle(colorway.tokens.ink3.color)
             }
         }
-        .padding(.leading, recipe.points("row.pad") + CGFloat(level) * recipe.points("self.indent"))
+        .padding(.leading, recipe.points("row.pad") + CGFloat(min(level, MetalTreeMetrics.deepest)) * recipe.points("self.indent"))
         .padding(.trailing, recipe.points("row.pad"))
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: recipe.points("row.height"))
@@ -343,7 +363,7 @@ private struct MetalTreeRow: View {
         .accessibilityHint("Level \(level + 1)")
         .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { press(node) }
-        .accessibilityAction(named: isOpen ? "Close" : "Open") { act(node) }
+        .accessibilityActions { if node.isBranch { Button(isOpen ? "Close" : "Open") { act(node) } } }
     }
 
     @ViewBuilder private var chevron: some View {
@@ -354,14 +374,14 @@ private struct MetalTreeRow: View {
                 MetalSpinner(size: .small, announce: false)
             } else if node.isBranch {
                 MetalIcon(.chevron, size: recipe.points("chevron.glyph"))
-                    .rotationEffect(.degrees(isOpen ? .zero : -90))
+                    .rotationEffect(.degrees(isOpen ? .zero : direction == .rightToLeft ? 90 : -90))
             } else {
                 Color.clear
             }
         }
         .foregroundStyle(colorway.tokens.ink3.color)
         .frame(width: slot, height: slot)
-        .contentShape(Rectangle())
+        .contentShape(Rectangle().inset(by: min(.zero, (slot - MetalTreeMetrics.target) / 2)))
         // The chevron opens without choosing.
         .highPriorityGesture(TapGesture().onEnded { open(node.id, !isOpen) }, including: node.isBranch ? .all : .none)
         .accessibilityHidden(true)

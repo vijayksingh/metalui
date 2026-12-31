@@ -62,7 +62,7 @@ public struct MetalPerfectPreview: View {
                 Circle().fill(ink)
                     .frame(width: centreDiameter / zoom, height: centreDiameter / zoom)
                     .position(tune.centre)
-                Text("\(Int(tune.angle.rounded()))° · \(Int((tune.scale * 100).rounded())) %")
+                Text("\(Int(whole: tune.angle))° · \(Int(whole: tune.scale * 100, fallback: 100)) %")
                     .font(.system(size: CGFloat(MetalType.meta.size) / zoom, weight: .medium, design: .rounded))
                     .foregroundStyle(ink)
                     .position(x: tune.pointer.x, y: tune.pointer.y - recipe.points("tune.readout-gap") / zoom)

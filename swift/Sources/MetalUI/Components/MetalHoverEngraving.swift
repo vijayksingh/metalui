@@ -47,8 +47,8 @@ public struct MetalHoverEngraving: View {
                 .shadow(color: (lip?.color ?? t.lip).color, radius: lip?.blur ?? .zero, x: lip?.x ?? .zero, y: lip?.y ?? .zero)
             if !tags.isEmpty {
                 HStack(spacing: recipe.points("tag.gap")) {
-                    ForEach(tags, id: \.self) { tag in
-                        Text("#\(tag)".uppercased())
+                    ForEach(tags.metalKeyed { $0 }) { entry in
+                        Text("#\(entry.element)".uppercased())
                             .font(recipe.font("tag.font"))
                             .tracking(recipe.tracking("tag.tracking", size: recipe.fontSize("tag.font")))
                             .foregroundColor(t.engrave.color)

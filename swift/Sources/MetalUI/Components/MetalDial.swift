@@ -27,7 +27,9 @@ public struct MetalDial: View {
                 valueText: @escaping (Double) -> String = { String($0) },
                 onCurlRest: ((Double) -> Void)? = nil,
                 onFocusChange: ((Bool) -> Void)? = nil, onDragChange: ((Bool) -> Void)? = nil) {
-        _value = value; self.range = range; self.step = step; self.largeStep = largeStep ?? step * 10
+        // A value that isn't a number sits at the start of the reel.
+        _value = Binding(get: { value.wrappedValue.finite(or: range.lowerBound) }, set: { value.wrappedValue = $0 })
+        self.range = range; self.step = step; self.largeStep = largeStep ?? step * 10
         self.curl = min(.one, max(.zero, curl)); self.barLength = barLength
         self.marks = marks; self.ticks = ticks; self.tickStyle = tickStyle
         self.label = label; self.valueText = valueText; self.onCurlRest = onCurlRest

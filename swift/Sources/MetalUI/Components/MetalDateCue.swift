@@ -6,12 +6,19 @@ private enum MetalCivilDay {
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
         return calendar
     }
-    static func date(_ words: String) -> Date {
+    /// The day these words name, or nil: "2026-02-30" names none.
+    static func day(_ words: String) -> Date? {
         let parts = words.split(separator: "-").compactMap { Int($0) }
-        precondition(words.count == 10 && parts.count == 3 && parts[0] > 0, "MetalDateCue requires civil YYYY-MM-DD dates")
-        let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))!
-        precondition(civil(date) == words, "MetalDateCue requires valid civil dates")
+        guard words.count == 10, parts.count == 3, parts[0] > 0,
+              let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
+              civil(date) == words else { return nil }
         return date
+    }
+    /// A day for a limit or for today, which has to be some day: words that name none are the day it is now.
+    static func date(_ words: String) -> Date {
+        if let day = day(words) { return day }
+        metalWarn("a date cue needs days as YYYY-MM-DD, not \"\(words)\"; today is used")
+        return calendar.startOfDay(for: Date())
     }
     static func civil(_ date: Date) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
@@ -97,12 +104,16 @@ public struct MetalDateCue: View {
             open = false
         })
     }
+    /// A value that names no day is shown as the plain words it is.
     public var body: some View {
+        if MetalCivilDay.day(value) == nil { Text(value).font(.metal(MetalType.content)) } else { cue }
+    }
+    private var cue: some View {
         MetalPopover(label, description: resolved, isPresented: $open) {
             MetalNumericCue(label, value: quantity,
                 units: [MetalNumericCueUnit(id: "day", label: "calendar day", factor: 1, step: 1, smallStep: 1, largeStep: 7,
                     format: { display(MetalCivilDay.civil($0)) }, source: { words(MetalCivilDay.civil($0)) })],
-                in: MetalCivilDay.ordinal(bounds.lowerBound)...MetalCivilDay.ordinal(bounds.upperBound), footprint: footprint,
+                in: metalRange(MetalCivilDay.ordinal(bounds.lowerBound), MetalCivilDay.ordinal(bounds.upperBound)), footprint: footprint,
                 kind: .date, meaning: .time, raw: raw, readOnly: readOnly, allowTyping: false, locale: locale, resolved: resolved, hint: hint,
                 onOpenPicker: { if enabled && !readOnly { open = true } },
                 onBegin: { () -> Bool in
@@ -114,7 +125,7 @@ public struct MetalDateCue: View {
                 })
                 .accessibilityHint("Arrow keys change days. Shift changes weeks. Hold, Option Down, Return or Space opens Calendar.")
         } content: {
-            MetalCalendar("\(label) calendar", selection: selection, in: MetalCivilDay.date(bounds.lowerBound)...MetalCivilDay.date(bounds.upperBound))
+            MetalCalendar("\(label) calendar", selection: selection, in: metalRange(MetalCivilDay.date(bounds.lowerBound), MetalCivilDay.date(bounds.upperBound)))
                 .calendarTimeZone(MetalCivilDay.calendar.timeZone).calendarLocale(locale)
         }
         .onChange(of: enabled) { _, next in if !next { open = false } }

@@ -28,6 +28,9 @@ public struct MetalTagField: View {
     @State private var settled: Set<String>
     @State private var refusals: [String: Int] = [:]
     @State private var wordRefusals = 0
+    /// Text this field put in the line itself: it isn't typing, so it opens no menu.
+    @State private var placed: String?
+    @State private var spoken: String?
     @FocusState private var focused: Bool
     @MetalMotionPreference private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
@@ -62,7 +65,8 @@ public struct MetalTagField: View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         MetalWell(.field, radius: radius) {
             MetalTagRows(spacing: recipe.points("self.gap"), inputMinimum: recipe.points("self.input-min")) {
-                ForEach(tags, id: \.self) { tag in
+                ForEach(tags.metalKeyed { $0 }) { entry in
+                    let tag = entry.element
                     MetalTagKey(tag: tag, size: size, arrives: !settled.contains(tag), picked: picked == tag,
                                 refusals: refusals[tag, default: 0]) { remove(tag) }
                         .transition(leaving)
@@ -87,7 +91,13 @@ public struct MetalTagField: View {
         .overlay(alignment: .topLeading) { menu }
         .zIndex(menuShown ? Double.one : Double.zero)
         .opacity(isEnabled ? Double.one : MetalRecipes.field.scalar("state.disabled"))
-        .metalAnimation(.settle, value: tags)
+        // With motion off the keys are simply where they belong; one that arrives or leaves still fades.
+        .animation(reduceMotion ? nil : MetalMotion.resolve(.settle, reduceMotion: false).animation, value: tags)
+        .onChange(of: tags) { _, _ in
+            // Said once the host has taken the change, not when it was asked for.
+            if let spoken { AccessibilityNotification.Announcement(spoken).post() }
+            spoken = nil
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
     }
@@ -131,7 +141,15 @@ public struct MetalTagField: View {
     /// A comma in any script, a tab or a line break ends a word.
     private static let separators: Set<Character> = [",", "，", "、", "،", "\n", "\t"]
 
+    private func put(_ text: String) {
+        placed = text
+        query = text
+    }
+
     private func typed(_ now: String) {
+        let own = placed == now
+        placed = nil
+        if own { return }
         if !now.isEmpty { picked = nil }
         guard now.contains(where: Self.separators.contains) else {
             highlight = 0
@@ -141,13 +159,13 @@ public struct MetalTagField: View {
         var words = now.split(omittingEmptySubsequences: false, whereSeparator: Self.separators.contains).map(String.init)
         let rest = words.removeLast()
         let kept = add(words)
-        query = (kept + [rest.trimmingCharacters(in: .whitespaces)]).filter { !$0.isEmpty }.joined(separator: " ")
+        put((kept + [rest.trimmingCharacters(in: .whitespaces)]).filter { !$0.isEmpty }.joined(separator: " "))
         open = false
     }
 
     private func submit() {
         if menuShown, rows.indices.contains(highlight) { take(rows[highlight]) }
-        else if !query.isEmpty { query = add([query]).joined(separator: " ") }
+        else if !query.isEmpty { put(add([query]).joined(separator: " ")) }
         open = false
         focused = true
     }
@@ -155,19 +173,20 @@ public struct MetalTagField: View {
     private func leave() {
         picked = nil
         open = false
-        if creatable, !query.isEmpty { query = add([query]).joined(separator: " ") }
+        if creatable, !query.isEmpty { put(add([query]).joined(separator: " ")) }
     }
 
     private func escape() -> KeyPress.Result {
+        guard !metalIsComposing else { return .ignored }
         if menuShown { open = false; return .handled }
         guard !query.isEmpty else { return .ignored }
-        query = ""
+        put("")
         return .handled
     }
 
     /// The first press picks up the last tag; the second takes it away.
     private func backspace() -> KeyPress.Result {
-        guard query.isEmpty, let last = tags.last else { return .ignored }
+        guard query.isEmpty, !metalIsComposing, let last = tags.last else { return .ignored }
         guard let current = picked, let at = tags.firstIndex(of: current) else { picked = last; return .handled }
         remove(current)
         picked = tags.isEmpty ? nil : tags[min(at, tags.count - 1)]
@@ -175,13 +194,14 @@ public struct MetalTagField: View {
     }
 
     private func step(_ by: Int) -> KeyPress.Result {
-        guard query.isEmpty, !tags.isEmpty else { return .ignored }
+        guard query.isEmpty, !metalIsComposing, !tags.isEmpty else { return .ignored }
         guard let current = picked, let at = tags.firstIndex(of: current) else {
             guard by < 0 else { return .ignored }
             picked = tags.last
             return .handled
         }
-        picked = tags.indices.contains(at + by) ? tags[at + by] : nil
+        // Past the last tag is the line itself; before the first there is nothing, so it stays.
+        picked = at + by < 0 ? current : tags.indices.contains(at + by) ? tags[at + by] : nil
         return .handled
     }
 
@@ -223,17 +243,16 @@ public struct MetalTagField: View {
             added.append(tag)
         }
         if !added.isEmpty {
+            spoken = "Added \(added.joined(separator: ", "))"
             tags = next
-            note = "Added \(added.joined(separator: ", "))"
-        }
-        if let note { AccessibilityNotification.Announcement(note).post() }
+        } else if let note { AccessibilityNotification.Announcement(note).post() }
         return kept
     }
 
     private func remove(_ tag: String) {
         settled.remove(tag)
+        spoken = "Removed \(tag)"
         tags.removeAll { $0 == tag }
-        AccessibilityNotification.Announcement("Removed \(tag)").post()
     }
 
     /// The tag that refused rattles, or the word itself.
@@ -254,30 +273,30 @@ public struct MetalTagField: View {
     /// An exact match first, then the words that begin with what was typed, then the ones that hold it.
     private var rows: [Row] {
         guard let suggestions else { return [] }
-        let text = query.trimmingCharacters(in: .whitespaces)
+        let text = clean(query) ?? query.trimmingCharacters(in: .whitespaces)
         let free = suggestions.filter { word in !tags.contains { same($0, word) } }
         let matches = free.filter { text.isEmpty || $0.localizedCaseInsensitiveContains(text) }
         let exact = matches.filter { same($0, text) }
         let others = matches.filter { !same($0, text) }
         let begins = others.filter { $0.range(of: text, options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil }
         let holds = others.filter { word in !begins.contains(word) }
-        var result = (exact + begins + holds).map { Row(word: $0, isNew: false) }
+        var result = (exact + begins + holds).metalKeyed { $0 }.filter { $0.id == $0.element }.map { Row(word: $0.element, isNew: false) }
         if creatable, exact.isEmpty, let made = clean(query), !tags.contains(where: { same($0, made) }) {
             result.append(Row(word: made, isNew: true))
         }
-        return Array(result.prefix(Int(MetalRecipes.combobox.points("self.max-rows"))))
+        return Array(result.prefix(Int(whole: MetalRecipes.combobox.points("self.max-rows"))))
     }
 
     private var menuShown: Bool { open && focused && isEnabled && suggestions != nil && (!rows.isEmpty || !query.isEmpty) }
 
     private func take(_ row: Row) {
-        query = ""
-        _ = add([row.word])
+        // A word the field has no room for stays in the line.
+        put(add([row.word]).joined(separator: " "))
         open = false
     }
 
     private func move(_ by: Int) -> KeyPress.Result {
-        guard suggestions != nil else { return .ignored }
+        guard suggestions != nil, !metalIsComposing else { return .ignored }
         guard menuShown else { open = true; highlight = 0; return .handled }
         highlight = Swift.min(Swift.max(highlight + by, 0), Swift.max(rows.count - 1, 0))
         return .handled
@@ -315,7 +334,7 @@ public struct MetalTagField: View {
         }
         .padding(menu.points("self.pad"))
         .frame(width: width, alignment: .leading)
-        .metalAnimation(.settle, value: highlight)
+        .animation(reduceMotion ? nil : MetalMotion.resolve(.settle, reduceMotion: false).animation, value: highlight)
         .modifier(MetalMenuPlate(plated: true, shape: shape, recipe: menu, opaque: colorway.tokens.frostOpaque,
                                  reduceTransparency: reduceTransparency, dark: colorway == .graphite))
     }

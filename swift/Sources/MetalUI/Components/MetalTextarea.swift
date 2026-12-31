@@ -21,9 +21,9 @@ public struct MetalTextarea: View {
     public init(_ label: String, text: Binding<String>, minRows: Int = 3, maxRows: Int = 8, limit: Int? = nil, invalid: Bool = false, size: MetalTextareaSize = .large, counterThreshold: Double? = nil) {
         self.label = label
         self._text = text
-        self.minRows = minRows
-        self.maxRows = maxRows
-        self.limit = limit
+        self.minRows = max(1, min(minRows, maxRows))
+        self.maxRows = max(1, minRows, maxRows)
+        self.limit = limit.map { max(0, $0) }
         self.invalid = invalid
         self.size = size
         self.counterThreshold = min(1, max(0, counterThreshold ?? MetalRecipes.textarea.scalar("count.show")))

@@ -44,7 +44,7 @@ public struct MetalDotDisplay: View {
     public enum Size: String, Sendable { case `default` = "self", mini }
 
     public init(cols: Int, rows: Int, dots: [UInt8], inks: [MetalDotInk], size: Size = .default) {
-        self.cols = cols; self.rows = rows; self.dots = dots; self.inks = inks; self.size = size
+        self.cols = max(0, cols); self.rows = max(0, rows); self.dots = dots; self.inks = inks; self.size = size
     }
 
     public static func pitch(_ size: Size = .default) -> CGFloat { MetalRecipes.dotDisplay.points("\(size.rawValue).pitch") }
@@ -64,7 +64,7 @@ public struct MetalDotDisplay: View {
                     byInk[at].addRect(CGRect(x: CGFloat(x) * pitch + inset, y: CGFloat(y) * pitch + inset, width: dot, height: dot))
                 }
             }
-            for (i, path) in byInk.enumerated() { context.fill(path, with: .color(i == .zero ? off : fills[i])) }
+            for (i, path) in byInk.enumerated() { context.fill(path, with: .color(i == .zero || !fills.indices.contains(i) ? off : fills[i])) }
         }
         .frame(width: CGFloat(cols) * pitch, height: CGFloat(rows) * pitch)
         .accessibilityHidden(true)

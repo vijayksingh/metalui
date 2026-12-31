@@ -31,7 +31,8 @@ public struct MetalCombobox: View {
                 }
             }
             if !query.isEmpty {
-                ForEach(items.filter { $0.localizedCaseInsensitiveContains(query) }, id: \.self) { item in
+                ForEach(items.filter { $0.localizedCaseInsensitiveContains(query) }.metalKeyed { $0 }) { entry in
+                    let item = entry.element
                     Button(item) { selection = item; query = item }.buttonStyle(.plain)
                 }
             }
