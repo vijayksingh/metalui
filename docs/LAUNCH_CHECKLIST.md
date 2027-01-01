@@ -42,7 +42,7 @@ These are facts about the repo today, not guesses.
 
 **Section 6, agent surfaces, live, 2026-10-01:** `/AI.md` (201 kB), `/llms.txt`, `/robots.txt`, `/sitemap.xml`, `/components.json` and `/icons.json` all 200 with the right content types; all 91 links in `AI.md` and `llms.txt` resolve; all 88 component guides exist. `llms.txt` and `AI.md` now say how to install (npm, shadcn, blocks, SwiftUI), that the package is ESM only, and link the changelog.
 
-- [ ] `AI.md` is 201 kB (about 50k tokens): consider a short entry guide plus per-component guides fetched on demand. Try it for real: give an agent only `https://metalui.dev/AI.md`, ask for a settings panel, and fix what it gets wrong.
+- [ ] `AI.md` is a short entry guide since 2027-01-02 (31 kB; each component's guide is fetched on demand). Try it for real: give an agent only `https://metalui.dev/AI.md`, ask for a settings panel, and fix what it gets wrong.
 
 **Section 10, the repository as a public product, 2026-10-01:** added `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, bug and feature issue forms (blank issues off), a pull request template, `CODEOWNERS` and Dependabot config. Set on GitHub: 8 topics, private vulnerability reporting, Dependabot alerts and security updates, Discussions on, `main` protected against force-push and deletion (pull requests are not required, direct pushes remain the workflow), and a ruleset that stops `v*` release tags being moved or deleted. Already on: secret scanning with push protection.
 

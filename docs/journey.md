@@ -283,36 +283,42 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **What the last films found:** a dragged sheet moved twice as far as the finger, because Base UI moves it with one property and our style moved it again with another. Sorted rows all crossed in one spot, words on top of words. An attachment jumped when its status changed.
 - **Media hooks:** the slow-motion strips, one pair for each component.
 
+### Everything still open (2 January)
+
+- **The itch:** the report on breaking MetalUI ended with a list of what was still open, and this page kept a longer one. The owner: "fix all open items".
+- **The system behind it:** half of the list was there because of two missing things. SwiftUI had no panel of its own, so menus, selects, popovers and pickers opened in Apple's popover with our plate drawn inside it, and a tooltip was cut at the edge of the window. And 22 SwiftUI components had been placeholders since October (this page said 21), because the first round of ports stopped at the ones a canvas app needed.
+- **A panel of our own:** on the Mac it is a small window beside the thing that opened it. Nothing in the app can cover or cut it, and it can't leave the screen. Its shadows are drawn in a second window that lets clicks through, because a shadow over the button you came from would take the pointer away from it. Tooltips use it as well, so an app has nothing to set up for them any more.
+- **The 22 components:** four helpers wrote them side by side, each with the web version open and one brief: the same look, the same states, the same words. They also compared behaviour, and that turned up faults on the web side. The split pane jumped up to 6 px when you took hold of its divider, ignored right to left, and crept through sizes below its smallest. The arrow of a sorted column dimmed under the pointer.
+- **Right to left without asking for it:** tabs, toolbars, switchers and menus got the arrow keys wrong on a right-to-left page unless the app wrapped itself in a provider. The plan was a warning. The slider already asked the page which way it reads, so now they all do. Proof: the same key pressed on five components, both ways round.
+- **A version nobody had raised:** copying a component from the site asked for package 0.4. In a 0.x range that never reaches 0.5, so a copied component got tokens from two releases ago. The number was kept by hand, with a note to raise it. It is read from the package now.
+- **An alert nobody could fix:** the last security alert was in Pillow, which has no fixed release. One chart in the film's music tools needed it, through a plotting library. The chart is an SVG now, and both packages are gone.
+- **A guide an agent can afford:** `AI.md` had grown to 347 kB, about 90,000 tokens, most of it about components nobody had asked for. It is 31 kB: setup, the rules for the whole library, and every component with a link to its own guide.
+- **Smaller things:** the Island has a docs page, and so has the Dial, which nobody had noticed had none. The three newest objects on the front pages drift, and the three heaviest lie still, so the pages move no more than their budget. Menus can have headings on the web too, Tab walks the rows of the command palette, and a bar can name the side its tooltips open on.
+- **What couldn't be tried:** SwiftUI takes the Mac's Keyboard navigation setting from the system itself. We tried four ways to make one program believe it is on, and none works, so someone has to switch it on for a minute.
+- **Media hooks:** each ported component beside its web version; the split pane before and after; the two sizes of `AI.md`.
+
 ## Open gaps
 
-As of 2026-12-10, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
+As of 2027-01-02, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 - The repository weighs 352 MB, 338 MB of it old screenshots in history, and every SwiftPM user downloads it; 911 public commits carry a personal email address. Fixing either rewrites history.
 - Only Button and Surface are checked for styling from the published package (every export is checked for rendering); CI's browser tests still don't block a merge. The full suite passes on vm-agent as of 10 December; the idle-performance gate failed again on 27 December, for the reasons below.
-- The idle-performance check needs its budgets reviewed. The frosted gallery and its 100 icon pages have none yet. The two front pages each run three more floating animations than their budget allows: the two frosted icons and the morphing key added on 27 December. Their layout and style work stayed inside the budget. Either three older floating objects come off or the budget goes up.
-- Three feature tests no longer match the morphing page. Two look for the icon's name on the big icon in Try it, which the page stopped writing when it got its own player. One presses the only More button, and there are two now.
+- The idle-performance budgets were set by hand on 2 January for the new pages and the front pages. The front pages were counted in a browser and fit. The full check hasn't run since.
+- The three feature tests that no longer matched the morphing page are corrected, and haven't been run.
 - The SwiftUI versions of the code field, tag field and tree have been clicked and typed in at random on a Mac, off screen. Nobody has used them by hand, or on a phone. The SwiftUI code field edits only from the end, as Apple's own passcode entry does, so a wrong digit in the middle means deleting back to it.
-- The three new docs pages have no idle-performance budget yet.
 - Touch was tried in a simulated phone browser only. No MetalUI component from this week has been used on a real phone.
-- A SwiftUI tooltip stays in the window only when the app puts `metalTooltipHost()` on its root view. Without it, a long one near the edge is cut. The guide now says so; a host that sets itself up would be better.
-- Copying the three new components from the site needs a newer package than the site asks for. Raise the version named in `scripts/build-registry.mjs` (TOKENS_SINCE) at the next release, before the site deploys.
-- On a right-to-left web page the arrow keys in tabs, toolbars and menus are right only inside `DirectionProvider`. A page that forgets it gets no warning.
-- The keyboard in SwiftUI has been tried with the Mac's Keyboard navigation off, with and without `metalKeyboardStops`. With it on, a control should be one stop with a green ring; nobody has seen that yet.
-- 21 SwiftUI components are still placeholders with the web's names and arguments and the Mac's own look, the combobox, the radio group and pagination among them. The site's page of unfinished work lists them.
-- The SwiftUI morphs haven't been seen running: no one has opened them in an app or the simulator since they were redrawn.
-- In SwiftUI at 16 points, a few icons (pause, group, tidy, send away) have a drawing of their own for that size. A morph draws the large version and swaps when it lands, so pause widens by about a third of a point and the other three change shape. Read from the code, not seen running.
+- The site's copy instructions now ask for the package's own version, which is still 0.6.0. What is on main needs the next one, so push main and release together.
+- With the Mac's Keyboard navigation on, a SwiftUI control should be one stop with a green ring. Nobody has seen that yet: no program can pretend the setting is on. The tries for it are ready (`break … --keyboard`).
+- The 22 SwiftUI components written on 2 January haven't been compiled or looked at yet.
+- The SwiftUI morphs haven't been seen in between: the breaking tool never counts as the front app, and the icons hold still then. It says it is in front from the next build on.
+- At 16 points a SwiftUI morph fades from its last frame to the small drawing of pause, group, tidy and send away. Written on 2 January, not seen yet.
 - Four more feature tests failed on GitHub for 0.6.0 (949 of 959 passed, three more on a second try): the hold-to-delete lid, the AI composer under reduced motion, the off-screen spinner and the icon detail pages. The lid, the spinner and the composer were each tried on the live site and work. The detail pages ran out of time taking screenshots. GitHub's slow machine is the likely cause of all four.
-- One security alert has no fix to install: Pillow 13.0.0, its newest version, can crash on an integer division in ImageMath. Only the launch film's music tools install Pillow, through matplotlib, and nothing there calls ImageMath.
 - The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.
-- The frosted icons are React only. SwiftUI has no version, and they aren't in the shadcn registry.
+- The frosted icons have no SwiftUI version and aren't in the shadcn registry. Both are being made.
 - npm doesn't yet let GitHub publish `@unlocalhosted/metalui-icons`. Until the owner allows it, the next release will stop at the icons package, after MetalUI itself has gone out. The command is in `docs/RELEASING.md`.
-- The Island has no docs page, though every component should have one. Most of November's SwiftUI additions (menu sections, tooltip edges, palette keys, keyboard stops) have no React twin yet.
+- Keyboard stops (`metalKeyboardStops`) are SwiftUI only. The web needs none: Tab reaches every control there.
 - React Plumber's ledgers hold 3,657 places of known drift in the library and 1,259 in the docs site; 29 are paid down by hand. Since 0.11 (ledgers re-recorded on 2026-12-11: 1,259 in the site, 3,657 in the library) Plumber can fix recorded debt once a person picks the token. The configs don't yet name the site's component folders or the library's `mu-` part names, which 0.11 proposes.
-- The docs build bakes in the live GitHub star count, so two builds of one commit differ on every page.
-- `AI.md` is 201 kB, about 50,000 tokens for an agent to read.
-The November host fixes (chapter 7) are partly unseen in a running app.
-- Every test run rewrites the committed captures byte-differently, which is how the repository got heavy.
-- A decision on what the web does in place of a haptic is still open (backlog, "Snap guides").
+- The November host fixes (chapter 7) have tries now, and wait for the next build to be seen.
 
 ---
 
