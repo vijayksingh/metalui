@@ -242,6 +242,8 @@ interface Item {
   dur: string;
   drift: [string, string];
   live?: boolean;
+  /** Lies still: big, far back, and a blurred thing that moves is the dearest to draw. */
+  still?: boolean;
   /** Drawn larger (or smaller) than life. The x-ray lays its face out at this zoom, so the object lands on itself. */
   zoom?: number;
   node: (ctx: Ctx) => React.ReactNode;
@@ -253,7 +255,7 @@ const ITEMS: Item[] = [
     // a checkbox opens its x-ray, and is what flies: the lines stay on the table
     node: ({ openXray, seeds, onSeed, away }) => <TableLines config={seeds.checkbox} onConfig={(c) => onSeed('checkbox', c)} open={(part) => openXray('checkbox', part)} away={away} />,
   },
-  { id: 'link', table: ['66.5%', '4.1%'], space: ['50%', '14%', -420, -12], dur: '30s', drift: ['-30px', '26px'], live: true, node: ({ openXray, seeds }) => <TableLinkCard config={seeds.link} open={() => openXray('link')} /> },
+  { id: 'link', table: ['66.5%', '4.1%'], space: ['50%', '14%', -420, -12], dur: '30s', drift: ['-30px', '26px'], live: true, still: true, node: ({ openXray, seeds }) => <TableLinkCard config={seeds.link} open={() => openXray('link')} /> },
   { id: 'swatch', table: ['87%', '21.6%'], space: ['70%', '33%', -140, -18], dur: '24s', drift: ['-18px', '30px'], live: true, node: ({ openXray, seeds }) => <TableSwatch config={seeds.swatch} open={() => openXray('swatch')} /> },
   {
     // the brand, front and centre among the things it makes; hung back in the scene like its neighbours.
@@ -297,10 +299,10 @@ const ITEMS: Item[] = [
   { id: 'toast', table: ['29.6%', '43%'], space: ['50%', '32%', -300, -8], dur: '31s', drift: ['16px', '-8px'], live: true, node: ({ openXray, seeds }) => <TableToast config={seeds.toast} open={() => openXray('toast')} /> },
   { id: 'menu', table: ['4%', '18.6%'], space: ['89%', '15%', -380, -16], dur: '34s', drift: ['12px', '20px'], live: true, node: ({ openXray, seeds }) => <TableMenu config={seeds.menu} open={() => openXray('menu')} /> },
   // the dialog's plate, set to its config: its x-ray lands on the plate itself
-  { id: 'dialog', table: ['71.2%', '84.4%'], space: ['89%', '71%', -480, 12], dur: '36s', drift: ['-14px', '18px'], live: true, zoom: 0.6, node: ({ openXray, seeds }) => <TableDialog config={seeds.dialog} open={() => openXray('dialog')} /> },
+  { id: 'dialog', table: ['71.2%', '84.4%'], space: ['89%', '71%', -480, 12], dur: '36s', drift: ['-14px', '18px'], live: true, still: true, zoom: 0.6, node: ({ openXray, seeds }) => <TableDialog config={seeds.dialog} open={() => openXray('dialog')} /> },
   {
     // the palette's still, set to its config; a click opens the x-ray, which lands on the same palette
-    id: 'palette', table: ['71.2%', '39.2%'], space: ['69%', '71%', -520, -16], dur: '38s', drift: ['-10px', '-14px'], live: true, zoom: 0.7,
+    id: 'palette', table: ['71.2%', '39.2%'], space: ['69%', '71%', -520, -16], dur: '38s', drift: ['-10px', '-14px'], live: true, still: true, zoom: 0.7,
     node: ({ openXray, seeds }) => <TablePalette config={seeds.palette} open={() => openXray('palette')} />,
   },
   {
@@ -576,7 +578,7 @@ export function FloatingTable({ mode, lifted, seeds, onSeed, onXray }: { mode: '
             visibility: lifted?.from === it.id && !lifted.part ? 'hidden' : undefined,
           } as React.CSSProperties;
           return (
-            <div key={it.id} data-float={it.id} className={['drift-item', mode === 'space' ? 'in-space' : '', it.live ? 'is-live' : ''].join(' ')} style={style}>
+            <div key={it.id} data-float={it.id} className={['drift-item', mode === 'space' ? 'in-space' : '', it.live ? 'is-live' : '', it.still ? 'is-still' : ''].join(' ')} style={style}>
               <div style={it.zoom ? { zoom: it.zoom } : undefined}>{it.node({ openXray: (kind, part) => onXray({ kind, from: it.id, part, zoom: it.zoom } as XrayOpen), chip, setChip, seeds, onSeed, away: lifted?.from === it.id ? lifted.part : undefined })}</div>
             </div>
           );

@@ -1,7 +1,7 @@
 import { plumb } from '@unlocalhosted/react-plumber/vite';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import type { UserConfig } from 'vite';
+import type { Plugin, UserConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -11,6 +11,7 @@ const pkg = (p: string) => fileURLToPath(new URL(`../../packages/metalui/${p}`, 
 
 /* The repository's star count, read once when the site is built so every visitor sees a number even
  * when GitHub's anonymous API limit is spent on their address; the page refreshes it live when it can.
+ * It is a file of its own, stars.json: inside the code it gave every page another name in each build.
  * Any failure ships null and the page's live read fills it in. */
 async function githubStars(): Promise<number | null> {
   try {
@@ -22,10 +23,17 @@ async function githubStars(): Promise<number | null> {
   }
 }
 
-export default defineConfig(async () => ({
+const stars = (): Plugin => ({
+  name: 'metalui-stars',
+  apply: 'build',
+  async generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'stars.json', source: JSON.stringify({ count: await githubStars() }) });
+  },
+});
+
+export default defineConfig(() => ({
   // React Plumber on the dev server (Alt+B); the browser tests run without it (playwright.config.ts)
-  plugins: [...(process.env.METALUI_E2E ? [] : [plumb()]), react(), tailwindcss()],
-  define: { __GITHUB_STARS__: JSON.stringify(await githubStars()) },
+  plugins: [...(process.env.METALUI_E2E ? [] : [plumb()]), react(), tailwindcss(), stars()],
   // The library's generated registry, icons and agent docs are served as the site's static files.
   publicDir: pkg('public'),
   resolve: {

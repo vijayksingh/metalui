@@ -13,8 +13,11 @@ function readStars(): { count: number; at: number } | null {
   try { return JSON.parse(localStorage.getItem(STARS_KEY) ?? 'null'); } catch { return null; }
 }
 
-/* The count baked in at build time shows first; one live request per page load, at most one every 15
- * minutes per visitor (the anonymous API allows 60 an hour per address), replaces it and is kept for next time. */
+/* The count from when the site was built, for a visitor GitHub won't answer. */
+const builtStars = () => fetch('/stars.json').then((r) => (r.ok ? r.json() : null)).then((file) => (typeof file?.count === 'number' ? file.count as number : null)).catch(() => null);
+
+/* One live request per page load, at most one every 15 minutes per visitor (the anonymous API allows 60 an hour
+ * per address). Its answer is kept for next time. */
 function fetchStars(): Promise<number | null> {
   starsRequest ??= fetch(`https://api.github.com/repos/${REPO}`, { headers: { Accept: 'application/vnd.github+json' } })
     .then((r) => (r.ok ? r.json() : null))
@@ -23,12 +26,13 @@ function fetchStars(): Promise<number | null> {
       if (count !== null) try { localStorage.setItem(STARS_KEY, JSON.stringify({ count, at: Date.now() })); } catch { /* storage blocked */ }
       return count;
     })
-    .catch(() => null);
+    .catch(() => null)
+    .then((count) => count ?? builtStars());
   return starsRequest;
 }
 
 export function useGithubStars(): number | null {
-  const [stars, setStars] = React.useState<number | null>(() => readStars()?.count ?? __GITHUB_STARS__);
+  const [stars, setStars] = React.useState<number | null>(() => readStars()?.count ?? null);
   React.useEffect(() => {
     const kept = readStars();
     if (kept && Date.now() - kept.at < STARS_TTL) return;

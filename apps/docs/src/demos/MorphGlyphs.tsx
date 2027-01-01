@@ -4,9 +4,9 @@ import { SPRINGS } from '../../../../packages/metalui/src/motion/springs.generat
 import { useReducedMotion } from '@unlocalhosted/metalui';
 
 /** A frame drawn statically, with the same rendering MorphIcon uses. */
-function Still({ frame, size = 32 }: { frame: MorphFrame; size?: number }) {
+function Still({ frame, size = 32, name }: { frame: MorphFrame; size?: number; name?: MorphIconName }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-glyph={name} className="shrink-0">
       <MorphGlyph frame={frame} />
     </svg>
   );
@@ -97,7 +97,7 @@ export function MorphPlayer({ name, size = 40, speed = 1 }: { name: MorphIconNam
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [name, reduced]);
-  return <Still frame={frame} size={size} />;
+  return <Still frame={frame} size={size} name={name} />;
 }
 
 /** One pair held at seven moments, drawn still. */

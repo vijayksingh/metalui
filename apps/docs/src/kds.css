@@ -645,7 +645,7 @@ html.rm .xr-iso, html.rm .xr-cap, html.rm .xr-face, html.rm .xr-card, html.rm .x
   font: 500 9px/12px var(--mono); letter-spacing: .11em; text-transform: uppercase; color: var(--green-deep); white-space: nowrap; }
 .drift-item.is-live:hover::after { opacity: 1; }
 @keyframes drift { from { transform: translate(0, 0) rotate(var(--r0, 0deg)); } to { transform: translate(var(--dx, 40px), var(--dy, -24px)) rotate(var(--r1, 0deg)); } }
-html.rm .drift-item { animation: none; }
+html.rm .drift-item, .drift-item.is-still { animation: none; }
 @media (prefers-reduced-motion: reduce) { .drift-item { animation: none; } }
 .xr-overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--page) 70%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); animation: rise var(--spring-surface-d) var(--spring-surface) both; }
@@ -721,7 +721,7 @@ html.rm .drift-item { animation: none; }
   from { transform: translate3d(0, 0, var(--z, 0px)) rotateY(var(--turn, 0deg)) rotateX(2deg); }
   to { transform: translate3d(var(--dx, 40px), var(--dy, -24px), var(--z, 0px)) rotateY(calc(var(--turn, 0deg) * .6)) rotateX(-2deg); }
 }
-html.rm .drift-item.in-space { animation: none; transform: translate3d(0, 0, var(--z, 0px)) rotateY(var(--turn, 0deg)); }
+html.rm .drift-item.in-space, .drift-item.in-space.is-still { animation: none; transform: translate3d(0, 0, var(--z, 0px)) rotateY(var(--turn, 0deg)); }
 @media (max-width: 700px) { .drift-item.in-space { zoom: .72; } .drift-item.in-space[data-float="wordmark"] { zoom: 1; } .landing-line { font-size: 22px; line-height: 28px; } }
 
 /* "Browse Components": each object flies from space to its place on the table */

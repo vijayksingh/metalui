@@ -42,9 +42,9 @@ test('pressing a control morphs its glyph through in-between frames and turns it
   expect(frames.some(frame => frame !== start && frame !== frames.at(-1))).toBe(true);
   await expect(sync).toHaveAccessibleName('Offline');
   // A direction is a turn of one glyph.
-  const disclosure = page.getByRole('button', { name: 'More', exact: true });
-  await disclosure.click();
-  const less = page.getByRole('button', { name: 'Less', exact: true });
+  const controls = page.locator('#in-controls');
+  await controls.getByRole('button', { name: 'More', exact: true }).click();
+  const less = controls.getByRole('button', { name: 'Less', exact: true });
   await expect(less).toHaveAttribute('aria-expanded', 'true');
   await expect(less.locator('svg[data-glyph]')).toHaveAttribute('data-turn', '180');
 });

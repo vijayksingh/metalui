@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useDialKit } from 'dialkit';
-import { Button, ContextMenu, Cue, IconButton, Menu, MenuItem, MenuCheckboxItem, MenuSeparator, ToastProvider, useToast, Surface } from '@unlocalhosted/metalui';
+import { Button, ContextMenu, Cue, IconButton, Menu, MenuItem, MenuCheckboxItem, MenuSection, MenuSeparator, ToastProvider, useToast, Surface } from '@unlocalhosted/metalui';
 import { DuplicateIcon, MoreIcon, PinIcon, LayoutIcon, ShareIcon, TrashIcon } from '@unlocalhosted/metalui/icons';
 import reactSource from '../../../../../packages/metalui/src/components/menu/menu.tsx?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
@@ -58,9 +58,13 @@ function SettingsMenu() {
   const [selection, setSelection] = React.useState<'mixed' | 'all' | 'none'>('mixed');
   return <div data-testid="menu-settings" className="mu-stack gap-mu-related items-start">
     <Menu trigger={<Button>View settings</Button>}>
-      <MenuCheckboxItem checked={guides} onCheckedChange={setGuides}>Show guides</MenuCheckboxItem>
-      <MenuCheckboxItem checked={selection === 'all'} indeterminate={selection === 'mixed'} onCheckedChange={(on) => setSelection(on ? 'all' : 'none')}>Select all layers</MenuCheckboxItem>
-      <MenuCheckboxItem checked disabled>Keep proportions</MenuCheckboxItem>
+      <MenuSection title="On the canvas">
+        <MenuCheckboxItem checked={guides} onCheckedChange={setGuides}>Show guides</MenuCheckboxItem>
+        <MenuCheckboxItem checked disabled>Keep proportions</MenuCheckboxItem>
+      </MenuSection>
+      <MenuSection title="Layers">
+        <MenuCheckboxItem checked={selection === 'all'} indeterminate={selection === 'mixed'} onCheckedChange={(on) => setSelection(on ? 'all' : 'none')}>Select all layers</MenuCheckboxItem>
+      </MenuSection>
     </Menu>
     <span role="status" className="type-meta text-ink2">{guides ? 'Guides visible' : 'Guides hidden'} · {selection === 'mixed' ? 'Some layers' : selection === 'all' ? 'All layers' : 'No layers'}</span>
   </div>;
@@ -118,6 +122,7 @@ export default function MenuPage() {
             ['ContextMenu', 'menu, heading?, children (the target)', 'At the pointer: the correction popover.'],
             ['MenuItem', 'onSelect, icon?, shortcut?, danger?, disabled?', '30 tall; Title Case.'],
             ['MenuCheckboxItem', 'checked?, defaultChecked?, onCheckedChange?, indeterminate?, disabled?, closeOnClick?, shortcut?', '14 glyph; stays open by default.'],
+            ['MenuSection', 'title', 'Rows under an engraved heading, with a rule above it unless it comes first.'],
             ['MenuSeparator', '–', 'An engraved rule.'],
           ]}
         />
