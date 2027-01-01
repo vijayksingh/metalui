@@ -118,7 +118,8 @@ private struct MetalIconButtonStyle: ButtonStyle {
             }
             .overlay {
                 if (isFocused || focused) && isEnabled {
-                    shape.strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)
+                    MetalRounded(radius: tool ? recipe.points("tool.radius") : height / 2).inset(by: MetalRing.focusWidth / 2)
+                        .stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)
                 }
             }
             .overlay {

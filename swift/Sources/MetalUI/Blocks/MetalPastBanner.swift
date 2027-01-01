@@ -42,8 +42,8 @@ public struct MetalPastBanner: View {
                 .focused($backFocused)
                 .overlay {
                     if backFocused {
-                        Capsule().stroke(MetalShared.focus.color,
-                                         lineWidth: MetalRecipes.button.points("self.focus-width"))
+                        MetalRounded(radius: MetalPastBannerMetrics.buttonHeight / 2)
+                            .stroke(MetalShared.focus.color, lineWidth: MetalRecipes.button.points("self.focus-width"))
                     }
                 }
                 .onHover { hovering = $0 }

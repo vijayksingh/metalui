@@ -78,7 +78,8 @@ struct MetalSwitchTrack<Value: Hashable>: View {
                         .contentShape(Capsule())
                         .overlay {
                             if focused && isEnabled && entry.id == row.ringed {
-                                Capsule().strokeBorder(MetalShared.focus.color, lineWidth: recipe.points("option.focus-width"))
+                                MetalRounded(radius: h / 2).inset(by: recipe.points("option.focus-width") / 2)
+                                    .stroke(MetalShared.focus.color, lineWidth: recipe.points("option.focus-width"))
                             }
                         }
                 }

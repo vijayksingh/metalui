@@ -54,6 +54,8 @@ public struct MetalMorphIcon: View {
             }
         }
         .frame(width: size, height: size)
+        // On its way to the next icon it still takes the press of the button it is in.
+        .contentShape(Rectangle())
         .accessibilityHidden(true)
         .task(id: request) { await transition() }
         .onDisappear { flight = nil }

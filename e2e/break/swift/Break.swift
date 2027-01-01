@@ -28,6 +28,8 @@ struct Try {
     let use: Bool
     /// Where to click before the picture, from the component's own corner, and the keys pressed after it, by code.
     let clicks: [CGPoint]
+    /// Where the pointer is dragged to after the last click went down.
+    let to: CGPoint?
     let keys: [UInt16]
     /// Words that must be read off the picture: rows sharing an id were dropped once, and no picture looked wrong for it.
     let shows: [String]
@@ -81,8 +83,20 @@ private struct Place: View {
     }
 }
 
+/// The program never comes to the front, and macOS gives an app behind another only its buttons' clicks: no drag ever
+/// reached a slider. So it tells SwiftUI that it is in front.
+private final class Front: NSApplication {
+    override var isActive: Bool { true }
+}
+
+private final class Host<Content: View>: NSHostingView<Content> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 private final class Desk: NSWindow {
     override var canBecomeKey: Bool { true }
+    override var isKeyWindow: Bool { true }
+    override var isMainWindow: Bool { true }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
@@ -101,8 +115,8 @@ enum Break {
     nonisolated(unsafe) static var beat = Date()
     static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, mirrored = false, settle = 0.12
 
-    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, ring: Bool? = nil, @ViewBuilder _ make: @escaping @MainActor () -> V) {
-        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, keys: keys, shows: shows, lacks: lacks, within: within, ring: ring, make: { AnyView(make()) }))
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, drag: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, ring: Bool? = nil, @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, to: drag, keys: keys, shows: shows, lacks: lacks, within: within, ring: ring, make: { AnyView(make()) }))
     }
 
     static func main() {
@@ -163,7 +177,7 @@ enum Break {
     // MARK: one program that shows them until one stops it
 
     private static func child(_ folder: URL, from: Int) {
-        let app = NSApplication.shared
+        let app = Front.shared
         app.setActivationPolicy(.prohibited)
         app.finishLaunching()
         watch()
@@ -192,14 +206,14 @@ enum Break {
 
     private static func show(_ one: Try, _ index: Int, _ folder: URL) -> String {
         let seen = Seen()
-        let host = NSHostingView(rootView: Place(content: one.make(), seen: seen))
+        let host = Host(rootView: Place(content: one.make(), seen: seen))
         host.frame = CGRect(origin: .zero, size: sheet)
         let desk = Desk(contentRect: CGRect(x: -30_000, y: -30_000, width: sheet.width, height: sheet.height), styleMask: .borderless, backing: .buffered, defer: false)
         desk.isReleasedWhenClosed = false
         desk.contentView = host
         desk.orderBack(nil); desk.makeKey()
         spin(settle)
-        if !one.clicks.isEmpty { press(desk, one.clicks, one.keys) }
+        if !one.clicks.isEmpty { press(desk, one.clicks, one.to, one.keys) }
         if after, one.use { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         var faults: [String] = [], read: [String] = []
         let size = seen.size
@@ -256,11 +270,18 @@ enum Break {
     // MARK: use
 
     /// A click or two and the keys after them, the same every time: for what the keyboard should reach.
-    private static func press(_ desk: NSWindow, _ clicks: [CGPoint], _ keys: [UInt16]) {
-        for click in clicks {
-            let at = CGPoint(x: inset + click.x, y: sheet.height - inset - click.y)
-            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-                if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
+    private static func press(_ desk: NSWindow, _ clicks: [CGPoint], _ to: CGPoint?, _ keys: [UInt16]) {
+        func point(_ type: NSEvent.EventType, _ at: CGPoint) {
+            if let event = NSEvent.mouseEvent(with: type, location: CGPoint(x: inset + at.x, y: sheet.height - inset - at.y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
+            spin(0.02, hiding: desk)
+        }
+        for (index, click) in clicks.enumerated() {
+            point(.leftMouseDown, click)
+            if let to, index == clicks.count - 1 {
+                for step in 1...8 { let part = CGFloat(step) / 8; point(.leftMouseDragged, CGPoint(x: click.x + (to.x - click.x) * part, y: click.y + (to.y - click.y) * part)) }
+                point(.leftMouseUp, to)
+            } else {
+                point(.leftMouseUp, click)
             }
             // Past the wait for a second click, so what comes next doesn't arrive before the click has counted.
             spin(NSEvent.doubleClickInterval + 0.1, hiding: desk)

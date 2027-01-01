@@ -405,10 +405,18 @@ extension Break {
         // The question an alert dialog asks: Cancel has the keyboard as it opens, and a ring to say so.
         add("Tab", "a question: Cancel ringed, Space presses it", use: false, click: CGPoint(x: 500, y: 300), keys: [49], shows: ["pressed 1"], ring: true) { Pressed(typing: false) { hit in Asked(hit: hit) } }
         // Measured from the left, drawn from the right: a click near the left end is the most in a right-to-left app.
-        for (what, way, ends) in [("least", LayoutDirection.leftToRight, "at 0"), ("most, right to left", LayoutDirection.rightToLeft, "at 100")] {
-            add("Pointer", "slider clicked near its left end: \(what)", use: false, click: CGPoint(x: 30, y: 15), shows: [ends]) {
-                Hold(50.0) { v in VStack(alignment: .leading, spacing: 12) { MetalSlider(value: v, in: 0...100, step: 50, largeStep: 50, label: "Level") { "\(Int($0))" }.frame(width: 300, height: 30); Text("at \(Int(v.wrappedValue))") }.environment(\.layoutDirection, way) }
+        for (what, way, clicked, dragged) in [("", LayoutDirection.leftToRight, "at 0", "at 100"), (", right to left", LayoutDirection.rightToLeft, "at 100", "at 0")] {
+            func level(_ v: Binding<Double>) -> some View {
+                VStack(alignment: .leading, spacing: 12) { MetalSlider(value: v, in: 0...100, step: 50, largeStep: 50, label: "Level", valueText: { "\(Int($0))" }).frame(width: 300, height: 30); Text("at \(Int(v.wrappedValue))") }.environment(\.layoutDirection, way)
             }
+            add("Pointer", "slider clicked near its left end\(what)", use: false, click: CGPoint(x: 30, y: 15), shows: [clicked]) { Hold(50.0) { level($0) } }
+            add("Pointer", "slider dragged from its middle to its right end\(what)", use: false, click: CGPoint(x: 150, y: 15), drag: CGPoint(x: 290, y: 15), shows: [dragged]) { Hold(50.0) { level($0) } }
+        }
+        add("Pointer", "dial dragged from its left to its upper right: more", use: false, click: CGPoint(x: 20, y: 59), drag: CGPoint(x: 90, y: 34), lacks: ["at 50"]) {
+            Hold(50.0) { v in VStack(alignment: .leading, spacing: 12) { MetalDial(value: v, in: 0...100, step: 1, largeStep: 10, label: "Level"); Text("at \(Int(v.wrappedValue))") } }
+        }
+        add("Pointer", "time scrubber dragged back: not now", use: false, click: CGPoint(x: 300, y: 26), drag: CGPoint(x: 60, y: 26), lacks: ["at now"]) {
+            Hold(Date?.none) { v in VStack(alignment: .leading, spacing: 12) { MetalTimeScrubber(range: now.addingTimeInterval(-6 * 86_400)...now, selection: v); Text(v.wrappedValue == nil ? "at now" : "at then") } }
         }
         add("Ordinary", "menu at a click 200 along", use: false) { Color.gray.opacity(0.2).frame(width: 300, height: 40).metalMenu(isPresented: .constant(true), at: CGPoint(x: 200, y: 20), items: [MetalMenuItem("Open", icon: .document) {}, MetalMenuItem("Rename") {}]) }
         // Nothing is opened, clicked or pressed: a page doesn't start with a ring on it.

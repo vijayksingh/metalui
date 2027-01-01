@@ -41,6 +41,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - SwiftUI: a dialog with a long body scrolls between its title and its buttons, and it gives way in a place narrower than 360 points.
 - SwiftUI: rows that share an id or a value all show, each with its own words. The command palette drew one row of four, and the thumb of a switcher could cover a word.
 - SwiftUI: a tag field with tags in it no longer shows its label as if it had been typed. Tabs and a switcher with no options draw nothing.
+- SwiftUI: a click in the empty middle of a radio button chooses it, and its rows stand as far apart as on the web. An icon that is changing into another still takes the press.
 - SwiftUI: whatever Tab reaches shows the green ring, and Space presses it. A toggle and a person or colour cue ignored Space, radio keys showed no ring, and links, ink picks and checkboxes had one that was never drawn.
 - SwiftUI: a suggested word in a sentence is accepted when it's pressed. Reaching it with Tab used to be enough.
 - [Calendar](https://metalui.dev/components/calendar): on a page that reads right to left, the left and right arrow keys move the way they point. In SwiftUI so do a switcher's, radio keys', a fan's and a tool strip's.

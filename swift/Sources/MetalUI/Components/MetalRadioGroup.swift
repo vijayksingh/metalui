@@ -33,7 +33,9 @@ public struct MetalRadioGroup<Value: Hashable>: View {
     }
 
     public var body: some View {
-        let layout = axis == .vertical ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        let recipe = MetalRecipes.radio
+        let layout = axis == .vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: recipe.points("group.gap")))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: recipe.points("group.gap-across")))
         layout {
             ForEach(options.metalApart { $0.value }) { entry in
                 let option = entry.element
@@ -41,6 +43,9 @@ public struct MetalRadioGroup<Value: Hashable>: View {
                     selection = option.value
                 } label: {
                     Label(option.label, systemImage: selection == option.value ? "largecircle.fill.circle" : "circle")
+                        .frame(minHeight: recipe.points("row.height"))
+                        // A plain button answers only where something is drawn, and an empty circle is hollow.
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(option.isDisabled)
