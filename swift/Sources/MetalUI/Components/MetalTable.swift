@@ -388,7 +388,7 @@ private struct MetalTableHeading: View {
     }
 
     private var arrow: some View {
-        let seen = hovering ? MetalTableMetrics.hinted : direction == nil ? Double.zero : Double.one
+        let seen = direction != nil ? Double.one : hovering ? MetalTableMetrics.hinted : Double.zero
         let ink = MetalRecipes.label.color("engraved.color", colorway: MetalRecipeColorway(colorway)) ?? colorway.tokens.engrave
         return MetalMorphIcon(.arrow, size: MetalRecipes.table.points("sort.glyph"), turn: direction == .descending ? .up : .down)
             .rotationEffect(.degrees(MetalTableMetrics.upright))

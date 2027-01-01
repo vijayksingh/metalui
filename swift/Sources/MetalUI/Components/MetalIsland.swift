@@ -32,6 +32,10 @@ public struct MetalIsland: View {
     @State private var ownOpen = false
     @State private var passing: String?
     @FocusState private var capFocused: Bool
+    /// The host walks the keyboard itself and has it on the capsule.
+    @State private var stopFocused = false
+    @Environment(\.metalKeyboardStops) private var stops
+    @Environment(\.metalStopFocus) private var stop
     @MetalMotionPreference private var reduceMotion
     @Environment(\.metalSnapshot) private var snapshot
 
@@ -65,7 +69,7 @@ public struct MetalIsland: View {
                         closedRadius: MetalRecipes.button.points("graphite.height") / 2,
                         openRadius: MetalRecipes.surface.points("radius.card"),
                         openWidth: recipe.points("self.panel-width")) {
-            capsule(focused: snapshot ? false : capFocused, focus: snapshot ? nil : $capFocused)
+            capsule(focused: snapshot ? false : capFocused || stopFocused, focus: snapshot ? nil : $capFocused)
         } contents: {
             if let panel {
                 panel
@@ -79,7 +83,8 @@ public struct MetalIsland: View {
         }
         // Closed, the capsule's ring lies outside the body's outline, which clips what it holds:
         // the ring is drawn over the body instead (F291: Tab rang the pill and nothing showed).
-        .overlayPreferenceValue(MetalIslandRingKey.self) { stopFocused in
+        .onPreferenceChange(MetalIslandRingKey.self) { stopFocused = $0 }
+        .overlay {
             if !snapshot, !out, stopFocused || capFocused {
                 let button = MetalRecipes.button
                 MetalRounded(radius: MetalRadius.pill)
@@ -100,7 +105,9 @@ public struct MetalIsland: View {
         }
         .onChange(of: out) { wasOpen, isOpen in
             // Shut by a key, the capsule has the keyboard. Shut by a click, the keyboard is where the click put it.
-            if wasOpen, !isOpen, MetalInput.shared.byKey { capFocused = true }
+            if wasOpen, !isOpen, MetalInput.shared.byKey {
+                if stops, let stop { stop.binding.wrappedValue = stop.id } else { capFocused = true }
+            }
         }
         .task(id: announce) { await showAnnouncement() }
     }

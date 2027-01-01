@@ -166,14 +166,8 @@ struct MetalFloatPlate: Equatable {
         seen = false
     }
 
-    private var objects: [AnyObject]?
-    /// The app's models, looked for once for each opening.
-    func objects(in place: EnvironmentValues) -> [AnyObject] {
-        if let objects { return objects }
-        let found = MetalFloatObjects.found(in: place)
-        objects = found
-        return found
-    }
+    /// The app's models, for what it puts in the panel.
+    let models = MetalFloatModels()
 
     /// - Parameter travels: it is in view and goes there; otherwise it is simply there.
     func put(_ next: CGRect, travels: Bool, slides: Bool) {
@@ -266,13 +260,15 @@ private struct MetalFloatRoot: View {
 private extension AnyView {
     /// What the place it opens from says about language, colours and the app's own models. See MetalFloatCarry. What is set
     /// nearest the panel wins.
-    @MainActor func metalInFloat(width: CGFloat, state: MetalFloatState, environment: EnvironmentValues) -> AnyView {
-        MetalFloatObjects.share(state.objects(in: environment), with: AnyView(
+    /// - Parameter models: whether the app's own views may be in it. A tooltip has only words.
+    @MainActor func metalInFloat(width: CGFloat, state: MetalFloatState, environment: EnvironmentValues, models: Bool) -> AnyView {
+        let panel = AnyView(
             self.environment(\.metalFloatWidth, width)
                 .environment(\.metalFloatState, state)
                 .environment(\.metalInFloat, true)
                 .transformEnvironment(\.self) { $0.metalTake(from: environment) }
-        ))
+        )
+        return models ? state.models.carry(from: environment, into: panel) : panel
     }
 }
 
@@ -544,7 +540,7 @@ private struct MetalFloatBridge: NSViewRepresentable {
         host.onHover = onHover
         host.close = close
         host.state.reduceMotion = reduceMotion
-        host.show(panel.metalInFloat(width: width, state: host.state, environment: environment))
+        host.show(panel.metalInFloat(width: width, state: host.state, environment: environment, models: plan.takesPointer))
     }
 
     static func dismantleNSView(_ view: MetalFloatTrigger, coordinator: MetalFloatHost) { coordinator.leave() }
@@ -844,7 +840,7 @@ private struct MetalFloatBridge: UIViewRepresentable {
         host.rightToLeft = rightToLeft
         host.close = close
         host.state.reduceMotion = reduceMotion
-        host.show(panel.metalInFloat(width: width, state: host.state, environment: environment))
+        host.show(panel.metalInFloat(width: width, state: host.state, environment: environment, models: plan.takesPointer))
     }
 
     static func dismantleUIView(_ view: MetalFloatTrigger, coordinator: MetalFloatHost) { coordinator.leave() }
