@@ -628,6 +628,7 @@ extension Break {
         add("Float", "a list that grows by three", use: false, shows: ["Line 5"]) { Later("2", "5") { count in Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { VStack(alignment: .leading) { ForEach(0..<(Int(count) ?? 2), id: \.self) { Text("Line \($0 + 1)") } }.padding(14).metalFloatPlate(radius: 18) } } }
         add("Float", "what the app keeps in the environment", use: false, shows: ["from the app"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Kept().padding(14).metalFloatPlate(radius: 18) }.environmentObject(Keeps()) }
         add("Float", "a model the app watches", use: false, shows: ["from the model"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Watching().padding(14).metalFloatPlate(radius: 18) }.environment(Watched()) }
+        add("Float", "a model shared as its parent type, from a disabled place", use: false, shows: ["from the shelf", "disabled"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Shelved().padding(14).metalFloatPlate(radius: 18) }.environmentObject(TallShelf() as Shelf).disabled(true) }
         add("Float", "a setting of the app's own that panels keep, in French", use: false, shows: ["the harbour", "janvier"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Planned().padding(14).metalFloatPlate(radius: 18) }.environment(\.planner, "the harbour").environment(\.locale, Locale(identifier: "fr")).metalPanels(keep: \.planner) }
         add("Float", "open already, then the pointer rests: a tooltip beside the edge", use: false, hover: CGPoint(x: 8, y: 8), shows: ["SELECT"]) { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select a part of the page to move", shortcut: "V") }
         add("Float", "a tooltip inside a short scroller: whole", use: false, hover: CGPoint(x: 12, y: 12), shows: ["SELECT"]) { ScrollView { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select", shortcut: "V") }.frame(width: 60, height: 32) }
@@ -677,6 +678,9 @@ private struct Opened<C: View>: View {
 private struct Kept: View { @EnvironmentObject private var keeps: Keeps; var body: some View { Text(keeps.words) } }
 @Observable private final class Watched { var words = "from the model" }
 private struct Watching: View { @Environment(Watched.self) private var model; var body: some View { Text(model.words) } }
+@MainActor private class Shelf: ObservableObject { let words = "from the shelf" }
+@MainActor private final class TallShelf: Shelf {}
+private struct Shelved: View { @EnvironmentObject private var shelf: Shelf; @Environment(\.isEnabled) private var enabled; var body: some View { Text("\(shelf.words), \(enabled ? "enabled" : "disabled")") } }
 private struct PlannerKey: EnvironmentKey { static let defaultValue = "nothing" }
 private extension EnvironmentValues { var planner: String { get { self[PlannerKey.self] } set { self[PlannerKey.self] = newValue } } }
 private struct Planned: View { @Environment(\.planner) private var planner; @Environment(\.locale) private var locale; var body: some View { Text("\(planner), \(Date(timeIntervalSince1970: 0).formatted(.dateTime.month(.wide).locale(locale)))") } }
