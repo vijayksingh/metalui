@@ -1018,6 +1018,7 @@
   --spacing-slider-tick-h: var(--mu-r-slider-tick-h);
   --color-slider-tick-color: var(--mu-r-slider-tick-color);
   --spacing-slider-tick-gap: var(--mu-r-slider-tick-gap);
+  --spacing-slider-tick-label-max: var(--mu-r-slider-tick-label-max);
   --spacing-slider-knob-rise: var(--mu-r-slider-knob-rise);
   --spacing-switcher-pad: var(--mu-r-switcher-self-pad);
   --spacing-switcher-gap: var(--mu-r-switcher-self-gap);

@@ -2397,6 +2397,7 @@ public enum MetalRecipes {
             "tick.h": .number(5.0),
             "tick.color": .perColorway(bone: "rgba(40,38,32,.3)", graphite: "rgba(255,255,255,.26)"),
             "tick.gap": .number(3.0),
+            "tick.label-max": .number(96.0),
             "knob.rise": .number(6.0),
             "knob.lift": .text("1.08"),
             "knob.press": .text("0.94"),

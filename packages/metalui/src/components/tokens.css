@@ -1817,6 +1817,7 @@
   --mu-r-slider-tick-w: 1px;
   --mu-r-slider-tick-h: 5px;
   --mu-r-slider-tick-gap: 3px;
+  --mu-r-slider-tick-label-max: 96px;
   --mu-r-slider-knob-rise: 6px;
   --mu-r-slider-knob-lift: 1.08;
   --mu-r-slider-knob-press: 0.94;

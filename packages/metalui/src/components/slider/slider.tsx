@@ -179,7 +179,7 @@ function Marks({ at }: { at: number[] }) {
 }
 function Ticks({ ticks }: { ticks: { at: number; label: React.ReactNode }[] }) {
   const c = useSlider();
-  return <div className="mu-slider-ticks absolute slider-travel pointer-events-none slider-ticks-place" aria-hidden>{ticks.map((t, index) => <span key={index} className="absolute flex -translate-x-1/2 flex-col items-center gap-slider-tick-gap type-meta text-ink2 whitespace-nowrap mu-slider-tick" style={c.orientation === 'vertical' ? { bottom: `${t.at * 100}%` } : c.rtl ? { right: `${t.at * 100}%` } : { left: `${t.at * 100}%` }}><i className="block w-slider-tick-w h-slider-tick-h bg-slider-tick-color" /><span className={`max-w-96 ${ONE_LINE}`}>{t.label}</span></span>)}</div>;
+  return <div className="mu-slider-ticks absolute slider-travel pointer-events-none slider-ticks-place" aria-hidden>{ticks.map((t, index) => <span key={index} className="absolute flex -translate-x-1/2 flex-col items-center gap-slider-tick-gap type-meta text-ink2 whitespace-nowrap mu-slider-tick" style={c.orientation === 'vertical' ? { bottom: `${t.at * 100}%` } : c.rtl ? { right: `${t.at * 100}%` } : { left: `${t.at * 100}%` }}><i className="block w-slider-tick-w h-slider-tick-h bg-slider-tick-color" /><span className={`max-w-slider-tick-label-max ${ONE_LINE}`}>{t.label}</span></span>)}</div>;
 }
 function Knob({ index = 0, className, style, onKeyDown, ...props }: BaseSlider.Thumb.Props) {
   const c = useSlider();

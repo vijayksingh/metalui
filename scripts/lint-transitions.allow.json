@@ -9,7 +9,6 @@
   "theme.css: transition: grid-template-rows calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), opacity var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "theme.css: transition: grid-template-rows calc(var(--mu-spring-release-d) * var(--mu-travel-settle)) var(--mu-spring-release), opacity var(--mu-spring-release-d) var(--mu-spring-release)": 1,
   "theme.css: transition: top var(--mu-spring-settle-d) var(--mu-spring-settle), left var(--mu-spring-settle-d) var(--mu-spring-settle), right var(--mu-spring-settle-d) var(--mu-spring-settle), bottom var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
-  "theme.css: transition: width calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), height calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), opacity var(--mu-spring-surface-d) var(--mu-spring-surface), translate var(--mu-spring-surface-d) var(--mu-spring-surface)": 1,
   "theme.css: transition: flex-basis var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "theme.css: transition: flex-basis var(--mu-spring-part-d) var(--mu-spring-part)": 1,
   "theme.css: transition: width calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle)": 1,
@@ -17,7 +16,6 @@
   "theme.css: transition: transform var(--mu-r-toolbar-tool-press-time) linear, box-shadow var(--mu-r-toolbar-tool-shadow-time) var(--mu-ease-press)": 1,
   "theme.css: transition: background var(--mu-spring-settle-d) var(--mu-spring-settle)": 3,
   "theme.css: transition: color var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
-  "theme.css: transition: translate var(--mu-r-icon-button-tool-press-time) linear, box-shadow var(--mu-r-icon-button-tool-shadow-time) var(--mu-ease-press), transform var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "theme.css: transition: height var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "theme.css: transition: background var(--mu-spring-settle-d) var(--mu-spring-settle), box-shadow var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "theme.css: transition: translate var(--mu-spring-part-d) var(--mu-spring-part), width var(--mu-spring-part-d) var(--mu-spring-part)": 1,
@@ -26,8 +24,6 @@
   "theme.css: transition: opacity var(--mu-r-select-veil-fade) ease, background var(--mu-r-select-veil-fade) ease": 1,
   "theme.css: transition: color var(--mu-r-select-chevron-fade) ease": 1,
   "theme.css: transition: background var(--mu-spring-settle-d) var(--mu-spring-settle), box-shadow var(--mu-spring-settle-d) var(--mu-spring-settle), opacity var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
-  "theme.css: transition: transform var(--mu-spring-part-d) var(--mu-spring-part), width var(--mu-spring-part-d) var(--mu-spring-part), height var(--mu-spring-part-d) var(--mu-spring-part)": 1,
-  "theme.css: transition: transform var(--mu-spring-settle-d) var(--mu-spring-settle), width var(--mu-spring-settle-d) var(--mu-spring-settle), height var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "theme.css: transition: width var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "theme.css: transition: opacity var(--mu-swap-spring), filter var(--mu-swap-spring), transform var(--mu-swap-spring)": 1,
   "tokens.css: transition: background var(--mu-r-checkbox-self-fade), box-shadow var(--mu-r-checkbox-self-fade)": 1,
@@ -36,9 +32,11 @@
   "tokens.css: transition: translate var(--mu-r-button-compact-move), box-shadow var(--mu-r-button-compact-move)": 1,
   "tokens.css: transition: background var(--mu-spring-settle-d) var(--mu-spring-settle), box-shadow var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "tokens.css: transition: color var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
-  "tokens.css: transition: translate var(--mu-r-icon-button-tool-press-time) linear, box-shadow var(--mu-r-icon-button-tool-shadow-time) var(--mu-ease-press), transform var(--mu-spring-release-d) var(--mu-spring-release)": 1,
   "tokens.css: transition: background var(--mu-r-icon-button-self-fade), color var(--mu-r-icon-button-self-fade)": 1,
   "tokens.css: transition: scale var(--mu-spring-settle-d) var(--mu-spring-settle), box-shadow var(--mu-spring-settle-d) var(--mu-spring-settle)": 1,
   "tokens.css: transition: color var(--mu-r-switcher-option-fade)": 1,
-  "tokens.css: transition: background var(--mu-r-row-self-fade), box-shadow var(--mu-r-row-self-fade)": 1
+  "tokens.css: transition: background var(--mu-r-row-self-fade), box-shadow var(--mu-r-row-self-fade)": 1,
+  "theme.css: transition: width calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), height calc(var(--mu-spring-settle-d) * var(--mu-travel-settle)) var(--mu-spring-settle), opacity var(--mu-motion-appear) ease-out, translate var(--mu-spring-chrome-d) var(--mu-spring-chrome)": 1,
+  "theme.css: transition: transform var(--mu-spring-chrome-d) var(--mu-spring-chrome), width var(--mu-spring-chrome-d) var(--mu-spring-chrome), height var(--mu-spring-chrome-d) var(--mu-spring-chrome)": 1,
+  "tokens.css: transition: translate var(--mu-r-icon-button-tool-press-time) linear, box-shadow var(--mu-r-icon-button-tool-shadow-time) var(--mu-ease-press)": 1
 }
