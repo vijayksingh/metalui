@@ -89,7 +89,7 @@ Each icon's name, words and what it does on hover and press are in \`${ORIGIN}/i
 
 ## Frosted icons
 
-\`@unlocalhosted/metalui/icons/frosted\` has ${frosted.count} larger icons: a dark shape behind a sheet of frosted glass. React only. They need \`motion\` (\`npm install motion\`) and no stylesheet.
+\`@unlocalhosted/metalui/icons/frosted\` has ${frosted.count} larger icons: a dark shape behind a sheet of frosted glass. In React they need \`motion\` (\`npm install motion\`) and no stylesheet. To copy one into a project instead: \`npx shadcn@latest add ${ORIGIN}/r/frosted-<name>.json\`. In SwiftUI they are \`MetalFrostedIcon\`, with the same names.
 
 \`\`\`tsx
 import { FrostedMusicIcon } from '@unlocalhosted/metalui/icons/frosted';
@@ -104,6 +104,7 @@ import { FrostedMusicIcon } from '@unlocalhosted/metalui/icons/frosted';
 - **Tone:** \`tone\` is one of graphite, slate, cobalt, iris, rose, ember, moss, spruce, ink, volt, lemon, signal, flamingo, or your own \`{ back, mark }\`. Use one tone for a group.
 - **From data:** \`<FrostedIcon name="music" />\` carries the whole set; a named import ships one icon. \`searchFrostedIcons('bell')\` finds names by meaning.
 - **Reduced motion:** each state shows at once.
+- **SwiftUI:** \`MetalFrostedIcon(.music, size: 48, tone: .cobalt, selected: isOn)\`. Hover and press come from the MetalUI control it sits in, else hover comes from the pointer over it. \`.disabled(true)\` dims it. \`pose: .hover\` holds one pose, \`accessibilityLabel:\` names it, and your own colours are \`MetalFrostedTone(back: (0x5E5E60, 0x2B2B2D), mark: (0x4B4B4D, 0x252526))\`. Each part springs straight from one pose to the next. Previous, next and the snow globe end where they began, so nothing moves when they are selected.
 
 ${Object.entries(frosted.categories).map(([key, label]) => `- **${label}:** ${frosted.icons.filter((i) => i.category === key).map((i) => `\`${i.component}\``).join(', ')}`).join('\n')}
 `;

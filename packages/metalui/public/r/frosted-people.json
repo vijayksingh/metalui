@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "frosted-people",
+  "type": "registry:ui",
+  "title": "People (frosted icon)",
+  "description": "A frosted glass icon. On hover: The front person lifts toward you. When selected: They stay lifted.",
+  "registryDependencies": [
+    "https://metalui.dev/r/frosted.json"
+  ],
+  "files": [
+    {
+      "path": "packages/metalui/src/icons/frosted/glyphs/people.ts",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/glyphs/people.ts",
+      "content": "import { circle, dome } from '../shapes'\nimport type { Icon } from '../types'\n\n// two people: a dark one behind, a glass one in front\nexport const icon: Icon = {\n  drawing: {\n      back: [circle(15.6, 7.4, 3.2), dome(16.5, 19.5, 5.5, 5.8)],\n      glass: circle(9.6, 8.9, 3.5) + dome(9.4, 20.5, 6.4, 6.3),\n      marks: [],\n    },\n}\n"
+    },
+    {
+      "path": "icons/frosted/people.tsx",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/people.tsx",
+      "content": "'use client';\n\nimport { createFrostedIcon } from './FrostedGlyph';\nimport { icon as glyph } from './glyphs/people';\n\nexport const FrostedPeopleIcon = /* @__PURE__ */ createFrostedIcon(glyph, 'FrostedPeopleIcon');\n"
+    }
+  ],
+  "docs": "Import FrostedPeopleIcon from components/metalui/icons/frosted/people. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+}

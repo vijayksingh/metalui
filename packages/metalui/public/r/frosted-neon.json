@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "frosted-neon",
+  "type": "registry:ui",
+  "title": "Neon marker (frosted icon)",
+  "description": "A frosted glass icon. On hover: It lifts, a bead of ink at the felt. When selected: It draws its letter again, then the line flickers on.",
+  "registryDependencies": [
+    "https://metalui.dev/r/frosted.json"
+  ],
+  "files": [
+    {
+      "path": "packages/metalui/src/icons/frosted/glyphs/neon.ts",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/glyphs/neon.ts",
+      "content": "import { OPEN, TURN, go } from '../kit'\nimport { LT0, pt, writingTool, type Ctx, type Seg, frame } from './writing-tool'\n\n/* ─────────────────────────────────────────────────────────\n * NEON · click = the marker draws its letter again in one bright even line\n *\n *   rest     a chunky marker pointing down-left: its body dark and rounded, a band cut round it where the cap sits; its\n *            felt bullet tip and the collar holding it glass, the felt's seam printed on it; to its left, dark, the\n *            cursive e it has drawn, one bold even line\n *   its line bold and even, the felt the same width whichever way it goes\n *   must not look like: the Highlighter (a chisel, a broad band), a lipstick, a bullet\n *   its act  once its e is drawn the tube switches on: it flickers, catches, and holds a glow\n * ───────────────────────────────────────────────────────── */\n\nconst { at, bodyD, bandD } = frame(36) // held at 36° (each tool at its own angle)\n\nconst FELT = { len: 2.2, half: 0.95 } // the felt bullet, round at its point\nconst COLLAR = { to: 4, half: 1.6 } // the collar it sits in\nconst BODY = { from: 3.4, end: 13, half: 2.2 } // chunky\nconst CAP = { from: 7.8, to: 8.3 } // where the cap sits, a band cut round the body\nconst WIDTH = 1.9\n/** the cursive e: up into its eye, round it, down and out to the point */\nconst E: Seg[] = [\n  [[2.4, 18.6], [5.8, 17.6], [9.8, 13.4], [8.6, 10.6]],\n  [[8.6, 10.6], [7.4, 8], [3, 9.8], [3.6, 14.2]],\n  [[3.6, 14.2], [4.2, 18.8], [9.4, 18.6], LT0],\n]\n\nconst glow = (c: Ctx, now: boolean, to: number) => go(c.v.glow!, to, OPEN, 0, { ...c.opts, now })\n\nexport const icon = writingTool({\n  lean: 36,\n  body: [{ d: bodyD(BODY.from, BODY.end, BODY.half) + bandD(CAP.from, CAP.to, BODY.half - 0.4), cls: 'body' }],\n  glass: `M${pt(at(0, -0.5))}Q${pt(at(-0.15, 0))} ${pt(at(0, 0.5))}L${pt(at(FELT.len, FELT.half))}L${pt(at(FELT.len, COLLAR.half))}L${pt(at(COLLAR.to, COLLAR.half))}L${pt(at(COLLAR.to, -COLLAR.half))}L${pt(at(FELT.len, -COLLAR.half))}L${pt(at(FELT.len, -FELT.half))}Z`,\n  marks: [\n    { d: `M${pt(at(0.4, 0))}L${pt(at(FELT.len - 0.2, 0))}`, w: 0.4 }, // the felt's seam\n    { d: `M${pt(at(FELT.len + 0.1, -COLLAR.half + 0.2))}L${pt(at(FELT.len + 0.1, COLLAR.half - 0.2))}`, w: 0.45 }, // the collar's lip\n  ],\n  width: () => WIDTH,\n  letter: E,\n  flair: {\n    vals: ['glow'],\n    after: async (c) => { await c.keys(c.v.glow!, [0, 1, 0.1, 0.9, 0.2, 1, 0.55, 1], TURN, 1.4) }, // flicker, catch, hold\n    paint: (c) => {\n      const g = Math.max(0, c.v.glow!.get())\n      c.root.querySelectorAll<SVGElement>('.fr-b-line').forEach((el) => {\n        if (!(el.getAttribute('fill') ?? '').startsWith('url(')) return // the coloured letter only: lit, the texture over it turned the letter black\n        el.style.filter = g > 0.01 ? `brightness(${(1 + 0.6 * g).toFixed(2)}) drop-shadow(0 0 ${(1.4 * g).toFixed(2)}px rgba(255,255,255,${(0.95 * g).toFixed(2)}))` : ''\n      })\n    },\n    held: (c) => c.v.glow!.jump(1),\n    undo: (c, now) => glow(c, now, 0),\n  },\n})\n"
+    },
+    {
+      "path": "icons/frosted/neon.tsx",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/neon.tsx",
+      "content": "'use client';\n\nimport { createFrostedIcon } from './FrostedGlyph';\nimport { icon as glyph } from './glyphs/neon';\n\nexport const FrostedNeonIcon = /* @__PURE__ */ createFrostedIcon(glyph, 'FrostedNeonIcon');\n"
+    }
+  ],
+  "docs": "Import FrostedNeonIcon from components/metalui/icons/frosted/neon. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+}

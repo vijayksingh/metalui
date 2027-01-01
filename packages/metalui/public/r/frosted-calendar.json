@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "frosted-calendar",
+  "type": "registry:ui",
+  "title": "Calendar (frosted icon)",
+  "description": "A frosted glass icon. On hover: The page lifts toward you. When selected: It stays lifted.",
+  "registryDependencies": [
+    "https://metalui.dev/r/frosted.json"
+  ],
+  "files": [
+    {
+      "path": "packages/metalui/src/icons/frosted/glyphs/calendar.ts",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/glyphs/calendar.ts",
+      "content": "import { box } from '../shapes'\nimport type { Icon } from '../types'\n\n// a calendar: the dark top bar with its two rings, the page in front with the date\nexport const icon: Icon = {\n  drawing: {\n      back: [box(3, 4.5, 18, 11, 3.5), box(7, 2.5, 1.8, 4, 0.9), box(15.2, 2.5, 1.8, 4, 0.9)],\n      glass: box(3, 7.5, 18, 14, 3.5),\n      marks: [{ d: 'M8 13.4L9.9 12.1V18.6', w: 2.2 }, { d: 'M12.8 12.3H16.6L13.9 18.6', w: 2.2 }],\n    },\n}\n"
+    },
+    {
+      "path": "icons/frosted/calendar.tsx",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/calendar.tsx",
+      "content": "'use client';\n\nimport { createFrostedIcon } from './FrostedGlyph';\nimport { icon as glyph } from './glyphs/calendar';\n\nexport const FrostedCalendarIcon = /* @__PURE__ */ createFrostedIcon(glyph, 'FrostedCalendarIcon');\n"
+    }
+  ],
+  "docs": "Import FrostedCalendarIcon from components/metalui/icons/frosted/calendar. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+}

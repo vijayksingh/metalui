@@ -1,7 +1,8 @@
 // The frosted set's catalog: the one place an icon gets its public name, label, category, search words and the two
 // lines that say what it does. The drawings and their motion are in src/icons/frosted/glyphs/<file>.ts.
 // `npm run generate` (scripts/build-frosted.mjs) turns this into the typed catalog, the named React components,
-// icons-frosted.json and the static SVGs.
+// icons-frosted.json and the static SVGs, and (scripts/build-frosted-swift.mjs) into what SwiftUI draws from. SwiftUI reads
+// frosted-poses.json beside this file: after changing a drawing or an act, run `npm run frosted:bake` first.
 //
 //   name       what <FrostedIcon name="…"> takes; the component is Frosted<Name>Icon
 //   keywords   other words a person might search for

@@ -9,6 +9,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - [Passcode field](https://metalui.dev/components/passcode-field): a sign-in code or a PIN, with a socket for each character. Each key drops into place as you type, and a pasted code fills the row. Pass the result of your check as `state`: a right code latches flush and the dash turns into a tick, a wrong one stays to be corrected. React and SwiftUI (`MetalPasscodeField`).
 - [Tag field](https://metalui.dev/components/tag-field): several tags, names or addresses in one field, typed, picked from suggestions or pasted as a list. Backspace picks up the last tag before it removes it, and a word still being typed is added when you leave. React and SwiftUI (`MetalTagField`).
 - [Tree](https://metalui.dev/components/tree): a nested list with one or several rows chosen, full keyboard control and branches that load when opened. A branch slides open like a drawer and only transforms move. React and SwiftUI (`MetalTree`).
+- [Frosted icons](https://metalui.dev/icons/frosted) in SwiftUI: `MetalFrostedIcon(.music, size: 48, tone: .cobalt, selected: isOn)`, with the same 100 names, 13 tones and poses as React. Each part springs from one pose to the next; the steps an act takes on the way are on the web only.
+- Frosted icons in the shadcn registry, one item each: `npx shadcn@latest add https://metalui.dev/r/frosted-play.json`.
 - `morphSeconds` from `@unlocalhosted/metalui/icons`: how long a morph plan takes on its spring, for drawing a morph yourself.
 
 ### Changed

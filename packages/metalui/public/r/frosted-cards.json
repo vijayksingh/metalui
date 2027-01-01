@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "frosted-cards",
+  "type": "registry:ui",
+  "title": "Cards (frosted icon)",
+  "description": "A frosted glass icon. On hover: The front card lifts toward you. When selected: It stays lifted.",
+  "registryDependencies": [
+    "https://metalui.dev/r/frosted.json"
+  ],
+  "files": [
+    {
+      "path": "packages/metalui/src/icons/frosted/glyphs/cards.ts",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/glyphs/cards.ts",
+      "content": "import { box } from '../shapes'\nimport type { Icon } from '../types'\n\n// two cards: a dark one behind, a glass one in front with two lines of text\nexport const icon: Icon = {\n  drawing: {\n      back: [box(9.5, 3, 11.5, 14.5, 3.5)],\n      glass: box(3, 8, 11.5, 13.5, 3.5),\n      marks: [{ d: 'M6.6 12.9H11', w: 1.7 }, { d: 'M6.6 16.1H8.8', w: 1.7 }],\n    },\n}\n"
+    },
+    {
+      "path": "icons/frosted/cards.tsx",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/cards.tsx",
+      "content": "'use client';\n\nimport { createFrostedIcon } from './FrostedGlyph';\nimport { icon as glyph } from './glyphs/cards';\n\nexport const FrostedCardsIcon = /* @__PURE__ */ createFrostedIcon(glyph, 'FrostedCardsIcon');\n"
+    }
+  ],
+  "docs": "Import FrostedCardsIcon from components/metalui/icons/frosted/cards. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+}

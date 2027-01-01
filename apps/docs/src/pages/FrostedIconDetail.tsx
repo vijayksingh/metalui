@@ -17,7 +17,7 @@ import './frosted-detail.css';
  *             · beside it: the tone, copy and download, its facts
  *   states    its five poses side by side, held still
  *   sizes     the same icon from 24 to 96, each one live
- *   code      React
+ *   code      React, SwiftUI, and the command that copies this one icon
  *   more      the rest of its category, then previous and next
  * The tone is in the address. Reduced motion: every state shows at once, so Play steps through the poses.
  * ───────────────────────────────────────────────────────── */
@@ -82,6 +82,8 @@ function Detail({ name }: { name: FrostedIconName }) {
 
   const component = frostedComponent(name);
   const jsx = `import { ${component} } from '@unlocalhosted/metalui/icons/frosted';\n\n<button className="mu-icon-trigger" aria-pressed={on} onClick={() => setOn(!on)}>\n  <${component} size={48} tone="${tone}" selected={on} title="${icon.label}" />\n</button>`;
+  const swift = `MetalFrostedIcon(.${name.replace(/-(\w)/g, (_, char: string) => char.toUpperCase())}, size: 48, tone: .${tone}, selected: isOn, accessibilityLabel: "${icon.label}")`;
+  const copy = `npx shadcn@latest add https://metalui.dev/r/frosted-${name}.json`;
   const siblings = FROSTED_ICON_NAMES.filter((other) => FROSTED_CATALOG[other].category === icon.category);
   const at = siblings.indexOf(name);
   const previous = siblings[(at - 1 + siblings.length) % siblings.length];
@@ -133,7 +135,7 @@ function Detail({ name }: { name: FrostedIconName }) {
     </Section>
 
     <Section id="code" title="Code" lede={<>Install <code>motion</code> beside MetalUI. <Link to="/icons/frosted#use">Every prop</Link></>}>
-      <Code label="React" code={jsx} />
+      <div className="mu-stack gap-mu-related"><Code label="React" code={jsx} /><Code label="SwiftUI" code={swift} /><Code label="Copy this icon" lang="bash" code={copy} /></div>
     </Section>
 
     <Section id="more" title={`More in ${category}`}>

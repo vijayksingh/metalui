@@ -289,6 +289,66 @@
       ]
     },
     {
+      "name": "frosted",
+      "type": "registry:lib",
+      "title": "MetalUI frosted icon runtime",
+      "description": "What every frosted icon is drawn and moved by: the glass, the tones and the kit their acts are built from.",
+      "dependencies": [
+        "motion@^13.4.2"
+      ],
+      "registryDependencies": [
+        "https://metalui.dev/r/guards.json",
+        "https://metalui.dev/r/motion.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/FrostedGlyph.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/FrostedGlyph.tsx"
+        },
+        {
+          "path": "packages/metalui/src/icons/frosted/draw.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/draw.tsx"
+        },
+        {
+          "path": "packages/metalui/src/icons/frosted/kit.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/kit.ts"
+        },
+        {
+          "path": "packages/metalui/src/icons/frosted/shapes.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/shapes.ts"
+        },
+        {
+          "path": "packages/metalui/src/icons/frosted/time.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/time.ts"
+        },
+        {
+          "path": "packages/metalui/src/icons/frosted/tones.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/tones.ts"
+        },
+        {
+          "path": "packages/metalui/src/icons/frosted/types.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/types.ts"
+        },
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/material.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/material.ts"
+        },
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/writing-tool.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/writing-tool.ts"
+        }
+      ]
+    },
+    {
       "name": "accordion",
       "type": "registry:ui",
       "title": "Accordion",
@@ -2564,6 +2624,2206 @@
         }
       ],
       "docs": "Agent guide: https://metalui.dev/r/well.md. SwiftUI: MetalWell in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-play",
+      "type": "registry:ui",
+      "title": "Play (frosted icon)",
+      "description": "A frosted glass icon. On hover: The play mark leans in and the glass brightens. When selected: The mark splits into two pause bars and the film behind steps on.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/play.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/play.ts"
+        },
+        {
+          "path": "icons/frosted/play.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/play.tsx"
+        }
+      ],
+      "docs": "Import FrostedPlayIcon from components/metalui/icons/frosted/play. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-replay",
+      "type": "registry:ui",
+      "title": "Replay (frosted icon)",
+      "description": "A frosted glass icon. On hover: The arrow winds back a little, loading up. When selected: It is let go for one full turn and drags the disc behind round with it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/replay.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/replay.ts"
+        },
+        {
+          "path": "icons/frosted/replay.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/replay.tsx"
+        }
+      ],
+      "docs": "Import FrostedReplayIcon from components/metalui/icons/frosted/replay. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-previous",
+      "type": "registry:ui",
+      "title": "Previous (frosted icon)",
+      "description": "A frosted glass icon. On hover: The glass arrow draws back, winding up. When selected: It shoves the page away and the previous one slides in behind it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/pager.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/pager.ts"
+        },
+        {
+          "path": "icons/frosted/previous.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/previous.tsx"
+        }
+      ],
+      "docs": "Import FrostedPreviousIcon from components/metalui/icons/frosted/previous. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-next",
+      "type": "registry:ui",
+      "title": "Next (frosted icon)",
+      "description": "A frosted glass icon. On hover: The glass arrow draws back, winding up. When selected: It shoves the page away and the next one slides in behind it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/pager.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/pager.ts"
+        },
+        {
+          "path": "icons/frosted/next.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/next.tsx"
+        }
+      ],
+      "docs": "Import FrostedNextIcon from components/metalui/icons/frosted/next. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-step",
+      "type": "registry:ui",
+      "title": "Step (frosted icon)",
+      "description": "A frosted glass icon. On hover: The train shuts its doors and the next station waits. When selected: It pulls away, brakes into the next station and opens its doors.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/step.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/step.ts"
+        },
+        {
+          "path": "icons/frosted/step.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/step.tsx"
+        }
+      ],
+      "docs": "Import FrostedStepIcon from components/metalui/icons/frosted/step. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-frame-step",
+      "type": "registry:ui",
+      "title": "Frame step (frosted icon)",
+      "description": "A frosted glass icon. On hover: The claw drops into a sprocket hole. When selected: It yanks the strip along exactly one frame and stops dead.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/frame-step.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/frame-step.ts"
+        },
+        {
+          "path": "icons/frosted/frame-step.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/frame-step.tsx"
+        }
+      ],
+      "docs": "Import FrostedFrameStepIcon from components/metalui/icons/frosted/frame-step. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-slow",
+      "type": "registry:ui",
+      "title": "Slow motion (frosted icon)",
+      "description": "A frosted glass icon. On hover: The stopwatch hand ticks twice at normal pace. When selected: The crown stays down and the next tick stretches into one long sweep.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/slow.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/slow.ts"
+        },
+        {
+          "path": "icons/frosted/slow.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/slow.tsx"
+        }
+      ],
+      "docs": "Import FrostedSlowIcon from components/metalui/icons/frosted/slow. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-timeline",
+      "type": "registry:ui",
+      "title": "Timeline (frosted icon)",
+      "description": "A frosted glass icon. On hover: The tape is pulled out a little. When selected: A hand pulls the tape right out and the lock slides across to hold it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/timeline.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/timeline.ts"
+        },
+        {
+          "path": "icons/frosted/timeline.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/timeline.tsx"
+        }
+      ],
+      "docs": "Import FrostedTimelineIcon from components/metalui/icons/frosted/timeline. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-audio",
+      "type": "registry:ui",
+      "title": "Audio (frosted icon)",
+      "description": "A frosted glass icon. On hover: The speaker cone draws back, as if before a beat. When selected: It pushes out and two arcs of sound leave its mouth.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/audio.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/audio.ts"
+        },
+        {
+          "path": "icons/frosted/audio.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/audio.tsx"
+        }
+      ],
+      "docs": "Import FrostedAudioIcon from components/metalui/icons/frosted/audio. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-copy",
+      "type": "registry:ui",
+      "title": "Copy (frosted icon)",
+      "description": "A frosted glass icon. On hover: A glass duplicate peels off the card. When selected: It lands on the card behind and a check draws itself.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/copy.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/copy.ts"
+        },
+        {
+          "path": "icons/frosted/copy.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/copy.tsx"
+        }
+      ],
+      "docs": "Import FrostedCopyIcon from components/metalui/icons/frosted/copy. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-download",
+      "type": "registry:ui",
+      "title": "Download (frosted icon)",
+      "description": "A frosted glass icon. On hover: A parcel peeks out under the cloud. When selected: It drops, its parachute opens and it drifts down into the tray.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/download.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/download.ts"
+        },
+        {
+          "path": "icons/frosted/download.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/download.tsx"
+        }
+      ],
+      "docs": "Import FrostedDownloadIcon from components/metalui/icons/frosted/download. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-external",
+      "type": "registry:ui",
+      "title": "Open elsewhere (frosted icon)",
+      "description": "A frosted glass icon. On hover: The arrow leans further out of the box. When selected: It shoots away and a new window grows open where it went.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/external.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/external.ts"
+        },
+        {
+          "path": "icons/frosted/external.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/external.tsx"
+        }
+      ],
+      "docs": "Import FrostedExternalIcon from components/metalui/icons/frosted/external. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-open-larger",
+      "type": "registry:ui",
+      "title": "Open larger (frosted icon)",
+      "description": "A frosted glass icon. On hover: An expand mark comes out of the corner. When selected: The corner is pulled out and the card grows to full size, picture and all.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/open-larger.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/open-larger.ts"
+        },
+        {
+          "path": "icons/frosted/open-larger.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/open-larger.tsx"
+        }
+      ],
+      "docs": "Import FrostedOpenLargerIcon from components/metalui/icons/frosted/open-larger. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-close",
+      "type": "registry:ui",
+      "title": "Close (frosted icon)",
+      "description": "A frosted glass icon. On hover: The two glass doors swing a little toward each other. When selected: They swing shut and meet in the middle with a knock.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/close.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/close.ts"
+        },
+        {
+          "path": "icons/frosted/close.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/close.tsx"
+        }
+      ],
+      "docs": "Import FrostedCloseIcon from components/metalui/icons/frosted/close. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-reset",
+      "type": "registry:ui",
+      "title": "Reset (frosted icon)",
+      "description": "A frosted glass icon. On hover: A squeegee settles on the slate’s left side. When selected: It sweeps across once and wipes the scribble away under its edge.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/reset.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/reset.ts"
+        },
+        {
+          "path": "icons/frosted/reset.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/reset.tsx"
+        }
+      ],
+      "docs": "Import FrostedResetIcon from components/metalui/icons/frosted/reset. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-search",
+      "type": "registry:ui",
+      "title": "Search (frosted icon)",
+      "description": "A frosted glass icon. On hover: The lens drifts along and each word swells under it. When selected: It settles on one word and a ring draws round it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/search.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/search.ts"
+        },
+        {
+          "path": "icons/frosted/search.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/search.tsx"
+        }
+      ],
+      "docs": "Import FrostedSearchIcon from components/metalui/icons/frosted/search. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-compare",
+      "type": "registry:ui",
+      "title": "Compare (frosted icon)",
+      "description": "A frosted glass icon. On hover: The divider eases in and the end of the line bends. When selected: It sweeps across, bends the whole line into an ease and comes back to the middle.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/compare.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/compare.ts"
+        },
+        {
+          "path": "icons/frosted/compare.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/compare.tsx"
+        }
+      ],
+      "docs": "Import FrostedCompareIcon from components/metalui/icons/frosted/compare. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-versions",
+      "type": "registry:ui",
+      "title": "Versions (frosted icon)",
+      "description": "A frosted glass icon. On hover: The top card lifts at its corner. When selected: It goes round behind the stack and the next version is on top.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/versions.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/versions.ts"
+        },
+        {
+          "path": "icons/frosted/versions.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/versions.tsx"
+        }
+      ],
+      "docs": "Import FrostedVersionsIcon from components/metalui/icons/frosted/versions. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-formatting",
+      "type": "registry:ui",
+      "title": "Formatting (frosted icon)",
+      "description": "A frosted glass icon. On hover: The card’s edge lifts, ready to turn. When selected: It turns over and the same three bars are lined up.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/formatting.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/formatting.ts"
+        },
+        {
+          "path": "icons/frosted/formatting.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/formatting.tsx"
+        }
+      ],
+      "docs": "Import FrostedFormattingIcon from components/metalui/icons/frosted/formatting. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-try-it",
+      "type": "registry:ui",
+      "title": "Try it (frosted icon)",
+      "description": "A frosted glass icon. On hover: The nib touches down and a bead of ink gathers. When selected: It writes a shaky line that smooths into a clean curve behind the nib.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/try-it.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/try-it.ts"
+        },
+        {
+          "path": "icons/frosted/try-it.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/try-it.tsx"
+        }
+      ],
+      "docs": "Import FrostedTryItIcon from components/metalui/icons/frosted/try-it. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-switch",
+      "type": "registry:ui",
+      "title": "Switch (frosted icon)",
+      "description": "A frosted glass icon. On hover: The knob swells and colour gathers at its edge. When selected: It runs to the other end and drags the colour along the track behind it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/switch.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/switch.ts"
+        },
+        {
+          "path": "icons/frosted/switch.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/switch.tsx"
+        }
+      ],
+      "docs": "Import FrostedSwitchIcon from components/metalui/icons/frosted/switch. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-selection",
+      "type": "registry:ui",
+      "title": "Selection (frosted icon)",
+      "description": "A frosted glass icon. On hover: The dot leans toward the second ring. When selected: It stretches across, lands in the next ring and squashes round.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/selection.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/selection.ts"
+        },
+        {
+          "path": "icons/frosted/selection.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/selection.tsx"
+        }
+      ],
+      "docs": "Import FrostedSelectionIcon from components/metalui/icons/frosted/selection. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-menus",
+      "type": "registry:ui",
+      "title": "Menus (frosted icon)",
+      "description": "A frosted glass icon. On hover: The highlight slides down to the middle item. When selected: The item presses in, springs back and gets a check.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/menus.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/menus.ts"
+        },
+        {
+          "path": "icons/frosted/menus.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/menus.tsx"
+        }
+      ],
+      "docs": "Import FrostedMenusIcon from components/metalui/icons/frosted/menus. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-navigation",
+      "type": "registry:ui",
+      "title": "Navigation (frosted icon)",
+      "description": "A frosted glass icon. On hover: The indicator stretches toward the second tab. When selected: It goes, and the page slides across under it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/navigation.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/navigation.ts"
+        },
+        {
+          "path": "icons/frosted/navigation.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/navigation.tsx"
+        }
+      ],
+      "docs": "Import FrostedNavigationIcon from components/metalui/icons/frosted/navigation. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-scrolling",
+      "type": "registry:ui",
+      "title": "Scrolling (frosted icon)",
+      "description": "A frosted glass icon. On hover: The list is drawn up a hair. When selected: It is flicked, coasts to the end, stretches and springs back.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/scrolling.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/scrolling.ts"
+        },
+        {
+          "path": "icons/frosted/scrolling.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/scrolling.tsx"
+        }
+      ],
+      "docs": "Import FrostedScrollingIcon from components/metalui/icons/frosted/scrolling. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-gestures",
+      "type": "registry:ui",
+      "title": "Gestures (frosted icon)",
+      "description": "A frosted glass icon. On hover: A fingertip touches the glass and a ring spreads under it. When selected: It drags the card and lets go, and the card flies on and springs back.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/gestures.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/gestures.ts"
+        },
+        {
+          "path": "icons/frosted/gestures.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/gestures.tsx"
+        }
+      ],
+      "docs": "Import FrostedGesturesIcon from components/metalui/icons/frosted/gestures. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-forms",
+      "type": "registry:ui",
+      "title": "Forms (frosted icon)",
+      "description": "A frosted glass icon. On hover: A stamp comes over the form. When selected: It presses down and leaves its mark: a ring with a check.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/forms.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/forms.ts"
+        },
+        {
+          "path": "icons/frosted/forms.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/forms.tsx"
+        }
+      ],
+      "docs": "Import FrostedFormsIcon from components/metalui/icons/frosted/forms. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-filtering",
+      "type": "registry:ui",
+      "title": "Filtering (frosted icon)",
+      "description": "A frosted glass icon. On hover: The funnel is shaken. When selected: The circles run through into the cup and the square jams in the cone.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/filtering.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/filtering.ts"
+        },
+        {
+          "path": "icons/frosted/filtering.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/filtering.tsx"
+        }
+      ],
+      "docs": "Import FrostedFilteringIcon from components/metalui/icons/frosted/filtering. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-lists",
+      "type": "registry:ui",
+      "title": "Lists (frosted icon)",
+      "description": "A frosted glass icon. On hover: A finger walks along the file’s tabs. When selected: One record is pulled up out of the file and held.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/lists.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/lists.ts"
+        },
+        {
+          "path": "icons/frosted/lists.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/lists.tsx"
+        }
+      ],
+      "docs": "Import FrostedListsIcon from components/metalui/icons/frosted/lists. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-feedback",
+      "type": "registry:ui",
+      "title": "Feedback (frosted icon)",
+      "description": "A frosted glass icon. On hover: A finger rests on the bell’s plunger. When selected: The plunger is struck, and the dome shivers and rings.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/feedback.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/feedback.ts"
+        },
+        {
+          "path": "icons/frosted/feedback.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/feedback.tsx"
+        }
+      ],
+      "docs": "Import FrostedFeedbackIcon from components/metalui/icons/frosted/feedback. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-loading",
+      "type": "registry:ui",
+      "title": "Loading (frosted icon)",
+      "description": "A frosted glass icon. On hover: The first grains trickle through. When selected: The sand runs down until it is all in the bottom.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/loading.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/loading.ts"
+        },
+        {
+          "path": "icons/frosted/loading.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/loading.tsx"
+        }
+      ],
+      "docs": "Import FrostedLoadingIcon from components/metalui/icons/frosted/loading. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-text-editing",
+      "type": "registry:ui",
+      "title": "Text editing (frosted icon)",
+      "description": "A frosted glass icon. On hover: A type arm rises, ready. When selected: Three letters strike, the bell rings and the carriage slides home.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/text-editing.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/text-editing.ts"
+        },
+        {
+          "path": "icons/frosted/text-editing.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/text-editing.tsx"
+        }
+      ],
+      "docs": "Import FrostedTextEditingIcon from components/metalui/icons/frosted/text-editing. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-surfaces",
+      "type": "registry:ui",
+      "title": "Surfaces (frosted icon)",
+      "description": "A frosted glass icon. On hover: A hand tugs the cord and the blind dips. When selected: The frosted blind runs down, bounces at the sill and softens the view.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/surfaces.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/surfaces.ts"
+        },
+        {
+          "path": "icons/frosted/surfaces.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/surfaces.tsx"
+        }
+      ],
+      "docs": "Import FrostedSurfacesIcon from components/metalui/icons/frosted/surfaces. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-layout",
+      "type": "registry:ui",
+      "title": "Layout (frosted icon)",
+      "description": "A frosted glass icon. On hover: The folding phone opens a crack. When selected: It opens on its hinge and the text reflows into two columns.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/layout.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/layout.ts"
+        },
+        {
+          "path": "icons/frosted/layout.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/layout.tsx"
+        }
+      ],
+      "docs": "Import FrostedLayoutIcon from components/metalui/icons/frosted/layout. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-layout-motion",
+      "type": "registry:ui",
+      "title": "Make room (frosted icon)",
+      "description": "A frosted glass icon. On hover: The middle two cards lean apart, looking up. When selected: They shuffle aside, the glass card drops in and they lean back against it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/layout-motion.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/layout-motion.ts"
+        },
+        {
+          "path": "icons/frosted/layout-motion.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/layout-motion.tsx"
+        }
+      ],
+      "docs": "Import FrostedLayoutMotionIcon from components/metalui/icons/frosted/layout-motion. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-responsive",
+      "type": "registry:ui",
+      "title": "Responsive (frosted icon)",
+      "description": "A frosted glass icon. On hover: The component lifts off the browser window. When selected: It travels to the phone and refits itself to the smaller screen on the way.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/responsive.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/responsive.ts"
+        },
+        {
+          "path": "icons/frosted/responsive.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/responsive.tsx"
+        }
+      ],
+      "docs": "Import FrostedResponsiveIcon from components/metalui/icons/frosted/responsive. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-huge-canvas",
+      "type": "registry:ui",
+      "title": "Huge canvas (frosted icon)",
+      "description": "A frosted glass icon. On hover: The canvas is nudged under the view. When selected: It travels across while the minimap’s box keeps up with it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/huge-canvas.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/huge-canvas.ts"
+        },
+        {
+          "path": "icons/frosted/huge-canvas.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/huge-canvas.tsx"
+        }
+      ],
+      "docs": "Import FrostedHugeCanvasIcon from components/metalui/icons/frosted/huge-canvas. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-design",
+      "type": "registry:ui",
+      "title": "Design (frosted icon)",
+      "description": "A frosted glass icon. On hover: A curve handle draws out of the card’s corner. When selected: It is dragged out, and all four corners round to follow it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/design.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/design.ts"
+        },
+        {
+          "path": "icons/frosted/design.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/design.tsx"
+        }
+      ],
+      "docs": "Import FrostedDesignIcon from components/metalui/icons/frosted/design. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-type",
+      "type": "registry:ui",
+      "title": "Type (frosted icon)",
+      "description": "A frosted glass icon. On hover: The letters lift off the line and loosen apart. When selected: The A lands, then the a, and the second knock pulls them into a word.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/type.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/type.ts"
+        },
+        {
+          "path": "icons/frosted/type.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/type.tsx"
+        }
+      ],
+      "docs": "Import FrostedTypeIcon from components/metalui/icons/frosted/type. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-colour",
+      "type": "registry:ui",
+      "title": "Colour (frosted icon)",
+      "description": "A frosted glass icon. On hover: A bead swells at the dropper’s tip. When selected: The drop falls and the colour blooms out through the water.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/colour.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/colour.ts"
+        },
+        {
+          "path": "icons/frosted/colour.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/colour.tsx"
+        }
+      ],
+      "docs": "Import FrostedColourIcon from components/metalui/icons/frosted/colour. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-spacing",
+      "type": "registry:ui",
+      "title": "Spacing (frosted icon)",
+      "description": "A frosted glass icon. On hover: The accordion breathes in a little. When selected: It is pulled open and its bunched folds spread out evenly.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/spacing.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/spacing.ts"
+        },
+        {
+          "path": "icons/frosted/spacing.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/spacing.tsx"
+        }
+      ],
+      "docs": "Import FrostedSpacingIcon from components/metalui/icons/frosted/spacing. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-alignment",
+      "type": "registry:ui",
+      "title": "Alignment (frosted icon)",
+      "description": "A frosted glass icon. On hover: The crooked picture sways toward level. When selected: It swings level, and a guide draws across both tops.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/alignment.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/alignment.ts"
+        },
+        {
+          "path": "icons/frosted/alignment.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/alignment.tsx"
+        }
+      ],
+      "docs": "Import FrostedAlignmentIcon from components/metalui/icons/frosted/alignment. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-standards",
+      "type": "registry:ui",
+      "title": "Standards (frosted icon)",
+      "description": "A frosted glass icon. On hover: The set square slides partway to the next mark. When selected: It seats on the mark and a check draws on the glass.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/standards.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/standards.ts"
+        },
+        {
+          "path": "icons/frosted/standards.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/standards.tsx"
+        }
+      ],
+      "docs": "Import FrostedStandardsIcon from components/metalui/icons/frosted/standards. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-craft",
+      "type": "registry:ui",
+      "title": "Craft (frosted icon)",
+      "description": "A frosted glass icon. On hover: The knife comes down onto the grid line. When selected: It cuts down the line and the ragged edge falls away.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/craft.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/craft.ts"
+        },
+        {
+          "path": "icons/frosted/craft.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/craft.tsx"
+        }
+      ],
+      "docs": "Import FrostedCraftIcon from components/metalui/icons/frosted/craft. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-rendering",
+      "type": "registry:ui",
+      "title": "Rendering (frosted icon)",
+      "description": "A frosted glass icon. On hover: The needle comes down over the gap. When selected: The last square fills in and the heart, whole, beats once.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/rendering.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/rendering.ts"
+        },
+        {
+          "path": "icons/frosted/rendering.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/rendering.tsx"
+        }
+      ],
+      "docs": "Import FrostedRenderingIcon from components/metalui/icons/frosted/rendering. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-blocks",
+      "type": "registry:ui",
+      "title": "Building blocks (frosted icon)",
+      "description": "A frosted glass icon. On hover: A hand picks up the glass block. When selected: It is set on the dark block, the triangle goes on top, and it is a house.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/blocks.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/blocks.ts"
+        },
+        {
+          "path": "icons/frosted/blocks.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/blocks.tsx"
+        }
+      ],
+      "docs": "Import FrostedBlocksIcon from components/metalui/icons/frosted/blocks. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-build-up",
+      "type": "registry:ui",
+      "title": "Build up (frosted icon)",
+      "description": "A frosted glass icon. On hover: The image is held up over its slot. When selected: It drops in, then the title, then the button, each into its place.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/build-up.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/build-up.ts"
+        },
+        {
+          "path": "icons/frosted/build-up.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/build-up.tsx"
+        }
+      ],
+      "docs": "Import FrostedBuildUpIcon from components/metalui/icons/frosted/build-up. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-sketch",
+      "type": "registry:ui",
+      "title": "Sketch (frosted icon)",
+      "description": "A frosted glass icon. On hover: The wobbly lines ease toward straight. When selected: Each side pulls true and the outline fills in as a clean icon.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/sketch.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/sketch.ts"
+        },
+        {
+          "path": "icons/frosted/sketch.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/sketch.tsx"
+        }
+      ],
+      "docs": "Import FrostedSketchIcon from components/metalui/icons/frosted/sketch. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-trace",
+      "type": "registry:ui",
+      "title": "Trace (frosted icon)",
+      "description": "A frosted glass icon. On hover: The pen lifts, ready. When selected: It finishes the traced line and the film steps on to the next shot.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/trace.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/trace.ts"
+        },
+        {
+          "path": "icons/frosted/trace.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/trace.tsx"
+        }
+      ],
+      "docs": "Import FrostedTraceIcon from components/metalui/icons/frosted/trace. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-annotation",
+      "type": "registry:ui",
+      "title": "Annotation (frosted icon)",
+      "description": "A frosted glass icon. On hover: A dashed ring hovers round the figure. When selected: A pen circles it, a leader line runs out and a label pops at its end.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/annotation.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/annotation.ts"
+        },
+        {
+          "path": "icons/frosted/annotation.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/annotation.tsx"
+        }
+      ],
+      "docs": "Import FrostedAnnotationIcon from components/metalui/icons/frosted/annotation. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-drafting",
+      "type": "registry:ui",
+      "title": "Drafting (frosted icon)",
+      "description": "A frosted glass icon. On hover: The set square nudges along the rule. When selected: It slides along and stops, and a pencil rules a line up its edge.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/drafting.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/drafting.ts"
+        },
+        {
+          "path": "icons/frosted/drafting.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/drafting.tsx"
+        }
+      ],
+      "docs": "Import FrostedDraftingIcon from components/metalui/icons/frosted/drafting. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-internals",
+      "type": "registry:ui",
+      "title": "Internals (frosted icon)",
+      "description": "A frosted glass icon. On hover: The first screw backs out a hair. When selected: All four turn out, the panel swings off and the board lights up.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/internals.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/internals.ts"
+        },
+        {
+          "path": "icons/frosted/internals.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/internals.tsx"
+        }
+      ],
+      "docs": "Import FrostedInternalsIcon from components/metalui/icons/frosted/internals. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-toolbox",
+      "type": "registry:ui",
+      "title": "Toolbox (frosted icon)",
+      "description": "A frosted glass icon. On hover: The clasps flip up and the wrench nudges loose. When selected: It rises out, turns once in the air and drops back with a clank.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/toolbox.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/toolbox.ts"
+        },
+        {
+          "path": "icons/frosted/toolbox.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/toolbox.tsx"
+        }
+      ],
+      "docs": "Import FrostedToolboxIcon from components/metalui/icons/frosted/toolbox. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-workshop",
+      "type": "registry:ui",
+      "title": "Workshop (frosted icon)",
+      "description": "A frosted glass icon. On hover: The lamp’s shade turns toward the board. When selected: It lights, leans in, and a pool of light opens on the sheet.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/workshop.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/workshop.ts"
+        },
+        {
+          "path": "icons/frosted/workshop.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/workshop.tsx"
+        }
+      ],
+      "docs": "Import FrostedWorkshopIcon from components/metalui/icons/frosted/workshop. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-motion",
+      "type": "registry:ui",
+      "title": "Motion (frosted icon)",
+      "description": "A frosted glass icon. On hover: The ball draws back a hair. When selected: It leaves slowly, overshoots, and draws its own curve behind it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/motion.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/motion.ts"
+        },
+        {
+          "path": "icons/frosted/motion.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/motion.tsx"
+        }
+      ],
+      "docs": "Import FrostedMotionIcon from components/metalui/icons/frosted/motion. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-transition",
+      "type": "registry:ui",
+      "title": "Transition (frosted icon)",
+      "description": "A frosted glass icon. On hover: The thumbnail lifts toward you. When selected: It grows into the next screen’s hero while the rows make way.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/transition.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/transition.ts"
+        },
+        {
+          "path": "icons/frosted/transition.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/transition.tsx"
+        }
+      ],
+      "docs": "Import FrostedTransitionIcon from components/metalui/icons/frosted/transition. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-keyframe",
+      "type": "registry:ui",
+      "title": "Keyframe (frosted icon)",
+      "description": "A frosted glass icon. On hover: The playhead scrubs partway through the frame. When selected: It plays to the end, where the frame beneath turns into a keyframe.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/keyframe.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/keyframe.ts"
+        },
+        {
+          "path": "icons/frosted/keyframe.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/keyframe.tsx"
+        }
+      ],
+      "docs": "Import FrostedKeyframeIcon from components/metalui/icons/frosted/keyframe. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-flipbook",
+      "type": "registry:ui",
+      "title": "Flipbook (frosted icon)",
+      "description": "A frosted glass icon. On hover: The thumb lifts the pages’ edge further. When selected: The pages flip one after another and the drawn ball hops across them.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/flipbook.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/flipbook.ts"
+        },
+        {
+          "path": "icons/frosted/flipbook.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/flipbook.tsx"
+        }
+      ],
+      "docs": "Import FrostedFlipbookIcon from components/metalui/icons/frosted/flipbook. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-cradle",
+      "type": "registry:ui",
+      "title": "Newton’s cradle (frosted icon)",
+      "description": "A frosted glass icon. On hover: A hand draws the left ball back. When selected: It falls, hits the row, and the far ball flies out.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/cradle.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/cradle.ts"
+        },
+        {
+          "path": "icons/frosted/cradle.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/cradle.tsx"
+        }
+      ],
+      "docs": "Import FrostedCradleIcon from components/metalui/icons/frosted/cradle. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-feel",
+      "type": "registry:ui",
+      "title": "Feel (frosted icon)",
+      "description": "A frosted glass icon. On hover: A fingertip comes down over the jelly. When selected: It springs up, wobbles and flicks the cherry off its top.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/feel.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/feel.ts"
+        },
+        {
+          "path": "icons/frosted/feel.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/feel.tsx"
+        }
+      ],
+      "docs": "Import FrostedFeelIcon from components/metalui/icons/frosted/feel. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-surprise",
+      "type": "registry:ui",
+      "title": "Surprise (frosted icon)",
+      "description": "A frosted glass icon. On hover: The crank turns and the lid rattles. When selected: The flaps fly open and the jack pops out too far, then settles.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/surprise.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/surprise.ts"
+        },
+        {
+          "path": "icons/frosted/surprise.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/surprise.tsx"
+        }
+      ],
+      "docs": "Import FrostedSurpriseIcon from components/metalui/icons/frosted/surprise. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-before-after",
+      "type": "registry:ui",
+      "title": "Before and after (frosted icon)",
+      "description": "A frosted glass icon. On hover: The after shows as a dashed outline. When selected: The shape becomes it and leaves a dashed ghost where it was.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/before-after.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/before-after.ts"
+        },
+        {
+          "path": "icons/frosted/before-after.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/before-after.tsx"
+        }
+      ],
+      "docs": "Import FrostedBeforeAfterIcon from components/metalui/icons/frosted/before-after. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-depth-parallax",
+      "type": "registry:ui",
+      "title": "Depth (frosted icon)",
+      "description": "A frosted glass icon. On hover: The camera eases aside and the layers part. When selected: It pans: the tree slides furthest, the hill less, the mountains least.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/depth-parallax.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/depth-parallax.ts"
+        },
+        {
+          "path": "icons/frosted/depth-parallax.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/depth-parallax.tsx"
+        }
+      ],
+      "docs": "Import FrostedDepthParallaxIcon from components/metalui/icons/frosted/depth-parallax. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-multiplane",
+      "type": "registry:ui",
+      "title": "Multiplane (frosted icon)",
+      "description": "A frosted glass icon. On hover: The near glass leans in. When selected: It passes in front of the circle, which comes out a star.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/multiplane.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/multiplane.ts"
+        },
+        {
+          "path": "icons/frosted/multiplane.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/multiplane.tsx"
+        }
+      ],
+      "docs": "Import FrostedMultiplaneIcon from components/metalui/icons/frosted/multiplane. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-cinemagraph",
+      "type": "registry:ui",
+      "title": "Cinemagraph (frosted icon)",
+      "description": "A frosted glass icon. On hover: The water stirs at its left edge. When selected: A ripple runs across and only the water keeps moving.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/cinemagraph.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/cinemagraph.ts"
+        },
+        {
+          "path": "icons/frosted/cinemagraph.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/cinemagraph.tsx"
+        }
+      ],
+      "docs": "Import FrostedCinemagraphIcon from components/metalui/icons/frosted/cinemagraph. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-tile",
+      "type": "registry:ui",
+      "title": "World tile (frosted icon)",
+      "description": "A frosted glass icon. On hover: The tile lowers and turns to fit. When selected: It drops in, the river runs on across it and a pine pops up.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/tile.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/tile.ts"
+        },
+        {
+          "path": "icons/frosted/tile.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/tile.tsx"
+        }
+      ],
+      "docs": "Import FrostedTileIcon from components/metalui/icons/frosted/tile. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-sound",
+      "type": "registry:ui",
+      "title": "Sound (frosted icon)",
+      "description": "A frosted glass icon. On hover: The ball winds up above a quiet clip. When selected: It drops, and the line spikes on the frame it lands.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/sound.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/sound.ts"
+        },
+        {
+          "path": "icons/frosted/sound.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/sound.tsx"
+        }
+      ],
+      "docs": "Import FrostedSoundIcon from components/metalui/icons/frosted/sound. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-music",
+      "type": "registry:ui",
+      "title": "Music (frosted icon)",
+      "description": "A frosted glass icon. On hover: The tonearm lifts, cueing. When selected: The needle drops into the groove and the record starts to turn.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/music.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/music.ts"
+        },
+        {
+          "path": "icons/frosted/music.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/music.tsx"
+        }
+      ],
+      "docs": "Import FrostedMusicIcon from components/metalui/icons/frosted/music. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-rhythm",
+      "type": "registry:ui",
+      "title": "Rhythm (frosted icon)",
+      "description": "A frosted glass icon. On hover: A stick lifts off the drum. When selected: The sticks beat long, short, short, long, and a ring leaves with each strike.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/rhythm.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/rhythm.ts"
+        },
+        {
+          "path": "icons/frosted/rhythm.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/rhythm.tsx"
+        }
+      ],
+      "docs": "Import FrostedRhythmIcon from components/metalui/icons/frosted/rhythm. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-storyboard",
+      "type": "registry:ui",
+      "title": "Storyboard (frosted icon)",
+      "description": "A frosted glass icon. On hover: The little figure lifts a foot. When selected: It hops from panel to panel and leaves a pale copy in each.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/storyboard.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/storyboard.ts"
+        },
+        {
+          "path": "icons/frosted/storyboard.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/storyboard.tsx"
+        }
+      ],
+      "docs": "Import FrostedStoryboardIcon from components/metalui/icons/frosted/storyboard. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-script",
+      "type": "registry:ui",
+      "title": "Script (frosted icon)",
+      "description": "A frosted glass icon. On hover: The page starts to curl. When selected: It rolls itself into a megaphone and sound goes out of its mouth.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/script.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/script.ts"
+        },
+        {
+          "path": "icons/frosted/script.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/script.tsx"
+        }
+      ],
+      "docs": "Import FrostedScriptIcon from components/metalui/icons/frosted/script. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-scene",
+      "type": "registry:ui",
+      "title": "Scene (frosted icon)",
+      "description": "A frosted glass icon. On hover: The clapper lifts open. When selected: It claps shut and the scene number rolls over to the next.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/scene.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/scene.ts"
+        },
+        {
+          "path": "icons/frosted/scene.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/scene.tsx"
+        }
+      ],
+      "docs": "Import FrostedSceneIcon from components/metalui/icons/frosted/scene. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-crop",
+      "type": "registry:ui",
+      "title": "Crop (frosted icon)",
+      "description": "A frosted glass icon. On hover: The four corners twitch inward. When selected: They snap round the figure, and the thirds grid flashes.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/crop.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/crop.ts"
+        },
+        {
+          "path": "icons/frosted/crop.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/crop.tsx"
+        }
+      ],
+      "docs": "Import FrostedCropIcon from components/metalui/icons/frosted/crop. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-media",
+      "type": "registry:ui",
+      "title": "Media (frosted icon)",
+      "description": "A frosted glass icon. On hover: The brush lifts toward the canvas. When selected: One stroke closes into a fish, which blinks and swims off.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/media.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/media.ts"
+        },
+        {
+          "path": "icons/frosted/media.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/media.tsx"
+        }
+      ],
+      "docs": "Import FrostedMediaIcon from components/metalui/icons/frosted/media. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-snow-globe",
+      "type": "registry:ui",
+      "title": "Snow globe (frosted icon)",
+      "description": "A frosted glass icon. On hover: It rocks and two flakes lift. When selected: It is shaken, and the snow drifts down round the house.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/snow-globe.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/snow-globe.ts"
+        },
+        {
+          "path": "icons/frosted/snow-globe.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/snow-globe.tsx"
+        }
+      ],
+      "docs": "Import FrostedSnowGlobeIcon from components/metalui/icons/frosted/snow-globe. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-chart",
+      "type": "registry:ui",
+      "title": "Chart (frosted icon)",
+      "description": "A frosted glass icon. On hover: The bars stir up. When selected: They grow one by one, and the last breaks through the dashed line.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/chart.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/chart.ts"
+        },
+        {
+          "path": "icons/frosted/chart.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/chart.tsx"
+        }
+      ],
+      "docs": "Import FrostedChartIcon from components/metalui/icons/frosted/chart. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-scales",
+      "type": "registry:ui",
+      "title": "Scales (frosted icon)",
+      "description": "A frosted glass icon. On hover: A first weight hovers over the empty pan. When selected: Three drop in, and the third swings the beam over.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/scales.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/scales.ts"
+        },
+        {
+          "path": "icons/frosted/scales.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/scales.tsx"
+        }
+      ],
+      "docs": "Import FrostedScalesIcon from components/metalui/icons/frosted/scales. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-structure",
+      "type": "registry:ui",
+      "title": "Structure (frosted icon)",
+      "description": "A frosted glass icon. On hover: The dark block slides out a little. When selected: It is pulled free; the tower sways and stands.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/structure.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/structure.ts"
+        },
+        {
+          "path": "icons/frosted/structure.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/structure.tsx"
+        }
+      ],
+      "docs": "Import FrostedStructureIcon from components/metalui/icons/frosted/structure. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-home",
+      "type": "registry:ui",
+      "title": "Home (frosted icon)",
+      "description": "A frosted glass icon. On hover: The windows light up. When selected: A cursor knocks twice, the door opens and light spills out.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/home.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/home.ts"
+        },
+        {
+          "path": "icons/frosted/home.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/home.tsx"
+        }
+      ],
+      "docs": "Import FrostedHomeIcon from components/metalui/icons/frosted/home. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-folder",
+      "type": "registry:ui",
+      "title": "Folder (frosted icon)",
+      "description": "A frosted glass icon. On hover: A page rises and tips the front open. When selected: The page lifts clear, and the front falls shut.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/folder.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/folder.ts"
+        },
+        {
+          "path": "icons/frosted/folder.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/folder.tsx"
+        }
+      ],
+      "docs": "Import FrostedFolderIcon from components/metalui/icons/frosted/folder. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-calendar",
+      "type": "registry:ui",
+      "title": "Calendar (frosted icon)",
+      "description": "A frosted glass icon. On hover: The page lifts toward you. When selected: It stays lifted.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/calendar.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/calendar.ts"
+        },
+        {
+          "path": "icons/frosted/calendar.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/calendar.tsx"
+        }
+      ],
+      "docs": "Import FrostedCalendarIcon from components/metalui/icons/frosted/calendar. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-cards",
+      "type": "registry:ui",
+      "title": "Cards (frosted icon)",
+      "description": "A frosted glass icon. On hover: The front card lifts toward you. When selected: It stays lifted.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/cards.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/cards.ts"
+        },
+        {
+          "path": "icons/frosted/cards.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/cards.tsx"
+        }
+      ],
+      "docs": "Import FrostedCardsIcon from components/metalui/icons/frosted/cards. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-people",
+      "type": "registry:ui",
+      "title": "People (frosted icon)",
+      "description": "A frosted glass icon. On hover: The front person lifts toward you. When selected: They stay lifted.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/people.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/people.ts"
+        },
+        {
+          "path": "icons/frosted/people.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/people.tsx"
+        }
+      ],
+      "docs": "Import FrostedPeopleIcon from components/metalui/icons/frosted/people. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-launch",
+      "type": "registry:ui",
+      "title": "Launch (frosted icon)",
+      "description": "A frosted glass icon. On hover: The app swells, as a dock magnifies it. When selected: It bounces on the dock and the light under it comes on.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/launch.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/launch.ts"
+        },
+        {
+          "path": "icons/frosted/launch.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/launch.tsx"
+        }
+      ],
+      "docs": "Import FrostedLaunchIcon from components/metalui/icons/frosted/launch. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-entries",
+      "type": "registry:ui",
+      "title": "Entries (frosted icon)",
+      "description": "A frosted glass icon. On hover: One line starts to slide out of the page. When selected: It opens into a card, and a ball pops up along its arc.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/entries.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/entries.ts"
+        },
+        {
+          "path": "icons/frosted/entries.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/entries.tsx"
+        }
+      ],
+      "docs": "Import FrostedEntriesIcon from components/metalui/icons/frosted/entries. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-vocabulary",
+      "type": "registry:ui",
+      "title": "Vocabulary (frosted icon)",
+      "description": "A frosted glass icon. On hover: The bubble’s three dots drift together. When selected: They bounce in a wave and run together into one word.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/vocabulary.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/vocabulary.ts"
+        },
+        {
+          "path": "icons/frosted/vocabulary.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/vocabulary.tsx"
+        }
+      ],
+      "docs": "Import FrostedVocabularyIcon from components/metalui/icons/frosted/vocabulary. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-bookshelf",
+      "type": "registry:ui",
+      "title": "Bookshelf (frosted icon)",
+      "description": "A frosted glass icon. On hover: The leaning book tips toward upright. When selected: It is pushed into the row, and each book rocks in turn.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/bookshelf.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/bookshelf.ts"
+        },
+        {
+          "path": "icons/frosted/bookshelf.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/bookshelf.tsx"
+        }
+      ],
+      "docs": "Import FrostedBookshelfIcon from components/metalui/icons/frosted/bookshelf. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-stickers",
+      "type": "registry:ui",
+      "title": "Stickers (frosted icon)",
+      "description": "A frosted glass icon. On hover: One corner lifts, ready to peel. When selected: It peels off the sheet and lands a little to one side.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/stickers.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/stickers.ts"
+        },
+        {
+          "path": "icons/frosted/stickers.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/stickers.tsx"
+        }
+      ],
+      "docs": "Import FrostedStickersIcon from components/metalui/icons/frosted/stickers. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-alarm",
+      "type": "registry:ui",
+      "title": "Alarm (frosted icon)",
+      "description": "A frosted glass icon. On hover: The hammer leans toward a bell. When selected: It rattles bell to bell, and the clock hops on its feet.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/alarm.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/alarm.ts"
+        },
+        {
+          "path": "icons/frosted/alarm.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/alarm.tsx"
+        }
+      ],
+      "docs": "Import FrostedAlarmIcon from components/metalui/icons/frosted/alarm. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-pencil",
+      "type": "registry:ui",
+      "title": "Pencil (frosted icon)",
+      "description": "A frosted glass icon. On hover: It lifts off the paper. When selected: It writes again, makes a wrong stroke, flips over and rubs it out.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/pencil.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/pencil.ts"
+        },
+        {
+          "path": "icons/frosted/pencil.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/pencil.tsx"
+        }
+      ],
+      "docs": "Import FrostedPencilIcon from components/metalui/icons/frosted/pencil. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-fountain-pen",
+      "type": "registry:ui",
+      "title": "Fountain pen (frosted icon)",
+      "description": "A frosted glass icon. On hover: It lifts off the paper. When selected: The nib writes its letter again, thick going down and thin going up.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/fountain-pen.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/fountain-pen.ts"
+        },
+        {
+          "path": "icons/frosted/fountain-pen.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/fountain-pen.tsx"
+        }
+      ],
+      "docs": "Import FrostedFountainPenIcon from components/metalui/icons/frosted/fountain-pen. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-ballpoint",
+      "type": "registry:ui",
+      "title": "Ballpoint (frosted icon)",
+      "description": "A frosted glass icon. On hover: It lifts, a bead of ink at the ball. When selected: It rolls its letter out again in a thin even line.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/ballpoint.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/ballpoint.ts"
+        },
+        {
+          "path": "icons/frosted/ballpoint.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/ballpoint.tsx"
+        }
+      ],
+      "docs": "Import FrostedBallpointIcon from components/metalui/icons/frosted/ballpoint. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-brush",
+      "type": "registry:ui",
+      "title": "Brush (frosted icon)",
+      "description": "A frosted glass icon. On hover: It lifts, a bead of paint at its tip. When selected: It paints its letter again, pressing on every downstroke.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/brush.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/brush.ts"
+        },
+        {
+          "path": "icons/frosted/brush.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/brush.tsx"
+        }
+      ],
+      "docs": "Import FrostedBrushIcon from components/metalui/icons/frosted/brush. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-neon",
+      "type": "registry:ui",
+      "title": "Neon marker (frosted icon)",
+      "description": "A frosted glass icon. On hover: It lifts, a bead of ink at the felt. When selected: It draws its letter again, then the line flickers on.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/neon.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/neon.ts"
+        },
+        {
+          "path": "icons/frosted/neon.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/neon.tsx"
+        }
+      ],
+      "docs": "Import FrostedNeonIcon from components/metalui/icons/frosted/neon. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-prism",
+      "type": "registry:ui",
+      "title": "Rainbow pencil (frosted icon)",
+      "description": "A frosted glass icon. On hover: It lifts, a bead of colour at the point. When selected: It writes its letter again in all its colours.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/prism.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/prism.ts"
+        },
+        {
+          "path": "icons/frosted/prism.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/prism.tsx"
+        }
+      ],
+      "docs": "Import FrostedPrismIcon from components/metalui/icons/frosted/prism. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-glitter",
+      "type": "registry:ui",
+      "title": "Glitter pen (frosted icon)",
+      "description": "A frosted glass icon. On hover: It lifts, a bead of ink at the point. When selected: It writes its letter again, and the ink sparkles.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/glitter.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/glitter.ts"
+        },
+        {
+          "path": "icons/frosted/glitter.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glitter.tsx"
+        }
+      ],
+      "docs": "Import FrostedGlitterIcon from components/metalui/icons/frosted/glitter. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-highlighter",
+      "type": "registry:ui",
+      "title": "Highlighter (frosted icon)",
+      "description": "A frosted glass icon. On hover: It lifts, a bead of ink at the chisel. When selected: It sweeps its line again, then the next one down.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/highlighter.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/highlighter.ts"
+        },
+        {
+          "path": "icons/frosted/highlighter.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/highlighter.tsx"
+        }
+      ],
+      "docs": "Import FrostedHighlighterIcon from components/metalui/icons/frosted/highlighter. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-letter-stack",
+      "type": "registry:ui",
+      "title": "Stacked letter (frosted icon)",
+      "description": "A frosted glass icon. On hover: The layers behind the letter ease apart. When selected: They step out deep, one after the other.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/letter-stack.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/letter-stack.ts"
+        },
+        {
+          "path": "icons/frosted/letter-stack.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/letter-stack.tsx"
+        }
+      ],
+      "docs": "Import FrostedLetterStackIcon from components/metalui/icons/frosted/letter-stack. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-letter-candy",
+      "type": "registry:ui",
+      "title": "Candy letter (frosted icon)",
+      "description": "A frosted glass icon. On hover: The letter swells a little. When selected: It puffs up full while a shine runs round it.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/letter-candy.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/letter-candy.ts"
+        },
+        {
+          "path": "icons/frosted/letter-candy.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/letter-candy.tsx"
+        }
+      ],
+      "docs": "Import FrostedLetterCandyIcon from components/metalui/icons/frosted/letter-candy. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+    },
+    {
+      "name": "frosted-letter-glass",
+      "type": "registry:ui",
+      "title": "Glass letter (frosted icon)",
+      "description": "A frosted glass icon. On hover: The lit panel behind it edges over. When selected: It slides behind the whole letter, and a glint runs along the tube.",
+      "registryDependencies": [
+        "https://metalui.dev/r/frosted.json"
+      ],
+      "files": [
+        {
+          "path": "packages/metalui/src/icons/frosted/glyphs/letter-glass.ts",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/glyphs/letter-glass.ts"
+        },
+        {
+          "path": "icons/frosted/letter-glass.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/icons/frosted/letter-glass.tsx"
+        }
+      ],
+      "docs": "Import FrostedLetterGlassIcon from components/metalui/icons/frosted/letter-glass. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
     },
     {
       "name": "block-ai-composer",

@@ -63,7 +63,7 @@ const descriptions = {
   '/icons': 'Animated icons for React and SwiftUI in two styles, with SVG downloads. Hover one to see it move, then copy the code.',
   '/icons/morph': 'Any MetalUI line icon can turn into any other when a control changes state. Try pairs here and see each step.',
   '/icons/life': 'Animated icons for meals, feelings, people, places, weather and everyday moments.',
-  '/icons/frosted': '100 animated glass icons for React. Each previews on hover and acts out its meaning when clicked, in 13 colours. Free, with SVG downloads.',
+  '/icons/frosted': '100 animated glass icons for React and SwiftUI. Each previews on hover and shows its meaning when clicked, in 13 colours. Free, with SVG downloads.',
   '/icons/life/guide': 'How to use the MetalUI life icons on a line of text: the whole set, how a feeling is drawn, which words find each icon, and the rules for tint and motion.',
   '/components/swatch': 'A glossy colour chip with a readable colour code on it. Click it to choose a new colour.',
   '/components/cue': 'Marks dates, amounts, tags and other things it recognises in your text. The letters don\'t move.',
@@ -90,7 +90,7 @@ const searchTitles = {
   '/foundations/transitions': 'UI state transitions for press, selection, and panels',
   '/foundations/typography': 'Type scale, font roles, and line spacing',
   '/icons': 'Animated React, SwiftUI, and SVG icons',
-  '/icons/frosted': 'Frosted glass icons for React, animated',
+  '/icons/frosted': 'Frosted glass icons for React and SwiftUI',
   '/instruments': 'Canvas selection, drawing, and toolbar components',
   '/layers': 'Component architecture: parts, controls, and canvas',
   '/objects': 'Canvas folder, card, and connector components',
@@ -134,7 +134,7 @@ function fit(text) {
 function iconDescription(icon) {
   if (!icon) return undefined;
   const act = icon.description.trim().replace(/\.$/, '');
-  return `${icon.label} icon for ${icon.kind === 'frosted' ? 'React' : 'React and SwiftUI'}, from MetalUI's ${icon.kind} set (${icon.category.toLowerCase()}). On hover, ${act[0].toLowerCase()}${act.slice(1)}. Copy the code or download the SVG.`;
+  return `${icon.label} icon for React and SwiftUI, from MetalUI's ${icon.kind} set (${icon.category.toLowerCase()}). On hover, ${act[0].toLowerCase()}${act.slice(1)}. Copy the code or download the SVG.`;
 }
 
 function pageFor(path) {

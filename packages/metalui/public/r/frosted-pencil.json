@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "frosted-pencil",
+  "type": "registry:ui",
+  "title": "Pencil (frosted icon)",
+  "description": "A frosted glass icon. On hover: It lifts off the paper. When selected: It writes again, makes a wrong stroke, flips over and rubs it out.",
+  "registryDependencies": [
+    "https://metalui.dev/r/frosted.json"
+  ],
+  "files": [
+    {
+      "path": "packages/metalui/src/icons/frosted/glyphs/pencil.ts",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/glyphs/pencil.ts",
+      "content": "import { OPEN, PRESS, TURN, go } from '../kit'\nimport { L, LT0, inIcon, poly, pt, writingTool, type Ctx, type Seg, frame } from './writing-tool'\nimport { circle } from '../shapes'\n\n/* ─────────────────────────────────────────────────────────\n * PENCIL · click = the pencil writes on, and its line is there because the point touched\n *\n *   rest     a pencil pointing down-left: its painted body dark, rounded at the eraser end; its sharpened wood glass, the\n *            scalloped edge and graphite point printed on it; to its left, dark, the cursive l it has written, running\n *            out to its point.\n *   its line an even graphite line, the same width whichever way it goes\n *   must not look like: Try it (a pen over a sheet), the generic edit icon, a rocket\n *   its act  after the l it writes a wrong stroke, lifts, flips end over end so its eraser comes down on the mistake,\n *            rubs it out side to side (crumbs fall), flips back and lifts: a pencil is the one pen you can undo\n * ───────────────────────────────────────────────────────── */\n\nconst { at, bodyD } = frame(45) // held at 45° (each tool at its own angle)\n\nconst BODY = { cone: 4.4, end: 15.2, half: 1.85 } // the sharpened wood ends at `cone`; the painted body runs to `end`, capped by the eraser\nconst LEAD = 1.4 // the graphite point's length\nconst LEAD_W = (BODY.half * LEAD) / BODY.cone // the point is the cone's own tip, in graphite\nconst WIDTH = 2 // bold, so the written line is a plane, not a hairline\n\n/** the wrong stroke it writes after its l, which it then rubs out */\nconst MISTAKE: Seg = [LT0, [13.4, 13.6], [12, 19.6], [14.8, 16.2]]\n/** eraser crumbs, where it rubbed (letter space): x, y, radius */\nconst CRUMBS: [number, number, number][] = [[13.4, 18.6, 0.42], [15.2, 17.6, 0.34], [12.2, 19.4, 0.3], [14.6, 19.6, 0.36]]\nconst crumb = (c: Ctx, now: boolean, to: number) => go(c.v.crumbs!, to, OPEN, 0, { ...c.opts, now })\n\nexport const icon = writingTool({\n  lean: 45,\n  body: [{ d: bodyD(BODY.cone - 1.2, BODY.end, BODY.half), cls: 'body' }], // from under the wood to the eraser\n  glass: `M${pt(at(0, 0))}L${pt(at(BODY.cone + 1.4, -BODY.half))}L${pt(at(BODY.cone + 1.4, BODY.half))}Z`, // the sharpened wood, reaching a little over the body\n  marks: [\n    { d: `M${pt(at(BODY.cone, -BODY.half))}Q${pt(at(BODY.cone - 0.8, -BODY.half / 2))} ${pt(at(BODY.cone, 0))}T${pt(at(BODY.cone, BODY.half))}`, w: 0.5 }, // the scalloped edge where the paint was cut away\n    { d: poly([at(0.2, 0), at(LEAD, -LEAD_W), at(LEAD, LEAD_W)]) }, // the graphite point\n  ],\n  width: () => WIDTH,\n  letter: L,\n  flair: {\n    flourish: MISTAKE,\n    mid: BODY.end / 2, // spun half a turn about its middle, the eraser lands where the point was\n    vals: ['crumbs'],\n    marks: CRUMBS.map(([x, y, r], i) => ({ d: circle(...inIcon([x, y]), r), cls: `crumb${i}`, free: true, hidden: true })),\n    after: async (c) => {\n      c.st.stay = true\n      await c.to(c.v.lift, 1.6, PRESS) // off the paper\n      await c.to(c.v.spin, 180, TURN, 0.12) // end over end: the eraser comes down\n      await c.to(c.v.lift, -0.2, PRESS)\n      // it rubs the mistake out, side to side, working back along it; crumbs fall\n      crumb(c, false, 1)\n      await Promise.all([c.keys(c.v.rub, [0, 0.9, -0.9, 0.9, -0.9, 0.7, -0.4, 0], OPEN, 2.6), c.to(c.v.q, c.REST_Q, TURN)])\n      await c.to(c.v.lift, 1.4, PRESS)\n      await c.to(c.v.spin, 0, TURN, 0.12) // and back, point down\n    },\n    paint: (c) => {\n      const k = Math.max(0, Math.min(1, c.v.crumbs!.get()))\n      c.root.querySelectorAll('[class^=\"fr-m-crumb\"]').forEach((g, i) => g.setAttribute('opacity', String(Math.max(0, Math.min(1, k * 4 - i * 0.7)))))\n    },\n    held: (c) => { c.st.returning = false; c.v.q.jump(c.REST_Q); c.v.crumbs!.jump(1) },\n    undo: (c, now) => crumb(c, now, 0),\n  },\n})\n"
+    },
+    {
+      "path": "icons/frosted/pencil.tsx",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/pencil.tsx",
+      "content": "'use client';\n\nimport { createFrostedIcon } from './FrostedGlyph';\nimport { icon as glyph } from './glyphs/pencil';\n\nexport const FrostedPencilIcon = /* @__PURE__ */ createFrostedIcon(glyph, 'FrostedPencilIcon');\n"
+    }
+  ],
+  "docs": "Import FrostedPencilIcon from components/metalui/icons/frosted/pencil. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+}

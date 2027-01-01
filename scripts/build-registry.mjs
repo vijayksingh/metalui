@@ -3,9 +3,11 @@ import { existsSync, readdirSync, readFileSync, statSync, unlinkSync } from 'nod
 import { dirname, join, relative } from 'node:path';
 import { root, emit, finish } from './lib/emit.mjs';
 import { components } from './lib/components.mjs';
+import { FROSTED } from '../packages/metalui/icons/src/frosted.mjs';
 
 const ORIGIN = process.env.METALUI_REGISTRY_ORIGIN ?? 'https://metalui.dev';
 const BASE_UI = JSON.parse(readFileSync(root('packages/metalui/package.json'), 'utf8')).dependencies['@base-ui/react'];
+const MOTION = JSON.parse(readFileSync(root('packages/metalui/package.json'), 'utf8')).devDependencies.motion;
 const SRC = root('packages/metalui/src');
 const PACKAGE = '@unlocalhosted/metalui';
 
@@ -70,6 +72,12 @@ const shared = {
     description: 'Every product icon as a named React component.',
     dependsOn: ['icons'],
     files: ['icons/components.generated.tsx'],
+  },
+  frosted: {
+    title: 'MetalUI frosted icon runtime',
+    description: 'What every frosted icon is drawn and moved by: the glass, the tones and the kit their acts are built from.',
+    dependsOn: ['guards', 'motion'],
+    files: ['icons/frosted/FrostedGlyph.tsx', 'icons/frosted/draw.tsx', 'icons/frosted/kit.ts', 'icons/frosted/shapes.ts', 'icons/frosted/time.ts', 'icons/frosted/tones.ts', 'icons/frosted/types.ts', 'icons/frosted/glyphs/material.ts', 'icons/frosted/glyphs/writing-tool.ts'],
   },
 };
 const sharedByFile = new Map(Object.entries(shared).flatMap(([name, g]) => g.files.map((f) => [join(SRC, f), name])));
@@ -170,18 +178,50 @@ const blockItems = readdirSync(BLOCKS, { withFileTypes: true })
     };
   });
 
+// Frosted icons: one item an icon, with its drawing and the component that plays it. The package keeps its hundred
+// components in one generated file. Here each is a file of its own, written from the catalog, so an icon brings only itself.
+const pascal = (name) => name.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join('');
+const frostedItems = FROSTED.map((icon) => {
+  const glyph = `packages/metalui/src/icons/frosted/glyphs/${icon.file}.ts`, component = `Frosted${pascal(icon.name)}Icon`;
+  for (const spec of imports(root(glyph))) {
+    if (sharedByFile.get(resolve(root(glyph), spec)) !== 'frosted') throw new Error(`glyphs/${icon.file}.ts imports ${spec}, which the frosted runtime does not carry`);
+  }
+  return {
+    $schema: 'https://ui.shadcn.com/schema/registry-item.json',
+    name: `frosted-${icon.name}`,
+    type: 'registry:ui',
+    title: `${icon.label} (frosted icon)`,
+    description: `A frosted glass icon. On hover: ${icon.hover} When selected: ${icon.click}`,
+    registryDependencies: [`${ORIGIN}/r/frosted.json`],
+    files: [
+      file(glyph, 'registry:ui'),
+      {
+        path: `icons/frosted/${icon.name}.tsx`,
+        type: 'registry:ui',
+        target: `components/metalui/icons/frosted/${icon.name}.tsx`,
+        content: `'use client';\n\nimport { createFrostedIcon } from './FrostedGlyph';\nimport { ${icon.export} as glyph } from './glyphs/${icon.file}';\n\nexport const ${component} = /* @__PURE__ */ createFrostedIcon(glyph, '${component}');\n`,
+      },
+    ],
+    docs: `Import ${component} from components/metalui/icons/frosted/${icon.name}. Every prop: ${ORIGIN}/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package.`,
+  };
+});
+
+// The npm packages a shared item's files import.
+const NPM = [["from '@base-ui/react/", `@base-ui/react@${BASE_UI}`], ["from 'motion'", `motion@${MOTION}`]];
+const npmOf = (files) => NPM.filter(([spec]) => files.some((f) => readFileSync(join(SRC, f), 'utf8').includes(spec))).map(([, name]) => name);
+
 const sharedItems = Object.entries(shared).map(([name, g]) => ({
   $schema: 'https://ui.shadcn.com/schema/registry-item.json',
   name,
   type: 'registry:lib',
   title: g.title,
   description: g.description,
-  ...(g.files.some((f) => readFileSync(join(SRC, f), 'utf8').includes("from '@base-ui/react/")) && { dependencies: [`@base-ui/react@${BASE_UI}`] }),
+  ...(npmOf(g.files).length && { dependencies: npmOf(g.files) }),
   registryDependencies: g.dependsOn.map((d) => `${ORIGIN}/r/${d}.json`),
   files: g.files.map((f) => file(`packages/metalui/src/${f}`, fileType(f))),
 }));
 
-for (const item of [tokensItem, ...sharedItems, ...blockItems]) emit(`packages/metalui/public/r/${item.name}.json`, JSON.stringify(item, null, 2) + '\n');
+for (const item of [tokensItem, ...sharedItems, ...frostedItems, ...blockItems]) emit(`packages/metalui/public/r/${item.name}.json`, JSON.stringify(item, null, 2) + '\n');
 for (const { dir, ...item } of items) {
   emit(`packages/metalui/public/r/${item.name}.json`, JSON.stringify(item, null, 2) + '\n');
   item.dir = dir;
@@ -193,13 +233,13 @@ emit('packages/metalui/registry.json', JSON.stringify({
   $schema: 'https://ui.shadcn.com/schema/registry.json',
   name: 'metalui',
   homepage: ORIGIN,
-  items: [strip(tokensItem), ...sharedItems.map(strip), ...items.map(strip), ...blockItems.map(strip)],
+  items: [strip(tokensItem), ...sharedItems.map(strip), ...items.map(strip), ...frostedItems.map(strip), ...blockItems.map(strip)],
 }, null, 2) + '\n');
 // Items whose source is gone must not keep being served (a removed component stays installable otherwise).
-const served = new Set([tokensItem, ...sharedItems, ...blockItems, ...items].flatMap(({ name }) => [`${name}.json`, `${name}.md`]));
+const served = new Set([tokensItem, ...sharedItems, ...frostedItems, ...blockItems, ...items].flatMap(({ name }) => [`${name}.json`, `${name}.md`]));
 for (const f of readdirSync(root('packages/metalui/public/r'))) {
   if (served.has(f)) continue;
   if (process.argv.includes('--check')) emit(`packages/metalui/public/r/${f}`, null);
   else unlinkSync(root('packages/metalui/public/r', f));
 }
-finish(`registry (${items.length} components, ${blockItems.length} blocks)`);
+finish(`registry (${items.length} components, ${frostedItems.length} frosted icons, ${blockItems.length} blocks)`);

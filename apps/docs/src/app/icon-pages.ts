@@ -7,5 +7,5 @@ export const ICON_PAGES = [
   ...LIFE_ICON_NAMES.map(name => ({ kind: 'life' as const, name, to: `/icons/life/${name}`, label: LIFE_CATALOG[name].label, category: LIFE_CATEGORIES[LIFE_CATALOG[name].category], description: LIFE_CATALOG[name].hover, keywords: LIFE_CATALOG[name].synonyms.join(' ') })),
 ];
 
-/** The frosted set has its own gallery and pages (React only, tones, a selected state), so it is listed apart. */
+/** The frosted set has its own gallery and pages (tones, a selected state), so it is listed apart. */
 export const FROSTED_PAGES = FROSTED_ICON_NAMES.map(name => ({ kind: 'frosted' as const, name, to: `/icons/frosted/${name}`, label: FROSTED_CATALOG[name].label, category: FROSTED_CATEGORIES[FROSTED_CATALOG[name].category], description: FROSTED_CATALOG[name].hover, keywords: FROSTED_CATALOG[name].keywords.join(' ') }));

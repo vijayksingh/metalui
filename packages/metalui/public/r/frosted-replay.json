@@ -1,0 +1,25 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "frosted-replay",
+  "type": "registry:ui",
+  "title": "Replay (frosted icon)",
+  "description": "A frosted glass icon. On hover: The arrow winds back a little, loading up. When selected: It is let go for one full turn and drags the disc behind round with it.",
+  "registryDependencies": [
+    "https://metalui.dev/r/frosted.json"
+  ],
+  "files": [
+    {
+      "path": "packages/metalui/src/icons/frosted/glyphs/replay.ts",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/glyphs/replay.ts",
+      "content": "import { type IconState, type Act, type Opts, OPEN, PRESS, TURN, HOME, glassOf, partsOf, go, rigOf, M, home } from '../kit'\nimport { circle } from '../shapes'\nimport type { Icon } from '../types'\n\n/* ─────────────────────────────────────────────────────────\n * REPLAY — clicking it goes back to the start and plays again\n *\n *   direction the arrow is drawn counterclockwise (rewind) and only ever\n *             turns that way: rotate() negative\n *   hover     a preview: the arrow winds back a little against its turn,\n *             loading up like a spring\n *   press     winds it further, and the glass sinks onto the disc\n *   click     released, it spins one full turn its own way, fast then\n *             easing; the disc behind is dragged round the same way by\n *             its speed and settles back; spinning fast, the glass\n *             floats off the back and blurs it. The light on the glass\n *             edge never turns: it is in the room, not on the icon\n * ───────────────────────────────────────────────────────── */\n\nconst WIND = 18 // degrees the arrow winds back on hover, against its turn\nconst WIND_PRESS = 34 // and pressed\nconst SWEEP = 40 // degrees the disc behind is swept round the glass, at the middle of the turn\n\nfunction replay(root: Element, to: IconState, o: Opts) {\n  const r = rigOf(root, () => {\n    const v = { turn: M(), press: M(1) }\n    const spin = { from: 0, to: 0 }\n    const arrow = partsOf(root, '.fr-m-arrow'), disc = partsOf(root, '.fr-glass'), back = partsOf(root, '.fr-back')\n    const glass = glassOf(root)\n    const paint = () => {\n      // how far through the turn: 0 before it, 1 when it lands; the disc is swept round and the glass lifts most mid-turn\n      const span = spin.from - spin.to\n      const k = span > 0 ? Math.max(0, Math.min(1, (spin.from - v.turn.get()) / span)) : 0\n      const mid = Math.sin(Math.PI * k)\n      for (const el of arrow) el.style.transform = `translate(11px,13px) rotate(${v.turn.get()}deg) translate(-11px,-13px)`\n      for (const el of disc) el.style.transform = `translate(0px,${-mid * 0.25}px) translate(11px,13px) scale(${v.press.get()}) translate(-11px,-13px)`\n      for (const el of back) el.style.transform = `translate(11px,13px) rotate(${-SWEEP * mid}deg) translate(-11px,-13px)`\n      glass(mid * 0.45 + (v.press.get() - 1) * 3)\n    }\n    for (const x of Object.values(v)) x.on('change', paint)\n    return { v, spin }\n  })\n  const { v, spin } = r\n  // a finished turn is the same as no turn: count from here\n  if (to !== 'on') { v.turn.jump(v.turn.get() % 360); spin.from = spin.to = 0 }\n  if (home(to)) { go(v.turn, 0, HOME, 0, o); go(v.press, 1, HOME, 0, o); return }\n  if (to === 'hover') { go(v.turn, WIND, OPEN, 0.2, o); go(v.press, 1, PRESS, 0.3, o) }\n  if (to === 'press') { go(v.turn, WIND_PRESS, PRESS, 0, o); go(v.press, 0.96, PRESS, 0, o) }\n  if (to === 'on') {\n    go(v.press, 1, OPEN, 0.3, o)\n    if (o.now) return v.turn.jump(0)\n    spin.from = v.turn.get()\n    spin.to = -360\n    go(v.turn, -360, TURN, 0.12, o)\n  }\n}\n\nconst REPLAY: Act = {\n  parts: {}, hover: {}, press: {}, on: {},\n  rig: replay,\n}\n\n// replay: a disc, and on its glass the rewind arrow\nexport const icon: Icon = {\n  drawing: {\n      back: [circle(15.5, 8.5, 6)],\n      glass: circle(11, 13, 8.5),\n      marks: [\n        // the rewind arrow (Lucide's rotate-ccw, scaled into the disc): counterclockwise from the left, round\n        // the bottom and up to the top, curling into a head at the upper left that points on round the turn\n        { d: 'M6.7 13A4.3 4.3 0 1 0 11 8.7A4.66 4.66 0 0 0 7.78 10.01L6.7 11.09', w: 1.7, cls: 'arrow' },\n        { d: 'M6.7 8.7V11.09H9.09', w: 1.7, cls: 'arrow' },\n      ],\n    },\n  act: REPLAY,\n}\n"
+    },
+    {
+      "path": "icons/frosted/replay.tsx",
+      "type": "registry:ui",
+      "target": "components/metalui/icons/frosted/replay.tsx",
+      "content": "'use client';\n\nimport { createFrostedIcon } from './FrostedGlyph';\nimport { icon as glyph } from './glyphs/replay';\n\nexport const FrostedReplayIcon = /* @__PURE__ */ createFrostedIcon(glyph, 'FrostedReplayIcon');\n"
+    }
+  ],
+  "docs": "Import FrostedReplayIcon from components/metalui/icons/frosted/replay. Every prop: https://metalui.dev/icons/frosted#props. SwiftUI: MetalFrostedIcon in the MetalUI Swift package."
+}

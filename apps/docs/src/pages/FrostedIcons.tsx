@@ -38,6 +38,11 @@ const tabs: { icon: FrostedIconName; label: string }[] = [
   { icon: 'sound', label: 'Sound' },
   { icon: 'music', label: 'Music' },
 ];`;
+const COPY = 'npx shadcn@latest add https://metalui.dev/r/frosted-music.json';
+const SWIFT = `Button { isOn.toggle() } label: {
+  MetalFrostedIcon(.music, size: 48, tone: .cobalt, selected: isOn)
+}
+.buttonStyle(.plain)`;
 
 function Featured({ tone }: { tone: FrostedToneName }) {
   const [on, setOn] = React.useState<FrostedIconName | null>(null);
@@ -108,11 +113,13 @@ export default function FrostedIcons() {
     {!found.length && <div className="library-empty mu-stack gap-mu-related"><h2>No icons found</h2><p>Try what it looks like or what it does: clock, bell, undo.</p><div className="mu-cluster gap-mu-related"><button type="button" className="type-ui text-ink" onClick={() => update('q', '')}>Clear search</button></div></div>}
 
     <div className="frosted-guide">
-      <Section id="use" title="Use one" lede={<>They are a separate import, so an app that doesn't use them pays nothing. A named icon ships only itself. Their motion runs on Motion, which you install beside MetalUI. There is no stylesheet to add. For the icons without the components, install <code>@unlocalhosted/metalui-icons</code> instead and import from its <code>/frosted</code>.</>}>
+      <Section id="use" title="Use one" lede={<>They are a separate import, so an app that doesn't use them pays nothing. A named icon ships only itself. Their motion runs on Motion, which you install beside MetalUI. There is no stylesheet to add. For the icons without the components, install <code>@unlocalhosted/metalui-icons</code> instead and import from its <code>/frosted</code>. To keep an icon's source in your project, copy that one icon with the shadcn command. In SwiftUI the same icons are <code>MetalFrostedIcon</code>.</>}>
         <div className="mu-stack gap-mu-related">
           <Code label="Terminal" code={INSTALL} />
           <Code label="React" code={USE} />
           <Code label="From data" lang="tsx" code={BY_NAME} />
+          <Code label="Copy one icon" lang="bash" code={COPY} />
+          <Code label="SwiftUI" code={SWIFT} />
         </div>
       </Section>
       <Section id="control" title="In a control" lede="The icon listens to the control it sits in, so the whole key is its hover and press. Choose a pen and it writes its own letter, then stays chosen.">
@@ -137,7 +144,7 @@ export default function FrostedIcons() {
           { id: 'F3', title: 'One tone at a time', body: 'A row of icons shares one tone, so the shapes tell them apart and the colour belongs to the product.' },
           { id: 'F4', title: 'The click is yours', body: 'The icon never selects itself. Keep the state in your control and pass it down, and say it in words too: a pressed button, a chosen tab.' },
           { id: 'F5', title: 'Reduced motion still shows the result', body: 'When someone asks for less motion, each state appears at once. Nothing is lost, because the result is a picture and not only a movement.' },
-          { id: 'F6', title: 'React only', body: 'The acts are written for the web. SwiftUI has no version yet; the still SVGs work anywhere.' },
+          { id: 'F6', title: 'SwiftUI goes straight there', body: 'SwiftUI has the same icons, tones and poses. Each part springs from one pose to the next, where the web plays the steps between. Previous, next and the snow globe end where they began, so nothing moves when they are selected.' },
         ]} />
       </Section>
     </div>
