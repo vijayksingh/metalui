@@ -113,7 +113,7 @@ function useActPlayback(ref: React.RefObject<SVGSVGElement | null>, name: IconNa
       } else if (phase === 'complete') {
         running.forEach(a => { a.currentTime = holdAt; a.playbackRate = 1; a.play(); });
       } else {
-        const release = cssMs('--mu-spring-release-d', 300, svg);
+        const release = Math.max(1, cssMs('--mu-spring-release-d', 300, svg));
         running.forEach(a => { a.playbackRate = -holdAt / release; a.play(); });
       }
     };

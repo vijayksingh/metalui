@@ -35,7 +35,8 @@ const CLEAR = 'mu-combobox-clear mu-icon-trigger inline-grid place-items-center 
 const POSITIONER = 'mu-menu-positioner z-menu-z';
 const POP = `${menuParts.PLATE} relative mu-combobox-pop combobox-pop-width`;
 const FIT = 'mu-combobox-fit combobox-fit';
-const LIST = 'mu-combobox-list overflow-y-auto overscroll-contain outline-none';
+const ROWS = 'mu-combobox-rows relative overflow-y-auto overscroll-contain';
+const LIST = 'mu-combobox-list outline-none';
 const EMPTY = 'mu-combobox-empty px-menu-row-pad py-menu-heading-pad-bottom type-ui text-ink3 empty:hidden';
 
 function offset() {
@@ -45,9 +46,15 @@ function offset() {
 
 /** As many rows as the recipe asks for before the list scrolls. The count is a number, so it is read here: in CSS it comes as a
  *  length, and a length times a length is nothing at all. */
-export function tallest() {
+function tallest() {
   const rows = typeof window === 'undefined' ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mu-r-combobox-self-max-rows'));
   return `calc(${rows || 7} * var(--mu-r-menu-row-height))`;
+}
+
+/** The rows, and the highlight that glides over them: inside what scrolls, so it goes along. */
+export function ComboboxRows({ children }: { children: React.ReactNode }) {
+  const [maxHeight] = React.useState(tallest);
+  return <div className={ROWS} style={{ maxHeight }}><ListGlide />{children}</div>;
 }
 
 /** The plate's height follows its content on the settle spring. */
@@ -109,15 +116,16 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
         <BaseCombobox.Positioner {...scope} className={POSITIONER} sideOffset={offset()} collisionPadding={8}>
           <BaseCombobox.Popup className={POP}>
             <ComboboxFit>
-              <ListGlide />
               <BaseCombobox.Empty className={EMPTY}>{emptyText}</BaseCombobox.Empty>
-              <BaseCombobox.List className={LIST} style={{ maxHeight: tallest() }}>
-                {(item: Item) => (
-                  <BaseCombobox.Item key={item} value={item} className={menuParts.LIVE_ROW}>
-                    <span className={menuParts.LABEL}>{renderItem ? renderItem(item) : item}</span>
-                  </BaseCombobox.Item>
-                )}
-              </BaseCombobox.List>
+              <ComboboxRows>
+                <BaseCombobox.List className={LIST}>
+                  {(item: Item) => (
+                    <BaseCombobox.Item key={item} value={item} className={menuParts.LIVE_ROW}>
+                      <span className={menuParts.LABEL}>{renderItem ? renderItem(item) : item}</span>
+                    </BaseCombobox.Item>
+                  )}
+                </BaseCombobox.List>
+              </ComboboxRows>
             </ComboboxFit>
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>

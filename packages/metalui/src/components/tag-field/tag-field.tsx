@@ -8,8 +8,8 @@ import { haptic } from '../../motion/haptic';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import { motionReduced } from '../../motion/reduced';
 import { refuse } from '../../motion/refuse';
-import { ComboboxFit, tallest } from '../combobox/combobox';
-import { menuParts, ListGlide } from '../menu/menu';
+import { ComboboxFit, ComboboxRows } from '../combobox/combobox';
+import { menuParts } from '../menu/menu';
 import { usePortalScope } from '../../theme/portal-colorway';
 import { listed, textOf } from '../../text/values';
 
@@ -51,7 +51,7 @@ const INPUT = {
   compact: 'mu-tag-input text-entry flex-1 min-w-tag-field-input-min h-tag-field-compact-tag-height ps-tag-field-compact-tag-pad',
 };
 const INPUT_TEXT = 'p-0 border-0 outline-none bg-transparent type-ui text-field-field-ink caret-field-field-caret placeholder:text-field-field-hint disabled:cursor-default';
-const LIST = 'mu-tag-field-list overflow-y-auto overscroll-contain outline-none';
+const LIST = 'mu-tag-field-list outline-none';
 const EMPTY = 'mu-tag-field-empty px-menu-row-pad py-menu-heading-pad-bottom type-ui text-ink3 empty:hidden';
 
 /** A comma in any script, a tab or a line break ends a word. */
@@ -361,15 +361,16 @@ export function TagField({
         <BaseCombobox.Positioner {...scope} className="mu-menu-positioner z-menu-z" sideOffset={6} collisionPadding={8}>
           <BaseCombobox.Popup className={`${menuParts.PLATE} relative mu-tag-field-pop combobox-pop-width`}>
             <ComboboxFit>
-              <ListGlide />
               <BaseCombobox.Empty className={EMPTY}>{twin === undefined ? emptyText : say.already(twin)}</BaseCombobox.Empty>
-              <BaseCombobox.List className={LIST} style={{ maxHeight: tallest() }}>
-                {(item: string) => (
-                  <BaseCombobox.Item key={item} value={item} className={menuParts.LIVE_ROW}>
-                    <span className={menuParts.LABEL}>{item === asNew ? say.add(item) : item}</span>
-                  </BaseCombobox.Item>
-                )}
-              </BaseCombobox.List>
+              <ComboboxRows>
+                <BaseCombobox.List className={LIST}>
+                  {(item: string) => (
+                    <BaseCombobox.Item key={item} value={item} className={menuParts.LIVE_ROW}>
+                      <span className={menuParts.LABEL}>{item === asNew ? say.add(item) : item}</span>
+                    </BaseCombobox.Item>
+                  )}
+                </BaseCombobox.List>
+              </ComboboxRows>
             </ComboboxFit>
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>

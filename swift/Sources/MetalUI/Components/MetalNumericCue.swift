@@ -184,7 +184,7 @@ public struct MetalNumericCue: View {
     private func publish(_ next: MetalNumericCueValue, detent: Bool = false) {
         guard mutable, !blockedDrag, next.value.isFinite, let selected = units.first(where: { $0.id == next.unit }) else { return }
         let accepted = MetalNumericCueValue(value: min(bounds.upperBound, max(bounds.lowerBound, next.value)), unit: next.unit)
-        guard accepted != value else { return }
+        guard accepted != value, accepted.value.isFinite else { return }
         guard begin() else { return }; expected = accepted; value = accepted
         onSourceChange(selected.source((accepted.value / selected.factor).metalTidy))
         if detent { MetalHaptic.detent.perform() }
