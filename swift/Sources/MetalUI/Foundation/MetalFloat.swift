@@ -166,6 +166,15 @@ struct MetalFloatPlate: Equatable {
         seen = false
     }
 
+    private var objects: [AnyObject]?
+    /// The app's models, looked for once for each opening.
+    func objects(in place: EnvironmentValues) -> [AnyObject] {
+        if let objects { return objects }
+        let found = MetalFloatObjects.found(in: place)
+        objects = found
+        return found
+    }
+
     /// - Parameter travels: it is in view and goes there; otherwise it is simply there.
     func put(_ next: CGRect, travels: Bool, slides: Bool) {
         gliding = travels
@@ -255,16 +264,15 @@ private struct MetalFloatRoot: View {
 }
 
 private extension AnyView {
-    /// The trigger's whole environment, less what was only about the trigger's own place. What is set nearest the panel wins.
-    func metalInFloat(width: CGFloat, state: MetalFloatState?, environment: EnvironmentValues) -> AnyView {
-        AnyView(
+    /// What the place it opens from says about language, colours and the app's own models. See MetalFloatCarry. What is set
+    /// nearest the panel wins.
+    @MainActor func metalInFloat(width: CGFloat, state: MetalFloatState, environment: EnvironmentValues) -> AnyView {
+        MetalFloatObjects.share(state.objects(in: environment), with: AnyView(
             self.environment(\.metalFloatWidth, width)
                 .environment(\.metalFloatState, state)
                 .environment(\.metalInFloat, true)
-                .environment(\.lineLimit, nil)
-                .environment(\.metalButtonGroup, nil)
-                .environment(\.self, environment)
-        )
+                .transformEnvironment(\.self) { $0.metalTake(from: environment) }
+        ))
     }
 }
 
@@ -276,7 +284,7 @@ private struct MetalFloatAnchor: View {
     let onHover: ((Bool) -> Void)?
     let close: () -> Void
     let panel: AnyView
-    /// The whole environment goes along: colourway, reading direction, the app's own objects.
+    /// What of it goes along is in MetalFloatCarry.
     @Environment(\.self) private var environment
     @Environment(\.layoutDirection) private var direction
     @MetalMotionPreference private var reduceMotion
@@ -357,7 +365,8 @@ private struct MetalFloatPlateModifier: ViewModifier {
         return false
         #endif
     }
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: radius, style: .continuous) }
+    /// Its corners and its shadow's are one path. Apple draws a low plate's own corners rounder than its outline says.
+    private var shape: MetalRounded { MetalRounded(radius: radius) }
     private var shadows: [MetalShadow] { recipe.shadows("self", colorway: MetalRecipeColorway(colorway)) }
 
     func body(content: Content) -> some View {
@@ -448,7 +457,7 @@ private struct MetalFloatShade: View {
 
     var body: some View {
         if let plate = state.plate {
-            MetalOuterShadows(layers: plate.shadows, shape: RoundedRectangle(cornerRadius: plate.radius, style: .continuous), excludesInterior: true)
+            MetalOuterShadows(layers: plate.shadows, shape: MetalRounded(radius: plate.radius), excludesInterior: true)
                 .frame(width: max(state.spot.width, .zero), height: max(state.spot.height, .zero))
                 .animation(state.settles, value: state.spot.size)
                 // The side by the trigger stands still while the other one moves.

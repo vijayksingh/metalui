@@ -4,9 +4,21 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ## Unreleased
 
+### Added
+
+- SwiftUI: `metalPanels(keep: \.yourSetting)` passes an `EnvironmentKey` of your own on to menus, popovers and everything else that opens in a panel. Language, reading direction, text size, colorway and your model objects go along by themselves.
+
+### Changed
+
+- SwiftUI: a panel no longer gets the whole environment of the place it opens from, which is what broke its keys. If the content of a popover reads a setting of your own, or SwiftData's `modelContext`, name it once with `metalPanels(keep:)`.
+
 ### Fixed
 
 - A link in running text can be changed to a longer address again, up to what its `footprint` allows. 0.7.0 refused one that needed more room than the link took up already.
+- SwiftUI on the Mac: the arrow keys, Return and typed letters work in an open menu, select, menu bar, navigation panel and the fold of a path. In 0.7.0 they went to the window behind the panel.
+- SwiftUI: a text area with more lines than it shows draws its last line. It was left blank until someone wrote in it.
+- SwiftUI: an island that has the keyboard shows its ring, and the corners of a low popover no longer have a grey edge.
+- SwiftUI, in an app that reads from right to left: the arrow of a sorted table column points up or down.
 
 ## 0.7.0 - 2027-01-02
 

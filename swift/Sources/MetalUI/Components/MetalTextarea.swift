@@ -121,7 +121,7 @@ public struct MetalTextarea: View {
             .textFieldStyle(.plain)
             .metalType(role)
             .lineSpacing(leading)
-            .lineLimit(minRows...maxRows)
+            .lineLimit(minRows...rows)
             .foregroundStyle(ink("field.ink"))
             .tint(MetalShared.focus.color)
             .focused($focused)
@@ -129,6 +129,10 @@ public struct MetalTextarea: View {
             .accessibilityLabel(label.metalWords ?? fieldLabel)
             .accessibilityHint(metalFieldHint(fieldWords, invalid: refused, also: counted))
     }
+
+    /// The field draws a line only if the gap under it fits as well, so the last of too many was missing. At rest it gets one row
+    /// more, which the well cuts off. While someone writes in it the caret has to stay in view, and there every line is drawn.
+    private var rows: Int { focused || maxRows == .max ? maxRows : maxRows + 1 }
 
     private func ink(_ key: String) -> Color {
         (MetalRecipes.field.color(key, colorway: MetalRecipeColorway(colorway)) ?? colorway.tokens.ink).color
@@ -153,7 +157,8 @@ public struct MetalTextarea: View {
     /// The words are this tall now. The first time the well is simply that size.
     private func fit(_ words: CGFloat) {
         let least = Double(minRows) * role.line + 2 * recipe.points("self.pad-y")
-        let next: CGFloat = max(CGFloat(least), words + 2 * edge)
+        let most = Double(maxRows) * role.line + 2 * recipe.points("self.pad-y")
+        let next: CGFloat = min(CGFloat(most), max(CGFloat(least), words + 2 * edge))
         guard next != height else { return }
         guard height != nil, !reduceMotion else { height = next; return }
         withAnimation(MetalSprings.settle.animation) { height = next }

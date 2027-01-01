@@ -392,6 +392,8 @@ private struct MetalTableHeading: View {
         let ink = MetalRecipes.label.color("engraved.color", colorway: MetalRecipeColorway(colorway)) ?? colorway.tokens.engrave
         return MetalMorphIcon(.arrow, size: MetalRecipes.table.points("sort.glyph"), turn: direction == .descending ? .up : .down)
             .rotationEffect(.degrees(MetalTableMetrics.upright))
+            // Up is up in every language: only an arrow that points along the line turns round.
+            .metalFromLeft()
             .foregroundStyle(ink.color)
             .opacity(seen)
             .metalAnimation(.settle, value: seen)

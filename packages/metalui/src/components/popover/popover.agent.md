@@ -62,7 +62,7 @@ In SwiftUI on the Mac the plate has a small window of its own, so a scroller or 
 
 ## Scoped colorways
 
-The positioner copies the active trigger’s nearest `data-mu-colorway`, including live ancestor changes. Multiple triggers use Base UI’s active trigger; composed Trigger and Content refs still reach their DOM controls. Popups remain outside clipped hosts. No override retains document inheritance. In SwiftUI the whole environment goes along with the plate: the colorway, the reading direction, and the host's own objects.
+The positioner copies the active trigger’s nearest `data-mu-colorway`, including live ancestor changes. Multiple triggers use Base UI’s active trigger; composed Trigger and Content refs still reach their DOM controls. Popups remain outside clipped hosts. No override retains document inheritance. In SwiftUI the plate takes the colorway, the language, the reading direction, the text size and the host's own model objects along. A setting under an `EnvironmentKey` of the host's own, or SwiftData's `modelContext`, goes along once it is named near the top of the app: `.metalPanels(keep: \.planner)`.
 
 ## Rename operation
 

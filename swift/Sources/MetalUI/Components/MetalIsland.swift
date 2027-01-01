@@ -80,7 +80,7 @@ public struct MetalIsland: View {
         // Closed, the capsule's ring lies outside the body's outline, which clips what it holds:
         // the ring is drawn over the body instead (F291: Tab rang the pill and nothing showed).
         .overlayPreferenceValue(MetalIslandRingKey.self) { stopFocused in
-            if !snapshot, !out, stopFocused {
+            if !snapshot, !out, stopFocused || capFocused {
                 let button = MetalRecipes.button
                 MetalRounded(radius: MetalRadius.pill)
                     .inset(by: -(button.points("self.focus-offset") + button.points("self.focus-width") / 2))
@@ -99,7 +99,8 @@ public struct MetalIsland: View {
             if !snapshot { MetalIslandDismissal(isOpen: out, close: { setOpen(false) }) }
         }
         .onChange(of: out) { wasOpen, isOpen in
-            if wasOpen && !isOpen { capFocused = true }
+            // Shut by a key, the capsule has the keyboard. Shut by a click, the keyboard is where the click put it.
+            if wasOpen, !isOpen, MetalInput.shared.byKey { capFocused = true }
         }
         .task(id: announce) { await showAnnouncement() }
     }
@@ -296,7 +297,8 @@ private struct MetalIslandCapBody: View {
             }
             .onHover { hovering = $0 }
             .overlay {
-                if focused {
+                // Shut, the ring is over the whole island: the outline would cut this one off.
+                if focused && flush {
                     MetalRounded(radius: MetalRadius.pill).inset(by: -(recipe.points("self.focus-offset") + recipe.points("self.focus-width") / 2))
                         .stroke(MetalShared.focus.color, lineWidth: recipe.points("self.focus-width"))
                 }
