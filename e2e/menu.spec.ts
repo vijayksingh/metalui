@@ -55,14 +55,16 @@ for (const colorway of ONE_COLORWAY) {
     await expect(menu).toBeVisible();
     await expect.poll(async () => guides.locator('path').evaluate(el => el.style.strokeDasharray)).toBe('');
     const drawn = await guides.locator('path').getAttribute('d');
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Space');
-    await expect(all).toHaveAttribute('aria-checked', 'true');
-    await expect.poll(async () => all.locator('path').getAttribute('d')).toBe(drawn);
+    // A row that can't be changed is still reached, and the next section comes after it.
     await page.keyboard.press('ArrowDown');
     await expect(disabled).toHaveAttribute('data-highlighted', '');
     await page.keyboard.press('Enter');
     await expect(disabled).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('ArrowDown');
+    await expect(all).toHaveAttribute('data-highlighted', '');
+    await page.keyboard.press('Space');
+    await expect(all).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(async () => all.locator('path').getAttribute('d')).toBe(drawn);
     await menu.screenshot({ path: capture(`menu-settings-${colorway}`) });
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();

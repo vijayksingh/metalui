@@ -38,7 +38,7 @@ for (const colorway of ONE_COLORWAY) {
   });
 }
 
-test('each row travels from where it was when sorted', async ({ page }) => {
+test('a sorted row arrives from a short way off, and never crosses the others', async ({ page }) => {
   await open(page, '/components/table', 'bone');
   const moving = await trips(page).evaluate(async (table) => {
     const kyoto = [...table.querySelectorAll('tbody tr')].find((tr) => tr.textContent?.includes('Kyoto')) as HTMLElement;
@@ -50,10 +50,10 @@ test('each row travels from where it was when sorted', async ({ page }) => {
     const after = kyoto.getBoundingClientRect().top;
     return { before, early, after };
   });
-  // Kyoto goes from first to last (most notes last in ascending); mid-flight it is between.
+  // Kyoto goes from first to last (most notes last in ascending). Mid-flight it is beside its new place, not half-way down.
   expect(moving.after).toBeGreaterThan(moving.before + 100);
-  expect(moving.early).toBeGreaterThan(moving.before - 1);
-  expect(moving.early).toBeLessThan(moving.after - 20);
+  expect(Math.abs(moving.after - moving.early)).toBeGreaterThan(0.5);
+  expect(Math.abs(moving.after - moving.early)).toBeLessThan(20);
 });
 
 test('Table sort and shared mixed mark stay complete under reduced motion', async ({ page }) => {

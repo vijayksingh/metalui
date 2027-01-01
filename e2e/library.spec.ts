@@ -9,7 +9,7 @@ test('discover by purpose, recover from empty results, and return from a guide',
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/components');
   await expect(page.getByRole('heading', { name: 'Component library', exact: true })).toBeVisible();
-  await expect(page.locator('.library-card')).toHaveCount(51);
+  await expect(page.locator('.library-card')).toHaveCount(56);
   await expect(page.locator('.library-card-copy p').first()).not.toHaveText('');
   await page.getByRole('button', { name: 'Input & selection', exact: false }).click();
   await expect(page.getByRole('heading', { name: 'Actions', exact: false })).toHaveCount(0);

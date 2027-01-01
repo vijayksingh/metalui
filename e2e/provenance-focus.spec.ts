@@ -32,7 +32,7 @@ for (const colorway of ONE_COLORWAY) {
     });
   }
 
-  test(`a closing person picker refuses overlapping numeric source capture in ${colorway}`, async ({ page }) => {
+  test(`pressing a number while a person picker is open closes it and takes hold of the number in ${colorway}`, async ({ page }) => {
     await open(page, '/components/provenance-tooltip#source-document', colorway);
     const doc = page.getByTestId('provenance-document'), source = doc.getByRole('textbox', { name: 'Provenance document source', exact: true });
     const sleep = doc.getByRole('spinbutton', { name: 'Sleep', exact: true });
@@ -43,12 +43,8 @@ for (const colorway of ONE_COLORWAY) {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 3, { steps: 3 });
     };
-    await scrub(); await page.mouse.up();
-    await expect(page.getByRole('listbox')).toHaveCount(0);
-    await expect(source).toHaveValue(original);
-    await expect(sleep).toHaveAttribute('aria-valuetext', '6h, hours');
-    await expect(doc.getByRole('button', { name: 'Undo source edit', exact: true })).toBeDisabled();
     await scrub();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
     await expect(sleep).not.toHaveAttribute('aria-valuetext', '6h, hours');
     const words = (await sleep.getAttribute('aria-valuetext'))!.split(',')[0];
     await expect(source).toHaveValue(original.replace('6h', words));

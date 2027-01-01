@@ -196,7 +196,8 @@ test('with reduced motion, rows go and the strip comes at once', async ({ page }
   await strip(page).getByRole('button', { name: 'Delete' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
   await expect(row(page, 'Plan the team offsite')).toHaveCount(0);
-  expect(await grid(page).evaluate((el) => [...el.querySelectorAll('[role=row]')].flatMap((r) => r.getAnimations()).length)).toBe(0);
+  // A colour still changes through a transition of a hundredth of a millisecond. Nothing anyone can see moves.
+  expect(await grid(page).evaluate((el) => [...el.querySelectorAll('[role=row]')].flatMap((r) => r.getAnimations()).filter((a) => Number(a.effect?.getTiming().duration) > 1).length)).toBe(0);
   await expect(strip(page)).toHaveCount(0);
 });
 

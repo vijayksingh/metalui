@@ -22,11 +22,8 @@ for (const colorway of ONE_COLORWAY) {
     await expect(page.getByRole('heading', { level: 1, name: 'Work in progress' })).toBeVisible();
     // On its own page the notice doesn't link to itself.
     await expect(notice(page).getByRole('link')).toHaveCount(0);
-    // The real remaining Table adapter is declared wip; completed native ports leave this list.
-    const swift = page.locator('#swiftui');
-    await expect(swift.getByRole('link', { name: 'Table', exact: true })).toBeVisible();
-    await expect(swift.getByRole('link', { name: 'Drop zone', exact: true })).toHaveCount(0);
-    await expect(swift.getByRole('link', { name: 'Button', exact: true })).toHaveCount(0);
+    // Every component has a SwiftUI version since 0.7.0, so the list of the ones without isn't there.
+    await expect(page.locator('#swiftui')).toHaveCount(0);
     // Blocks and open backlog topics.
     await expect(page.locator('#blocks').getByRole('link', { name: 'Studio week' })).toBeVisible();
     const reworks = page.locator('#reworks');

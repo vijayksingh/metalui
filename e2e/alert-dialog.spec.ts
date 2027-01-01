@@ -101,7 +101,7 @@ test('holding the pointer shows timed fill under reduced motion and leaving canc
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.waitForTimeout(350);
-  const progress = await button.locator('span[aria-hidden]').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+  const progress = await button.locator('span[aria-hidden] > span').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
   expect(progress).toBeGreaterThan(0.2);
   expect(progress).toBeLessThan(0.8);
   await expect(button.locator('svg')).not.toHaveAttribute('data-playing', '');
@@ -122,7 +122,7 @@ for (const colorway of COLORWAYS) {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(400);
-    const fill = button.locator('span[aria-hidden]');
+    const fill = button.locator('span[aria-hidden] > span');
     expect((await fill.boundingBox())!.width).toBeGreaterThan(box.width * 0.2);
     expect((await fill.boundingBox())!.width).toBeLessThan(box.width * 0.9);
     expect(await fill.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(80, 0, 0, 0.25)');

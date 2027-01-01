@@ -26,8 +26,8 @@ for (const colorway of COLORWAYS) {
     // The oldest entry points at git history and has no date: it still lists, with no stray separator.
     const oldest = versions[versions.length - 1];
     if (!oldest.date) await expect(page.locator(`#v${oldest.version.replace(/\./g, '-')} .sec-sub`)).toHaveText(/^npm · tag$/);
-    await expect(section.getByRole('link', { name: 'npm' })).toHaveAttribute('href', `https://www.npmjs.com/package/@unlocalhosted/metalui/v/${latest.version}`);
-    await expect(section.getByRole('link', { name: 'tag' })).toHaveAttribute('href', `https://github.com/vijayksingh/metalui/releases/tag/v${latest.version}`);
+    await expect(section.getByRole('link', { name: 'npm', exact: true })).toHaveAttribute('href', `https://www.npmjs.com/package/@unlocalhosted/metalui/v/${latest.version}`);
+    await expect(section.getByRole('link', { name: 'tag', exact: true })).toHaveAttribute('href', `https://github.com/vijayksingh/metalui/releases/tag/v${latest.version}`);
     await expect(page.getByRole('link', { name: `Latest ${latest.version}` })).toBeVisible();
     await page.screenshot({ path: capture(`docs-changelog-${colorway}`), clip: { x: 0, y: 0, width: 1280, height: 900 } });
   });

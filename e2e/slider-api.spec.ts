@@ -38,6 +38,8 @@ test('the readout turns on the drum and the groove never moves under it', async 
   const input = playground(page).getByRole('slider', { name: 'Zoom' });
   await input.focus();
   await page.keyboard.press('Home'); // 25%: the narrowest value
+  // A label that changes again before it has finished rolling shows the new words at once, so let this roll end.
+  await page.waitForTimeout(700);
   const narrow = await box(slider.locator('.mu-slider-track'));
   // a change: the outgoing and incoming faces are both on the drum for a moment
   const faces = await slider.evaluate(async (el) => {

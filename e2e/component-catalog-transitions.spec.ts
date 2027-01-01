@@ -34,13 +34,13 @@ test.beforeEach(async ({ page }) => {
 const SHARDS = 6;
 async function entriesOf(page: import('@playwright/test').Page) {
   await page.goto('/components');
-  await expect(page.locator('.library-card')).toHaveCount(51);
+  await expect(page.locator('.library-card')).toHaveCount(56);
   return page.locator('.library-card').evaluateAll(cards => cards.map(card => ({ name: (card as HTMLElement).dataset.component!, label: card.querySelector('.library-card-label')!.textContent!, to: card.querySelector('h3 a')!.getAttribute('href')! })));
 }
 
-test('the library lists all 51 Components, each with a label and a guide', async ({ page }) => {
+test('the library lists all 56 Components, each with a label and a guide', async ({ page }) => {
   const entries = await entriesOf(page);
-  expect(entries).toHaveLength(51);
+  expect(entries).toHaveLength(56);
   for (const item of entries) { expect(item.label, item.name).toBeTruthy(); expect(item.to, item.name).toMatch(/^\/components\//); }
 });
 
