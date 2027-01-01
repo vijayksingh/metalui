@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Folder, Switcher, type FolderHue, type FolderPeek } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/components/folder/folder.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalFolder.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/components/folder/folder.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
 import { FolderUnfold } from '../../ui/FolderUnfold';
@@ -175,6 +176,7 @@ export default function FolderPage() {
       more={[{ id: 'unfold', title: 'Unfold', lede: 'Double-click the folder: it opens into a region in its own colour and its blocks lay themselves out. Fold it back from the region\'s head.', node: <FolderUnfold /> }]}
       sources={[
         { id: 'react', label: 'React', code: reactSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

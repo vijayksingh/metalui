@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useDialKit } from 'dialkit';
 import { Day, DayTile } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/blocks/day/day.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Blocks/MetalDay.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/blocks/day/day.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
 
@@ -34,6 +35,7 @@ export default function DayPage() {
       play={{ lede: 'Tap the page to tear it off. The Day panel turns the weekend inks, the clock, the seconds and the motion on and off.', node: <Playground /> }}
       sources={[
         { id: 'react', label: 'React', code: reactSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

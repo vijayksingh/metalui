@@ -1,5 +1,6 @@
 import { CodeCard } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/blocks/code-card/code-card.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Blocks/MetalCodeCard.swift?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
 import agentSource from '../../../../../packages/metalui/src/blocks/code-card/code-card.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -21,6 +22,7 @@ export default function CodeCardPage() {
       sources={[
         { id: 'react', label: 'React', code: reactSource },
         { id: 'css', label: 'CSS', code: cssSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

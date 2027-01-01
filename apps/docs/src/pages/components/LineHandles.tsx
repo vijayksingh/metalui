@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { LineHandles, inkColor } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/components/line-handles/line-handles.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalLineHandles.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/components/line-handles/line-handles.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
 
@@ -44,6 +45,7 @@ export default function LineHandlesPage() {
       play={{ lede: 'Hover the arrow, click it to select it, then drag either end.', node: <Play /> }}
       sources={[
         { id: 'react', label: 'React', code: reactSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[
