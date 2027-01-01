@@ -20,7 +20,7 @@ private let days = ["2026-02-30", "not a day", "", "0000-00-00", "99999-01-01", 
 private let now = Date(timeIntervalSince1970: 1_798_700_000)
 
 extension Break {
-    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); floats(); reviewed(); november(); formControls(); overlays(); structure(); places(); frosted() }
+    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); fields(); floats(); reviewed(); november(); formControls(); overlays(); structure(); places(); frosted() }
 
     static func words() {
         for (what, s) in texts { add("Accordion", what) { Hold(true) { open in MetalAccordion(s, expanded: open) { Text(s) } } } }
@@ -628,6 +628,18 @@ extension Break {
         add("Float", "what the app keeps in the environment", use: false, shows: ["from the app"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Kept().padding(14).metalFloatPlate(radius: 18) }.environmentObject(Keeps()) }
         add("Float", "open already, then the pointer rests: a tooltip beside the edge", use: false, hover: CGPoint(x: 8, y: 8), shows: ["SELECT"]) { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select a part of the page to move", shortcut: "V") }
         add("Float", "a tooltip inside a short scroller: whole", use: false, hover: CGPoint(x: 12, y: 12), shows: ["SELECT"]) { ScrollView { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select", shortcut: "V") }.frame(width: 60, height: 32) }
+    }
+
+    /// One line of text, and the button that opens search.
+    static func fields() {
+        for (what, s) in texts { add("Field", what) { Hold(s) { t in MetalField(s, text: t, prompt: s, icon: .pen) { MetalKbd(s, size: .small) } } } }
+        for (what, s) in texts { add("Search field", what) { MetalSearchField(s, shortcut: s) {} } }
+        add("Ordinary", "three sizes of field", use: false, shows: ["Large", "Regular", "Compact"]) { VStack(spacing: 12) { MetalField("A", text: .constant("Large"), icon: .search, size: .large); MetalField("B", text: .constant("Regular"), icon: .pen); MetalField("C", text: .constant("Compact"), icon: .pen, size: .compact) }.frame(width: 300) }
+        add("Ordinary", "fields: empty, not accepted, disabled, dots", use: false, shows: ["Region name", "Trip to", "Locked"], lacks: ["secret"]) { VStack(spacing: 12) { MetalField("A", text: .constant(""), prompt: "Region name"); MetalField("B", text: .constant("Trip to"), invalid: true); MetalField("C", text: .constant("Locked")).disabled(true); MetalField("D", text: .constant("secret"), secure: true) }.frame(width: 300) }
+        add("Ordinary", "search fields, graphite and light", use: false, shows: ["Lens or action"]) { VStack(spacing: 12) { MetalSearchField("Lens or action") {}; MetalSearchField("Lens or action", tone: .light) {} } }
+        add("Typing", "a field clicked on its glyph takes the keyboard", use: false, click: CGPoint(x: 18, y: 16), keys: [31, 40], shows: ["has ok"], ring: true) { Hold("") { t in VStack(alignment: .leading, spacing: 12) { MetalField("Name", text: t, icon: .pen); Text("has \(t.wrappedValue)") } } }
+        add("Typing", "a click on a form field's label puts the caret in its field", use: false, click: CGPoint(x: 10, y: 8), keys: [31, 40], shows: ["has ok"], ring: true) { Hold("") { t in VStack(alignment: .leading, spacing: 12) { MetalFormField("Name") { MetalField("Name", text: t) }; Text("has \(t.wrappedValue)") } } }
+        add("Ordinary", "a field in a form field that isn't accepted", use: false, shows: ["Give the region a name."]) { Hold("") { t in MetalFormField("Region name", description: "Shown on its edge.", error: "Give the region a name.") { MetalField("Region name", text: t, prompt: "Trip to Lisbon") } } }
     }
 
     /// What an independent reader found in the panels before they were ever compiled.

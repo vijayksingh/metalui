@@ -72,6 +72,7 @@ private struct Pages: View {
     }
 
     @ViewBuilder private var type: some View {
+        Part(name: "Field") { Hold("") { t in MetalField("Name", text: t, prompt: "Trip to Lisbon", icon: .pen) } }
         Part(name: "Code") { Hold("") { t in MetalPasscodeField("Code", text: t) } }
         Part(name: "Tags") { Hold(["tide"]) { v in MetalTagField("Tags", tags: v, suggestions: ["berry", "harbour", "crane"]) } }
         Part(name: "Several lines") { Hold("The plan for the harbour") { t in MetalTextarea("Notes", text: t, limit: 200) } }
