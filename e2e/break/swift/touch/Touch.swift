@@ -29,6 +29,7 @@ private struct Part<C: View>: View {
 private struct Pages: View {
     @State private var page = 0
     @State private var dark = false
+    @State private var sheet = false
     private let names = ["Turn", "Drag", "Type", "Choose", "Open", "Places"]
 
     var body: some View {
@@ -46,7 +47,7 @@ private struct Pages: View {
                     case 1: drag
                     case 2: type
                     case 3: choose
-                    case 4: Openers()
+                    case 4: Openers(sheet: $sheet)
                     default: Places()
                     }
                 }
@@ -55,6 +56,8 @@ private struct Pages: View {
             }
         }
         .background(Color(white: dark ? 0.1 : 0.95).ignoresSafeArea())
+        // On the root, so it covers the screen.
+        .metalSheet("A sheet", isPresented: $sheet, edge: .bottom) { Text("Drag me away") }
         .metalColorway(dark ? .graphite : .bone)
     }
 
@@ -90,8 +93,8 @@ private struct Pages: View {
 }
 
 private struct Openers: View {
+    @Binding var sheet: Bool
     @State private var popover = false
-    @State private var sheet = false
     @State private var open = false
     @State private var choice: Int? = 1
     var body: some View {
@@ -102,7 +105,6 @@ private struct Openers: View {
         Part(name: "Accordion") { MetalAccordion("What is in the plan", expanded: $open) { Text("The harbour wall, the crane and the tide table.") } }
         Part(name: "Icon button with a name") { MetalIconButton("Close", icon: .close) {}.metalTooltip("Close", shortcut: "⌘W") }
         Part(name: "Sheet") { MetalButton("Open the sheet") { sheet = true } }
-            .metalSheet(isPresented: $sheet) { Text("Drag me away").padding() }
     }
 }
 
