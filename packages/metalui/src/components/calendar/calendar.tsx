@@ -350,14 +350,14 @@ function zonedDate(day: string, time: string, zone: string): Date | null {
   return candidates.sort((a, b) => a.getTime() - b.getTime())[0] ?? null;
 }
 
-const DAY_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+const plainFormat: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 /** The host's format, or the plain one when it holds an option the browser doesn't know. */
 function dayFormatter(locale: string | undefined, format: Intl.DateTimeFormatOptions, time: Intl.DateTimeFormatOptions) {
-  try { return new Intl.DateTimeFormat(locale, { ...format, ...time }); } catch { return new Intl.DateTimeFormat(locale, { ...DAY_FORMAT, ...time }); }
+  try { return new Intl.DateTimeFormat(locale, { ...format, ...time }); } catch { return new Intl.DateTimeFormat(locale, { ...plainFormat, ...time }); }
 }
 
 /** Locale-aware segmented entry and a MetalUI calendar share one form value. */
-export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' as M, value, defaultValue, onValueChange, placeholder = 'Choose a day', invalid, disabled, required, name, readOnly = false, editable = true, format = DAY_FORMAT, presets = [], showTime = false, timeZone: hostZone, defaultTimeZone, onTimeZoneChange, timeZones, locale: hostLocale, className, ...hostRest }: DatePickerProps<M>) {
+export function DatePicker<M extends CalendarMode = 'single'>({ mode = 'single' as M, value, defaultValue, onValueChange, placeholder = 'Choose a day', invalid, disabled, required, name, readOnly = false, editable = true, format = plainFormat, presets = [], showTime = false, timeZone: hostZone, defaultTimeZone, onTimeZoneChange, timeZones, locale: hostLocale, className, ...hostRest }: DatePickerProps<M>) {
   const rest = { ...hostRest, min: realDate(hostRest.min) ?? undefined, max: realDate(hostRest.max) ?? undefined };
   const locale = knownLocale(hostLocale);
   const controlledZone = knownTimeZone(hostZone);

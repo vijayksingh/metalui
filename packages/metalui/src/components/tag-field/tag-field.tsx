@@ -73,7 +73,7 @@ export interface TagFieldLabels {
   hint: string;
 }
 
-const LABELS: TagFieldLabels = {
+const defaultLabels: TagFieldLabels = {
   remove: (tag) => `Remove ${tag}`,
   add: (tag) => `Add “${tag}”`,
   added: (tags) => `Added ${tags.join(', ')}`,
@@ -122,7 +122,7 @@ export function TagField({
   value, defaultValue = [], onValueChange, suggestions, creatable = true, normalize, max, placeholder, size = 'regular',
   invalid, disabled, readOnly, required, name, emptyText = 'No matches', labels, className, 'aria-label': label,
 }: TagFieldProps) {
-  const say = { ...LABELS, ...labels };
+  const say = { ...defaultLabels, ...labels };
   const [own, setOwn] = React.useState(defaultValue);
   // A repeat in the host's list is the same tag.
   const tags = React.useMemo(() => [...new Set(listed(value ?? own).filter((tag) => textOf(tag) !== ''))], [value, own]);
