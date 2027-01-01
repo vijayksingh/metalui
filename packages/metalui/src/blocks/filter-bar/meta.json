@@ -21,8 +21,8 @@
     ]
   },
   "swift": {
-    "symbol": "MetalFilterBar",
-    "file": "swift/Sources/MetalUI/Blocks/MetalFilterBar.swift"
+    "symbol": "MetalLensBar",
+    "file": "swift/Sources/MetalUI/Components/MetalLensBar.swift"
   },
   "agent": "filter-bar.agent.md",
   "page": "/components/lens-bar",

@@ -665,7 +665,7 @@
           "target": "components/metalui/blocks/code-card/code-card.tsx"
         }
       ],
-      "docs": "Agent guide: https://metalui.dev/r/code-card.md. SwiftUI: MetalCodeCard in the MetalUI Swift package."
+      "docs": "Agent guide: https://metalui.dev/r/code-card.md. SwiftUI: not yet (planned: MetalCodeCard)."
     },
     {
       "name": "colour-cue",
@@ -809,7 +809,7 @@
           "target": "components/metalui/blocks/day/day.tsx"
         }
       ],
-      "docs": "Agent guide: https://metalui.dev/r/day.md. SwiftUI: MetalDay, MetalDayTile in the MetalUI Swift package."
+      "docs": "Agent guide: https://metalui.dev/r/day.md. SwiftUI: not yet (planned: MetalDay, MetalDayTile)."
     },
     {
       "name": "dial",
@@ -891,7 +891,7 @@
           "target": "components/metalui/components/draw-picks/draw-picks.tsx"
         }
       ],
-      "docs": "Agent guide: https://metalui.dev/r/draw-picks.md. SwiftUI: MetalDrawPicks in the MetalUI Swift package."
+      "docs": "Agent guide: https://metalui.dev/r/draw-picks.md. SwiftUI: MetalInkPicks, MetalWidthPicks in the MetalUI Swift package."
     },
     {
       "name": "draw-tools",
@@ -1034,7 +1034,7 @@
           "target": "components/metalui/components/field/field.tsx"
         }
       ],
-      "docs": "Agent guide: https://metalui.dev/r/field.md. SwiftUI: not yet (planned: MetalField, MetalSearchField)."
+      "docs": "Agent guide: https://metalui.dev/r/field.md. SwiftUI: MetalField, MetalSearchField in the MetalUI Swift package."
     },
     {
       "name": "filter-bar",
@@ -1062,7 +1062,7 @@
           "target": "components/metalui/blocks/filter-bar/filter-bar.tsx"
         }
       ],
-      "docs": "Agent guide: https://metalui.dev/r/filter-bar.md. SwiftUI: MetalFilterBar in the MetalUI Swift package."
+      "docs": "Agent guide: https://metalui.dev/r/filter-bar.md. SwiftUI: MetalLensBar in the MetalUI Swift package."
     },
     {
       "name": "folder",
@@ -1120,7 +1120,7 @@
           "target": "components/metalui/components/glass-face/glass-face.tsx"
         }
       ],
-      "docs": "Agent guide: https://metalui.dev/r/glass-face.md. SwiftUI: MetalGlassFace in the MetalUI Swift package."
+      "docs": "Agent guide: https://metalui.dev/r/glass-face.md. SwiftUI: MetalImageFace, MetalLinkFace, MetalCodeFace in the MetalUI Swift package."
     },
     {
       "name": "glyph",
@@ -1138,7 +1138,7 @@
           "target": "components/metalui/components/glyph/glyph.tsx"
         }
       ],
-      "docs": "Agent guide: https://metalui.dev/r/glyph.md. SwiftUI: not yet (planned: MetalGlyph)."
+      "docs": "Agent guide: https://metalui.dev/r/glyph.md. SwiftUI: MetalIcon in the MetalUI Swift package."
     },
     {
       "name": "hover-engraving",

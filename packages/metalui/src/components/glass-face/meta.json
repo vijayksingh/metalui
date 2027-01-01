@@ -12,7 +12,7 @@
     ]
   },
   "swift": {
-    "symbol": "MetalGlassFace",
+    "symbol": "MetalImageFace, MetalLinkFace, MetalCodeFace",
     "file": "swift/Sources/MetalUI/Components/MetalGlassFace.swift"
   },
   "agent": "glass-face.agent.md",

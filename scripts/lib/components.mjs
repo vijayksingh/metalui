@@ -12,6 +12,8 @@ function scan(folder) {
     .filter((d) => d.isDirectory() && existsSync(join(base, d.name, 'meta.json')))
     .map((d) => {
       const meta = JSON.parse(readFileSync(join(base, d.name, 'meta.json'), 'utf8'));
+      // Six records named a SwiftUI file that had never been written, and nothing said so: the library had no text field.
+      if (meta.swift && meta.swift.status !== 'planned' && !existsSync(root(meta.swift.file ?? ''))) throw new Error(`${d.name}/meta.json names ${meta.swift.file}, which doesn't exist. Write it, or give swift the status "planned".`);
       return { ...meta, folder, dir: `${folder === 'block' ? 'blocks' : 'components'}/${d.name}` };
     });
 }

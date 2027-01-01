@@ -20,7 +20,7 @@
   },
   "swift": {
     "symbol": "MetalPastBanner",
-    "file": "swift/Sources/MetalUI/Components/MetalPastBanner.swift"
+    "file": "swift/Sources/MetalUI/Blocks/MetalPastBanner.swift"
   },
   "agent": "past-banner.agent.md",
   "page": "/components/past-banner"

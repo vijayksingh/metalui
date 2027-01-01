@@ -19,7 +19,7 @@
   },
   "swift": {
     "symbol": "MetalSuggestionChip",
-    "file": "swift/Sources/MetalUI/Components/MetalSuggestionChip.swift"
+    "file": "swift/Sources/MetalUI/Blocks/MetalSuggestionChip.swift"
   },
   "agent": "suggestion-chip.agent.md",
   "page": "/components/suggestion-chip"

@@ -12,9 +12,9 @@
     ]
   },
   "swift": {
-    "symbol": "MetalGlyph",
-    "file": "swift/Sources/MetalUI/Components/MetalGlyph.swift",
-    "status": "planned"
+    "symbol": "MetalIcon",
+    "file": "swift/Sources/MetalUI/Icons/MetalIcon.swift",
+    "status": "alpha"
   },
   "agent": "glyph.agent.md"
 }

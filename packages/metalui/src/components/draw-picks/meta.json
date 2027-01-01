@@ -12,7 +12,7 @@
   },
   "layer": "component",
   "swift": {
-    "symbol": "MetalDrawPicks",
+    "symbol": "MetalInkPicks, MetalWidthPicks",
     "file": "swift/Sources/MetalUI/Components/MetalDrawPicks.swift"
   },
   "agent": "draw-picks.agent.md"

@@ -19,7 +19,8 @@
   },
   "swift": {
     "symbol": "MetalDay, MetalDayTile",
-    "file": "swift/Sources/MetalUI/Blocks/MetalDay.swift"
+    "file": "swift/Sources/MetalUI/Blocks/MetalDay.swift",
+    "status": "planned"
   },
   "agent": "day.agent.md",
   "page": "/components/day",

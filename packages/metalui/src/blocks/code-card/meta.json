@@ -19,7 +19,8 @@
   },
   "swift": {
     "symbol": "MetalCodeCard",
-    "file": "swift/Sources/MetalUI/Blocks/MetalCodeCard.swift"
+    "file": "swift/Sources/MetalUI/Blocks/MetalCodeCard.swift",
+    "status": "planned"
   },
   "agent": "code-card.agent.md",
   "page": "/components/code-card"

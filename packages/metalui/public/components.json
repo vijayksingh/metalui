@@ -251,7 +251,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "symbol": "MetalCodeCard"
+        "planned": "MetalCodeCard"
       },
       "registry": "https://metalui.dev/r/code-card.json",
       "agent": "https://metalui.dev/r/code-card.md"
@@ -353,7 +353,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "symbol": "MetalDay, MetalDayTile"
+        "planned": "MetalDay, MetalDayTile"
       },
       "registry": "https://metalui.dev/r/day.json",
       "agent": "https://metalui.dev/r/day.md"
@@ -421,7 +421,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "symbol": "MetalDrawPicks"
+        "symbol": "MetalInkPicks, MetalWidthPicks"
       },
       "registry": "https://metalui.dev/r/draw-picks.json",
       "agent": "https://metalui.dev/r/draw-picks.md"
@@ -522,7 +522,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "planned": "MetalField, MetalSearchField"
+        "symbol": "MetalField, MetalSearchField"
       },
       "registry": "https://metalui.dev/r/field.json",
       "agent": "https://metalui.dev/r/field.md"
@@ -539,7 +539,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "symbol": "MetalFilterBar"
+        "symbol": "MetalLensBar"
       },
       "registry": "https://metalui.dev/r/filter-bar.json",
       "agent": "https://metalui.dev/r/filter-bar.md"
@@ -590,7 +590,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "symbol": "MetalGlassFace"
+        "symbol": "MetalImageFace, MetalLinkFace, MetalCodeFace"
       },
       "registry": "https://metalui.dev/r/glass-face.json",
       "agent": "https://metalui.dev/r/glass-face.md"
@@ -607,7 +607,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "planned": "MetalGlyph"
+        "symbol": "MetalIcon"
       },
       "registry": "https://metalui.dev/r/glyph.json",
       "agent": "https://metalui.dev/r/glyph.md"

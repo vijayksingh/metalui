@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalField, MetalSearchField",
     "file": "swift/Sources/MetalUI/Components/MetalField.swift",
-    "status": "planned"
+    "status": "alpha"
   },
   "agent": "field.agent.md",
   "slots": {
