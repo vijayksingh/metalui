@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalSheet",
     "file": "swift/Sources/MetalUI/Components/MetalSheet.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "Sheet": ["Root", "Trigger", "Popup", "Title", "Description", "Close"]

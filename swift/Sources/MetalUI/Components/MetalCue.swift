@@ -96,7 +96,10 @@ public struct MetalDimple: View {
 
     @Environment(\.isEnabled) private var isEnabled
     @MetalMotionPreference private var reduceMotion
+    /// The row around it, where the whole row is the target.
+    @Environment(\.metalDimpleRow) private var around
     @State private var hovering = false
+    @State private var held = false
     /// The key stays dark while the shared pen takes the tick away.
     @State private var inked: Bool
 
@@ -124,8 +127,11 @@ public struct MetalDimple: View {
         let side = recipe.points(ghost ? "ghost.size" : row ? "row.size" : "self.size")
         let radius = recipe.points(ghost ? "ghost.radius" : row ? "row.radius" : "self.radius")
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let fade = recipe.durationSeconds("self.fade")
-        let dark = isOn || inked || mark != nil
+        // The press points at its result: the well is dark from the moment it is held. Dragging off fades it back.
+        let pressed = isEnabled && !ghost && (held || around.pressed)
+        let pointed = hovering || around.hovering
+        let fade = recipe.durationSeconds(pressed ? "self.press" : "self.fade")
+        let dark = isOn || inked || mark != nil || pressed
         Button {
             isOn.toggle()
         } label: {
@@ -133,9 +139,9 @@ public struct MetalDimple: View {
                 Color.clear
                     .frame(width: side, height: side)
                     .metalObjectRecipe(recipe, part: "self",
-                                       state: dark ? "on" : ghost ? "ghost" : hovering ? "hover" : nil,
+                                       state: dark ? "on" : ghost ? "ghost" : pointed ? "hover" : nil,
                                        in: shape)
-                if ghost && hovering && !dark {
+                if ghost && pointed && !dark {
                     MetalInnerShadows(layers: recipe.shadows("self", state: "ghost-hover"), shape: shape)
                         .frame(width: side, height: side)
                 }
@@ -159,10 +165,10 @@ public struct MetalDimple: View {
             .frame(width: side, height: side)
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MetalPressReport { held = $0 })
         .metalPressStop(ring: radius, holds: true) { isOn.toggle() }
         .onHover { hovering = $0 }
-        .animation(reduceMotion ? nil : .easeInOut(duration: fade), value: hovering)
+        .animation(reduceMotion ? nil : .easeInOut(duration: fade), value: pointed)
         .animation(reduceMotion ? nil : .easeInOut(duration: fade), value: dark)
         .opacity(isEnabled ? .one : MetalButtonMetrics.disabled)
         .accessibilityLabel(label)

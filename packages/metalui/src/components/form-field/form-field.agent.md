@@ -1,6 +1,6 @@
 # Form field and fieldset
 
-A control with its words, and groups of them. React: `FormField` and `Fieldset` from `@unlocalhosted/metalui`, on Base UI Field and Fieldset. SwiftUI: `MetalFormField` (work in progress). The `form-field` recipe sets the gaps, the error ink and the error's motion; the invalid ring is the foundation's.
+A control with its words, and groups of them. React: `FormField` and `Fieldset` from `@unlocalhosted/metalui`, on Base UI Field and Fieldset. SwiftUI: `MetalFormField` and `MetalFieldset`. The `form-field` recipe sets the gaps, the error ink and the error's motion; the invalid ring is the foundation's.
 
 ## Use it for
 
@@ -30,16 +30,18 @@ Reduce Motion: the error's row snaps; the fade stays.
 
 | React | SwiftUI |
 |---|---|
-| `FormField` `invalid`, `disabled`, `name`, `validate`, `validationMode` | `invalid:`, `.disabled()` |
-| `FormField.Label`, `FormField.Description` | `label:`, `description:` |
-| `FormField.Error` (children, or empty to say the validation message), `match` | `error:` |
-| `Fieldset` `disabled`; `Fieldset.Legend` | `legend:` |
+| `FormField` `invalid`, `disabled` | `invalid:`, `.disabled()` |
+| `FormField` `name`, `validate`, `validationMode` | – the host validates, and passes the error |
+| `FormField.Label`, `FormField.Description` | the first argument, `description:` |
+| `FormField.Error` (children, or empty to say the validation message), `match` | `error:`; while there is one, the control is invalid |
+| `Fieldset` `disabled`; `Fieldset.Legend` | `MetalFieldset("Shipping") { … }`, `.disabled()` |
 | `Form` `onFormSubmit` (values by name), `errors` (a server's, by name), `validationMode` | – |
 
 ## Keyboard and accessibility
 
 - The label names the control; the description and the error are read with it (aria-describedby). An invalid control says aria-invalid.
 - A fieldset's legend names its group; a disabled fieldset disables everything in it.
+- In SwiftUI the field tells its control through the environment: `metalFieldInvalid` (draw the red ring) and `metalFieldWords` (the description and the error, for `accessibilityHint`). Number field, Textarea, Radio group and Checkbox group read them; a control of your own can too. The label becomes the control's accessibility label, so a control of your own with several parts needs `accessibilityElement(children: .contain)`, or each part gets that name. A click on the label puts the keyboard in a Textarea or a Number field.
 
 ## Rules
 

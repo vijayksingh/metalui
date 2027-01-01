@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalCard",
     "file": "swift/Sources/MetalUI/Components/MetalCard.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "Card": ["Root", "Media", "Title", "Description", "Footer"]

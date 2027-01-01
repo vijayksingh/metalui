@@ -1,6 +1,6 @@
 # Breadcrumbs
 
-Where you are, as a path you can climb. React: `Breadcrumbs` from `@unlocalhosted/metalui`. SwiftUI: `MetalBreadcrumbs` (work in progress). The `breadcrumbs` recipe sets the gaps, the chevrons, the fold key and the arrival; the fold opens the `menu`.
+Where you are, as a path you can climb. React: `Breadcrumbs` from `@unlocalhosted/metalui`. SwiftUI: `MetalBreadcrumbs`. The `breadcrumbs` recipe sets the gaps, the chevrons, the fold key and the arrival; the fold opens the `menu`.
 
 ## Use it for
 
@@ -33,14 +33,23 @@ Reduce Motion: the new crumb fades in without travel.
 
 | React | SwiftUI |
 |---|---|
-| `items` (`id`, `label`, `href`) | `path:` |
-| `max` (4) | – |
+| `items` (`id`, `label`, `href`) | `items:` (`MetalCrumb`), or `path:` for plain names |
+| `max` (4) | `max:` |
 | `renderLink(item, props)` (a router's link) | – |
-| `onNavigate(item)` (a folded level chosen) | `onSelect:` |
+| `onNavigate(item)` (a folded level chosen) | `onSelect:` (any level chosen, from the row or from the menu) |
+| `aria-label` ("Breadcrumb") | `accessibilityLabel:` |
+
+```swift
+MetalBreadcrumbs(path: ["Spaces", "Travel", "Lisbon"]) { level in go(to: level) }
+```
+
+With `path:` a level is known by its place, and `onSelect` is given that place. Use `items:` when one folder can take another's place at the same depth: the new one then arrives, and `onSelect` is given the crumb.
+
+In SwiftUI the middle also folds when the row is too narrow for the whole path. A folded path that is still too long scrolls sideways and opens at its end. On the web the row goes on to a second line instead.
 
 ## Keyboard and accessibility
 
-- A `nav` landmark ("Breadcrumb") with an ordered list; the current level says `aria-current="page"`. Tab moves through the links and the fold key; the fold opens with Enter or ↓.
+- A `nav` landmark ("Breadcrumb") with an ordered list; the current level says `aria-current="page"`. Tab moves through the links and the fold key; the fold opens with Enter or ↓. In SwiftUI, Space opens it too, and closing the menu with a key brings the keyboard back to the fold.
 
 ## Rules
 

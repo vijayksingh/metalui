@@ -1,6 +1,6 @@
 # Menubar
 
-An app's commands under a few words across the top. React: `Menubar` from `@unlocalhosted/metalui`, on Base UI Menubar with the library's `Menu` inside. SwiftUI: `MetalMenubar` (work in progress; on macOS, use the system menu bar through `.commands`). The plates and rows are the `menu` recipe; the `menubar` recipe adds the keys.
+An app's commands under a few words across the top. React: `Menubar` from `@unlocalhosted/metalui`, on Base UI Menubar with the library's `Menu` inside. SwiftUI: `MetalMenubar`. A Mac app's own commands belong in the system menu bar (`.commands`); use this one for commands that act on something inside a window. The plates and rows are the `menu` recipe; the `menubar` recipe adds the keys.
 
 ## Use it for
 
@@ -32,8 +32,21 @@ Reduce Motion: the highlight moves at once.
 
 | React | SwiftUI |
 |---|---|
-| `Menubar` `aria-label`, `loopFocus`, `modal`, `disabled` | `.commands { … }` |
-| `Menubar.Menu` `label`, `heading`, `disabled`, children (MenuItem, MenuSeparator) | `CommandMenu(label)` |
+| `Menubar` `aria-label`, `disabled` | `MetalMenubar(_:menus:)`, `.disabled()` |
+| `Menubar.Menu` `label`, `heading`, `disabled`, children (MenuItem, MenuSeparator) | `MetalMenubarMenu(_:heading:disabled:items:)` with `MetalMenuItem` and `.separator` |
+| `loopFocus`, `modal` | – (the keys always go round, and the page stays usable) |
+
+```swift
+MetalMenubar("App", menus: [
+    MetalMenubarMenu("File", items: [
+        MetalMenuItem("New canvas", icon: .board, shortcut: "⌘N", action: newCanvas),
+        .separator,
+        MetalMenuItem("Export…", icon: .download, shortcut: "⇧⌘E", action: export),
+    ]),
+])
+```
+
+`MetalMenubar { … }` with views of your own only lays them out as a strip. A bar with more words than fit wraps on the web and scrolls in SwiftUI.
 
 ## Keyboard and accessibility
 
@@ -44,4 +57,4 @@ Reduce Motion: the highlight moves at once.
 - Few words, most used first: File, Edit, View.
 - Every command also has a shortcut or a place elsewhere; the bar is where people look them up.
 
-The category words File/Edit/View stay words. Their commands use the set at14px: New canvas `board`, Open document `document`, Export `download`, Undo `undo`, Redo `redo`, Select all `select`, Show grid `layout`. Actual size stays its precise word: `fit` would promise a different operation. A menu command's glyph shares its row trigger and never becomes another focus stop. Native system Menu/Commands hosts use the same custom symbol, e.g. `Label { Text("Export…") } icon: { MetalIcon(.download, size: 14) }`; the MetalMenubar body remains WIP. Existing word keys contain no drawn chevron to replace or rotate.
+The category words File/Edit/View stay words. Their commands use the set at 14px: New canvas `board`, Open document `document`, Export `download`, Undo `undo`, Redo `redo`, Select all `select`, Show grid `layout`. Actual size stays its precise word: `fit` would promise a different operation. A menu command's glyph shares its row trigger and never becomes another focus stop. Native system Menu/Commands hosts use the same custom symbol, e.g. `Label { Text("Export…") } icon: { MetalIcon(.download, size: 14) }`. Existing word keys contain no drawn chevron to replace or rotate.

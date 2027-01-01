@@ -1,6 +1,6 @@
 # Preview card
 
-What is behind a link, seen by resting on it. React: `PreviewCard` from `@unlocalhosted/metalui`, on Base UI Preview Card. SwiftUI: `MetalPreviewCard` (work in progress). The plate, rise and text are the `popover` recipe's; the `preview-card` recipe adds the width and timing.
+What is behind a link, seen by resting on it. React: `PreviewCard` from `@unlocalhosted/metalui`, on Base UI Preview Card. SwiftUI: `MetalPreviewCard`, shown beside a link by `metalPreviewCard`. The plate, rise and text are the `popover` recipe's; the `preview-card` recipe adds the width and timing.
 
 ## Use it for
 
@@ -30,13 +30,20 @@ Reduce Motion: a crossfade.
 
 | React | SwiftUI |
 |---|---|
-| children (the link) | – |
-| `preview` (`title`, `description`, `host`, `image`) | – |
-| `side` (`bottom`, `top`) | – |
+| children (the link) | the view `metalPreviewCard` is put on |
+| `preview` (`title`, `description`, `host`, `image`) | `card:`, a `MetalPreviewCard(_:description:host:image:)`; nil or `isEnabled: false` while it loads |
+| `side` (`bottom`, `top`) | `edge:` |
+
+```swift
+MetalLink("Base UI", destination: url, external: true)
+    .metalPreviewCard { MetalPreviewCard("Base UI", description: "Unstyled, accessible parts.", host: "base-ui.com") }
+```
+
+`MetalPreviewCard` by itself is the card, for a page that shows one at rest. While a link has a card its tooltip is held back.
 
 ## Keyboard and accessibility
 
-- The card also opens when the link takes keyboard focus. It is a supplement: the link itself must say where it goes; nothing in the card is needed to use the page.
+- The card also opens when the link takes keyboard focus. It is a supplement: the link itself must say where it goes; nothing in the card is needed to use the page. Someone using touch never sees it.
 
 ## Rules
 

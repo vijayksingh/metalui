@@ -20,4 +20,4 @@ Long hold uses Button's existing hold duration; movement cancels the hold before
 
 Fixed footprint includes the widest raw, relative and formatted face over the allowed range; glyph clearance is reserved by the semantic line. OS/site/scoped reduction preserves values and removes drum travel. Haptics occur once per accepted day, never for inactive/disabled/read-only interactions. Source host owns UTF16 ranges, caret and one undo entry per gesture.
 
-Swift uses the same civil-string API through MetalDateCue, MetalNumericCue and MetalCalendar. Its existing MetalPopover uses the native system panel (documented shared Popover material WIP), with no duplicate recipe invented here.
+Swift uses the same civil-string API through MetalDateCue, MetalNumericCue and MetalCalendar. Its calendar opens in the library's own floating panel.

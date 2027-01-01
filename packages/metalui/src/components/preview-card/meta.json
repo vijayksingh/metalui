@@ -12,7 +12,7 @@
   "swift": {
     "symbol": "MetalPreviewCard",
     "file": "swift/Sources/MetalUI/Components/MetalPreviewCard.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "agent": "preview-card.agent.md",
   "page": "/components/preview-card"

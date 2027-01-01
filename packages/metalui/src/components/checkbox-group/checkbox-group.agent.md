@@ -1,6 +1,6 @@
 # Checkbox group
 
-Several independent choices in a form. React: `CheckboxGroup` from `@unlocalhosted/metalui`, on Base UI CheckboxGroup, using the row-size `Checkbox`. SwiftUI: `MetalCheckboxGroup` (work in progress). The checkboxes are the `checkbox` recipe; the `checkbox-group` recipe adds the rows and the cascade.
+Several independent choices in a form. React: `CheckboxGroup` from `@unlocalhosted/metalui`, on Base UI CheckboxGroup, using the row-size `Checkbox`. SwiftUI: `MetalCheckboxGroup`. The checkboxes are the `checkbox` recipe; the `checkbox-group` recipe adds the rows and the cascade.
 
 ## Use it for
 
@@ -35,11 +35,15 @@ Reduce Motion: no cascade; ticks and the dash are whole, or gone, at once.
 |---|---|
 | `CheckboxGroup` `value`, `defaultValue`, `onValueChange`, `allValues` (needed for a parent; sets the cascade order) | `selection:` |
 | `CheckboxGroup.Parent` (children: its label) | `all:` |
-| `CheckboxGroup.Item` `value`, `disabled`, children (the label) | `options:` |
+| `CheckboxGroup.Item` `value`, children (the label) | `options:` with `(value:, label:)`, in the order of the cascade |
+| `CheckboxGroup.Item` `disabled` | `disabled:`, the set of values that can't be changed |
+| `aria-label` | the first argument: `MetalCheckboxGroup("Include", …)` |
 
 ## Keyboard and accessibility
 
 - Each checkbox is its own tab stop; Space ticks. The parent announces mixed when some are ticked. Wrap the group in a fieldset with a legend (or give it `aria-labelledby`) so the choices have a name together.
+- Pressing the parent goes from some to all, from all to none, and from none back to the rows that were ticked by hand, if there were any. Rows that are disabled stay as they are.
+- In SwiftUI each checkbox is a stop when the Mac's Keyboard navigation is on, or where the host sets `metalKeyboardStops`. A click anywhere on a row ticks it and never takes the keyboard. Values in `selection` that the group doesn't list are left alone.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 # Navigation menu
 
-A site's sections across the top, with panels of links. React: `NavigationMenu` from `@unlocalhosted/metalui`, on Base UI Navigation Menu. SwiftUI: `MetalNavigationMenu` (work in progress). Keys are the `menubar` recipe's, the plate is the `menu` recipe's, links use the `row` recipe's lift; the `navigation-menu` recipe adds the panel's motion.
+A site's sections across the top, with panels of links. React: `NavigationMenu` from `@unlocalhosted/metalui`, on Base UI Navigation Menu. SwiftUI: `MetalNavigationMenu`. Keys are the `menubar` recipe's, the plate is the `menu` recipe's, links use the `row` recipe's lift; the `navigation-menu` recipe adds the panel's motion.
 
 ## Use it for
 
@@ -26,19 +26,34 @@ A site's sections across the top, with panels of links. React: `NavigationMenu` 
 | close | – | fades on the release spring |
 | current page | its link lifted (`active`) | – |
 
-Reduce Motion: size and place snap; content crossfades without travel; the shared chevron reaches its whole new direction at once. The glyph follows Base UI's live `open` state, including hover, keyboard, Escape and dismissal. There is no separate CSS rotation. Swift's WIP container draws no internal glyph; section content owns its shared chevron.
+Reduce Motion: size and place snap; content crossfades without travel; the shared chevron reaches its whole new direction at once. The glyph follows Base UI's live `open` state, including hover, keyboard, Escape and dismissal. There is no separate CSS rotation. In SwiftUI the same `MetalMorphIcon(.chevron)` turns with the open panel.
 
 ## API
 
 | React | SwiftUI |
 |---|---|
-| `NavigationMenu` `aria-label`, `value`, `onValueChange`, `delay`, `closeDelay` | – |
-| `NavigationMenu.Item` `label`, children (the panel) | – |
-| `NavigationMenu.Link` `href`, `description`, `active`, `top`, `render` (a router's link) | `NavigationLink` |
+| `NavigationMenu` `aria-label`, `delay`, `closeDelay` (milliseconds) | `MetalNavigationMenu(_:items:delay:closeDelay:)` (seconds) |
+| `value`, `onValueChange` | – (the menu keeps which panel is open) |
+| `NavigationMenu.Item` `label`, children (the panel) | `MetalNavigationItem(_:columns:width:links:)`, or `.panel(_:content:)` for a panel of your own |
+| `NavigationMenu.Link` `href`, `description`, `active`, `render` (a router's link) | `MetalNavigationLink(_:description:active:destination:)` or `action:` |
+| `NavigationMenu.Link` `top` | `.link(_:active:action:)` |
+
+```swift
+MetalNavigationMenu("Site", items: [
+    MetalNavigationItem("Foundations", width: 300, links: [
+        MetalNavigationLink("Typography", description: "The type roles every control uses.") { go(.type) },
+    ]),
+    .link("Icons") { go(.icons) },
+])
+```
+
+A choice closes the panel. `MetalNavigationMenu { … }` with views of your own only lays them out as a strip.
+
+The web keeps a panel open along the pointer's path from the key to the plate. SwiftUI keeps it open for 300 ms after the pointer has left both (`closeDelay`), which is the time it takes to cross.
 
 ## Keyboard and accessibility
 
-- A `nav` with a list of keys; Tab moves between keys, Enter or ↓ opens a panel and moves into it, Esc closes it and returns to the key. The current page's link says `aria-current="page"` (`active`).
+- A `nav` with a list of keys; the bar is one Tab stop and ← → move between keys, Enter or ↓ opens a panel and moves into it, the arrows or Tab go from link to link, Esc closes it and returns to the key. The current page's link says `aria-current="page"` (`active`).
 
 ## Rules
 

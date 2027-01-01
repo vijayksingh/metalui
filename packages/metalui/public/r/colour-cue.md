@@ -1,6 +1,6 @@
 # Colour cue
 
-A **Component** you operate inline. Its Part is the existing hex Mark; the opened hue well composes Well, Popover and Slider. It creates no material, timing, physics or identity palette. Native `MetalColourCue` shares these donors; MetalPopover's native material remains documented WIP.
+A **Component** you operate inline. Its Part is the existing hex Mark; the opened hue well composes Well, Popover and Slider. It creates no material, timing, physics or identity palette. Native `MetalColourCue` uses the same three.
 
 Use a controlled, opaque full `#RRGGBB` source. The seven mono characters reserve the footprint before interaction. Opening never normalizes source casing or mutates text. A hue edit retains the initial gesture's saturation and lightness; preview writes a full uppercase hex. Achromatic colours have no hue and stay unchanged when hue alone is moved.
 

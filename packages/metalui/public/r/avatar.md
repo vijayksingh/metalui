@@ -1,6 +1,6 @@
 # Avatar
 
-A person, as a small raised disc. React: `Avatar` and `AvatarGroup` from `@unlocalhosted/metalui`, on Base UI Avatar. SwiftUI: `MetalAvatar` (work in progress). An object: the disc is the raised `surface`, presence is the LED part; the `avatar` recipe adds sizes, the ring and the group's spread.
+A person, as a small raised disc. React: `Avatar` and `AvatarGroup` from `@unlocalhosted/metalui`, on Base UI Avatar. SwiftUI: `MetalAvatar` and `MetalAvatarGroup`. An object: the disc is the raised `surface`, presence is the LED part; the `avatar` recipe adds sizes, the ring and the group's spread.
 
 ## Use it for
 
@@ -13,7 +13,7 @@ A person, as a small raised disc. React: `Avatar` and `AvatarGroup` from `@unloc
 ## Anatomy
 
 - Disc: raised surface, round; small 24, regular 32, large 44.
-- Initials: the first letters of the first and last names, ink2, in the size's type.
+- Initials: the first letters of the first and last names, ink2, in the size's type. A letter is a whole one: a flag or a family emoji stays in one piece. In SwiftUI two Arabic initials are kept from joining into one shape, and two wide ones are drawn smaller so they stay in the disc.
 - Photo: covers the disc once it has loaded.
 - Presence: the LED at the lower right on a 2 ring of the page's ground.
 - Group: discs overlap by 8, each ringed in the ground; past `max` (4), a +N disc.
@@ -34,10 +34,17 @@ Reduce Motion: the photo appears at once; the group does not spread.
 
 | React | SwiftUI |
 |---|---|
-| `Avatar` `name`, `aria-label`, `src`, `size` (`small`, `regular`, `large`), `presence` (`live`, `waiting`, `off`) | `MetalAvatar(name:image:accessibilityLabel:)` |
+| `Avatar` `name`, `aria-label`, `src`, `size` (`small`, `regular`, `large`), `presence` (`live`, `waiting`, `off`) | `MetalAvatar(name:image:photo:size:presence:accessibilityLabel:)` |
+| `AvatarGroup` `people`, `max` (4), `size`, `aria-label` | `MetalAvatarGroup(_:people:max:size:)`, with `MetalAvatarPerson` |
+
+```swift
+MetalAvatar(name: "Ana Rocha", photo: ana.photo, size: .large, presence: .live)
+MetalAvatarGroup("Shared with", people: [MetalAvatarPerson("Ana Rocha", presence: .live), MetalAvatarPerson("Ben Okafor")])
+```
+
+In SwiftUI `photo:` is an address and `image:` is a picture the host has already. An `image` given later fades in too.
 
 Presence lamps hold steady: `waiting` means the person is away, rather than an operation awaiting completion. Image loading keeps the initials; it does not start a presence clock.
-| `AvatarGroup` `people`, `max` (4), `size`, `aria-label` | – |
 
 ## Keyboard and accessibility
 

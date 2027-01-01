@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalSidebar",
     "file": "swift/Sources/MetalUI/Components/MetalSidebar.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "Sidebar": ["Root", "Header", "Section", "Item", "Footer", "Toggle"]

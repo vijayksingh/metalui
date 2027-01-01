@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalScrollArea",
     "file": "swift/Sources/MetalUI/Components/MetalScrollArea.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "agent": "scroll-area.agent.md",
   "page": "/components/scroll-area"

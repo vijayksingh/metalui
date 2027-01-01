@@ -1,6 +1,6 @@
 # Popover
 
-A small panel that comes out of its trigger. React: `Popover` from `@unlocalhosted/metalui`, on Base UI Popover. SwiftUI: `MetalPopover` (work in progress). The plate is the `menu` recipe's frosted plate; the `popover` recipe adds padding, width, text and motion.
+A small panel that comes out of its trigger. React: `Popover` from `@unlocalhosted/metalui`, on Base UI Popover. SwiftUI: `MetalPopover`. The plate is the `menu` recipe's frosted plate; the `popover` recipe adds padding, width, text and motion.
 
 ## Use it for
 
@@ -32,10 +32,21 @@ Reduce Motion: a crossfade.
 
 | React | SwiftUI |
 |---|---|
-| `Popover.Root` `open`, `defaultOpen`, `onOpenChange`, `modal` | `isPresented:` |
-| `Popover.Trigger` (children: the control) | `trigger:` |
-| `Popover.Content` `side`, `align` | `arrowEdge:` |
-| `Popover.Title`, `Popover.Description`, `Popover.Body`, `Popover.Close` | slots |
+| `Popover.Root` `open`, `defaultOpen`, `onOpenChange`, `modal` | `isPresented:`; a binding that doesn't take the change keeps it open |
+| `Popover.Trigger` (children: the control) | `trigger:`, whose own action turns `isPresented` round |
+| `Popover.Content` `side` (bottom), `align` (center) | `arrowEdge:` (`.bottom`, the side it opens on), `align:` (`.center`) |
+| `Popover.Title`, `Popover.Description`, `Popover.Body` | the title, `description:`, `content:` |
+| `Popover.Close` | set `isPresented` to false |
+
+```swift
+MetalPopover("Rename region", description: "The name shows on its edge and in search.", isPresented: $open) {
+    MetalButton("Rename…") { open.toggle() }
+} content: {
+    MetalRenameEditor(name, onRename: rename, onCancel: { open = false })
+}
+```
+
+In SwiftUI on the Mac the plate has a small window of its own, so a scroller or the window's edge never cuts it. On iOS it lies over the window it was opened in.
 
 ## Keyboard and accessibility
 
@@ -51,7 +62,8 @@ Reduce Motion: a crossfade.
 
 ## Scoped colorways
 
-The positioner copies the active trigger’s nearest `data-mu-colorway`, including live ancestor changes. Multiple triggers use Base UI’s active trigger; composed Trigger and Content refs still reach their DOM controls. Popups remain outside clipped hosts. No override retains document inheritance. SwiftUI popovers carry the native colorway environment.
+The positioner copies the active trigger’s nearest `data-mu-colorway`, including live ancestor changes. Multiple triggers use Base UI’s active trigger; composed Trigger and Content refs still reach their DOM controls. Popups remain outside clipped hosts. No override retains document inheritance. In SwiftUI the whole environment goes along with the plate: the colorway, the reading direction, and the host's own objects.
+
 ## Rename operation
 
 Compose RenameEditor inside Popover.Body. Capture the original when opening; the editor selects the meaningful name, validates, commits on Enter, and retains failures for retry. The host controls open, refuses outside/Escape dismissal while onPendingChange is true, and closes onDone after the glyph/drum settle and result beat. onRenamed receives the captured original for a toast Undo closure. Popover owns focus placement/restoration; the editor owns only the edit. See rename-editor.agent.md.

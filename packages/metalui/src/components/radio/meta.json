@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalRadioGroup",
     "file": "swift/Sources/MetalUI/Components/MetalRadioGroup.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "RadioGroup": ["Root", "Item"]

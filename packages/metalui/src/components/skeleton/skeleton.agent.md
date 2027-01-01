@@ -1,6 +1,6 @@
 # Skeleton
 
-Where content will be, before it arrives. React: `Skeleton` from `@unlocalhosted/metalui`. SwiftUI: `MetalSkeleton` (work in progress). A part: its shapes are the `well` recipe's field look; the `skeleton` recipe adds the sizes, the sheen and the timing.
+Where content will be, before it arrives. React: `Skeleton` from `@unlocalhosted/metalui`. SwiftUI: `MetalSkeleton`, `MetalSkeletonText`, `MetalSkeletonCircle` and `MetalSkeletonSwap`. A part: its shapes are the `well` recipe's field look; the `skeleton` recipe adds the sizes, the sheen and the timing.
 
 ## Use it for
 
@@ -32,13 +32,26 @@ Reduce Motion: no sheen; the fades stay.
 | React | SwiftUI |
 |---|---|
 | `Skeleton` `width`, `height` | `MetalSkeleton(width:height:)` |
-| `Skeleton.Text` `lines`, `width` | `.redacted(reason: .placeholder)` |
-| `Skeleton.Circle` `size` | – |
-| `Skeleton.Swap` `loading`, `fallback`, `label` | – |
+| `Skeleton.Text` `lines`, `width` | `MetalSkeletonText(lines:width:)` |
+| `Skeleton.Circle` `size` | `MetalSkeletonCircle(size:)` |
+| `Skeleton.Swap` `loading`, `fallback`, `label` | `MetalSkeletonSwap(loading:label:) { content } fallback: { shapes }` |
+
+```swift
+MetalSkeletonSwap(loading: notes == nil, label: "Loading notes") {
+    NoteList(notes ?? [])
+} fallback: {
+    HStack(alignment: .top, spacing: MetalSpace.s12) {
+        MetalSkeletonCircle()
+        MetalSkeletonText(lines: 2)
+    }
+}
+```
+
+In SwiftUI the shapes also fade out, in 100 ms, as the content comes in. The light's clock starts when the shapes show, and stops when they go and while the app isn't active.
 
 ## Keyboard and accessibility
 
-- The shapes are hidden from assistive tech; `Skeleton.Swap` marks the region busy (a `status` named by `label`, "Loading" by default) until the content arrives.
+- The shapes are hidden from assistive tech; `Skeleton.Swap` marks the region busy (a `status` named by `label`, "Loading" by default) until the content arrives. In SwiftUI the shapes are one element named by `label`.
 
 ## Rules
 

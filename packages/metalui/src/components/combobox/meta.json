@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalCombobox",
     "file": "swift/Sources/MetalUI/Components/MetalCombobox.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "agent": "combobox.agent.md",
   "page": "/components/combobox"

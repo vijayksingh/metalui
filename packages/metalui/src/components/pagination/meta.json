@@ -12,7 +12,7 @@
   "swift": {
     "symbol": "MetalPagination",
     "file": "swift/Sources/MetalUI/Components/MetalPagination.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "agent": "pagination.agent.md",
   "page": "/components/pagination"

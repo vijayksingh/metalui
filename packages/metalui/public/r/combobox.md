@@ -1,6 +1,6 @@
 # Combobox
 
-Type to find one of many. React: `Combobox` from `@unlocalhosted/metalui`, on Base UI Combobox. SwiftUI: `MetalCombobox` (work in progress). The well is the field look; the plate and rows are the `menu` recipe (with its gliding highlight); the `combobox` recipe adds the size and the fit.
+Type to find one of many. React: `Combobox` from `@unlocalhosted/metalui`, on Base UI Combobox. SwiftUI: `MetalCombobox`. The well is the field look; the plate and rows are the `menu` recipe (with its gliding highlight); the `combobox` recipe adds the size and the fit.
 
 ## Use it for
 
@@ -30,19 +30,28 @@ Type to find one of many. React: `Combobox` from `@unlocalhosted/metalui`, on Ba
 | invalid | the foundation's invalid ring; aria-invalid | – |
 | disabled | 40 % | – |
 
-Reduce Motion: the height snaps; the fades stay, and the glyph remains complete and static. The clear key uses `Icon` / `MetalIcon(.close)` from the set; no inline drawing. It keeps the input's chosen value and clear behavior on Base UI. SwiftUI exposes the same clear action while its field/plate material remains WIP.
+Reduce Motion: the height snaps; the fades stay, and the glyph remains complete and static. The clear key uses `Icon` / `MetalIcon(.close)` from the set; no inline drawing. It keeps the input's chosen value and clear behavior on Base UI, and SwiftUI does the same.
 
 ## API
 
 | React | SwiftUI |
 |---|---|
-| `items` (strings), `value`, `defaultValue`, `onValueChange` | `selection:`, `items:` |
-| `placeholder`, `aria-label`, `emptyText` ("No matches") | `prompt:` |
-| `size` (`regular`, `compact`), `invalid`, `disabled` | `.disabled()` |
+| `items` (strings), `value`, `defaultValue`, `onValueChange` | `items:`, `selection:` |
+| `placeholder`, `aria-label`, `emptyText` ("No matches") | the prompt (first argument), `label:`, `emptyText:` |
+| `size` (`regular`, `compact`), `invalid`, `disabled` | `size:`, `invalid:`, `.disabled()` |
+| `defaultOpen`, `autoFocus` | `startsOpen:`, `takesFocus:` |
+| `renderItem` | `face:` |
+
+```swift
+MetalCombobox("Choose a city", items: cities, selection: $city)
+```
 
 ## Keyboard and accessibility
 
 - A combobox input with a listbox; ↑ ↓ move the highlight, ↩ chooses, Esc closes, typing filters. Name it with a visible label or `aria-label`.
+- The field keeps the keyboard while the list is open. Typed words that were not chosen give way to the value when it closes, and emptying the field takes the value away. Esc in a closed field does the same.
+- Return with no row lit closes the list and is the form's.
+- SwiftUI: Home and End go to the first and last row while the list is open; on the web they move in the text.
 
 ## Rules
 

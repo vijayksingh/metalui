@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalAccordion",
     "file": "swift/Sources/MetalUI/Components/MetalAccordion.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "Accordion": ["Root", "Item", "Trigger", "Panel"]

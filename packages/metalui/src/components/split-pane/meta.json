@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalSplitPane",
     "file": "swift/Sources/MetalUI/Components/MetalSplitPane.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "SplitPane": ["Root", "Pane"]

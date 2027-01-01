@@ -97,7 +97,7 @@ Rules to adopt first (one layer, in the Button foundation and agent guides):
 - [x] **Drop zone**: the well's glyph morphs `document` → `check` when files land, and to `close` while refusing.
 - [x] **Toast** kinds (info → success → error) when one toast updates in place (a promise toast).
 - **Conditional: Theme and Motion header glyphs.** Current header controls remain named words. The glyph requirement applies if a host adds glyphs; no new decorative key was introduced.
-- [x] **Table sort**: React uses the shared `arrow` contour and turn morph for ascending/descending. Native `MetalTable` remains an explicit SwiftUI system adapter; it owns no custom sort glyph. This closes the glyph audit, not a full native Table implementation.
+- [x] **Table sort**: React uses the shared `arrow` contour and turn morph for ascending/descending. `MetalTable` has the same arrow since 2 January 2027.
 
 ### C. Hand-drawn glyphs to replace with the set
 

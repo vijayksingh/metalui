@@ -1,6 +1,6 @@
 # Number field
 
-A number you step, scrub or type. React: `NumberField` from `@unlocalhosted/metalui`, on Base UI NumberField. SwiftUI: `MetalNumberField` (work in progress). The well is the `well` recipe's field look and the keycaps are compact buttons; the `number-field` recipe adds the size, and the motion is the system's swap drum and refusal.
+A number you step, scrub or type. React: `NumberField` from `@unlocalhosted/metalui`, on Base UI NumberField. SwiftUI: `MetalNumberField`. The well is the `well` recipe's field look and the keycaps are compact buttons; the `number-field` recipe adds the size, and the motion is the system's swap drum and refusal.
 
 ## Use it for
 
@@ -39,15 +39,18 @@ Reduce Motion: the drum crossfades; nothing shakes.
 | React | SwiftUI |
 |---|---|
 | `value`, `defaultValue`, `onValueChange` | `value:` |
-| `min`, `max`, `step`, `largeStep` (Shift) | `in:`, `step:` |
-| `format` (Intl.NumberFormat options) | `format:` |
-| `label`, `decrementLabel`, `incrementLabel` | `label:` |
-| `invalid`, `disabled`, `readOnly`, `required`, `name` | `.disabled()` |
+| `min`, `max`, `step`, `largeStep` (Shift) | `in:`, `step:`, `largeStep:` |
+| `smallStep` (Alt), a value that is empty | – the value is an `Int`, and there always is one |
+| `format` (Intl.NumberFormat options) | `format:`, a function such as `{ "\($0) pt" }`; by default as the reader's language writes it |
+| `label`, `decrementLabel`, `incrementLabel` | the first argument, `decrementLabel:`, `incrementLabel:` |
+| `invalid`, `disabled`, `readOnly` | `invalid:` or a `MetalFormField` with an error, `.disabled()`, `readOnly:` |
+| `required`, `name` | – |
 
 ## Keyboard and accessibility
 
 - The input is a numeric text input described as "Number field" (Base UI): ↑ ↓ step, Shift+↑ ↓ by the large step, Home and End go to the limits. The keycaps are named "Decrease" and "Increase" and are skipped by Tab.
 - `label` names the input (aria-labelledby); without it, pass `aria-label`.
+- In SwiftUI the same keys work, and VoiceOver can turn the value as well. What is typed reaches the host as it is typed, held inside the range, and is written out when the keyboard leaves or on Return, which then goes on to the form. A click on a keycap leaves the keyboard where it is. Inside a `MetalFormField` with the same label the field doesn't show its own, so it can't be scrubbed there.
 
 ## Rules
 
@@ -55,4 +58,4 @@ Reduce Motion: the drum crossfades; nothing shakes.
 - The drum turns the way the number went: up for more, down for less.
 - A refusal moves only the digits.
 
-The step keys use the icon set's shared `minus` and `plus` at `key.glyph`, with accessible decrease/increase names. React retains Base UI repeat, range and keyboard behavior. Native keys preserve the value/range/step API, repeat while held, disable at bounds and expose an adjustable value with separate, named step buttons; native well/drum material remains WIP. Reduced motion keeps the glyphs static.
+The step keys use the icon set's shared `minus` and `plus` at `key.glyph`. In SwiftUI their names include the label ("Increase Copies"). Both step as they go down, repeat while held and disable at a limit. Reduced motion keeps the glyphs still.

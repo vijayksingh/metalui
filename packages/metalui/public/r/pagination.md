@@ -1,6 +1,6 @@
 # Pagination
 
-Moving through pages of results. React: `Pagination` from `@unlocalhosted/metalui`. SwiftUI: `MetalPagination` (work in progress). The track, thumb and keys are the `switcher` recipe; the `pagination` recipe adds the page window.
+Moving through pages of results. React: `Pagination` from `@unlocalhosted/metalui`. SwiftUI: `MetalPagination`. The track, thumb and keys are the `switcher` recipe; the `pagination` recipe adds the page window.
 
 ## Use it for
 
@@ -32,13 +32,19 @@ Reduce Motion: the thumb moves at once and the chevron stays complete and still.
 
 | React | SwiftUI |
 |---|---|
-| `page` (from 1), `count`, `onPageChange` | `page:`, `count:` |
-| `siblings` (1) | – |
-| `aria-label` ("Pagination") | – |
+| `page` (from 1), `count`, `onPageChange` | `page:` (a binding), `count:` |
+| `siblings` (1) | `siblings:` |
+| `aria-label` ("Pagination") | `accessibilityLabel:` |
+
+```swift
+MetalPagination(page: $page, count: 12)
+```
+
+A page past the end shows as the last one, and pressing that one goes there. In a narrow place the row scrolls sideways and keeps the current page in view.
 
 ## Keyboard and accessibility
 
-- A `nav` landmark; every key is a button named "Page 3", "Previous page", "Next page"; the current page says `aria-current="page"`. Tab moves through the keys.
+- A `nav` landmark; every key is a button named "Page 3", "Previous page", "Next page"; the current page says `aria-current="page"`. Tab moves through the keys. In SwiftUI the current page is marked as selected, and when Previous or Next reaches its end the keyboard goes to that page, since the key under it has just been disabled.
 
 ## Rules
 

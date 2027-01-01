@@ -12,7 +12,7 @@
   "swift": {
     "symbol": "MetalMenubar",
     "file": "swift/Sources/MetalUI/Components/MetalMenubar.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "Menubar": ["Root", "Menu"]

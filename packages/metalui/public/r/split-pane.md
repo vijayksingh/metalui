@@ -1,6 +1,6 @@
 # Split pane
 
-Two places side by side, or stacked, with a divider you can move. React: `SplitPane` from `@unlocalhosted/metalui` (the ARIA window-splitter pattern). SwiftUI: `MetalSplitPane` (work in progress; `HSplitView` and `NavigationSplitView` are the system's). A place: the divider is the `rule`'s hairline with the `switch` thumb as its grip; the `split-pane` recipe adds the hit area, the detents and the steps.
+Two places side by side, or stacked, with a divider you can move. React: `SplitPane` from `@unlocalhosted/metalui` (the ARIA window-splitter pattern). SwiftUI: `MetalSplitPane`, the same on the Mac, iPhone and iPad. A place: the divider is the `rule`'s hairline with the `switch` thumb as its grip; the `split-pane` recipe adds the hit area, the detents and the steps.
 
 ## Use it for
 
@@ -32,14 +32,27 @@ Reduce Motion: snaps and steps land at once.
 
 | React | SwiftUI |
 |---|---|
-| `orientation` (`horizontal`, `vertical`) | `HSplitView` / `VSplitView` |
-| `size`, `defaultSize` (30), `onSizeChange` | – |
-| `min` (15), `max` (85), `collapsible` | `.frame(minWidth:)` |
-| `label` (names the divider), two children | – |
+| `label` (names the divider) | the first argument ("Resize the panes") |
+| `orientation` (`horizontal`, `vertical`) | `axis:` (`.horizontal`, `.vertical`) |
+| `size`, `onSizeChange` | `size:`, a binding in percent |
+| `defaultSize` (30) | `defaultSize:` (30) |
+| `min` (15), `max` (85), `collapsible` | `min:` (15), `max:` (85), `collapsible:` |
+| two children | `{ … } second: { … }` |
+
+```swift
+MetalSplitPane("Resize the notes", size: $share, min: 20, max: 70, collapsible: true) {
+    NoteList()
+} second: {
+    NoteDetail()
+}
+```
+
+On the web a pane scrolls when its content is larger. In SwiftUI it cuts it, because a scroll view would stop a list or a canvas inside from filling the pane: put a `MetalScrollArea` in a pane that needs to scroll.
 
 ## Keyboard and accessibility
 
 - The divider is a focusable `separator` named by `label`, with its value in percent. ← → (↑ ↓ when stacked) step by 8, Home goes to the minimum (or shut, when collapsible), End to the maximum, Enter restores the default. A double-click restores it too.
+- SwiftUI: a click on the divider gives it the keyboard, and its ring comes with the first key. VoiceOver moves it a step at a time. Read from right to left, the first pane is on the right and ← → follow the divider. An arrow at the minimum shuts a collapsible pane. Tab passes over what is in a shut pane.
 
 ## Rules
 

@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalCheckboxGroup",
     "file": "swift/Sources/MetalUI/Components/MetalCheckboxGroup.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "CheckboxGroup": ["Root", "Parent", "Item"]

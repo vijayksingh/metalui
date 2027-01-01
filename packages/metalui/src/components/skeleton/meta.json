@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalSkeleton",
     "file": "swift/Sources/MetalUI/Components/MetalSkeleton.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "Skeleton": ["Text", "Circle", "Swap"]

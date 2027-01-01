@@ -1,6 +1,6 @@
 # Sheet
 
-A panel that slides in from an edge of the window. React: `Sheet` from `@unlocalhosted/metalui`, on Base UI Drawer. SwiftUI: `MetalSheet` (work in progress). The plate and scrim are the dialog's; the `sheet` recipe adds the edge, the grip and the motion.
+A panel that slides in from an edge of the window. React: `Sheet` from `@unlocalhosted/metalui`, on Base UI Drawer. SwiftUI: `.metalSheet(…)` (`MetalSheet`). The plate and scrim are the dialog's; the `sheet` recipe adds the edge, the grip and the motion.
 
 ## Use it for
 
@@ -33,14 +33,29 @@ Reduce Motion: it fades in and out, with no slide.
 
 | React | SwiftUI |
 |---|---|
-| `Sheet.Root` `open`, `defaultOpen`, `onOpenChange`, `side` (`right`, `bottom`), `modal` | `isPresented:`, `edge:` |
-| `Sheet.Trigger` (`render` your button) | `trigger:` |
-| `Sheet.Popup`, `Sheet.Title`, `Sheet.Description`, `Sheet.Close` | `content:` |
+| `Sheet.Root` `open`, `defaultOpen`, `onOpenChange`, `side` (`right`, `bottom`), `modal` | `isPresented:`, `edge:` (`.trailing`, `.bottom`) |
+| `Sheet.Trigger` (`render` your button) | your button sets the binding |
+| `Sheet.Popup` | `content:` |
+| `Sheet.Title`, `Sheet.Description` | the title, and `description:` |
+| `Sheet.Close` | your button clears the binding |
+
+```swift
+ContentView()
+    .metalSheet("Region", description: "Trip to Lisbon · 14 notes", isPresented: $inspecting) {
+        MetalSwitch("Show on the canvas", isOn: $shown, showsLabel: true)
+        Spacer()
+        MetalButton("Done") { inspecting = false }
+    }
+```
+
+In SwiftUI put `.metalSheet` on the window's root view. The sheet is drawn over the view it is on and fills it, so on a smaller view it covers only that view. The content is a column 14 apart. Beside the work it is as tall as the window, so a `Spacer` sends what follows to the foot. When there is more than fits, it scrolls.
 
 ## Keyboard and accessibility
 
 - A modal dialog named by its title and described by its description. Focus is trapped inside while open; Esc closes it and focus returns to the trigger.
 - Swiping is extra, never the only way out: keep a Close button.
+- SwiftUI: the keyboard goes into the sheet as it opens, and back to the text field it was in when it closes. MetalUI controls behind it are passed over by Tab while it is open. SwiftUI can't say which of its own drawn controls had the keyboard, so to go back to a button, focus it with a `FocusState` when the binding turns false.
+- SwiftUI: `.trailing` is the side reading ends on, so the sheet and the drag that closes it turn round in a right-to-left app. On the web `right` is always the right.
 
 ## Rules
 

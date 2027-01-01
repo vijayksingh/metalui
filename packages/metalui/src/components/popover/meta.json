@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalPopover",
     "file": "swift/Sources/MetalUI/Components/MetalPopover.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "Popover": ["Root", "Trigger", "Content", "Title", "Description", "Body", "Close"]

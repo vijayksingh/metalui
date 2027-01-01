@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalNumberField",
     "file": "swift/Sources/MetalUI/Components/MetalNumberField.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "NumberField": ["Root", "Label", "Group", "Decrement", "Input", "Increment"]

@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalAvatar",
     "file": "swift/Sources/MetalUI/Components/MetalAvatar.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "agent": "avatar.agent.md",
   "page": "/components/avatar"

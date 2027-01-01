@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalTextarea",
     "file": "swift/Sources/MetalUI/Components/MetalTextarea.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "agent": "textarea.agent.md",
   "page": "/components/textarea"

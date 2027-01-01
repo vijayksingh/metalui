@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalFormField",
     "file": "swift/Sources/MetalUI/Components/MetalFormField.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "FormField": ["Root", "Label", "Description", "Error"],

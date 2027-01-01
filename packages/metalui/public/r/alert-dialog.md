@@ -1,6 +1,6 @@
 # Alert dialog
 
-A question that must be answered before going on. React: `AlertDialog` from `@unlocalhosted/metalui`, on Base UI AlertDialog. SwiftUI: `MetalAlertDialog` (work in progress). The plate, scrim and layout are the `dialog` recipe's; the `alert-dialog` recipe adds the text gap, and the refusal is the system's refusal spring.
+A question that must be answered before going on. React: `AlertDialog` from `@unlocalhosted/metalui`, on Base UI AlertDialog. SwiftUI: `.metalAlertDialog(…)` (`MetalAlertDialog`). The plate, scrim and layout are the `dialog` recipe's; the `alert-dialog` recipe adds the text gap, and the refusal is the system's refusal spring.
 
 ## Use it for
 
@@ -32,14 +32,15 @@ Reduce Motion: no shake; the rise is a crossfade.
 
 | React | SwiftUI |
 |---|---|
-| `AlertDialog.Root` `open`, `onOpenChange` | `isPresented:` |
-| `AlertDialog.Popup` forwards typed Base UI `initialFocus` / `finalFocus`; `Title`, `Description`, `Actions` | `title:`, `message:` |
+| `AlertDialog.Root` `open`, `onOpenChange` | `metalAlertDialog(_:message:isPresented:confirm:role:cancel:hold:onConfirm:)`, `isPresented:` |
+| `AlertDialog.Popup` forwards typed Base UI `initialFocus` / `finalFocus`; `Title`, `Description`, `Actions` | the title, `message:` |
 | `AlertDialog.Cancel` (children: its label) | `cancel:` |
-| `AlertDialog.Confirm` `onClick`, `tone` (`destructive`, `primary`), `icon`, `hold` | `confirm:`, `role: .destructive` |
+| `AlertDialog.Confirm` `onClick`, `tone` (`destructive`, `primary`), `icon`, `hold` | `confirm:`, `onConfirm:`, `role:` (`.destructive`, or `nil` for a safe yes), `hold:`; the glyph follows the role |
 
 ## Keyboard and accessibility
 
 - An `alertdialog` named by its title and described by its description. Focus is trapped inside and starts on Cancel; Esc is Cancel; focus returns to what opened it.
+- SwiftUI asks in the system's sheet, which keeps the keyboard inside and gives it back. Tab goes round the answers whatever the Mac's Keyboard navigation setting is. On the Mac a click on the window behind shakes the plate; on iOS the system doesn't tell an app about that tap, so nothing moves.
 
 ## Rules
 

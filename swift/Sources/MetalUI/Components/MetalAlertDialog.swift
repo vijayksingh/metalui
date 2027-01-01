@@ -1,8 +1,20 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
-/// The question uses the shared dialog plate. Cancel receives initial keyboard focus;
-/// native sheet containment and Escape remain supplied by the platform.
-private struct MetalAlertQuestion: View {
+// A question that must be answered before going on.
+//
+//   open      the plate settles a step into place, its fade done in 140 ms; the keyboard starts on Cancel, the safe answer
+//   outside   a click on the window behind doesn't close it: the plate shakes once on the refusal spring, one nest aside
+//   answer    Cancel or Escape closes with nothing done; the confirm button does the thing and closes
+//   hold      for a loss that can't be undone the confirm button is held until it fills; let go early and nothing is done
+// Reduce Motion: no shake, and the plate fades in where it stands.
+//
+// The plate and its layout are the dialog's. The system's sheet keeps the keyboard inside and gives it back.
+
+/// The question itself, without the sheet it is asked in.
+struct MetalAlertQuestion: View {
     let title: String
     let message: String
     @Binding var isPresented: Bool
@@ -11,14 +23,37 @@ private struct MetalAlertQuestion: View {
     let cancel: String
     let hold: Bool
     let onConfirm: () -> Void
+    @State private var arrived = false
+    @State private var refusals = 0
     @FocusState private var cancelFocused: Bool
+    @MetalMotionPreference private var reduceMotion
     @Environment(\.metalColorway) private var colorway
 
     var body: some View {
+        let recipe = MetalRecipes.dialog
+        question
+            // A question holds the keyboard: Tab goes round its answers whatever the Mac is set to.
+            .environment(\.metalKeyboardStops, true)
+            .modifier(MetalAlertShake(refusals: refusals))
+            .opacity(arrived ? Double.one : .zero)
+            .animation(.easeOut(duration: MetalMotionTokens.appear), value: arrived)
+            .offset(y: arrived || reduceMotion ? .zero : recipe.points("self.enter-y"))
+            .scaleEffect(arrived || reduceMotion ? Double.one : recipe.scalar("self.enter-scale"))
+            .modifier(MetalAlertOutside(refuse: refuse))
+            .onAppear {
+                withMetalAnimation(.settle, reduceMotion: reduceMotion) { arrived = true }
+                cancelFocused = true
+            }
+    }
+
+    private var question: some View {
         MetalDialogPopup(title) {
-            Text(message)
-                .font(.metal(MetalType.body))
-                .foregroundStyle(colorway.tokens.ink2.color)
+            if let message = message.metalWords {
+                Text(message)
+                    .font(.metal(MetalType.body))
+                    .foregroundStyle(colorway.tokens.ink2.color)
+                    .padding(.top, closer)
+            }
         } actions: {
             MetalButton(cancel) { isPresented = false }
                 .focused($cancelFocused)
@@ -29,9 +64,61 @@ private struct MetalAlertQuestion: View {
                 isPresented = false
             }
         }
-        // A question holds the keyboard: Tab goes round its answers whatever the Mac is set to.
-        .environment(\.metalKeyboardStops, true)
-        .onAppear { cancelFocused = true }
+    }
+
+    /// The words of a question stand nearer its title than a dialog's body does.
+    private var closer: CGFloat {
+        CGFloat(MetalRecipes.alertDialog.points("self.text-gap") - MetalRecipes.dialog.points("self.gap"))
+    }
+
+    private func refuse() {
+        MetalHaptic.refusal.perform()
+        guard MetalMotion.resolve(.refusal, reduceMotion: reduceMotion).allowsTravel else { return }
+        refusals += 1
+    }
+}
+
+/// Released from one nest aside, it rings against where it stands and dies out.
+private struct MetalAlertShake: ViewModifier {
+    let refusals: Int
+
+    func body(content: Content) -> some View {
+        content.keyframeAnimator(initialValue: Double.zero, trigger: refusals) { plate, aside in
+            plate.offset(x: aside)
+        } keyframes: { _ in
+            KeyframeTrack {
+                MoveKeyframe(MetalMotionTokens.nest)
+                SpringKeyframe(.zero, duration: MetalSprings.refusal.duration,
+                               spring: Spring(mass: .one, stiffness: MetalSprings.refusal.stiffness, damping: MetalSprings.refusal.damping))
+            }
+        }
+    }
+}
+
+/// Hears a click on the window the question is attached to. The system does nothing with one.
+private struct MetalAlertOutside: ViewModifier {
+    let refuse: () -> Void
+    #if os(macOS)
+    @State private var monitor: Any?
+    #endif
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content
+            .onAppear {
+                guard monitor == nil else { return }
+                monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown]) { event in
+                    if event.window?.attachedSheet != nil { refuse() }
+                    return event
+                }
+            }
+            .onDisappear {
+                if let monitor { NSEvent.removeMonitor(monitor) }
+                monitor = nil
+            }
+        #else
+        content
+        #endif
     }
 }
 

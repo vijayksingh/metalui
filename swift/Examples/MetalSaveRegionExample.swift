@@ -46,7 +46,7 @@ public struct MetalSaveRegionExample: View {
                 }
                 MetalFormField("Notes") { MetalTextarea("Notes", text: $draft.notes, minRows: 2, limit: 140) }.disabled(pending)
                 MetalFormField("City") { MetalCombobox("Choose a city", items: ["Amsterdam", "Berlin", "Lisbon", "Paris", "Porto", "Rome", "Vienna"], selection: $draft.city) }.disabled(pending)
-                MetalFormField("Copies") { MetalNumberField("Copies", value: $draft.copies, in: 1...9) }.disabled(pending)
+                MetalNumberField("Copies", value: $draft.copies, in: 1...9).disabled(pending)
                 MetalFormField("Export as") {
                     MetalRadioGroup(selection: $draft.format, axis: .horizontal, options: [.init("png", "PNG"), .init("pdf", "PDF")])
                 }.disabled(pending)

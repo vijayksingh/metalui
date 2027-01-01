@@ -37,19 +37,19 @@ export default function WipPage() {
       <PageHeader
         title="Work in progress"
         lede="MetalUI is 0.0 alpha. This page lists what is unfinished, read straight from the components and the backlog, so it is always current."
-        tags={[{ label: `${swift.length} SwiftUI placeholders`, led: 'amber' }, { label: `${openCount} open items`, led: 'amber' }]}
+        tags={[...(swift.length ? [{ label: `${swift.length} SwiftUI placeholders`, led: 'amber' as const }] : []), { label: openCount === 1 ? '1 open item' : `${openCount} open items`, led: openCount ? 'amber' as const : 'green' as const }]}
       />
-      <Section id="swiftui" title="SwiftUI not yet" lede="These have a React component and a SwiftUI placeholder built on the system's own views, with the same API shape. Web is the reference until each one is ported.">
+      {swift.length > 0 && <Section id="swiftui" title="SwiftUI not yet" lede="These have a React component and a SwiftUI placeholder built on the system's own views, with the same API shape. Web is the reference until each one is ported.">
         <ul className="m-0 flex list-none flex-wrap gap-8 p-0">
           {swift.map((m) => <li key={m.name}><Link to={m.page!} className={pill}>{partLabel(m)}</Link></li>)}
         </ul>
-      </Section>
+      </Section>}
       <Section id="blocks" title="Blocks" lede="Blocks are React only for now; they are copied into a project, and each lists the library gaps it worked around.">
         <ul className="m-0 flex list-none flex-wrap gap-8 p-0">
           {blocks.map((b) => <li key={b.to}><Link to={b.to} className={pill}>{b.label}</Link></li>)}
         </ul>
       </Section>
-      <Section id="reworks" title="Being reworked" lede="Open items from the backlog, by topic. Each is a change that is planned, not yet made.">
+      {open.length > 0 && <Section id="reworks" title="Being reworked" lede="Open items from the backlog, by topic. Each is a change that is planned, not yet made.">
         <ul className="m-0 grid max-w-measure grid-cols-1 list-none gap-0 p-0">
           {open.map((t) => (
             <li key={t.title} className="flex items-center justify-between gap-12 border-t border-rule py-10 first:border-t-0">
@@ -61,7 +61,7 @@ export default function WipPage() {
             </li>
           ))}
         </ul>
-      </Section>
+      </Section>}
       <Section id="meaning" title="What this means for you">
         <Rules
           rules={[

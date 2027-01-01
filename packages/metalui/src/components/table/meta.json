@@ -14,7 +14,7 @@
   "swift": {
     "symbol": "MetalTable",
     "file": "swift/Sources/MetalUI/Components/MetalTable.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "agent": "table.agent.md",
   "page": "/components/table"

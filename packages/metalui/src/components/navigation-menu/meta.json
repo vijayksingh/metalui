@@ -12,7 +12,7 @@
   "swift": {
     "symbol": "MetalNavigationMenu",
     "file": "swift/Sources/MetalUI/Components/MetalNavigationMenu.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "slots": {
     "NavigationMenu": ["Root", "Item", "Link"]

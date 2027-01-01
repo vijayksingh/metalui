@@ -12,7 +12,7 @@
   "swift": {
     "symbol": "MetalBreadcrumbs",
     "file": "swift/Sources/MetalUI/Components/MetalBreadcrumbs.swift",
-    "status": "wip"
+    "status": "alpha"
   },
   "agent": "breadcrumbs.agent.md",
   "page": "/components/breadcrumbs"
