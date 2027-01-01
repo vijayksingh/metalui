@@ -9,7 +9,7 @@
       "title": "MetalUI tokens",
       "description": "Soft Hardware colorways (bone, graphite), materials, caps and springs as --mu-* custom properties, and the Tailwind v4 theme built on them. Every component needs it; it installs @unlocalhosted/metalui and imports its tokens.css and theme.css into your global CSS.",
       "dependencies": [
-        "@unlocalhosted/metalui@^0.4.0"
+        "@unlocalhosted/metalui@^0.6.0"
       ],
       "css": {
         "@import \"@unlocalhosted/metalui/tokens.css\"": {},
@@ -20,13 +20,23 @@
       "name": "colorway",
       "type": "registry:lib",
       "title": "MetalUI layers",
-      "description": "What opens over the page: it takes the colorway of its anchor, and scrolls only when it is taller than the window.",
-      "registryDependencies": [],
+      "description": "What opens over the page: it takes the colorway and the reading direction of its anchor, and scrolls only when it is taller than the window.",
+      "dependencies": [
+        "@base-ui/react@^1.8.0"
+      ],
+      "registryDependencies": [
+        "https://metalui.dev/r/motion.json"
+      ],
       "files": [
         {
           "path": "packages/metalui/src/theme/portal-colorway.ts",
           "type": "registry:ui",
           "target": "components/metalui/theme/portal-colorway.ts"
+        },
+        {
+          "path": "packages/metalui/src/theme/reading.tsx",
+          "type": "registry:ui",
+          "target": "components/metalui/theme/reading.tsx"
         },
         {
           "path": "packages/metalui/src/theme/tall.ts",
@@ -928,6 +938,7 @@
       "description": "A small canvas toolbar that shows the current choices and unfolds the rest when you open one.",
       "dependencies": [],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/draw-picks.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icon-components.json",
@@ -974,6 +985,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/glyph.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icon-button.json",
@@ -1365,6 +1377,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/menu.json",
         "https://metalui.dev/r/motion.json",
@@ -1694,6 +1707,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/tokens.json"
       ],
@@ -2204,6 +2218,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/tokens.json"
@@ -2248,6 +2263,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/motion.json",
         "https://metalui.dev/r/switcher.json",
@@ -2395,6 +2411,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/led.json",
         "https://metalui.dev/r/tokens.json"
@@ -2418,6 +2435,7 @@
       ],
       "registryDependencies": [
         "https://metalui.dev/r/button.json",
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/icon-components.json",
         "https://metalui.dev/r/label.json",
@@ -2446,6 +2464,7 @@
         "@base-ui/react@^1.8.0"
       ],
       "registryDependencies": [
+        "https://metalui.dev/r/colorway.json",
         "https://metalui.dev/r/guards.json",
         "https://metalui.dev/r/kbd.json",
         "https://metalui.dev/r/tokens.json",
