@@ -313,7 +313,7 @@ As of 2027-01-02, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - The SwiftUI morphs haven't been seen in between: the breaking tool never counts as the front app, and the icons hold still then. It says it is in front from the next build on.
 - At 16 points a SwiftUI morph fades from its last frame to the small drawing of pause, group, tidy and send away. Written on 2 January, not seen yet.
 - Four more feature tests failed on GitHub for 0.6.0 (949 of 959 passed, three more on a second try): the hold-to-delete lid, the AI composer under reduced motion, the off-screen spinner and the icon detail pages. The lid, the spinner and the composer were each tried on the live site and work. The detail pages ran out of time taking screenshots. GitHub's slow machine is the likely cause of all four.
-- The launch film moved from Remotion 4.0.529 to 4.0.551 for the security update and hasn't been opened or rendered since.
+- The launch film was opened in Remotion 4.0.551 on 2 January: five moments of it draw, with no errors. It hasn't been rendered since the update.
 - The frosted icons have no SwiftUI version and aren't in the shadcn registry. Both are being made.
 - npm doesn't yet let GitHub publish `@unlocalhosted/metalui-icons`. Until the owner allows it, the next release will stop at the icons package, after MetalUI itself has gone out. The command is in `docs/RELEASING.md`.
 - Keyboard stops (`metalKeyboardStops`) are SwiftUI only. The web needs none: Tab reaches every control there.
