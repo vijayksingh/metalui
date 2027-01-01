@@ -305,6 +305,7 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **What the push showed:** GitHub's checks were red within two minutes. Under the rule of no checks while building, nobody had run them for 104 commits. They stop at the first finding, so it took four pushes to see them all. Two findings were bookkeeping. One was real: a slider's tick label was 96 pixels wide at most on our site, and 384 in an app that copies the component, because that app counts its sizes in fours.
 - **What compiled first time:** some 10,000 lines of SwiftUI that had only ever been read. Three rounds of independent reading had taken the errors out beforehand.
 - **What we chose:** the release went out before the new SwiftUI components had been seen on screen, and the notes say so.
+- **What the browser suite found an hour later:** 26 of 959 tests failed. 21 of them described the site as it was: 51 components where there are 56 now, rows in another order, a tick drawn slower. Five came from two faults of ours, both from making long words wrap. A link in running text refused any address longer than the one it had, and the docs page's tooltip editor cut off its own handles. Both are fixed for the next version.
 
 ## Open gaps
 
