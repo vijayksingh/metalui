@@ -306,12 +306,12 @@ extension Break {
         add("Ordinary", "lens bar with a short name", use: false) { Hold(MetalLensMode.allCases[0]) { m in MetalLensBar(query: "tide", count: 4, mode: m, onPin: {}) {} } }
         add("Ordinary", "tool strip that fills up", use: false, shows: ["selected"]) { Later("", "note") { words in MetalToolStrip(label: words, items: words.isEmpty ? [] : (0..<4).map { MetalToolStripItem("Item \($0)", icon: .document) {} }, count: words.isEmpty ? nil : 2) } }
         // Exact clicks and keys: the words under each say where the choice ended.
-        add("Keys", "tree, four down past two alike: Outside", use: false, click: CGPoint(x: 90, y: 14), keys: [125, 125, 125, 125]) {
+        add("Keys", "tree, four down past two alike: Outside", use: false, click: CGPoint(x: 90, y: 14), keys: [125, 125, 125, 125], ring: true) {
             Hold(Set(["a"])) { o in Hold(Set<String>()) { v in VStack(alignment: .leading, spacing: 12) {
                 MetalTree("Files", items: [MetalTreeNode("a", "Plans", children: [MetalTreeNode("b", "Harbour"), MetalTreeNode("b", "Harbour, again"), MetalTreeNode("c", "Crane")]), MetalTreeNode("b", "Outside")], selection: v, expanded: o)
                 Text("chosen \(v.wrappedValue.sorted().joined(separator: ", "))") } } }
         }
-        add("Keys", "tree, down and up again: Plans", use: false, click: CGPoint(x: 90, y: 14), keys: [125, 125, 125, 126, 126, 126]) {
+        add("Keys", "tree, down and up again: Plans", use: false, click: CGPoint(x: 90, y: 14), keys: [125, 125, 125, 126, 126, 126], ring: true) {
             Hold(Set(["a"])) { o in Hold(Set<String>()) { v in VStack(alignment: .leading, spacing: 12) {
                 MetalTree("Files", items: [MetalTreeNode("a", "Plans", children: [MetalTreeNode("b", "Harbour"), MetalTreeNode("b", "Harbour, again"), MetalTreeNode("c", "Crane")]), MetalTreeNode("d", "Outside")], selection: v, expanded: o)
                 Text("chosen \(v.wrappedValue.sorted().joined(separator: ", "))") } } }
@@ -441,6 +441,23 @@ extension Break {
         add("Pointer", "time scrubber dragged back: not now", use: false, click: CGPoint(x: 300, y: 26), drag: CGPoint(x: 60, y: 26), lacks: ["at now"]) {
             Hold(Date?.none) { v in VStack(alignment: .leading, spacing: 12) { MetalTimeScrubber(range: now.addingTimeInterval(-6 * 86_400)...now, selection: v); Text(v.wrappedValue == nil ? "at now" : "at then") } }
         }
+        // The ring is for who came by key. A click on a row or a day used to draw it.
+        add("Pointer", "tree row clicked: chosen, no ring", use: false, click: CGPoint(x: 90, y: 101), shows: ["chosen c"], ring: false) {
+            Hold(Set(["a"])) { o in Hold(Set<String>()) { v in VStack(alignment: .leading, spacing: 12) {
+                MetalTree("Files", items: [MetalTreeNode("a", "Plans", children: [MetalTreeNode("b", "Harbour"), MetalTreeNode("d", "Tide"), MetalTreeNode("c", "Crane")]), MetalTreeNode("e", "Outside")], selection: v, expanded: o)
+                Text("chosen \(v.wrappedValue.sorted().joined(separator: ", "))") } } }
+        }
+        for (what, keys, ring) in [("no ring", [UInt16](), false), ("then one day right by key: a ring", [124], true)] {
+            add("Pointer", "calendar day clicked: \(what)", use: false, click: CGPoint(x: 92, y: 162), keys: keys, shows: ["day 14"], ring: ring) {
+                Hold(now) { v in VStack(alignment: .leading, spacing: 12) { MetalCalendar("Day", selection: v); Text("day \(Calendar.current.component(.day, from: v.wrappedValue))") } }
+            }
+        }
+        // One limit that names no day is no limit on that side. It used to stand for today, or for 1970.
+        add("Pointer", "date cue with one bad limit, dragged up 6: three days later", use: false, click: CGPoint(x: 20, y: 26), drag: CGPoint(x: 20, y: 20), shows: ["2027-01-03"]) {
+            Hold("2026-12-31") { v in VStack(alignment: .leading, spacing: 30) { MetalDateCue("Due", value: v, today: "2026-12-31", in: "2026-12-30"..."no day", footprint: ["31 December"]); Text("on \(v.wrappedValue)") } }
+        }
+        add("Ordinary", "code of thirty lines: eighteen drawn", use: false, shows: ["line 18"], lacks: ["line 19"]) { MetalCodeFace((1...30).map { "line \($0)" }.joined(separator: "\n")).frame(height: 460) }
+        add("Typing", "tags beside one that looks like a repeat: oak and oak·2", use: false, click: CGPoint(x: 200, y: 16), keys: [31], shows: ["oak", "2"]) { Hold([String]()) { v in MetalTagField("Tags", tags: v, suggestions: ["oak", "oak", "oak·2"]).frame(height: 200, alignment: .top) } }
         add("Ordinary", "menu at a click 200 along", use: false) { Color.gray.opacity(0.2).frame(width: 300, height: 40).metalMenu(isPresented: .constant(true), at: CGPoint(x: 200, y: 20), items: [MetalMenuItem("Open", icon: .document) {}, MetalMenuItem("Rename") {}]) }
         // Tab with nowhere to go starts the edit again in the same field. The ring was gone, and the code field had a second caret.
         add("Typing", "a code field, Tab, then a key", use: false, click: CGPoint(x: 20, y: 20), keys: [48, 31], ring: true) { Hold("12") { t in MetalPasscodeField("Code", text: t) } }

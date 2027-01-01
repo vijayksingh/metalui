@@ -226,11 +226,7 @@ private struct MetalDialBody: View, Animatable {
             let down = !dragging
             if down { dragging = true; focused = true; keyboardFocus = false; onDragChange?(true) }
             drag(geometry, to: gesture.location, down: down)
-        }.onEnded { gesture in
-            // The last move can come with the release and not before it.
-            if dragging, enabled { drag(geometry, to: gesture.location, down: false) }
-            dragging = false; hold = nil; onDragChange?(false)
-        })
+        }.onEnded { _ in dragging = false; hold = nil; onDragChange?(false) })
         .background {
             if !snapshot && enabled { MetalDialScroll { direction in set(value + direction * step) } }
         }

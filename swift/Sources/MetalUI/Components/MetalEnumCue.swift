@@ -112,10 +112,8 @@ public struct MetalEnumCue: View {
             input.used(key: false)
             guard begin(.pointer) else { return }
             follow(drag)
-        }.onEnded { drag in
+        }.onEnded { _ in
             guard gesture?.kind == .pointer else { return }
-            // The last move can come with the release and not before it.
-            follow(drag)
             if gesture?.moved == false { step(1) }; commit()
         }
     }

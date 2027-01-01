@@ -21,7 +21,7 @@ Springs and distances are named on the Transitions page. This page says when to 
   next: an amount in a sentence went from 6 hours to 7h40 on the way up and back. Past a limit the value waits there
   until the finger has come back.
 - Read where the pointer is, not how far it says it moved, and don't lock it: a browser puts up a banner for that.
-- A drag ends where the finger lets go. In SwiftUI the last move can come with the release only, so handle `onEnded` too.
+- A drag ends on its last move. In 36 quick drags SwiftUI reported every move before the release, so take no position from `onEnded`: a finger can roll as it lifts.
 - Taking hold of a knob doesn't move it. A press on its track does.
 - What only shows while something is held gets looked at while it's held. Two bubbles lay on top of each other there, and
   a mouse drew the keyboard's ring.

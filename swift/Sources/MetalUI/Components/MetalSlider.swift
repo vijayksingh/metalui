@@ -362,9 +362,7 @@ public struct MetalSlider: View {
             }
             .gesture(DragGesture(minimumDistance: .zero).onChanged { gesture in
                 follow(Double(vertical ? gesture.location.y : gesture.location.x), along: Double(extent))
-            }.onEnded { gesture in
-                // The last move can come with the release and not before it.
-                if dragging != nil { follow(Double(vertical ? gesture.location.y : gesture.location.x), along: Double(extent)) }
+            }.onEnded { _ in
                 dragging = nil; pointerSide = 0; onDragChange?(false)
                 #if os(macOS)
                 NSCursor.openHand.set()

@@ -210,6 +210,8 @@ enum Break {
         host.frame = CGRect(origin: .zero, size: sheet)
         let desk = Desk(contentRect: CGRect(x: -30_000, y: -30_000, width: sheet.width, height: sheet.height), styleMask: .borderless, backing: .buffered, defer: false)
         desk.isReleasedWhenClosed = false
+        // macOS opens a window with a small zoom, and a press during it lands a point away from where it was sent.
+        desk.animationBehavior = .none
         desk.contentView = host
         desk.orderBack(nil); desk.makeKey()
         spin(settle)
