@@ -383,22 +383,31 @@ enum Break {
     /// Every picture that isn't the same as its namesake in another run, and by how many pixels.
     private static func compare(_ folder: URL, _ old: URL) {
         var same = 0, other = 0
+        // A picture takes 6 MB unpacked, and each try has two. A full run kept them all, 4 GB.
         for index in tries.indices {
-            let name = String(format: "%04d.png", index)
-            guard let a = NSImage(contentsOf: old.appendingPathComponent(name))?.representations.first as? NSBitmapImageRep,
-                  let b = NSImage(contentsOf: folder.appendingPathComponent(name))?.representations.first as? NSBitmapImageRep else { continue }
-            guard a.pixelsWide == b.pixelsWide, a.pixelsHigh == b.pixelsHigh, let p = a.bitmapData, let q = b.bitmapData, a.bytesPerRow == b.bytesPerRow else { print("other size\t\(tries[index].name)"); other += 1; continue }
-            var changed = 0
-            let step = max(1, a.bitsPerPixel / 8)
-            for y in 0..<a.pixelsHigh {
-                for x in 0..<a.pixelsWide {
-                    let at = y * a.bytesPerRow + x * step
-                    if abs(Int(p[at]) - Int(q[at])) > 24 || abs(Int(p[at + 1]) - Int(q[at + 1])) > 24 || abs(Int(p[at + 2]) - Int(q[at + 2])) > 24 { changed += 1 }
-                }
+            autoreleasepool {
+                guard let what = difference(index, folder, old) else { return }
+                if what.isEmpty { same += 1 } else { print("\(what)\t\(index) \(tries[index].name)"); other += 1 }
             }
-            if changed > 12 { print("\(changed) pixels\t\(index) \(tries[index].name)"); other += 1 } else { same += 1 }
         }
         print("\(same) the same, \(other) not")
+    }
+
+    /// What is different between two pictures of one try: nothing said when they are alike, nil when one is missing.
+    private static func difference(_ index: Int, _ folder: URL, _ old: URL) -> String? {
+        let name = String(format: "%04d.png", index)
+        guard let a = NSImage(contentsOf: old.appendingPathComponent(name))?.representations.first as? NSBitmapImageRep,
+              let b = NSImage(contentsOf: folder.appendingPathComponent(name))?.representations.first as? NSBitmapImageRep else { return nil }
+        guard a.pixelsWide == b.pixelsWide, a.pixelsHigh == b.pixelsHigh, let p = a.bitmapData, let q = b.bitmapData, a.bytesPerRow == b.bytesPerRow else { return "other size" }
+        var changed = 0
+        let step = max(1, a.bitsPerPixel / 8)
+        for y in 0..<a.pixelsHigh {
+            for x in 0..<a.pixelsWide {
+                let at = y * a.bytesPerRow + x * step
+                if abs(Int(p[at]) - Int(q[at])) > 24 || abs(Int(p[at + 1]) - Int(q[at + 1])) > 24 || abs(Int(p[at + 2]) - Int(q[at + 2])) > 24 { changed += 1 }
+            }
+        }
+        return changed > 12 ? "\(changed) pixels" : ""
     }
 
     /// The pictures, twenty to a page, with their names.
