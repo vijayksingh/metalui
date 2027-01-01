@@ -20,7 +20,7 @@ private let days = ["2026-02-30", "not a day", "", "0000-00-00", "99999-01-01", 
 private let now = Date(timeIntervalSince1970: 1_798_700_000)
 
 extension Break {
-    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); fields(); floats(); reviewed(); november(); formControls(); overlays(); structure(); places(); frosted() }
+    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); fields(); floats(); reviewed(); november(); formControls(); overlays(); structure(); places(); frosted(); last() }
 
     static func words() {
         for (what, s) in texts { add("Accordion", what) { Hold(true) { open in MetalAccordion(s, expanded: open) { Text(s) } } } }
@@ -1125,5 +1125,99 @@ extension Break {
             add("Frosted icon", "\(name.rawValue) in a button, clicked twice: at rest again", use: false, click: CGPoint(x: 24, y: 24), then: CGPoint(x: 24, y: 24)) { Hold(false) { on in Button { on.wrappedValue.toggle() } label: { MetalFrostedIcon(name, size: 48, selected: on.wrappedValue) }.buttonStyle(.plain) } }
         }
         add("Frosted icon", "clicked with less motion: selected at once", use: false, click: CGPoint(x: 24, y: 24)) { Hold(false) { on in Button { on.wrappedValue.toggle() } label: { MetalFrostedIcon(.folder, size: 48, selected: on.wrappedValue) }.buttonStyle(.plain).metalReduceMotion() } }
+    }
+}
+
+// MARK: the last four
+
+extension Break {
+    static func last() {
+        // Folder. Its cards rise past its own box, so the tries that open it leave room above.
+        let peeks = [
+            MetalFolderPeek(id: "poster", fill: LinearGradient(colors: [.orange, .red], startPoint: .topLeading, endPoint: .bottomTrailing)),
+            MetalFolderPeek(id: "type", fill: Color.blue, link: true),
+            MetalFolderPeek(id: "night", fill: Color.black),
+        ]
+        add("Ordinary", "folder at rest, three cards", use: false, shows: ["poster refs", "3 BLOCKS"]) { MetalFolder("poster refs", count: 3, peeks: peeks) }
+        add("Ordinary", "folder under the pointer: its cards fan and its flap tips", use: false, hover: CGPoint(x: 110, y: 150), shows: ["poster refs"]) { MetalFolder("poster refs", count: 3, peeks: peeks, hue: .violet) }
+        add("Ordinary", "folder open", use: false, shows: ["poster refs"]) { MetalFolder("poster refs", count: 3, peeks: peeks, hue: .amber, open: true).padding(.top, 60) }
+        add("Ordinary", "folder open, the front slot held empty", use: false) { MetalFolder("poster refs", count: 3, peeks: peeks + [MetalFolderPeek(id: "photo", fill: Color.yellow, waiting: true)], hue: .green, open: true).padding(.top, 60) }
+        add("Ordinary", "folder with nothing in it", use: false, shows: ["0 BLOCKS"]) { MetalFolder("Later", count: 0, hue: .blue) }
+        add("Ordinary", "folder a block has just landed in: shut, and one more", use: false, shows: ["4 BLOCKS"]) { Landing(peeks: peeks) }
+        add("Tab", "folder, then Return: pressed 1, its cards fanned and a ring", use: false, click: CGPoint(x: 60, y: 12), keys: [48, 36], shows: ["pressed 1"], ring: true) { Pressed { hit in MetalFolder("poster refs", count: 3, peeks: peeks, onUnfold: hit) }.environment(\.metalKeyboardStops, true) }
+        for (what, s) in texts { add("Folder", what) { MetalFolder(s, count: 3, peeks: peeks) {} } }
+        for (what, c) in counts { add("Folder count", what) { MetalFolder("poster refs", count: c, peeks: peeks, landed: c) {} } }
+        var nine: [MetalFolderPeek] = []
+        for turn in 0..<9 { nine.append(MetalFolderPeek(id: turn > 6 ? "same" : "\(turn)", fill: Color(hue: Double(turn) / 9, saturation: 0.6, brightness: 0.9))) }
+        let crowd = nine
+        add("Folder", "nine cards, the front two with one id: six show", use: false, shows: ["9 BLOCKS"]) { MetalFolder("poster refs", count: 9, peeks: crowd) }
+
+        // Line handles.
+        add("Ordinary", "line at rest: no handles", use: false) { Lined(state: .rest) }
+        add("Ordinary", "line under the pointer: a halo and two hollow dots", use: false) { Lined(state: .hover) }
+        add("Ordinary", "line chosen: a halo and two handles", use: false) { Lined(state: .selected) }
+        add("Ordinary", "line chosen on a canvas at 200 %: handles of the same size", use: false) { Lined(state: .selected, scale: 2) }
+        add("Pointer", "line, its far end dragged: to 240, 90", use: false, click: CGPoint(x: 200, y: 40), drag: CGPoint(x: 240, y: 90), shows: ["to 240, 90", "let go"]) { Lined(state: .selected) }
+        for (what, n) in numbers { add("Line handles scale", what) { MetalLineHandles(from: CGPoint(x: 40, y: 120), to: CGPoint(x: 200, y: 40), state: .selected, scale: n).frame(width: 300, height: 160) } }
+        for (what, n) in numbers { add("Line handles", what) { MetalLineHandles(from: CGPoint(x: n, y: 20), to: CGPoint(x: 200, y: n), state: .selected).frame(width: 300, height: 160) } }
+
+        // Day.
+        func on(_ year: Int, _ month: Int, _ day: Int) -> Date { Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: month, day: day)) ?? now }
+        let saturday = on(2026, 9, 26), page = CGPoint(x: 100, y: 110)
+        add("Ordinary", "day, a Saturday: the date in blue", use: false, shows: ["days left", "Day 269", "Full moon"]) { MetalDay(date: saturday).frame(width: 364) }
+        add("Ordinary", "day in a narrow place", use: false, shows: ["Day 269"]) { MetalDay(date: saturday) }
+        add("Ordinary", "day without its clock, its seconds or its line", use: false, shows: ["Day 269"]) { MetalDay(date: saturday) { MetalDayPage(clock: false, seconds: false); MetalDayYear() }.frame(width: 364) }
+        add("Ordinary", "day tile, a Sunday: the date in amber", use: false, shows: ["SUN", "95 days left"]) { MetalDayTile(date: on(2026, 9, 27)) }
+        add("Ordinary", "the day before the year's last: one day left", use: false, shows: ["1 day left"]) { MetalDayTile(date: on(2026, 12, 30)) }
+        add("Pointer", "day pressed: the page is off, and it is the next day", use: false, click: page, shows: ["Day 270", "told 1"]) { Hold(0) { n in VStack(alignment: .leading) { MetalDay(date: saturday) { _ in n.wrappedValue += 1 }.frame(width: 364); Text("told \(n.wrappedValue)") } } }
+        add("Pointer", "day pressed twice under Reduce Motion: two days on", use: false, click: page, then: page, shows: ["Day 271"]) { MetalDay(date: saturday).frame(width: 364).metalReduceMotion() }
+        for (what, d) in dates { add("Day", what) { MetalDay(date: d) } }
+        for (what, d) in dates { add("Day tile", what) { MetalDayTile(date: d) } }
+        for (what, s) in texts { add("Day words", what) { MetalDay(date: saturday, lines: [MetalDayLine(s, by: s)]) } }
+        add("Day words", "no lines at all") { MetalDay(date: saturday, lines: []) }
+
+        // Code card.
+        let poster = "const poster = {\n  size: 'A2',\n  stock: \"matte\", // not gloss\n  weight: 170,\n};\nexport default poster;"
+        let patch = "--- a/poster.ts\n+++ b/poster.ts\n const poster = {\n-  stock: 'gloss',\n+  stock: 'matte',\n   weight: 170,\n };"
+        add("Ordinary", "code card", use: false, shows: ["TS", "6 LINES", "poster"]) { MetalCodeCard(code: poster, lang: "ts") }
+        add("Ordinary", "code card of a diff", use: false, shows: ["DIFF", "7 LINES", "matte"]) { MetalCodeCard(code: patch, lang: "diff") }
+        add("Ordinary", "code card, two lines of six, in the host's words", use: false, shows: ["Poster", "size"], lacks: ["weight"]) { MetalCodeCard(code: poster, lang: "ts", maxLines: 2, tag: "Poster") }
+        add("Ordinary", "code card with Windows line ends", use: false, shows: ["3 LINES"]) { MetalCodeCard(code: "one\r\ntwo\r\nthree") }
+        for (what, s) in texts { add("Code card", what) { MetalCodeCard(code: s, lang: s, tag: s) } }
+        for (what, c) in counts { add("Code card lines", what) { MetalCodeCard(code: poster, maxLines: c) } }
+    }
+}
+
+/// A folder held open that a block drops into a moment later.
+private struct Landing: View {
+    let peeks: [MetalFolderPeek]
+    @State private var landed = 0
+    var body: some View {
+        MetalFolder("poster refs", count: 3 + landed, peeks: landed == 0 ? peeks : peeks + [MetalFolderPeek(id: "photo", fill: Color.yellow)], open: landed == 0, landed: landed)
+            .padding(.top, 60)
+            .task { try? await Task.sleep(for: .milliseconds(40)); landed = 1 }
+    }
+}
+
+/// A line whose ends are where its handles put them.
+private struct Lined: View {
+    let state: MetalLineHandles.State
+    var scale: CGFloat = 1
+    @State private var from = CGPoint(x: 40, y: 120)
+    @State private var to = CGPoint(x: 200, y: 40)
+    @State private var words = ""
+    var body: some View {
+        VStack(alignment: .leading) {
+            ZStack(alignment: .topLeading) {
+                Path { $0.move(to: from); $0.addLine(to: to) }.stroke(Color.gray, lineWidth: 2.5 / scale)
+                MetalLineHandles(from: from, to: to, state: state, scale: scale, onHandleDrag: { end, point in
+                    if end == .from { from = point } else { to = point }
+                }, onHandleRelease: { _ in words = "let go" })
+            }
+            .frame(width: 300 / scale, height: 160 / scale)
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(width: 300, height: 160, alignment: .topLeading)
+            Text("to \(Int(to.x)), \(Int(to.y)) \(words)")
+        }
     }
 }
