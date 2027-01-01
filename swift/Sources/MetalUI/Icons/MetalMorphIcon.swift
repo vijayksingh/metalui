@@ -45,12 +45,14 @@ public struct MetalMorphIcon: View {
                       interaction: flight == nil ? interaction : MetalIconInteraction(), act: act &+ resultActs)
                 .rotationEffect(.degrees(Double(landed.turn)))
                 .opacity(flight == nil || request.still ? 1 : 0)
+                .animation(nil, value: flight == nil)
                 .allowsHitTesting(flight == nil)
                 .disabled(flight != nil || target != landed)
             if let flight, !request.still {
                 TimelineView(.animation) { timeline in
                     MetalMorphCanvas(frame: flight.frame(at: timeline.date), box: size, duoK: colorway.tokens.duoK)
                 }
+                .transition(.asymmetric(insertion: .identity, removal: .opacity))
             }
         }
         .frame(width: size, height: size)
@@ -78,7 +80,13 @@ public struct MetalMorphIcon: View {
         flight = journey; landed = next
         do { try await Task.sleep(for: .seconds(frames.duration)) } catch { return }
         guard !Task.isCancelled else { return }
-        flight = nil
+        if size <= 16 {
+            // Four icons have a drawing of their own this small, and the way there is drawn from the large one. The last
+            // frame fades off the finished icon, so the last third of a point doesn't jump.
+            withAnimation(.easeOut(duration: MetalMotionTokens.vanish)) { flight = nil }
+        } else {
+            flight = nil
+        }
         resultActs &+= 1
     }
 
