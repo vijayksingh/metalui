@@ -77,8 +77,10 @@ private struct MetalTooltipModifier: ViewModifier {
             .anchorPreference(key: MetalTooltipAnchorKey.self, value: .bounds) { anchor in
                 hosted && shown && !held ? [MetalTooltipEntry(id: id, label: label, shortcut: shortcut, edge: edge, anchor: anchor)] : []
             }
-            .overlay(alignment: edge == .top ? .top : .bottom) {
-                if shown && !hosted && !held { chip.transition(.opacity) }
+            // On its own, the chip has a small window: no sibling covers it, no scroller or window edge cuts it.
+            .metalFloat(isPresented: .constant(shown && !hosted && !held), edge: edge == .top ? .top : .bottom, align: .center,
+                        gap: CGFloat(MetalTooltipMetrics.gap), takesKeyboard: false, takesPointer: false, closesOutside: false) {
+                MetalTooltipChip(label: label, shortcut: shortcut)
             }
             .onHover { hovering in
                 pending?.cancel()
@@ -96,15 +98,6 @@ private struct MetalTooltipModifier: ViewModifier {
             // Held, a showing name goes for good: it doesn't return when the hold ends.
             .onChange(of: held) { _, now in if now { pending?.cancel(); shown = false } }
             .accessibilityHint(said)
-    }
-
-    private var chip: some View {
-        MetalTooltipChip(label: label, shortcut: shortcut)
-            .alignmentGuide(edge == .top ? .top : .bottom) { d in
-                edge == .top ? d[.bottom] + MetalTooltipMetrics.gap : d[.top] - MetalTooltipMetrics.gap
-            }
-            .allowsHitTesting(false)
-            .zIndex(1)
     }
 }
 
@@ -170,7 +163,7 @@ struct MetalTooltipChip: View {
             .metalYields(floating: MetalRecipes.tooltip.points("self.max-width"))
             .padding(.vertical, MetalTooltipMetrics.padY)
             .padding(.horizontal, MetalTooltipMetrics.padX)
-            .metalObjectRecipe(recipe, part: "self", in: Capsule(style: .continuous))
+            .metalFloatPlate(recipe, radius: CGFloat(MetalRadius.pill))
             .accessibilityHidden(true)
     }
 }
@@ -197,10 +190,10 @@ extension View {
         environment(\.metalTooltipEdge, edge)
     }
 
-    /// Hosts the tooltips of everything inside: put it on the window's root
-    /// view (or an overlay that spans the window), so a tooltip is never
-    /// covered by a sibling or cut by a clip. Without a host, a tooltip draws
-    /// in its trigger's layer.
+    /// Draws the tooltips of everything inside in this view instead of in small
+    /// windows of their own. An app doesn't need it: a tooltip finds its own
+    /// place on the screen. Use it where no window may open, such as a picture
+    /// made from a view, and put it on a view that spans the whole of it.
     public func metalTooltipHost() -> some View {
         modifier(MetalTooltipHost())
     }

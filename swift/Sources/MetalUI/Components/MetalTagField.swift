@@ -33,9 +33,10 @@ public struct MetalTagField: View {
     @State private var spoken: String?
     @FocusState private var focused: Bool
     @MetalMotionPreference private var reduceMotion
+    @Environment(\.metalFieldInvalid) private var fieldInvalid
+    @Environment(\.metalFieldWords) private var fieldWords
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.metalColorway) private var colorway
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Namespace private var glide
 
     /// - Parameters:
@@ -80,7 +81,7 @@ public struct MetalTagField: View {
             .onTapGesture { if isEnabled { focused = true } }
         }
         .overlay {
-            if invalid { shape.strokeBorder(colorway.tokens.invalid.color, lineWidth: MetalRing.invalidWidth) }
+            if invalid || fieldInvalid { shape.strokeBorder(colorway.tokens.invalid.color, lineWidth: MetalRing.invalidWidth) }
         }
         .overlay {
             if focused {
@@ -137,7 +138,7 @@ public struct MetalTagField: View {
             .onKeyPress(.downArrow) { move(1) }
             .onKeyPress(.escape) { escape() }
             .accessibilityLabel(label)
-            .accessibilityHint(tags.isEmpty ? "" : "Left Arrow reaches the tags")
+            .accessibilityHint(metalFieldHint(fieldWords, invalid: invalid || fieldInvalid, also: tags.isEmpty ? "" : "Left Arrow reaches the tags"))
     }
 
     /// A comma in any script, a tab or a line break ends a word.
@@ -342,8 +343,7 @@ public struct MetalTagField: View {
         .padding(menu.points("self.pad"))
         .frame(width: width, alignment: .leading)
         .animation(reduceMotion ? nil : MetalMotion.resolve(.settle, reduceMotion: false).animation, value: highlight)
-        .modifier(MetalMenuPlate(plated: true, shape: shape, recipe: menu, opaque: colorway.tokens.frostOpaque,
-                                 reduceTransparency: reduceTransparency, dark: colorway == .graphite))
+        .modifier(MetalMenuPlate(plated: true))
     }
 
     private func line(_ text: String, ink: MetalRGBA) -> some View {

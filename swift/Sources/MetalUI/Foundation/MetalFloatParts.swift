@@ -1,0 +1,168 @@
+import CoreText
+import SwiftUI
+#if canImport(AppKit)
+import AppKit
+#endif
+
+// What the lists and menus in a MetalFloat share: a plate that takes a new size, the pointer in a window that doesn't
+// have the keyboard, where the words of a bar are, and lines as tall as the type says.
+
+/// The plate of a panel whose contents change while it is open: a list as its rows filter, one panel after another.
+///
+/// The contents have their new size at once, and so does the room they ask for, so the window hears of it once. Only what is
+/// drawn travels: the plate goes from the old size to the new on the settle spring, and shows what it covers.
+/// Reduce Motion: the plate is the new size at once.
+struct MetalFloatFit<Content: View>: View {
+    private let radius: CGFloat
+    private let content: Content
+    /// The size the plate is drawn at, or on its way to.
+    @State private var drawn: CGSize?
+    @MetalMotionPreference private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
+
+    init(radius: CGFloat, @ViewBuilder content: () -> Content) {
+        self.radius = radius
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .environment(\.layoutDirection, direction)
+            .onGeometryChange(for: CGSize.self, of: { $0.size }) { next in take(next) }
+            .mask(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: radius, style: .continuous).frame(width: drawn?.width, height: drawn?.height)
+            }
+            .background(alignment: .topLeading) {
+                Color.clear.frame(width: drawn?.width, height: drawn?.height).metalFloatPlate(radius: radius)
+            }
+            // The panel is placed by its left edge, so the plate grows from there whichever way the app reads.
+            .metalFromLeft()
+    }
+
+    private func take(_ next: CGSize) {
+        guard drawn != next else { return }
+        guard drawn != nil, !reduceMotion else { drawn = next; return }
+        withAnimation(MetalSprings.settle.animation) { drawn = next }
+    }
+}
+
+/// Where the words of a bar are, by the name each goes by in it.
+struct MetalWordFrames: PreferenceKey {
+    static let defaultValue: [String: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
+        value.merge(nextValue()) { _, new in new }
+    }
+}
+
+extension View {
+    /// Hears the pointer each time it moves over this view, from the view's top left, and nil when it leaves.
+    ///
+    /// It works in a window that doesn't have the keyboard: the words of a menu bar while a menu has it, or a list that
+    /// leaves it with the field. Nothing is said while the pointer rests, so a list that opens or scrolls under it doesn't
+    /// light a row.
+    func metalPointerMoves(_ heard: @escaping (CGPoint?) -> Void) -> some View {
+        #if canImport(AppKit)
+        return background { MetalPointerWatch(heard: heard) }
+        #else
+        return onContinuousHover { phase in
+            switch phase {
+            case .active(let at): heard(at)
+            case .ended: heard(nil)
+            }
+        }
+        #endif
+    }
+
+    /// Hears a press on this view even when what is in it keeps the press to itself, as a text field does.
+    func metalPressed(_ act: @escaping () -> Void) -> some View {
+        #if canImport(AppKit)
+        return background { MetalPressWatch(act: act) }
+        #else
+        return simultaneousGesture(TapGesture().onEnded { act() })
+        #endif
+    }
+}
+
+extension View {
+    /// A type role with its own line height, as CSS lays it out: the room a line has over its letters is shared above and
+    /// below it. SwiftUI sets lines as close as the font allows, and a panel of several lines came out shorter than the web's.
+    func metalLines(_ role: MetalTypeRole) -> some View {
+        let font = MetalFonts.ctFont(role, size: role.size)
+        let letters = (CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font)).rounded(.up)
+        let extra = max(CGFloat.zero, CGFloat(role.line) - letters)
+        return metalType(role).lineSpacing(extra).padding(.vertical, extra / 2)
+    }
+}
+
+#if canImport(AppKit)
+private struct MetalPointerWatch: NSViewRepresentable {
+    let heard: (CGPoint?) -> Void
+
+    func makeNSView(context: Context) -> MetalPointerView {
+        let view = MetalPointerView(frame: .zero)
+        view.heard = heard
+        return view
+    }
+
+    func updateNSView(_ view: MetalPointerView, context: Context) { view.heard = heard }
+}
+
+/// Takes no click. It only follows the pointer.
+private final class MetalPointerView: NSView {
+    var heard: (CGPoint?) -> Void = { _ in }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
+                                       owner: self, userInfo: nil))
+    }
+
+    required init?(coder: NSCoder) { return nil }
+
+    override var isFlipped: Bool { true }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override func mouseMoved(with event: NSEvent) { heard(convert(event.locationInWindow, from: nil)) }
+    override func mouseExited(with event: NSEvent) { heard(nil) }
+}
+
+private struct MetalPressWatch: NSViewRepresentable {
+    let act: () -> Void
+
+    func makeNSView(context: Context) -> MetalPressView {
+        let view = MetalPressView(frame: .zero)
+        view.act = act
+        return view
+    }
+
+    func updateNSView(_ view: MetalPressView, context: Context) { view.act = act }
+    static func dismantleNSView(_ view: MetalPressView, coordinator: ()) { view.stop() }
+}
+
+/// Sees the button go down on its place in the window, and lets the press through to what it was for.
+private final class MetalPressView: NSView {
+    var act: () -> Void = {}
+    private var monitor: Any?
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        stop()
+        guard window != nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            MainActor.assumeIsolated { self?.pressed(event) }
+            return event
+        }
+    }
+
+    func stop() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+    }
+
+    private func pressed(_ event: NSEvent) {
+        guard let window, event.window === window, visibleRect.contains(convert(event.locationInWindow, from: nil)) else { return }
+        act()
+    }
+}
+#endif

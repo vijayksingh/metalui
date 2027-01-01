@@ -188,11 +188,11 @@ private struct MetalToolStripKey: View {
         MetalButton(item.label, cap: item.destructive ? .stripDanger : .strip, hold: item.irreversible,
                     iconOnly: item.icon != nil, state: item.busy ? .waiting : .idle, action: {
             guard item.disabledReason == nil, !item.busy else { return }
-            if item.menu.isEmpty { item.action() } else { menuOpen = true }
+            if item.menu.isEmpty { item.action() } else { menuOpen.toggle() }
         }) { if let icon = item.icon { MetalIcon(icon, size: MetalRecipes.button.points("compact.glyph")) } }
         .opacity(item.disabledReason == nil ? Double.one : MetalRecipes.button.scalar("self.disabled"))
         .accessibilityHint(item.disabledReason ?? (item.irreversible ? "Hold to confirm" : ""))
         .metalTooltip(item.disabledReason.map { "\(item.label) · \($0)" } ?? item.label, shortcut: item.shortcut)
-        .popover(isPresented: $menuOpen) { MetalMenuPanel(heading: item.label, items: item.menu) { menuOpen = false } }
+        .metalFloat(isPresented: $menuOpen, gap: CGFloat(MetalMenuMetrics.offset)) { MetalMenuPanel(heading: item.label, items: item.menu) { menuOpen = false } }
     }
 }

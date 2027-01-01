@@ -46,6 +46,7 @@ public struct MetalPasscodeField: View {
     @State private var refusedCode: String?
     @State private var refusals = 0
     @State private var focused = false
+    @Environment(\.metalFieldInvalid) private var fieldInvalid
     @Environment(\.isEnabled) private var isEnabled
     @MetalMotionPreference private var reduceMotion
 
@@ -111,7 +112,7 @@ public struct MetalPasscodeField: View {
                     MetalPasscodeMark(phase: gaps == 1 ? phase : .idle, dash: true, size: size)
                 }
                 MetalPasscodeSocket(code: text, index: index, size: size, masked: masked,
-                                    latched: phase == .done, refused: refused || invalid,
+                                    latched: phase == .done, refused: refused || invalid || fieldInvalid,
                                     active: focused && !locked && index == min(text.count, length - 1),
                                     refusals: refusals)
             }

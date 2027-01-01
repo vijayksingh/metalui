@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A six-digit source colour opens the shared well and hue slider. No separate material or motion.
-/// The native popover retains MetalPopover's documented material WIP; text, well and slider share recipes.
+/// They open in the library's own popover.
 public struct MetalColourCue: View {
     @Binding private var value: String
     private let label: String

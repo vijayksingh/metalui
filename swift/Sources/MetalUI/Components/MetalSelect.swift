@@ -38,13 +38,12 @@ public struct MetalSelect<Value: Hashable>: View {
 
     @Environment(\.metalColorway) private var colorway
     @Environment(\.isEnabled) private var isEnabled
-    @MetalMotionPreference private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.metalFieldInvalid) private var fieldInvalid
+    @Environment(\.metalFieldWords) private var fieldWords
     @State private var open = false
     @State private var hovering = false
     /// The row under the pointer or the arrows; two rows may share a value, and only one is lit.
     @State private var highlighted: MetalNth<Value>?
-    @State private var arrived = false
     @FocusState private var listFocused: Bool
     @FocusState private var triggerFocused: Bool
     @Namespace private var glide
@@ -79,6 +78,8 @@ public struct MetalSelect<Value: Hashable>: View {
     }
     private var selectedOption: MetalSelectOption<Value>? { allOptions.first { $0.value == selection } }
 
+    private func toggle() { if open { open = false } else { show() } }
+
     private func show() {
         open = true
         highlighted = selection.map { MetalNth($0) } ?? enabledRows.first?.id
@@ -90,7 +91,7 @@ public struct MetalSelect<Value: Hashable>: View {
         let shape = RoundedRectangle(cornerRadius: recipe.points("\(key).radius"), style: .continuous)
         let button = MetalRecipes.button
         let part = size == .compact ? "compact" : "self"
-        Button(action: show) {
+        Button(action: toggle) {
             HStack(spacing: recipe.points("\(key).gap")) {
                 if let lead = selectedOption?.lead {
                     MetalIcon(lead, size: MetalRecipes.menu.points("row.glyph"))
@@ -124,7 +125,7 @@ public struct MetalSelect<Value: Hashable>: View {
             }
         }
         .overlay {
-            if invalid {
+            if invalid || fieldInvalid {
                 shape.strokeBorder(colorway.tokens.invalid.color, lineWidth: MetalRing.invalidWidth)
             }
             if triggerFocused && isEnabled {
@@ -137,14 +138,14 @@ public struct MetalSelect<Value: Hashable>: View {
         .opacity(isEnabled ? .one : button.scalar("self.disabled"))
         .accessibilityLabel(label)
         .accessibilityValue(selectedOption?.label ?? placeholder)
+        .accessibilityHint(metalFieldHint(fieldWords, invalid: invalid || fieldInvalid))
         .accessibilityAddTraits(.isButton)
-        .popover(isPresented: $open, arrowEdge: .bottom) { list }
+        .metalFloat(isPresented: $open, gap: CGFloat(MetalMenuMetrics.offset)) { list }
     }
 
     /// The painted list, also used by headless captures without a platform popover.
     var specimenList: some View {
         let recipe = MetalRecipes.menu
-        let shape = RoundedRectangle(cornerRadius: recipe.points("self.radius"), style: .continuous)
         let grouped = groupedRows
         return VStack(alignment: .leading, spacing: .zero) {
             ForEach(groups.indices, id: \.self) { groupIndex in
@@ -168,28 +169,15 @@ public struct MetalSelect<Value: Hashable>: View {
         .padding(recipe.points("self.pad"))
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
         .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
-        .metalObjectRecipe(recipe, part: "self", in: shape)
-        .background {
-            if reduceTransparency { shape.fill(colorway.tokens.frostOpaque.color) }
-            else {
-                MetalBackdropView(backdrop: MetalBackdrop(
-                    blur: recipe.filterNumber("self.blur", function: "blur") ?? .zero,
-                    saturation: recipe.filterNumber("self.blur", function: "saturate") ?? .one,
-                    dark: colorway == .graphite)).clipShape(shape)
-            }
-        }
+        .metalFloatPlate(radius: recipe.points("self.radius"))
     }
 
     private var list: some View {
-        // The system's popover fades its own plate, so the words are on it from the first frame.
         specimenList
-        .scaleEffect(reduceMotion || arrived ? CGFloat(Double.one) : selectScale)
         .metalAnimation(.chrome, value: highlighted)
         .focusable().focusEffectDisabled().focused($listFocused)
         .task {
-            arrived = false
             await Task.yield()
-            withMetalAnimation(.chrome, reduceMotion: reduceMotion) { arrived = true }
             listFocused = true
         }
         .onKeyPress(.downArrow) { move(1); return .handled }
@@ -207,8 +195,6 @@ public struct MetalSelect<Value: Hashable>: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
     }
-
-    private var selectScale: CGFloat { CGFloat(MetalRecipes.select.scalar("pop.scale")) }
 
     private func row(_ entry: Row) -> some View {
         let option = entry.element

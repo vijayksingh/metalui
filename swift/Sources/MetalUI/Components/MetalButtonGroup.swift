@@ -162,7 +162,7 @@ public struct MetalSplitButton<Primary: View>: View {
             .accessibilityLabel(label)
             .accessibilityValue(open ? "Expanded" : "Collapsed")
             .onKeyPress(.downArrow) { guard enabled else { return .ignored }; open = true; return .handled }
-            .popover(isPresented: $open, arrowEdge: .bottom) {
+            .metalFloat(isPresented: $open, gap: CGFloat(MetalMenuMetrics.offset)) {
                 MetalMenuPanel(heading: heading, items: alternatives) { open = false; focused = true }
                     .environment(\.metalButtonGroup, nil)
             }

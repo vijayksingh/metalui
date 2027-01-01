@@ -143,14 +143,15 @@ public struct MetalCalendar: View {
             HStack(spacing: recipe.points("head.gap")) {
                 stepKey(-1, turn: .left).disabled(limits.map { month <= monthStart($0.lowerBound) } ?? false)
                 Spacer(minLength: .zero)
-                Button { jump = true } label: { Text(formatted(month, "MMMM yyyy")).font(.metal(MetalType.title)).contentTransition(.numericText(countsDown: !later)) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { jump = true }.accessibilityLabel("Choose month and year: \(formatted(month, "MMMM yyyy"))").popover(isPresented: $jump) {
+                Button { jump = true } label: { Text(formatted(month, "MMMM yyyy")).font(.metal(MetalType.title)).contentTransition(.numericText(countsDown: !later)) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { jump = true }.accessibilityLabel("Choose month and year: \(formatted(month, "MMMM yyyy"))").metalFloat(isPresented: $jump, align: .center, gap: CGFloat(MetalMenuMetrics.offset)) {
                     VStack(spacing: MetalLayout.gapRelated) {
                         Stepper("Year \(calendar.component(.year, from: month))", value: Binding(get: { calendar.component(.year, from: month) }, set: { year in if let date = calendar.date(from: DateComponents(year: year, month: calendar.component(.month, from: month), day: 1)) { show(date) } }), in: metalRange(limits.map { calendar.component(.year, from: $0.lowerBound) } ?? 1, limits.map { calendar.component(.year, from: $0.upperBound) } ?? 9999))
                         ForEach(1...12, id: \.self) { number in
                             let date = calendar.date(from: DateComponents(year: calendar.component(.year, from: month), month: number, day: 1)) ?? month
                             Button(formatted(date, "MMMM")) { show(date); jump = false }.buttonStyle(MetalButtonStyle(size: .compact)).metalPressStop { show(date); jump = false }.disabled(limits.map { date < monthStart($0.lowerBound) || date > monthStart($0.upperBound) } ?? false)
                         }
-                    }.padding(MetalLayout.gapRelated)
+                    }.padding(MetalLayout.gapRelated).fixedSize(horizontal: true, vertical: false)
+                        .metalFloatPlate(radius: MetalRecipes.popover.points("self.radius"))
                 }
                 Spacer(minLength: .zero)
                 stepKey(1, turn: .right).disabled(limits.map { addMonths(month, months - 1) >= monthStart($0.upperBound) } ?? false)
@@ -371,7 +372,9 @@ public struct MetalDatePicker: View {
         .metalObjectRecipe(MetalRecipes.well, part: "self", state: "field", in: shape)
         .opacity(disabledOpacity)
         .accessibilityIdentifier(name ?? label)
-        .popover(isPresented: $open) { pickerContent.padding(MetalRecipes.calendar.points("self.pad")) }
+        .metalFloat(isPresented: $open, gap: CGFloat(MetalMenuMetrics.offset)) {
+            pickerContent.padding(MetalRecipes.calendar.points("self.pad")).metalFloatPlate(radius: MetalRecipes.popover.points("self.radius"))
+        }
     }
     private func zoneSelect(_ binding: Binding<TimeZone>) -> some View {
         let selection = Binding<TimeZone?>(get: { binding.wrappedValue }, set: { if let next = $0 { binding.wrappedValue = next } })

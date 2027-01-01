@@ -71,7 +71,8 @@ public struct MetalMenuPanel: View {
     let plated: Bool
 
     @Environment(\.metalColorway) private var colorway
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    /// Set when it is in a window of its own, which shuts it on a click outside.
+    @Environment(\.metalFloatState) private var window
     @State private var highlighted: Int?
     @FocusState private var focused: Bool
     @Namespace private var glide
@@ -89,8 +90,6 @@ public struct MetalMenuPanel: View {
 
     public var body: some View {
         let recipe = MetalRecipes.menu
-        let t = colorway.tokens
-        let shape = RoundedRectangle(cornerRadius: recipe.points("self.radius"), style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             if let heading {
                 MetalLabel(heading, style: .engraved)
@@ -122,15 +121,22 @@ public struct MetalMenuPanel: View {
         .metalAnimation(.chrome, value: highlighted)
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
         .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
-        .modifier(MetalMenuPlate(plated: plated, shape: shape, recipe: recipe, opaque: t.frostOpaque,
-                                 reduceTransparency: reduceTransparency, dark: colorway == .graphite))
+        .modifier(MetalMenuPlate(plated: plated))
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
-        .onAppear { focused = true }
+        .onAppear {
+            focused = true
+            #if os(macOS)
+            // Opened by a key, it starts on its first row.
+            if MetalInput.shared.byKey { highlighted = choosable.first }
+            #endif
+        }
+        // A new window takes the keyboard a moment after its contents appear.
+        .task { await Task.yield(); focused = true }
         .onHover { if !$0 { highlighted = nil } }
         // A click elsewhere takes focus: the menu closes, nothing runs.
-        .onChange(of: focused) { _, now in if !now { onClose() } }
+        .onChange(of: focused) { _, now in if !now, window == nil { onClose() } }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
         .onKeyPress(.home) { highlighted = choosable.first; return .handled }
@@ -218,7 +224,7 @@ struct MetalListGlide: View {
 
 extension View {
     /// Presents a menu over this view: at `point` (a right-click, in this view's space), or 6 below its
-    /// leading edge. It fades in on settle and out on release; a click elsewhere (focus leaving) closes it.
+    /// leading edge. It has a small window of its own, so nothing beside this view covers it; a click elsewhere closes it.
     ///
     ///     cue.metalMenu(isPresented: $correcting, at: clickPoint, heading: "NOTE · TASK BY RECOGNIZER 0.82", items: [
     ///         MetalMenuItem("Not a Task") { correct(.task(false)) },
@@ -236,59 +242,35 @@ private struct MetalMenuPresenter: ViewModifier {
     let heading: String?
     let items: [MetalMenuItem]
     @Environment(\.layoutDirection) private var direction
-    @MetalMotionPreference private var reduceMotion
 
     func body(content: Content) -> some View {
-        content
-            .overlay(alignment: .topLeading) {
+        content.background {
+            if isPresented {
                 GeometryReader { geo in
-                    // The place is moved, not the panel: a transition would scale the offset with it, and the menu would come in askew.
-                    ZStack(alignment: .topLeading) {
-                        if isPresented {
+                    let whole = point == nil
+                    Color.clear
+                        .frame(width: whole ? geo.size.width : .zero, height: whole ? geo.size.height : .zero)
+                        .metalFloat(isPresented: $isPresented, gap: whole ? CGFloat(MetalMenuMetrics.offset) : .zero) {
                             MetalMenuPanel(heading: heading, items: items) { isPresented = false }
                                 .environment(\.layoutDirection, direction)
-                                .transition(.metalSurface(rise: -MetalMotionTokens.nest, reduceMotion: reduceMotion))
                         }
-                    }
-                    .allowsHitTesting(isPresented)
-                    .offset(x: point?.x ?? 0, y: point?.y ?? geo.size.height + MetalMenuMetrics.offset)
+                        .offset(x: point?.x ?? .zero, y: point?.y ?? .zero)
                 }
                 // A click is measured from the left. The leading edge is wherever the app reads from.
                 .environment(\.layoutDirection, point == nil ? direction : .leftToRight)
+                .allowsHitTesting(false)
             }
-            .zIndex(isPresented ? 1 : 0)
-            .metalAnimation(isPresented ? .chrome : .release, value: isPresented)
+        }
     }
 }
 
-/// The menu's own plate, shared with the tag field's suggestions: its recipe and the blur behind it; nothing when the rows are the
-/// contents of a shape that is painted already.
-struct MetalMenuPlate<S: InsettableShape>: ViewModifier {
+/// The menu's own plate, shared with the tag field's suggestions; nothing when the rows are the contents of a shape that is
+/// painted already.
+struct MetalMenuPlate: ViewModifier {
     let plated: Bool
-    let shape: S
-    let recipe: MetalObjectRecipe
-    let opaque: MetalRGBA
-    let reduceTransparency: Bool
-    let dark: Bool
 
     func body(content: Content) -> some View {
-        if plated {
-            content
-                .metalObjectRecipe(recipe, part: "self", in: shape)
-                .background {
-                    if reduceTransparency {
-                        shape.fill(opaque.color)
-                    } else {
-                        MetalBackdropView(backdrop: MetalBackdrop(
-                            blur: recipe.filterNumber("self.blur", function: "blur") ?? .zero,
-                            saturation: recipe.filterNumber("self.blur", function: "saturate") ?? .one,
-                            dark: dark))
-                            .clipShape(shape)
-                    }
-                }
-        } else {
-            content
-        }
+        if plated { content.metalFloatPlate(radius: MetalRecipes.menu.points("self.radius")) } else { content }
     }
 }
 

@@ -30,7 +30,6 @@ public struct MetalPersonCue: View {
     @State private var hovering = false
     @State private var original: String?
     @State private var highlighted: String?
-    @State private var arrived = false
     @State private var prefix = ""
     @State private var lastKey = Date.distantPast
     @Namespace private var glide
@@ -39,7 +38,6 @@ public struct MetalPersonCue: View {
     @Environment(\.metalColorway) private var colorway
     @Environment(\.metalCuePresentation) private var presentation
     @Environment(\.isEnabled) private var enabled
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.scenePhase) private var scenePhase
     @MetalMotionPreference private var reduceMotion
 
@@ -83,7 +81,7 @@ public struct MetalPersonCue: View {
         .accessibilityLabel(label).accessibilityValue(value)
         .accessibilityHint(readOnly ? "Read only" : "Opens known people. Arrows or type a name, Return chooses, Escape cancels.")
         .help(hint ? (readOnly ? "Read only" : "Choose a known person") : "")
-        .popover(isPresented: $open, arrowEdge: .bottom) { list.metalCuePresentation(.surface) }
+        .metalFloat(isPresented: $open, gap: CGFloat(MetalMenuMetrics.offset)) { list.metalCuePresentation(.surface) }
         .onChange(of: open) { _, next in if !next { cancel() } }
         .onChange(of: value) { _, next in if let original, next != original { cancel() } }
         .onChange(of: vocabulary) { _, _ in cancel() }
@@ -95,28 +93,17 @@ public struct MetalPersonCue: View {
     }
     private var list: some View {
         let recipe = MetalRecipes.menu
-        let shape = RoundedRectangle(cornerRadius: recipe.points("self.radius"), style: .continuous)
         return VStack(alignment: .leading, spacing: .zero) {
             ForEach(choices) { choice in row(choice) }
         }
         .padding(recipe.points("self.pad"))
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
-        .metalObjectRecipe(recipe, part: "self", in: shape)
-        .background {
-            if reduceTransparency { shape.fill(colorway.tokens.frostOpaque.color) }
-            else {
-                MetalBackdropView(backdrop: MetalBackdrop(blur: recipe.filterNumber("self.blur", function: "blur") ?? .zero,
-                    saturation: recipe.filterNumber("self.blur", function: "saturate") ?? .one, dark: colorway == .graphite)).clipShape(shape)
-            }
-        }
-        .opacity(arrived ? .one : .zero)
-        .scaleEffect(reduceMotion || arrived ? CGFloat(Double.one) : CGFloat(MetalRecipes.select.scalar("pop.scale")))
+        .metalFloatPlate(radius: recipe.points("self.radius"))
         .metalAnimation(.settle, value: highlighted)
         .focusable().focusEffectDisabled().focused($listFocused)
         .defaultFocus($listFocused, true)
         .task {
-            arrived = false; await Task.yield()
-            withMetalAnimation(.surface, reduceMotion: reduceMotion) { arrived = true }; listFocused = true
+            await Task.yield(); listFocused = true
         }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }

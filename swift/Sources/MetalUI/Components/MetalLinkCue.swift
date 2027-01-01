@@ -28,7 +28,6 @@ public struct MetalLinkCue: View {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @MetalMotionPreference private var reduceMotion
 
     public init(_ value: String, footprint: [String], label: String, readOnly: Bool = false, raw: Bool = false, editing: Bool? = nil,
@@ -106,7 +105,7 @@ public struct MetalLinkCue: View {
                 .overlay { if editFocused { Rectangle().strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
                 .accessibilityLabel("Edit \(label) URL").accessibilityHint("Enter opens the URL field. Enter applies; Escape cancels.")
                 .help("Edit URL")
-                .popover(isPresented: $presented, arrowEdge: .bottom) { editor.metalCuePresentation(.surface) }
+                .metalFloat(isPresented: $presented, gap: CGFloat(MetalMenuMetrics.offset)) { editor.metalCuePresentation(.surface) }
     }
     @ViewBuilder private var presentedFace: some View {
         if presentation == .documentLine {
@@ -134,8 +133,6 @@ public struct MetalLinkCue: View {
     }
     private var editor: some View {
         let recipe = MetalRecipes.popover
-        let menu = MetalRecipes.menu
-        let shape = RoundedRectangle(cornerRadius: recipe.points("self.radius"), style: .continuous)
         return VStack(alignment: .leading, spacing: recipe.points("self.gap")) {
             Text(label).font(.metal(MetalType.title)).foregroundStyle(colorway.tokens.ink.color)
             Text("Write the full URL. The document keeps your exact words.").font(.metal(MetalType.body)).foregroundStyle(colorway.tokens.ink2.color).fixedSize(horizontal: false, vertical: true)
@@ -161,12 +158,9 @@ public struct MetalLinkCue: View {
             }.padding(.top, recipe.points("self.body-gap") - recipe.points("self.gap"))
         }
         .padding(recipe.points("self.pad"))
-        .frame(minWidth: recipe.points("self.min-width"), maxWidth: recipe.points("self.max-width"))
-        .metalObjectRecipe(menu, part: "self", in: shape)
-        .background { if reduceTransparency { shape.fill(colorway.tokens.frostOpaque.color) } else {
-            MetalBackdropView(backdrop: MetalBackdrop(blur: menu.filterNumber("self.blur", function: "blur") ?? .zero,
-                saturation: menu.filterNumber("self.blur", function: "saturate") ?? .one, dark: colorway == .graphite)).clipShape(shape)
-        } }
+        .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
+        .metalYields(atMost: recipe.points("self.max-width"))
+        .metalFloatPlate(radius: recipe.points("self.radius"))
         .onChange(of: error) { _, message in if let message { AccessibilityNotification.Announcement(message).post() } }
         .onKeyPress(.escape) { cancel(); return .handled }
         .task { await Task.yield(); fieldFocused = true }
