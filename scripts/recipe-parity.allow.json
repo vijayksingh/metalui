@@ -19,6 +19,7 @@
   "swift/Sources/MetalUI/Components/MetalFan.swift: component has no matching component recipe",
   "swift/Sources/MetalUI/Components/MetalLasso.swift: component has no matching component recipe",
   "swift/Sources/MetalUI/Components/MetalLensBar.swift: component has no matching component recipe",
+  "swift/Sources/MetalUI/Components/MetalLineHandles.swift: component has no matching component recipe",
   "swift/Sources/MetalUI/Components/MetalPerfectPreview.swift: component has no matching component recipe",
   "swift/Sources/MetalUI/Components/MetalProvenanceTooltip.swift: component has no matching component recipe",
   "swift/Sources/MetalUI/Components/MetalRadioGroup.swift: component has no matching component recipe",

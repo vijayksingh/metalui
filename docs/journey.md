@@ -310,7 +310,7 @@ As of 2027-01-02, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - The three feature tests that no longer matched the morphing page are corrected, and haven't been run.
 - The SwiftUI versions of the code field, tag field and tree have been clicked and typed in at random on a Mac, off screen. Nobody has used them by hand, or on a phone. The SwiftUI code field edits only from the end, as Apple's own passcode entry does, so a wrong digit in the middle means deleting back to it.
 - Touch was tried in a simulated phone browser only. No MetalUI component from this week has been used on a real phone.
-- The site's copy instructions now ask for the package's own version, which is still 0.6.0. What is on main needs the next one, so push main and release together.
+- Main went to GitHub and the live site on 2 January, ahead of a release. The site now documents things that npm's 0.6.0 doesn't have, such as the Passcode field, Tag field and Tree, and the components it hands out for copying ask for 0.6.0. The next release closes that. The six copied blocks still ask for 0.4, which was missed when the rest were corrected.
 - With the Mac's Keyboard navigation on, a SwiftUI control should be one stop with a green ring. Nobody has seen that yet: no program can pretend the setting is on. The tries for it are ready (`break … --keyboard`).
 - The 28 SwiftUI components written on 2 January (22 that were placeholders, the text and search fields, Folder, Line handles, Day and Code card) haven't been compiled or looked at yet.
 - The SwiftUI morphs haven't been seen in between: the breaking tool never counts as the front app, and the icons hold still then. It says it is in front from the next build on.
