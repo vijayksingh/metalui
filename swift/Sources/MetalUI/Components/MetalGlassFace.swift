@@ -378,17 +378,22 @@ public enum MetalCodeDiffClass: String, Sendable {
 }
 
 public struct MetalCodeFace: View {
-    /// The card shows this many lines, as on the web. Its tag counts them all.
-    private static let mostLines = 18
+    /// How many lines are drawn when the host doesn't say, as on the web. The tag counts them all.
+    public static let mostLines = 18
     let code: String
     let language: String?
     let diff: [MetalCodeDiffClass]?
+    let maxLines: Int
+    let tag: String?
     @Environment(\.metalColorway) private var colorway
 
-    public init(_ code: String, language: String? = nil, diff: [MetalCodeDiffClass]? = nil) {
+    /// - Parameter tag: the host's own words for the tag, in place of the language and the count.
+    public init(_ code: String, language: String? = nil, diff: [MetalCodeDiffClass]? = nil, maxLines: Int = MetalCodeFace.mostLines, tag: String? = nil) {
         self.code = code
         self.language = language
         self.diff = diff
+        self.maxLines = max(0, maxLines)
+        self.tag = tag
     }
 
     public var body: some View {
@@ -397,15 +402,16 @@ public struct MetalCodeFace: View {
         let cw = MetalRecipeColorway(colorway)
         let role = r.typeRole("code.font", trackingKey: "code.tracking")
         let all = code.components(separatedBy: "\n")
-        let lines = Array(all.prefix(Self.mostLines))
+        let lines = Array(all.prefix(maxLines))
         let classes = diff ?? (language == "diff" ? Self.diffClasses(code) : [])
         let label = "Code" + (language?.metalWords.map { " · " + $0 } ?? "") + " · \(all.count) " + (all.count == 1 ? "line" : "lines")
         let lineHeight = r.lineHeight("code.font")
+        let size = Self.size(for: code, maxLines: maxLines)
         MetalGlassBody(screen: "screen", screenRecipe: r) {
             ZStack(alignment: .topLeading) {
                 MetalChip(.glass) {
                     MetalChipLead(led: .code) { EmptyView() }
-                    MetalChipText { Text(label.uppercased()) }
+                    MetalChipText { Text(tag?.metalWords ?? label.uppercased()) }
                 }
                 .padding(r.points("chip.inset"))
                 VStack(alignment: .leading, spacing: 0) {
@@ -443,8 +449,8 @@ public struct MetalCodeFace: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .accessibilityElement(children: .combine)
-        .frame(width: Self.size(for: code).width, height: Self.size(for: code).height)
-        .accessibilityLabel(label)
+        .frame(width: size.width, height: size.height)
+        .accessibilityLabel(tag?.metalWords ?? label)
     }
 
     /// Core-compatible fallback when a host has no diff classes.
@@ -484,11 +490,11 @@ public struct MetalCodeFace: View {
     }
 
     /// The face's size for `code`: the widest line (clamped to the recipe's width range) by its lines.
-    public static func size(for code: String) -> CGSize {
+    public static func size(for code: String, maxLines: Int = MetalCodeFace.mostLines) -> CGSize {
         let r = MetalRecipes.codeCard
         let role = r.typeRole("code.font", trackingKey: "code.tracking")
         let font = MetalFonts.ctFont(role, size: role.size)
-        let lines = Array(code.components(separatedBy: "\n").prefix(Self.mostLines))
+        let lines = Array(code.components(separatedBy: "\n").prefix(max(0, maxLines)))
         let widest = lines.map { line -> Double in
             let attributed = NSAttributedString(string: line, attributes: [
                 NSAttributedString.Key(kCTFontAttributeName as String): font,

@@ -20,7 +20,7 @@
   "swift": {
     "symbol": "MetalDay, MetalDayTile",
     "file": "swift/Sources/MetalUI/Blocks/MetalDay.swift",
-    "status": "planned"
+    "status": "alpha"
   },
   "agent": "day.agent.md",
   "page": "/components/day",

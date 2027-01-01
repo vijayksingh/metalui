@@ -1,6 +1,6 @@
 # Folder
 
-A folder on the canvas: the closed state of a container. React: `Folder` from `@unlocalhosted/metalui`. SwiftUI: `MetalFolder` (not yet).
+A folder on the canvas: the closed state of a container. React: `Folder` from `@unlocalhosted/metalui`. SwiftUI: `MetalFolder`.
 
 ## Use it for
 
@@ -13,7 +13,7 @@ A folder on the canvas: the closed state of a container. React: `Folder` from `@
 
 ## Anatomy
 
-From the Soft Hardware sheet's stack folder, 220 × 204: a translucent paper back panel (150 tall, radius 26, tapering 10 per side toward the bottom) with a tab rising 16; up to three cards (114 × 148, radius 16) with a 62-tall picture and three lines; a frosted glass flap (106 tall, tapering 12 per side: a clipped blur layer under a see-through fill) with the name (title), `Folder · N blocks` (engraved) and the count chip.
+From the Soft Hardware sheet's stack folder, 220 × 204: a translucent paper back panel (150 tall, radius 26, tapering 10 per side toward the bottom) with a tab rising 16; up to six cards (114 × 148, radius 16) with a 62-tall picture and three lines; a frosted glass flap (106 tall, tapering 12 per side: a clipped blur layer under a see-through fill) with the name (title), `Folder · N blocks` (engraved) and the count chip.
 
 The inline SVG draws the paper and flap edges, light and clipping. These are the object’s physical geometry, not action glyphs; preserve them when adopting the shared icon set.
 
@@ -38,3 +38,15 @@ Past six, the oldest slides down into the pocket. Colour: `hue` = neutral (the s
 
 - `landed`: change it each time a block drops in (a counter).
 - `onUnfold`: double-click or Enter.
+
+SwiftUI: `MetalFolder(_ name, count:, peeks:, hue:, open:, landed:, onUnfold:)`, with the same meanings.
+
+```swift
+MetalFolder("poster refs", count: blocks.count, peeks: peeks, hue: .violet, open: isOver, landed: drops) { unfold(folder) }
+```
+
+- A card is `MetalFolderPeek(id:thumb:link:waiting:)`. Its `thumb` is `.image(Image)`, `.url(URL)`, `.fill(AnyShapeStyle)` or `.blank`. `MetalFolderPeek(id:fill:)` takes a colour or a gradient as it is.
+- `MetalFolder.frontSlot(of:)` gives the centre and the lean of the front card while the folder is open. Add the card with `waiting: true`, fly the block there, then clear `waiting`, set `open` to false and change `landed`.
+- A single click is the host's. Tab reaches the folder when it has an `onUnfold`, and then Return or Space opens it.
+- `hue` is the type `MetalWell` takes for a region, so the folder and the region it opens into share one value.
+- Under Reduce Transparency the flap is solid paper.

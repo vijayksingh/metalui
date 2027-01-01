@@ -251,7 +251,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "planned": "MetalCodeCard"
+        "symbol": "MetalCodeCard"
       },
       "registry": "https://metalui.dev/r/code-card.json",
       "agent": "https://metalui.dev/r/code-card.md"
@@ -353,7 +353,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "planned": "MetalDay, MetalDayTile"
+        "symbol": "MetalDay, MetalDayTile"
       },
       "registry": "https://metalui.dev/r/day.json",
       "agent": "https://metalui.dev/r/day.md"
@@ -556,7 +556,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "planned": "MetalFolder"
+        "symbol": "MetalFolder"
       },
       "registry": "https://metalui.dev/r/folder.json",
       "agent": "https://metalui.dev/r/folder.md"
@@ -743,7 +743,7 @@
       },
       "swift": {
         "package": "MetalUI",
-        "planned": "MetalLineHandles"
+        "symbol": "MetalLineHandles"
       },
       "registry": "https://metalui.dev/r/line-handles.json",
       "agent": "https://metalui.dev/r/line-handles.md"

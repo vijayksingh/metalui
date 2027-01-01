@@ -180,6 +180,7 @@ const useDay = (part: string) => {
 };
 
 const CARD = 'mu-day box-border flex flex-col w-day-width max-w-full h-day-height p-day-pad gap-day-gap';
+const daysLeft = (n: number) => `${n} ${n === 1 ? 'day' : 'days'} left`;
 const PAGE = 'mu-day-page overflow-clip flex-none h-day-page-height rounded-day-page-radius';
 const TEAR = 'mu-day-tear absolute top-day-page-tear-top start-day-page-tear-left w-day-page-tear-width h-day-page-tear-height m-0 p-0 border-0 bg-transparent cursor-pointer rounded-day-page-tear-radius focus-visible:focus-ring';
 const SIDE = 'absolute top-day-page-side-top end-day-page-side-right w-day-page-side flex flex-col items-center';
@@ -267,7 +268,8 @@ function Page({ clock = true, seconds = true, className, ...props }: DayPageProp
   const secs = { left: '', past: '', now: '' };
   if (seconds) for (let i = 0; i < 60; i++) secs[i < sec ? 'past' : i === sec ? (pulse ? 'now' : 'past') : 'left'] += sq(i, 0, 3.5, 5.3, 7, 185);
   return (
-    <Well variant="field" className={className ? `${PAGE} ${className}` : PAGE} {...props}>
+    // A page is a picture: the date is on its left and the clock on its right, whichever way the app reads.
+    <Well variant="field" dir="ltr" className={className ? `${PAGE} ${className}` : PAGE} {...props}>
       <svg aria-hidden shapeRendering="crispEdges" viewBox="0 0 332 196" className="absolute inset-0 block size-full">
         <path d={p.off} className="fill-day-ink-off" />
         <path d={p.perf} className="fill-day-ink-hole" />
@@ -303,7 +305,7 @@ function Year({ className, ...props }: Omit<React.HTMLAttributes<HTMLDivElement>
   const own = 'flex items-center h-day-year-height gap-day-year-gap';
   return (
     <div className={className ? `${own} ${className}` : own} {...props}>
-      <svg role="img" aria-label={`Day ${f.doy} of ${f.yearDays}: ${f.left} days left`} shapeRendering="crispEdges" viewBox="0 0 135 70" className="block min-w-0 w-day-year-width h-day-year-height">
+      <svg role="img" aria-label={`Day ${f.doy} of ${f.yearDays}: ${daysLeft(f.left)}`} shapeRendering="crispEdges" viewBox="0 0 135 70" className="block min-w-0 w-day-year-width h-day-year-height">
         <path d={year.left} className="fill-day-ink-left" />
         <path d={year.past} className="fill-ink2" />
         <path data-part="today" d={year.today} className="fill-day-ink-sunday" />
@@ -311,7 +313,7 @@ function Year({ className, ...props }: Omit<React.HTMLAttributes<HTMLDivElement>
       <div className="flex flex-col min-w-0 gap-day-text-gap">
         <div className="flex items-baseline gap-day-left-gap">
           <span className="type-day-left text-ink">{f.left}</span>
-          <span className="type-lead text-ink">days left</span>
+          <span className="type-lead text-ink">{f.left === 1 ? 'day left' : 'days left'}</span>
         </div>
         <span className="type-lead text-ink2">Day {f.doy} · {moon(day).name}</span>
       </div>
@@ -390,7 +392,7 @@ export const DayTile = React.forwardRef<HTMLElement, DayTileProps>(function DayT
         <div className={TILE_FOOT}>
           <div className="flex flex-col gap-day-text-gap">
             <span className="type-label engraved">{f.wdShort} · {f.monShort}</span>
-            <span className="type-readout text-ink2">{f.left} days left</span>
+            <span className="type-readout text-ink2">{daysLeft(f.left)}</span>
           </div>
           <svg aria-hidden shapeRendering="crispEdges" viewBox="0 0 21 21" className="block size-day-tile-moon">
             <path d={phase.dark} className="fill-day-ink-off" />

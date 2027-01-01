@@ -1,6 +1,6 @@
 # Day
 
-The day as an object. A custom block: a `Surface` (raise, card radius) with a tear-off page sunk into a `Well` (field). React: `Day`, `DayTile` from `@unlocalhosted/metalui`. SwiftUI: `MetalDay`, `MetalDayTile`.
+The day as an object. A custom block: a `Surface` (raise, card radius) with a tear-off page sunk into a `Well` (field). React: `Day`, `DayTile` from `@unlocalhosted/metalui`. SwiftUI: `MetalDay`, `MetalDayTile`, and the parts `MetalDayPage`, `MetalDayYear` and `MetalDayWords`.
 
 ## Use it for
 
@@ -28,11 +28,23 @@ The day as an object. A custom block: a `Surface` (raise, card radius) with a te
 | React | SwiftUI | Notes |
 |---|---|---|
 | `date` | `date:` | default today; tearing moves forward from it |
-| `lines` (Day, Day.Line) / `line` (Day.Line) | `lines:` | default `DAY_LINES`, one a day by the day of the year |
+| `lines` (Day, Day.Line) / `line` (Day.Line) | `lines:` / `line:` (`MetalDayWords`) | default `DAY_LINES`, in SwiftUI `MetalDayLine.defaults`, one a day by the day of the year |
 | `weekendInk` | `weekendInk:` | |
 | `animate` | `animate:` | |
 | `onTear` | `onTear:` | |
-| `Day.Page clock seconds` | `clock:`, `seconds:` | hide the clock or the minute |
+| `Day.Page clock seconds` | `clock:`, `seconds:` (`MetalDay` and `MetalDayPage`) | hide the clock or the minute |
+| `Day.Root` with parts inside | `MetalDay(date:) { … }` | leave parts out, or change their order |
+
+```swift
+MetalDay(date: day, onTear: { next in show(next) })
+
+MetalDay {
+    MetalDayPage(clock: false, seconds: false)
+    MetalDayYear()
+}
+```
+
+In SwiftUI the page keeps the date on its left and the clock on its right in right-to-left apps too. A line too long for the slab ends in an ellipsis, and who said it stays in view.
 
 ## Tokens
 

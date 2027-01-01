@@ -13,7 +13,7 @@
   "swift": {
     "symbol": "MetalLineHandles",
     "file": "swift/Sources/MetalUI/Components/MetalLineHandles.swift",
-    "status": "planned"
+    "status": "alpha"
   },
   "agent": "line-handles.agent.md",
   "layer": "instrument",

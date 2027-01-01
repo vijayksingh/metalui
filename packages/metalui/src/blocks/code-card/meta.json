@@ -20,7 +20,7 @@
   "swift": {
     "symbol": "MetalCodeCard",
     "file": "swift/Sources/MetalUI/Blocks/MetalCodeCard.swift",
-    "status": "planned"
+    "status": "alpha"
   },
   "agent": "code-card.agent.md",
   "page": "/components/code-card"
