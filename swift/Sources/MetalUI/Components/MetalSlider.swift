@@ -316,7 +316,8 @@ public struct MetalSlider: View {
                     }
                 }.fixedSize()
             }
-            .contentShape(Rectangle())
+            // As easy to press as anything else, though it is only as thick as its knob.
+            .contentShape(Rectangle().inset(by: -max(.zero, (CGFloat(MetalTarget.min) - knob) / 2)))
             .onContinuousHover { phase in
                 switch phase {
                 case .active: hovering = true

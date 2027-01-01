@@ -316,6 +316,7 @@ private final class MetalPasscodeEditing {
     var focusChanged: ((Bool) -> Void)?
     /// The window shares one editor between its fields, so what is hidden here is put back on the way out.
     private var shown: (caret: NSColor, selection: [NSAttributedString.Key: Any])?
+    private weak var lent: NSTextView?
 
     func began(in field: NSTextField) {
         focusChanged?(true)
@@ -324,29 +325,26 @@ private final class MetalPasscodeEditing {
 
     /// Tab with nowhere to go ends the edit and starts it again in the same field, which isn't asked to take the keyboard:
     /// the system's own caret came back, and the ring was gone from a field that still took every key.
+    /// Held at once: for a moment all of it is selected, and one key would replace the code.
     func ended(in field: NSTextField) {
-        focusChanged?(false)
-        DispatchQueue.main.async { [weak self, weak field] in
-            guard let self, let field, field.currentEditor() != nil else { return }
-            self.focusChanged?(true)
-            self.holdAtEnd(of: field)
-        }
+        if field.currentEditor() != nil { holdAtEnd(of: field) } else { focusChanged?(false) }
     }
 
     func holdAtEnd(of field: NSTextField) {
         guard let editor = field.currentEditor() as? NSTextView else { return }
-        if shown == nil { shown = (editor.insertionPointColor, editor.selectedTextAttributes) }
+        if shown == nil { shown = (editor.insertionPointColor, editor.selectedTextAttributes); lent = editor }
         editor.insertionPointColor = .clear
         editor.selectedTextAttributes = [.foregroundColor: NSColor.clear]
         editor.setSelectedRange(NSRange(location: (editor.string as NSString).length, length: 0))
     }
 
-    func restore(_ editor: NSTextView?) {
-        if let editor, let shown {
+    /// Also asked when the field goes away in the middle of an edit, which can end without a word to it.
+    func restore() {
+        if let editor = lent, let shown {
             editor.insertionPointColor = shown.caret
             editor.selectedTextAttributes = shown.selection
         }
-        shown = nil
+        shown = nil; lent = nil
     }
 }
 
@@ -360,7 +358,7 @@ private final class MetalPasscodeTextField: NSTextField {
     }
 
     override func textDidEndEditing(_ notification: Notification) {
-        editing.restore(notification.object as? NSTextView)
+        editing.restore()
         super.textDidEndEditing(notification)
         editing.ended(in: self)
     }
@@ -377,7 +375,7 @@ private final class MetalPasscodeSecureField: NSSecureTextField {
     }
 
     override func textDidEndEditing(_ notification: Notification) {
-        editing.restore(notification.object as? NSTextView)
+        editing.restore()
         super.textDidEndEditing(notification)
         editing.ended(in: self)
     }
@@ -436,6 +434,8 @@ private struct MetalPasscodeInput: NSViewRepresentable {
             }
         }
     }
+
+    static func dismantleNSView(_ input: NSTextField, coordinator: Coordinator) { coordinator.editing?.restore() }
 
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var owner: MetalPasscodeInput

@@ -15,7 +15,7 @@ Springs and distances are named on the Transitions page. This page says when to 
 - What can't be used doesn't react at all. A disabled switch doesn't stretch.
 - A thing you drag stays under your finger. Two pixels behind is the most.
 - A thing you turn goes round as far as your finger does. Count the angle from one move to the next, and leave out the
-  middle, where a pixel is a quarter turn. The dial used to guess from how far the value had jumped, and a press on the
+  middle, where a pixel is a quarter turn and a line through it goes neither way round. The dial used to guess from how far the value had jumped, and a press on the
   far side of its ring sent it to 0.
 - A drag back to where it began brings the first value back. Count from the start of the drag, never from one event to the
   next: an amount in a sentence went from 6 hours to 7h40 on the way up and back.

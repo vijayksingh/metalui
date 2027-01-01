@@ -120,20 +120,26 @@ private final class MetalRenameTextField: NSTextField {
     var gainedFocus: (() -> Void)?
     /// The window lends one editor to all its fields, so its own caret is put back on the way out.
     private var caret: NSColor?
+    private weak var lent: NSTextView?
 
     func began() {
         gainedFocus?()
         guard let editor = currentEditor() as? NSTextView else { return }
-        if caret == nil { caret = editor.insertionPointColor }
+        if caret == nil { caret = editor.insertionPointColor; lent = editor }
         editor.insertionPointColor = NSColor(MetalShared.focus.color)
     }
 
+    /// Also asked when the field goes away in the middle of an edit, which can end without a word to it.
+    func giveBack() {
+        if let caret { lent?.insertionPointColor = caret }
+        caret = nil; lent = nil
+    }
+
     override func textDidEndEditing(_ notification: Notification) {
-        if let caret { (notification.object as? NSTextView)?.insertionPointColor = caret }
-        caret = nil
+        giveBack()
         super.textDidEndEditing(notification)
         // Tab with nowhere to go ends the edit and starts it again in the same field, which isn't asked to take the keyboard.
-        DispatchQueue.main.async { [weak self] in if let self, self.currentEditor() != nil { self.began() } }
+        if currentEditor() != nil { began() }
     }
 
     override func becomeFirstResponder() -> Bool {
@@ -179,6 +185,8 @@ private struct MetalRenameInput: NSViewRepresentable {
         input.textColor = NSColor(ink); input.setAccessibilityHelp(error); input.isEnabled = enabled
         input.isEditable = enabled; input.isSelectable = enabled
     }
+    static func dismantleNSView(_ input: NSTextField, coordinator: Coordinator) { (input as? MetalRenameTextField)?.giveBack() }
+
     final class Coordinator: NSObject, NSTextFieldDelegate {
         var owner: MetalRenameInput
         init(_ owner: MetalRenameInput) { self.owner = owner }
@@ -216,6 +224,7 @@ private struct MetalRenameInput: UIViewRepresentable {
         input.cancelEdit = { context.coordinator.owner.cancel() }
         input.text = text; input.borderStyle = .none; input.accessibilityLabel = label
         input.font = MetalFonts.ctFont(MetalType.ui, size: MetalType.ui.size) as UIFont
+        input.tintColor = UIColor(MetalShared.focus.color)
         input.delegate = context.coordinator
         input.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
         DispatchQueue.main.async { input.becomeFirstResponder() }

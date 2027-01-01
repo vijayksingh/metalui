@@ -287,7 +287,7 @@ extension Break {
         add("Ordinary", "switcher whose words grow, beside words", use: false) { Later("Day", "The whole day") { words in HStack { Hold(0) { v in MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: words), (value: 1, title: "Week"), (value: 2, title: "Month")]) }; Text("aside") } } }
         add("Ordinary", "switcher read from right to left", use: false) { Hold(1) { v in MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 1, title: "Week"), (value: 2, title: "Month")]) }.environment(\.layoutDirection, .rightToLeft) }
         add("Ordinary", "menu words", use: false) { MetalMenubar { MetalButton("File") {}; MetalButton("Edit") {}; MetalButton("View") {} } }
-        add("Ordinary", "sliders in a column with room to spare", use: false, within: 150) { Hold(40) { v in VStack(alignment: .leading, spacing: 12) { Text("Level"); MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, showsValue: true, label: "Level", valueText: { "\(Int($0))" }); MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, ticks: [MetalSliderTick(at: 0, label: "Low"), MetalSliderTick(at: 100, label: "High")], label: "Level", valueText: { "\(Int($0))" }); Text("Below") } } }
+        add("Ordinary", "sliders in a column with room to spare", use: false, within: 150) { Hold(40.0) { v in VStack(alignment: .leading, spacing: 12) { Text("Level"); MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, showsValue: true, label: "Level", valueText: { "\(Int($0))" }); MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, ticks: [MetalSliderTick(at: 0, label: "Low"), MetalSliderTick(at: 100, label: "High")], label: "Level", valueText: { "\(Int($0))" }); Text("Below") } } }
         add("Ordinary", "slider at its start", use: false) { Hold(0) { v in MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, label: "Level", valueText: { "\(Int($0))" }).frame(height: 60) } }
         add("Ordinary", "link card", use: false) { MetalLinkFace("https://example.com/plan") }
         add("Ordinary", "weather tile", use: false) { MetalWeatherTile(sky: MetalWeatherSky(), hour: 12, temp: "19°", name: "Lisbon", meta: "Feels 18°", running: false, accessibilityLabel: "Lisbon, 19°") }
@@ -434,6 +434,7 @@ extension Break {
                 Hold([both, both]) { v in VStack(alignment: .leading, spacing: 12) { MetalSlider(values: v, in: 0...100, step: 50, largeStep: 50, label: "Range", valueText: { "\(Int($0))" }).frame(width: 300); Text("\(Int(v.wrappedValue[0])) to \(Int(v.wrappedValue[1]))") } }
             }
         }
+        add("Pointer", "dial gripped on its disc, pulled across the middle: nothing turns", use: false, click: CGPoint(x: 28, y: 52), drag: CGPoint(x: 76, y: 52), shows: ["at 50"]) { turned(50) }
         add("Pointer", "time scrubber dragged back: not now", use: false, click: CGPoint(x: 300, y: 26), drag: CGPoint(x: 60, y: 26), lacks: ["at now"]) {
             Hold(Date?.none) { v in VStack(alignment: .leading, spacing: 12) { MetalTimeScrubber(range: now.addingTimeInterval(-6 * 86_400)...now, selection: v); Text(v.wrappedValue == nil ? "at now" : "at then") } }
         }

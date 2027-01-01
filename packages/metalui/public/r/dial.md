@@ -24,7 +24,7 @@ A slider wound into a ring: a value you turn. React: `Dial` from `@unlocalhosted
 |---|---|---|
 | rest | track, fill, knob, readout | none |
 | press | on the track the value lands there; on the disc nothing moves until it is turned | at once |
-| drag | the value turns as far as the pointer does, on whole steps; disc faces it | follows exactly; past an end it waits there until the pointer comes back the same way, so it never jumps across the gap |
+| drag | the value turns as far as the pointer does, on whole steps; disc faces it | follows exactly; past an end it waits there until the pointer comes back the same way, so it never jumps across the gap. Across the middle, where a line goes neither way round, it picks up where the pointer comes out |
 | wheel | one step a notch, or every 12 px on a trackpad; down turns back | follows |
 | keys | ← ↓ back, → ↑ on, shift for a large step, PageUp/PageDown, Home, End | follows |
 | curl | the one track winds or unwinds; marks and ticks ride it; knob grows into centre disc | surface spring, no overshoot; labels fade out while winding |
@@ -34,6 +34,6 @@ Reduce Motion: the curl resolves without travel.
 ## Accessibility
 
 - A pointer press puts the keyboard on the knob, without the focus ring. The arrow keys go on from there.
-- `step` is a hundredth of the range unless given, and `largeStep` is ten steps.
+- `step` is a hundredth of the range unless given, and `largeStep` is ten steps. A drag ignores a step as long as the range.
 - The knob is the slider: give `aria-label` and `aria-valuetext` (the value in words).
 - SwiftUI: `MetalDial(value: $value, in: min...max, step: step, curl: curl, label: "Level", valueText: formatter)`; supports slider keys and VoiceOver adjustable actions. `onFocusChange` and `onDragChange` tell the host when it is being handled. Scroll is scoped to its bounds, on macOS and iPad with a pointing device.

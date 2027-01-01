@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { SPRINGS } from '../../motion/springs.generated';
 import { motionReduced } from '../../motion/reduced';
-import { finite, listed, within } from '../../text/values';
+import { finite, listed, tidy, within } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * DIAL, a rotary knob: a knurled disc in a slim groove, for a value you turn
@@ -66,21 +66,23 @@ const TURN = Math.PI * 2;
 /** How far a trackpad scrolls for one step, and how long a pause makes the next scroll a new one. */
 const WHEEL = { px: 12, pause: 200 };
 
-/** A hand on the closed ring: where along the track it has turned to (outside 0–1 past an end), and its angle. */
-interface Hold { at: number; angle: number | null }
+/** A hand on the closed ring: where along the track it has turned to (outside 0–1 past an end), and where it is, from the
+ *  middle. It `lands` when it pressed the track: the value is then wherever the pointer is. */
+interface Hold { at: number; x: number; y: number; lands: boolean }
+
+/** How near the middle the straight line from `a` to `b` comes. */
+function clearance(a: { x: number; y: number }, b: { x: number; y: number }) {
+  const dx = b.x - a.x, dy = b.y - a.y, far = dx * dx + dy * dy;
+  const t = far ? within(-(a.x * dx + a.y * dy) / far, 0, 1) : 0;
+  return Math.hypot(a.x + dx * t, a.y + dy * t);
+}
 
 /** Turns with the pointer. `lap` is a full turn in track lengths, `way` is 1 where the track runs clockwise. */
-function turned(hold: Hold, angle: number, way: number, lap: number): Hold {
-  if (hold.angle === null) return { at: hold.at, angle };
-  const by = angle - hold.angle;
-  let go = (way * (by - TURN * Math.round(by / TURN)) * lap) / TURN;
-  // Across the middle both ways round are about as long: take the one that stays on the track.
-  const on = (at: number) => at >= 0 && at <= 1;
-  const other = go - Math.sign(go) * lap;
-  if (Math.abs(go) > lap / 3 && !on(hold.at + go) && on(hold.at + other)) go = other;
-  const at = hold.at + go;
+function turned(hold: Hold, to: { x: number; y: number }, way: number, lap: number) {
+  const by = Math.atan2(to.y, to.x) - Math.atan2(hold.y, hold.x);
+  const at = hold.at + (way * (by - TURN * Math.round(by / TURN)) * lap) / TURN;
   // However many turns past an end, one turn back is enough.
-  return { at: at < -lap ? at + lap : at > 1 + lap ? at - lap : at, angle };
+  return at < -lap ? at + lap : at > 1 + lap ? at - lap : at;
 }
 
 function cssPx(el: Element | null, name: string, fallback: number) {
@@ -226,9 +228,20 @@ export function Dial({
   const fraction = Math.min(1, Math.max(0, (value - min) / span));
   const last = React.useRef(fraction);
   last.current = fraction;
-  const set = (v: number) => onValueChange(Math.min(max, Math.max(min, v)));
-  // The ends are always reached, whole step or not; the last digits go because 3 × 0.1 isn't 0.3.
-  const land = (at: number) => set(at <= 0 ? min : at >= 1 ? max : Number((min + Math.round((at * span) / step) * step).toPrecision(15)));
+  // What the host was told last. Two moves can come before it has drawn the first.
+  const told = React.useRef(hostValue);
+  told.current = hostValue;
+  const set = (v: number) => {
+    const next = within(v, min, max);
+    if (!Number.isFinite(next) || next === told.current) return;
+    told.current = next;
+    onValueChange(next);
+  };
+  // On a whole step. The ends are always reached, and a step as long as the range is no use to a drag.
+  const land = (at: number) => {
+    const steps = Math.round((at * span) / step);
+    set(at <= 0 ? min : at >= 1 ? max : step < span && Number.isFinite(steps) ? tidy(min + steps * step) : min + at * span);
+  };
 
   const points = Array.from({ length: SAMPLES + 1 }, (_, i) => g.at(i / SAMPLES));
   const d = points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
@@ -241,7 +254,7 @@ export function Dial({
     return best;
   };
   // A ring has a gap to keep out of once it has closed. Until then it is a bar on its way.
-  const closed = g.centre && (reel ? curl >= 1 : curl > 0.5) ? g.centre : null;
+  const closed = curl >= 1 ? g.centre : null;
   const arc = sweep * curl, lap = TURN / arc, way = reel ? -1 : 1;
   const fromPointer = (e: React.PointerEvent, down = false) => {
     // On a canvas the dial may be scaled, turned or tilted. Its middle is where the box's is; the matrix says how it is
@@ -249,45 +262,61 @@ export function Dial({
     const r = root.current!.getBoundingClientRect(), m = svg.current?.getScreenCTM?.();
     const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
     const area = m ? m.a * m.d - m.b * m.c : 0;
-    const x = g.width / 2 + (m && area ? (m.d * dx - m.c * dy) / area : dx), y = g.height / 2 + (m && area ? (m.a * dy - m.b * dx) / area : dy);
-    if (!closed) { hold.current = null; land(nearest(x, y)); return; }
-    const [ox, oy] = closed, out = Math.hypot(x - ox, y - oy);
-    const angle = out < size / 6 ? null : Math.atan2(y - oy, x - ox);
-    if (down || !hold.current) {
-      if (out <= size / 2) { hold.current = { at: fraction, angle }; return; }
-      const [sx, sy] = g.at(0), spare = (lap - 1) / 2;
-      const along = (way * (Math.atan2(y - oy, x - ox) - Math.atan2(sy - oy, sx - ox))) / arc + spare;
-      hold.current = { at: along - lap * Math.floor(along / lap) - spare, angle };
-      land(hold.current.at);
-    } else if (angle !== null) {
-      const was = hold.current.at;
-      hold.current = turned(hold.current, angle, way, lap);
-      if (hold.current.at !== was) land(hold.current.at);
+    const px = g.width / 2 + (m && area ? (m.d * dx - m.c * dy) / area : dx), py = g.height / 2 + (m && area ? (m.a * dy - m.b * dx) / area : dy);
+    if (!closed) {
+      hold.current = null;
+      const at = nearest(px, py), was = last.current;
+      // Nearly wound, the ends are close together: a drag past one stays there.
+      land(!down && curl > 0 && Math.abs(at - was) > 0.5 ? Math.round(was) : at);
+      return;
     }
+    const to = { x: px - closed[0], y: py - closed[1] }, out = Math.hypot(to.x, to.y), middle = size / 6;
+    // Where the pointer is along the track, a little outside 0–1 in the gap.
+    const along = () => {
+      const [sx, sy] = g.at(0), spare = (lap - 1) / 2;
+      const at = (way * (Math.atan2(to.y, to.x) - Math.atan2(sy - closed[1], sx - closed[0]))) / arc + spare;
+      return at - lap * Math.floor(at / lap) - spare;
+    };
+    const was = down ? null : hold.current;
+    if (!was) {
+      const lands = out > size / 2;
+      hold.current = { at: lands ? along() : fraction, ...to, lands };
+      if (lands) land(hold.current.at);
+      return;
+    }
+    // In the very middle a pixel is a quarter turn, and a line through it goes neither way round. Nothing turns there, and
+    // a hand that had landed picks up where it comes out.
+    const at = out < middle ? was.at : clearance(was, to) < middle ? (was.lands ? along() : was.at) : turned(was, to, way, lap);
+    hold.current = { ...was, ...to, at };
+    if (at !== was.at) land(at);
   };
 
   const scrolled = React.useRef({ when: 0, px: 0 });
+  const onWheel = React.useRef((_: WheelEvent) => {});
+  onWheel.current = (e) => {
+    e.preventDefault();
+    const by = e.deltaY || e.deltaX, s = scrolled.current;
+    if (!by) return;
+    // A trackpad sends a pixel or two at a time: the first counts, then every 12 px do. A mouse sends whole notches of 120,
+    // whatever the system makes of them in pixels.
+    const notch = Math.abs((e as WheelEvent & { wheelDelta?: number }).wheelDelta ?? 0);
+    const fresh = e.timeStamp - s.when > WHEEL.pause || e.deltaMode !== 0 || (notch > 0 && notch % 120 === 0);
+    s.when = e.timeStamp;
+    s.px = fresh ? 0 : s.px + by;
+    if (!fresh && Math.abs(s.px) < WHEEL.px) return;
+    s.px = 0;
+    set(within(finite(told.current, min), min, max) - Math.sign(by) * step);
+  };
   React.useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const by = e.deltaY || e.deltaX, s = scrolled.current;
-      if (!by) return;
-      // A trackpad sends a pixel or two at a time: the first counts, then every 12 px do. A mouse's notch is more than that.
-      const fresh = e.timeStamp - s.when > WHEEL.pause || e.deltaMode !== 0;
-      s.when = e.timeStamp;
-      s.px = fresh ? 0 : s.px + by;
-      if (!fresh && Math.abs(s.px) < WHEEL.px) return;
-      s.px = 0;
-      set(min + last.current * span - Math.sign(by) * step);
-    };
+    const wheel = (e: WheelEvent) => onWheel.current(e);
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
-  });
+  }, []);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const big = largeStep ?? step * 10;
+    const big = finite(largeStep, 0) > 0 ? largeStep! : step * 10;
     const by = e.shiftKey ? big : step;
     const moves: Record<string, () => number> = {
       ArrowLeft: () => value - by, ArrowDown: () => value - by, ArrowRight: () => value + by, ArrowUp: () => value + by,
@@ -318,9 +347,10 @@ export function Dial({
       ref={root}
       className={className ? `${ROOT} ${className}` : ROOT}
       style={{ width: g.width, height: g.height }}
-      onPointerDown={(e) => { if (e.button !== 0) return; root.current?.setPointerCapture(e.pointerId); fromPointer(e, true); }}
-      // A press beside the knob puts the keyboard on it too, without the ring: that is for who came by key.
-      onMouseDown={(e) => { if (e.button !== 0 || knobEl.current?.contains(e.target as Node)) return; e.preventDefault(); knobEl.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions); }}
+      onPointerDown={(e) => { if (e.button !== 0) return; root.current?.setPointerCapture(e.pointerId); knobEl.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions); fromPointer(e, true); }}
+      // The press has put the keyboard on the knob, without the ring: that is for who came by key. The browser would take it
+      // off again for a press beside the knob.
+      onMouseDown={(e) => { if (!knobEl.current?.contains(e.target as Node)) e.preventDefault(); }}
       onPointerMove={(e) => { if (root.current?.hasPointerCapture(e.pointerId)) fromPointer(e); }}
     >
       <svg ref={svg} className={SVG} width={g.width} height={g.height} aria-hidden>

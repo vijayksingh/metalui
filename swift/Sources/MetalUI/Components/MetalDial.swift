@@ -33,7 +33,8 @@ public struct MetalDial: View {
                 onFocusChange: ((Bool) -> Void)? = nil, onDragChange: ((Bool) -> Void)? = nil) {
         // A value that isn't a number sits at the start of the reel.
         _value = Binding(get: { value.wrappedValue.finite(or: range.lowerBound) }, set: { value.wrappedValue = $0 })
-        let step = (step ?? (range.upperBound - range.lowerBound) / 100).finite(or: .zero)
+        // A step that isn't one counts as none given.
+        let step = (step.flatMap { $0.isFinite && $0 > .zero ? $0 : nil } ?? (range.upperBound - range.lowerBound) / 100).finite(or: .zero)
         self.range = range; self.step = step; self.largeStep = (largeStep ?? step * 10).finite(or: .zero)
         // The bar it unwinds into has a length, and the curl runs from a bar (0) to a reel (1).
         let curl = curl.finite(or: .one).within(.zero, .one)
@@ -97,10 +98,12 @@ private struct MetalDialBody: View, Animatable {
     private var span: Double { max(Double.leastNonzeroMagnitude, range.upperBound - range.lowerBound) }
     private var fraction: Double { min(.one, max(.zero, (value - range.lowerBound) / span)) }
     private func set(_ next: Double) { if enabled, next.isFinite { value = min(range.upperBound, max(range.lowerBound, next)) } }
-    /// On a whole step. The ends are always reached, whole step or not.
+    /// On a whole step. The ends are always reached, and a step as long as the range is no use to a drag.
     private func land(_ at: Double) {
-        if at <= .zero { set(range.lowerBound) } else if at >= .one { set(range.upperBound) }
-        else { set(range.lowerBound + (step > .zero ? (at * span / step).rounded() * step : at * span)) }
+        if at <= .zero { set(range.lowerBound); return }
+        if at >= .one { set(range.upperBound); return }
+        let steps = step > .zero ? (at * span / step).rounded() : Double.infinity
+        set(steps.isFinite && step < span ? (range.lowerBound + steps * step).metalTidy : range.lowerBound + at * span)
     }
     private func drag(_ geometry: MetalDialGeometry, to point: CGPoint, down: Bool) {
         if down || hold == nil {
@@ -110,7 +113,10 @@ private struct MetalDialBody: View, Animatable {
             hold = geometry.turn(was, to: point)
             if let hold, hold.at != was.at { land(hold.at) }
         }
-        if hold == nil { land(geometry.nearest(to: point, previous: fraction)) }
+        guard hold == nil else { return }
+        // Nearly wound, the ends are close together: a drag past one stays there.
+        let at = geometry.nearest(to: point, previous: fraction), leaps = !down && geometry.curl > .zero && abs(at - fraction) > 0.5
+        land(leaps ? fraction.rounded() : at)
     }
 
     var body: some View {
@@ -240,10 +246,12 @@ extension MetalDial {
     public static var woundSize: CGSize { MetalDialGeometry(curl: .one, barLength: nil).size }
 }
 
-/// A hand on the closed ring: where along the track it has turned to, outside 0...1 past an end, and the angle it is at.
+/// A hand on the closed ring: where along the track it has turned to, outside 0...1 past an end, and where it is. It `lands`
+/// when it pressed the track: the value is then wherever the pointer is.
 struct MetalDialHold {
     var at: Double
-    var angle: Double?
+    var point: CGPoint
+    let lands: Bool
 }
 
 /// The dial's reel construction, sampled for drawing and pointer projection.
@@ -363,38 +371,54 @@ struct MetalDialGeometry {
     }
 
     /// The middle of a ring that has closed. Until then it is a bar on its way, with no gap to keep out of.
-    private var closed: CGPoint? { reel.bend == nil ? (curl >= 1 ? centre : nil) : (curl > 0.5 ? centre : nil) }
+    private var closed: CGPoint? { curl >= 1 ? centre : nil }
     /// A full turn, in track lengths, and which way along the track a clockwise turn goes.
     private var lap: Double { 2 * Double.pi / max(Double.leastNonzeroMagnitude, sweep * curl) }
     private var way: Double { reel.bend == nil ? -1 : 1 }
 
+    private func angle(of point: CGPoint, from middle: CGPoint) -> Double { Double(atan2(point.y - middle.y, point.x - middle.x)) }
+    private func distance(_ a: CGPoint, _ b: CGPoint) -> Double { Double(hypot(a.x - b.x, a.y - b.y)) }
+
+    /// How near the middle the straight line from `a` to `b` comes.
+    private func clearance(_ a: CGPoint, _ b: CGPoint, of middle: CGPoint) -> Double {
+        let dx = Double(b.x - a.x), dy = Double(b.y - a.y), far = dx * dx + dy * dy
+        let toward = Double(middle.x - a.x) * dx + Double(middle.y - a.y) * dy
+        let t = far > 0 ? min(1, max(0, toward / far)) : 0
+        return distance(CGPoint(x: Double(a.x) + dx * t, y: Double(a.y) + dy * t), middle)
+    }
+
+    /// Where a point is along the track, a little outside 0...1 in the gap.
+    private func along(_ point: CGPoint, from middle: CGPoint) -> Double {
+        let spare = (lap - 1) / 2
+        let turned = way * (angle(of: point, from: middle) - angle(of: at(.zero), from: middle)) / (sweep * curl) + spare
+        return turned - lap * (turned / lap).rounded(.down) - spare
+    }
+
     /// Takes hold of the ring: the disc where it is, the track where it was pressed.
     func hold(at point: CGPoint, value: Double) -> MetalDialHold? {
         guard let middle = closed else { return nil }
-        let out = Double(hypot(point.x - middle.x, point.y - middle.y)), disc = knob(at: value).diameter
-        let angle = Double(atan2(point.y - middle.y, point.x - middle.x))
-        // In the very middle a pixel is a quarter turn, so the angle there says nothing.
-        if out <= disc / 2 { return MetalDialHold(at: value, angle: out < disc / 6 ? nil : angle) }
-        let start = at(.zero), spare = (lap - 1) / 2
-        let first = Double(atan2(start.y - middle.y, start.x - middle.x))
-        let from = way * (angle - first) / (sweep * curl) + spare
-        return MetalDialHold(at: from - lap * (from / lap).rounded(.down) - spare, angle: angle)
+        let lands = distance(point, middle) > knob(at: value).diameter / 2
+        return MetalDialHold(at: lands ? along(point, from: middle) : value, point: point, lands: lands)
     }
 
     /// Turns with the pointer, as far as it has turned.
     func turn(_ hold: MetalDialHold, to point: CGPoint) -> MetalDialHold? {
         guard let middle = closed else { return nil }
-        guard Double(hypot(point.x - middle.x, point.y - middle.y)) >= knob(at: .zero).diameter / 6 else { return hold }
-        let angle = Double(atan2(point.y - middle.y, point.x - middle.x))
-        guard let was = hold.angle else { return MetalDialHold(at: hold.at, angle: angle) }
-        let by = (angle - was).remainder(dividingBy: 2 * Double.pi)
-        var go = way * by / (sweep * curl)
-        // Across the middle both ways round are about as long: take the one that stays on the track.
-        let other = go > .zero ? go - lap : go + lap, track = 0.0...1.0
-        if abs(go) > lap / 3, !track.contains(hold.at + go), track.contains(hold.at + other) { go = other }
-        let at = hold.at + go
+        // In the very middle a point is a quarter turn, and a line through it goes neither way round. Nothing turns there,
+        // and a hand that had landed picks up where it comes out.
+        let near = knob(at: .zero).diameter / 6
+        var next = hold
+        next.point = point
+        guard distance(point, middle) >= near else { return next }
+        if clearance(hold.point, point, of: middle) < near {
+            if hold.lands { next.at = along(point, from: middle) }
+            return next
+        }
+        let by = (angle(of: point, from: middle) - angle(of: hold.point, from: middle)).remainder(dividingBy: 2 * Double.pi)
+        let turned = hold.at + way * by / (sweep * curl)
         // However many turns past an end, one turn back is enough.
-        return MetalDialHold(at: at < -lap ? at + lap : at > 1 + lap ? at - lap : at, angle: angle)
+        next.at = turned < -lap ? turned + lap : turned > 1 + lap ? turned - lap : turned
+        return next
     }
 
     func path(to fraction: Double = .one) -> Path {
