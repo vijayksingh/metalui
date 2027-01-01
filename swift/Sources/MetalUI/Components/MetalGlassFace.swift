@@ -378,6 +378,8 @@ public enum MetalCodeDiffClass: String, Sendable {
 }
 
 public struct MetalCodeFace: View {
+    /// The card shows this many lines, as on the web. Its tag counts them all.
+    private static let mostLines = 18
     let code: String
     let language: String?
     let diff: [MetalCodeDiffClass]?
@@ -395,7 +397,7 @@ public struct MetalCodeFace: View {
         let cw = MetalRecipeColorway(colorway)
         let role = r.typeRole("code.font", trackingKey: "code.tracking")
         let all = code.components(separatedBy: "\n")
-        let lines = Array(all.prefix(Int(r.points("code.number"))))
+        let lines = Array(all.prefix(Self.mostLines))
         let classes = diff ?? (language == "diff" ? Self.diffClasses(code) : [])
         let label = "Code" + (language?.metalWords.map { " · " + $0 } ?? "") + " · \(all.count) " + (all.count == 1 ? "line" : "lines")
         let lineHeight = r.lineHeight("code.font")
@@ -486,7 +488,7 @@ public struct MetalCodeFace: View {
         let r = MetalRecipes.codeCard
         let role = r.typeRole("code.font", trackingKey: "code.tracking")
         let font = MetalFonts.ctFont(role, size: role.size)
-        let lines = Array(code.components(separatedBy: "\n").prefix(Int(r.points("code.number"))))
+        let lines = Array(code.components(separatedBy: "\n").prefix(Self.mostLines))
         let widest = lines.map { line -> Double in
             let attributed = NSAttributedString(string: line, attributes: [
                 NSAttributedString.Key(kCTFontAttributeName as String): font,

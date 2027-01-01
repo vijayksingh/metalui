@@ -8,7 +8,7 @@ import { haptic } from '../../motion/haptic';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import { motionReduced } from '../../motion/reduced';
 import { refuse } from '../../motion/refuse';
-import { ComboboxFit } from '../combobox/combobox';
+import { ComboboxFit, tallest } from '../combobox/combobox';
 import { menuParts, ListGlide } from '../menu/menu';
 import { usePortalScope } from '../../theme/portal-colorway';
 import { listed, textOf } from '../../text/values';
@@ -363,7 +363,7 @@ export function TagField({
             <ComboboxFit>
               <ListGlide />
               <BaseCombobox.Empty className={EMPTY}>{twin === undefined ? emptyText : say.already(twin)}</BaseCombobox.Empty>
-              <BaseCombobox.List className={LIST} style={{ maxHeight: 'calc(var(--mu-r-combobox-self-max-rows) * var(--mu-r-menu-row-height))' }}>
+              <BaseCombobox.List className={LIST} style={{ maxHeight: tallest() }}>
                 {(item: string) => (
                   <BaseCombobox.Item key={item} value={item} className={menuParts.LIVE_ROW}>
                     <span className={menuParts.LABEL}>{item === asNew ? say.add(item) : item}</span>

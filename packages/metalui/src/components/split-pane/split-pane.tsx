@@ -53,8 +53,9 @@ function Root({ orientation = 'horizontal', size, defaultSize: askedSize = 30, o
   // Shares of a hundred, with the ends in either order.
   const ends = [within(finite(low, 15), 0, 100), within(finite(high, 85), 0, 100)];
   const min = Math.min(...ends), max = Math.max(...ends);
-  const defaultSize = within(finite(askedSize, 30), min, max);
-  const [own, setOwn] = React.useState(defaultSize);
+  // Where it goes back to. One that starts folded away goes back to the usual share.
+  const defaultSize = within(finite(askedSize, 30) || 30, min, max);
+  const [own, setOwn] = React.useState(collapsible && askedSize === 0 ? 0 : defaultSize);
   const current = within(finite(size, own), 0, max);
   const [dragging, setDragging] = React.useState(false);
   const [snapping, setSnapping] = React.useState(false);

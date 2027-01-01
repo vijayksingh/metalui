@@ -42,6 +42,10 @@ A total can divide by zero and a response can be missing a field, so a number is
 - Anything that loops over a span or a count has a ceiling: days on a scrubber, dots on a display, keys in a
   code field.
 - Never spread a host's array into `Math.min` or `Math.max`. A long one overflows the stack.
+- A check compares like with like. Slider marks are places from 0 to 1 and were once held against the value range, so a week
+  lost the names of its days. Say what a number is in beside the check.
+- A shared time arrives as "0.3s". Read it with `cssMs`, never with `parseFloat`: that makes it 0.3 milliseconds. A shared
+  count arrives as a length, so CSS can't multiply by it.
 
 ## Dates, languages, colours and units
 

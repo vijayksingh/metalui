@@ -4,6 +4,7 @@ import * as React from 'react';
 import { ICON_CATALOG, type IconName, type IconRecord } from './catalog.generated';
 import './icons.generated.css';
 import { motionReduced } from '../motion/reduced';
+import { cssMs } from '../motion/duration';
 import { known, textOf } from '../text/values';
 
 /* ─────────────────────────────────────────────────────────
@@ -112,7 +113,7 @@ function useActPlayback(ref: React.RefObject<SVGSVGElement | null>, name: IconNa
       } else if (phase === 'complete') {
         running.forEach(a => { a.currentTime = holdAt; a.playbackRate = 1; a.play(); });
       } else {
-        const release = parseFloat(getComputedStyle(svg).getPropertyValue('--mu-spring-release-d')) || 178;
+        const release = cssMs('--mu-spring-release-d', 300, svg);
         running.forEach(a => { a.playbackRate = -holdAt / release; a.play(); });
       }
     };

@@ -76,7 +76,7 @@ public struct MetalNumericCue: View {
                 onSourceChange: @escaping (String) -> Void = { _ in }, onCommit: @escaping () -> Void = {},
                 onCancel: @escaping (MetalNumericCueCancelReason) -> Void = { _ in }) {
         self.label = label; _value = value; self.footprint = footprint.isEmpty ? [label] : footprint
-        self.units = units.isEmpty ? [Self.plain] : units.metalFirsts { $0.id }; self.bounds = Self.real(bounds)
+        self.units = units.isEmpty ? [Self.plain] : units.metalFirsts { $0.id }; self.bounds = bounds
         self.kind = kind; self.meaning = meaning; self.raw = raw; self.readOnly = readOnly; self.allowTyping = allowTyping; self.locale = locale; self.resolved = resolved; self.hint = hint; self.onOpenPicker = onOpenPicker
         self.onBegin = { onBegin(); return true }; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
     }
@@ -89,21 +89,18 @@ public struct MetalNumericCue: View {
                 onSourceChange: @escaping (String) -> Void = { _ in }, onCommit: @escaping () -> Void = {},
                 onCancel: @escaping (MetalNumericCueCancelReason) -> Void = { _ in }) {
         self.label = label; _value = value; self.footprint = footprint.isEmpty ? [label] : footprint
-        self.units = units.isEmpty ? [Self.plain] : units.metalFirsts { $0.id }; self.bounds = Self.real(bounds)
+        self.units = units.isEmpty ? [Self.plain] : units.metalFirsts { $0.id }; self.bounds = bounds
         self.kind = kind; self.meaning = meaning; self.raw = raw; self.readOnly = readOnly; self.allowTyping = allowTyping; self.locale = locale; self.resolved = resolved; self.hint = hint; self.onOpenPicker = onOpenPicker
         self.onBegin = onBegin; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
     }
     private var unit: MetalNumericCueUnit { units.first { $0.id == value.unit } ?? units[0] }
-    private var displayed: Double { (value.value.finite(or: bounds.lowerBound) / unit.factor).metalTidy }
+    private var displayed: Double { (value.value.finite(or: start) / unit.factor).metalTidy }
     /// With no unit given the number stands as it is.
     private static var plain: MetalNumericCueUnit {
         MetalNumericCueUnit(id: "", label: "", factor: 1, format: { $0.formatted() }, source: { $0.formatted() })
     }
-    private static func real(_ bounds: ClosedRange<Double>) -> ClosedRange<Double> {
-        let most = Double(Int32.max)
-        // Half of the range may be open: a start past the stand-in for infinity is put in order.
-        return metalRange(bounds.lowerBound.finite(or: -most), bounds.upperBound.finite(or: most))
-    }
+    /// What is shown for a value that isn't a number: the nearest end there is. Either side may be open.
+    private var start: Double { bounds.lowerBound.isFinite ? bounds.lowerBound : bounds.upperBound.finite(or: .zero) }
     private var words: String { unit.source(displayed) }
     private var formatted: String { unit.format(displayed) }
     private var mutable: Bool { enabled && !readOnly }

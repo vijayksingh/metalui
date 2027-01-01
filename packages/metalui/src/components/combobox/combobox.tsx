@@ -43,6 +43,13 @@ function offset() {
   return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mu-menu-offset')) || 6;
 }
 
+/** As many rows as the recipe asks for before the list scrolls. The count is a number, so it is read here: in CSS it comes as a
+ *  length, and a length times a length is nothing at all. */
+export function tallest() {
+  const rows = typeof window === 'undefined' ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mu-r-combobox-self-max-rows'));
+  return `calc(${rows || 7} * var(--mu-r-menu-row-height))`;
+}
+
 /** The plate's height follows its content on the settle spring. */
 export function ComboboxFit({ children }: { children: React.ReactNode }) {
   const inner = React.useRef<HTMLDivElement>(null);
@@ -104,7 +111,7 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
             <ComboboxFit>
               <ListGlide />
               <BaseCombobox.Empty className={EMPTY}>{emptyText}</BaseCombobox.Empty>
-              <BaseCombobox.List className={LIST} style={{ maxHeight: 'calc(var(--mu-r-combobox-self-max-rows) * var(--mu-r-menu-row-height))' }}>
+              <BaseCombobox.List className={LIST} style={{ maxHeight: tallest() }}>
                 {(item: Item) => (
                   <BaseCombobox.Item key={item} value={item} className={menuParts.LIVE_ROW}>
                     <span className={menuParts.LABEL}>{renderItem ? renderItem(item) : item}</span>

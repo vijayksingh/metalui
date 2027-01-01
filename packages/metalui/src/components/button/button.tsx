@@ -6,6 +6,7 @@ import { useAwake } from '../../motion/awake';
 import { useWaiting, type WaitingState } from '../../motion/waiting';
 import { oneLine } from '../../text/words';
 import { motionReduced } from '../../motion/reduced';
+import { cssMs } from '../../motion/duration';
 import { Button as BaseButton } from '@base-ui/react/button';
 
 /**
@@ -112,11 +113,13 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(function Button
     setHint(true);
     const el = fill.current;
     if (el) {
-      const current = getComputedStyle(el).transform;
+      // As a scale, not as the matrix the browser reports: it can't blend a matrix into nothing, and flips half-way.
+      const transform = getComputedStyle(el).transform;
+      const filled = transform === 'none' ? 1 : new DOMMatrix(transform).a;
       animation.current?.cancel();
       const css = getComputedStyle(el);
-      animation.current = el.animate([{ transform: current }, { transform: 'scaleX(0)' }], {
-        duration: parseFloat(css.getPropertyValue('--mu-spring-release-d')) || 178,
+      animation.current = el.animate([{ transform: `scaleX(${filled})` }, { transform: 'scaleX(0)' }], {
+        duration: cssMs('--mu-spring-release-d', 300, el),
         easing: css.getPropertyValue('--mu-spring-release').trim() || 'ease-out',
         fill: 'forwards',
       });
@@ -141,7 +144,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(function Button
       confirmed.current = true;
       setHolding(false);
       if (element.current && !motionReduced(element.current)) {
-        element.current.animate([{ transform: 'translateY(calc(-1 * var(--mu-r-button-self-travel)))' }, { transform: 'translateY(0px)' }], { duration: parseFloat(css.getPropertyValue('--mu-spring-object-d')), easing: css.getPropertyValue('--mu-spring-object').trim() });
+        element.current.animate([{ transform: 'translateY(calc(-1 * var(--mu-r-button-self-travel)))' }, { transform: 'translateY(0px)' }], { duration: cssMs('--mu-spring-object-d', 920, element.current), easing: css.getPropertyValue('--mu-spring-object').trim() });
       }
       notifyIcon('complete');
       element.current?.click();

@@ -20,6 +20,15 @@ private enum MetalCivilDay {
         metalWarn("a date cue needs days as YYYY-MM-DD, not \"\(words)\"; today is used")
         return calendar.startOfDay(for: Date())
     }
+    /// The first and last day there is a limit at. Words that name none are no limit on that side.
+    static func limits(_ bounds: ClosedRange<String>) -> ClosedRange<Date> {
+        func end(_ words: String, or open: String) -> Date {
+            if let real = day(words) { return real }
+            metalWarn("a date cue needs its limits as YYYY-MM-DD, not \"\(words)\"; there is no limit on that side")
+            return day(open) ?? Date()
+        }
+        return metalRange(end(bounds.lowerBound, or: "0001-01-01"), end(bounds.upperBound, or: "9999-12-31"))
+    }
     static func civil(_ date: Date) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
@@ -39,6 +48,7 @@ public struct MetalDateCue: View {
     @Binding private var value: String
     private let today: String
     private let bounds: ClosedRange<String>
+    private var limits: ClosedRange<Date> { MetalCivilDay.limits(bounds) }
     private let footprint: [String]
     private let locale: Locale
     private let hint: Bool
@@ -60,7 +70,7 @@ public struct MetalDateCue: View {
                 onBegin: @escaping () -> Void = {}, onSourceChange: @escaping (String) -> Void = { _ in },
                 onCommit: @escaping () -> Void = {}, onCancel: @escaping (MetalNumericCueCancelReason) -> Void = { _ in }) {
         _ = MetalCivilDay.date(value.wrappedValue); _ = MetalCivilDay.date(today)
-        _ = MetalCivilDay.date(bounds.lowerBound); _ = MetalCivilDay.date(bounds.upperBound)
+        _ = MetalCivilDay.limits(bounds)
         self.label = label; _value = value; self.today = today; self.bounds = bounds; self.footprint = footprint
         self.locale = locale; self.raw = raw; self.hint = hint; self.readOnly = readOnly; self.format = format; self.source = source
         self.onBegin = { onBegin(); return true }; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
@@ -73,7 +83,7 @@ public struct MetalDateCue: View {
                 onBegin: @escaping () -> Bool, onSourceChange: @escaping (String) -> Void = { _ in },
                 onCommit: @escaping () -> Void = {}, onCancel: @escaping (MetalNumericCueCancelReason) -> Void = { _ in }) {
         _ = MetalCivilDay.date(value.wrappedValue); _ = MetalCivilDay.date(today)
-        _ = MetalCivilDay.date(bounds.lowerBound); _ = MetalCivilDay.date(bounds.upperBound)
+        _ = MetalCivilDay.limits(bounds)
         self.label = label; _value = value; self.today = today; self.bounds = bounds; self.footprint = footprint
         self.locale = locale; self.raw = raw; self.hint = hint; self.readOnly = readOnly; self.format = format; self.source = source
         self.onBegin = onBegin; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
@@ -113,7 +123,7 @@ public struct MetalDateCue: View {
             MetalNumericCue(label, value: quantity,
                 units: [MetalNumericCueUnit(id: "day", label: "calendar day", factor: 1, step: 1, smallStep: 1, largeStep: 7,
                     format: { display(MetalCivilDay.civil($0)) }, source: { words(MetalCivilDay.civil($0)) })],
-                in: metalRange(MetalCivilDay.ordinal(bounds.lowerBound), MetalCivilDay.ordinal(bounds.upperBound)), footprint: footprint,
+                in: MetalCivilDay.ordinal(MetalCivilDay.civil(limits.lowerBound))...MetalCivilDay.ordinal(MetalCivilDay.civil(limits.upperBound)), footprint: footprint,
                 kind: .date, meaning: .time, raw: raw, readOnly: readOnly, allowTyping: false, locale: locale, resolved: resolved, hint: hint,
                 onOpenPicker: { if enabled && !readOnly { open = true } },
                 onBegin: { () -> Bool in
@@ -125,7 +135,7 @@ public struct MetalDateCue: View {
                 })
                 .accessibilityHint("Arrow keys change days. Shift changes weeks. Hold, Option Down, Return or Space opens Calendar.")
         } content: {
-            MetalCalendar("\(label) calendar", selection: selection, in: metalRange(MetalCivilDay.date(bounds.lowerBound), MetalCivilDay.date(bounds.upperBound)))
+            MetalCalendar("\(label) calendar", selection: selection, in: limits)
                 .calendarTimeZone(MetalCivilDay.calendar.timeZone).calendarLocale(locale).calendarTakesKeyboard()
         }
         .onChange(of: enabled) { _, next in if !next { open = false } }

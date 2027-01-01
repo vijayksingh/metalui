@@ -54,7 +54,7 @@ const Root = React.forwardRef<HTMLDivElement, RegionRootProps>(function RegionRo
     'data-past': past ? '' : undefined,
     'data-lens': lens ? '' : undefined,
     className: className ? `${ROOT} ${className}` : ROOT,
-    style: Number.isFinite(width) ? { width, height: Number.isFinite(height) ? height : undefined, ...style } : style,
+    style: { ...(Number.isFinite(width) ? { width } : null), ...(Number.isFinite(height) ? { height } : null), ...style },
     ...props,
   };
   return lens ? <Surface material="lens" {...shared} /> : <Well variant="region" over={over} hue={hue} {...shared} />;

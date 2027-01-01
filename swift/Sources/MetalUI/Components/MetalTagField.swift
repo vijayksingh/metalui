@@ -287,7 +287,7 @@ public struct MetalTagField: View {
         let others = matches.filter { !same($0, text) }
         let begins = others.filter { $0.range(of: text, options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil }
         let holds = others.filter { word in !begins.contains(word) }
-        var result = (exact + begins + holds).metalKeyed { $0 }.filter { $0.id == $0.element }.map { Row(word: $0.element, isNew: false) }
+        var result = (exact + begins + holds).metalFirsts { $0 }.map { Row(word: $0, isNew: false) }
         if creatable, exact.isEmpty, let made = clean(query), !tags.contains(where: { same($0, made) }) {
             result.append(Row(word: made, isNew: true))
         }
