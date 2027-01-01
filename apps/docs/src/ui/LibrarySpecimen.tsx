@@ -1,8 +1,8 @@
 import * as React from 'react';
 import {
   Accordion, AlertDialog, Breadcrumbs, Button, ButtonGroup, Checkbox, CheckboxGroup,
-  ColourCue, Combobox, CommandPalette, DateCue, DatePicker, Dialog, DrawTools,
-  EnumCue, Fan, Field, FormField, IconButton, Kbd, Link, LinkCue, MarkLine,
+  ColourCue, Combobox, CommandPalette, DateCue, DatePicker, Dial, Dialog, DrawTools,
+  EnumCue, Fan, Field, FormField, IconButton, Island, Kbd, Link, LinkCue, MarkLine,
   Menu, MenuItem, Menubar, Meter, NavigationMenu, NumberField, NumericCue,
   Pagination, PasscodeField, PersonCue, Popover, PreviewCard, Progress, Radio, RadioGroup,
   RenameEditor, ScrollArea, Select, Settings, Sheet, Slider, Spinner, StatusBadge,
@@ -61,6 +61,8 @@ export default function LibrarySpecimen({ name, active }: { name: string; active
     case 'radio': return <RadioGroup aria-label="Export format" defaultValue="png"><Radio value="png">PNG</Radio><Radio value="svg">SVG</Radio></RadioGroup>;
     case 'switch': return <label className="mu-cluster gap-mu-related type-ui">Live sync<Switch aria-label="Live sync" checked={checked} onCheckedChange={setChecked} /></label>;
     case 'slider': return full(<Slider aria-label="Volume" value={number} onValueChange={setNumber} showValue startIcon={<Icon name="volume" />} format={n => `${n}%`} />);
+    case 'dial': return <Dial aria-label="Volume" aria-valuetext={`${number}%`} value={number} min={0} max={100} step={5} curl={1} onValueChange={setNumber} />;
+    case 'island': return <Island title="Harbour plan" detail="8 blocks" tone="live" toneLabel="Live" announce={result || null} onClick={() => setResult('Saved')} />;
     case 'number-field': return <NumberField aria-label="Copies" defaultValue={2} min={1} max={10} />;
     case 'passcode-field': return <PasscodeField aria-label="Sign-in code" size="regular" defaultValue="482" />;
     case 'switcher': return <Switcher aria-label="Workspace view" value={value} onValueChange={setValue} options={OPTIONS} />;
