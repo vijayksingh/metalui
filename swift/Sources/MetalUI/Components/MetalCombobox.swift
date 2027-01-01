@@ -20,7 +20,7 @@ public struct MetalCombobox: View {
     public var body: some View {
         VStack(alignment: .leading) {
             HStack {
-                TextField(prompt, text: $query)
+                TextField(prompt, text: $query).tint(MetalShared.focus.color)
                 if selection != nil {
                     Button { selection = nil; query = "" } label: {
                         MetalIcon(.close, size: MetalRecipes.combobox.points("clear.glyph"))

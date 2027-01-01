@@ -137,7 +137,7 @@ public struct MetalTimeScrubber: View {
             }
             // As a bar the track sits in a slot one dial knob tall over the bar's room below its
             // line: the dial at curl 0 is exactly that, so the hand-off cannot move the line.
-            .frame(height: wound ? nil : MetalRecipes.dial.points("self.knob"))
+            .frame(height: wound ? nil : MetalRecipes.dial.points("self.knob"), alignment: .top)
             .padding(.bottom, wound ? .zero : MetalTimeScrubberLayout.room)
             // Time goes from the left here in every script, as in a film's timeline. The dial can't turn round, and the bar
             // becomes the dial.

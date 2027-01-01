@@ -143,7 +143,7 @@ public struct MetalLinkCue: View {
                 MetalWell(.field) {
                     HStack(spacing: MetalRecipes.field.points("regular.gap")) {
                         MetalIcon(.link, size: MetalRecipes.field.points("regular.glyph"))
-                        TextField("URL", text: $draft).textFieldStyle(.plain).font(.metal(MetalType.ui))
+                        TextField("URL", text: $draft).textFieldStyle(.plain).tint(MetalShared.focus.color).font(.metal(MetalType.ui))
                             .focused($fieldFocused).defaultFocus($fieldFocused, true).onSubmit(apply)
                             .accessibilityLabel("\(label) URL")
                             .onChange(of: draft) { _, _ in error = nil }

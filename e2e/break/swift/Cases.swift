@@ -287,6 +287,7 @@ extension Break {
         add("Ordinary", "switcher whose words grow, beside words", use: false) { Later("Day", "The whole day") { words in HStack { Hold(0) { v in MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: words), (value: 1, title: "Week"), (value: 2, title: "Month")]) }; Text("aside") } } }
         add("Ordinary", "switcher read from right to left", use: false) { Hold(1) { v in MetalSwitcher("Zoom", selection: v, options: [(value: 0, title: "Day"), (value: 1, title: "Week"), (value: 2, title: "Month")]) }.environment(\.layoutDirection, .rightToLeft) }
         add("Ordinary", "menu words", use: false) { MetalMenubar { MetalButton("File") {}; MetalButton("Edit") {}; MetalButton("View") {} } }
+        add("Ordinary", "sliders in a column with room to spare", use: false, within: 150) { Hold(40) { v in VStack(alignment: .leading, spacing: 12) { Text("Level"); MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, showsValue: true, label: "Level", valueText: { "\(Int($0))" }); MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, ticks: [MetalSliderTick(at: 0, label: "Low"), MetalSliderTick(at: 100, label: "High")], label: "Level", valueText: { "\(Int($0))" }); Text("Below") } } }
         add("Ordinary", "slider at its start", use: false) { Hold(0) { v in MetalSlider(value: v, in: 0...100, step: 1, largeStep: 10, label: "Level", valueText: { "\(Int($0))" }).frame(height: 60) } }
         add("Ordinary", "link card", use: false) { MetalLinkFace("https://example.com/plan") }
         add("Ordinary", "weather tile", use: false) { MetalWeatherTile(sky: MetalWeatherSky(), hour: 12, temp: "19°", name: "Lisbon", meta: "Feels 18°", running: false, accessibilityLabel: "Lisbon, 19°") }
@@ -412,13 +413,27 @@ extension Break {
             add("Pointer", "slider clicked near its left end\(what)", use: false, click: CGPoint(x: 30, y: 15), shows: [clicked]) { Hold(50.0) { level($0) } }
             add("Pointer", "slider dragged from its middle to its right end\(what)", use: false, click: CGPoint(x: 150, y: 15), drag: CGPoint(x: 290, y: 15), shows: [dragged]) { Hold(50.0) { level($0) } }
         }
-        add("Pointer", "dial dragged from its left to its upper right: more", use: false, click: CGPoint(x: 20, y: 59), drag: CGPoint(x: 90, y: 34), lacks: ["at 50"]) {
-            Hold(50.0) { v in VStack(alignment: .leading, spacing: 12) { MetalDial(value: v, in: 0...100, step: 1, largeStep: 10, label: "Level"); Text("at \(Int(v.wrappedValue))") } }
+        // The ring runs clockwise from seven to five; its middle is 52 in from both sides. It once went to 0 for three of these.
+        func turned(_ from: Double) -> some View {
+            Hold(from) { v in VStack(alignment: .leading, spacing: 12) { MetalDial(value: v, in: 0...100, step: 1, largeStep: 10, label: "Level"); Text("at \(Int(v.wrappedValue))") } }
+        }
+        add("Pointer", "dial at 10, its ring pressed at three", use: false, click: CGPoint(x: 91, y: 52), shows: ["at 78"]) { turned(10) }
+        add("Pointer", "dial dragged from nine straight across to three", use: false, click: CGPoint(x: 14, y: 52), drag: CGPoint(x: 91, y: 52), shows: ["at 78"]) { turned(50) }
+        add("Pointer", "dial dragged from eight round the bottom: the low end", use: false, click: CGPoint(x: 18, y: 72), drag: CGPoint(x: 86, y: 72), shows: ["at 0"]) { turned(50) }
+        add("Pointer", "dial pressed on its disc: nothing turns", use: false, click: CGPoint(x: 72, y: 50), shows: ["at 50"]) { turned(50) }
+        // Two knobs on one spot: the one that can go that way goes. The lower one used to be picked, and couldn't pass the other.
+        for (what, both, to, end) in [("shut at its start, opened", 0.0, 200.0, "0 to 50"), ("shut at its end, opened", 100.0, 100.0, "50 to 100"), ("shut in the middle, opened down", 50.0, 20.0, "0 to 50")] {
+            add("Pointer", "range \(what)", use: false, click: CGPoint(x: 11 + both * 2.78, y: 11), drag: CGPoint(x: to, y: 11), shows: [end]) {
+                Hold([both, both]) { v in VStack(alignment: .leading, spacing: 12) { MetalSlider(values: v, in: 0...100, step: 50, largeStep: 50, label: "Range", valueText: { "\(Int($0))" }).frame(width: 300); Text("\(Int(v.wrappedValue[0])) to \(Int(v.wrappedValue[1]))") } }
+            }
         }
         add("Pointer", "time scrubber dragged back: not now", use: false, click: CGPoint(x: 300, y: 26), drag: CGPoint(x: 60, y: 26), lacks: ["at now"]) {
             Hold(Date?.none) { v in VStack(alignment: .leading, spacing: 12) { MetalTimeScrubber(range: now.addingTimeInterval(-6 * 86_400)...now, selection: v); Text(v.wrappedValue == nil ? "at now" : "at then") } }
         }
         add("Ordinary", "menu at a click 200 along", use: false) { Color.gray.opacity(0.2).frame(width: 300, height: 40).metalMenu(isPresented: .constant(true), at: CGPoint(x: 200, y: 20), items: [MetalMenuItem("Open", icon: .document) {}, MetalMenuItem("Rename") {}]) }
+        // Tab with nowhere to go starts the edit again in the same field. The ring was gone, and the code field had a second caret.
+        add("Typing", "a code field, Tab, then a key", use: false, click: CGPoint(x: 20, y: 20), keys: [48, 31], ring: true) { Hold("12") { t in MetalPasscodeField("Code", text: t) } }
+        add("Typing", "a name, Tab, then a key", use: false, click: CGPoint(x: 60, y: 40), keys: [48, 31], ring: true) { MetalRenameEditor("Plan.pdf", file: true, onRename: { _ in }, onCancel: {}) }
         // Nothing is opened, clicked or pressed: a page doesn't start with a ring on it.
         add("Typing", "a page as it opens", use: false, ring: false) { VStack(alignment: .leading) { MetalButton("Save") {}; MetalToggle("Grid", isOn: .constant(false)); MetalSwitcher("Zoom", selection: .constant(1), options: [(value: 0, title: "Day"), (value: 1, title: "Week")]) } }
     }

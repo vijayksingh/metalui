@@ -29,6 +29,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 ### Fixed
 
 - [Sheet](https://metalui.dev/components/sheet): a dragged sheet stays under the finger. It moved twice as far.
+- Dial: a press on the ring lands where it was pressed, and a quick turn is followed over the top or straight across the middle. Anything more than half a turn from the value used to send it to the nearest end and keep it there. A press on the disc takes hold of it without moving it, a drag lands on whole steps, and a slow scroll on a trackpad no longer races. React and SwiftUI. In React it also follows the pointer on a canvas that is scaled, turned or tilted.
+- Dial: with no `step`, a step is a hundredth of the range. On a dial from 0 to 1 one arrow key went from end to end. React and SwiftUI.
 - [Attachment](https://metalui.dev/components/attachment): the card no longer jumps when its status changes. The new words wrapped to the width of the old ones. [Tag field](https://metalui.dev/components/tag-field): a removed tag is gone before the next one takes its place.
 - [Dialog](https://metalui.dev/components/dialog), [Sheet](https://metalui.dev/components/sheet) and [Command palette](https://metalui.dev/components/command-palette): a click right after closing reaches the page. The fading scrim used to take it.
 - [Navigation menu](https://metalui.dev/components/navigation-menu): its panel takes the colorway of the place it opens from. So do tooltips and [preview cards](https://metalui.dev/components/preview-card). Everything that opens from a control takes its reduced-motion setting too.
@@ -41,6 +43,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - SwiftUI: a dialog with a long body scrolls between its title and its buttons, and it gives way in a place narrower than 360 points.
 - SwiftUI: rows that share an id or a value all show, each with its own words. The command palette drew one row of four, and the thumb of a switcher could cover a word.
 - SwiftUI: a tag field with tags in it no longer shows its label as if it had been typed. Tabs and a switcher with no options draw nothing.
+- SwiftUI [Slider](https://metalui.dev/components/slider): two knobs on one spot can be pulled apart again. The press always took the lower one, so a range closed at its start stayed closed. A slider is as tall as its knob and its tick labels; it used to take all the height it was offered.
+- SwiftUI: in a window with one field, Tab no longer takes the green ring off a code field or a rename field that is still being typed in, and the code field no longer shows the system's own caret beside ours. The caret is green in every text field, as on the web.
 - SwiftUI: a click in the empty middle of a radio button chooses it, and its rows stand as far apart as on the web. An icon that is changing into another still takes the press.
 - SwiftUI: whatever Tab reaches shows the green ring, and Space presses it. A toggle and a person or colour cue ignored Space, radio keys showed no ring, and links, ink picks and checkboxes had one that was never drawn.
 - SwiftUI: a suggested word in a sentence is accepted when it's pressed. Reaching it with Tab used to be enough.

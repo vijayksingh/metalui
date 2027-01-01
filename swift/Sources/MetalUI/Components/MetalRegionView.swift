@@ -96,6 +96,7 @@ public struct MetalRegionView<Rows: View>: View {
             if renaming {
                 TextField("name this region", text: $draft)
                     .textFieldStyle(.plain)
+                    .tint(MetalShared.focus.color)
                     .font(.metal(MetalType.display))
                     .foregroundColor(t.ink.color)
                     .focused($nameFocused)

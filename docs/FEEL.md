@@ -14,6 +14,11 @@ Springs and distances are named on the Transitions page. This page says when to 
 - The light goes out in the frame the cap sinks. A cap that is busy, disabled or latched doesn't light up.
 - What can't be used doesn't react at all. A disabled switch doesn't stretch.
 - A thing you drag stays under your finger. Two pixels behind is the most.
+- A thing you turn goes round as far as your finger does. Count the angle from one move to the next, and leave out the
+  middle, where a pixel is a quarter turn. The dial used to guess from how far the value had jumped, and a press on the
+  far side of its ring sent it to 0.
+- Taking hold of a knob doesn't move it. A press on its track does.
+- What a drag leaves behind is a value the keys could have reached too: a whole step.
 
 ## Arrive quickly, and be readable on the way
 

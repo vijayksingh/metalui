@@ -1,6 +1,10 @@
 import SwiftUI
 
 /// One track winds from bar to ring. Turn anticlockwise to lower its bound value.
+///
+/// A press on the track lands there, and one on the disc takes hold of it where it is. From then on the value turns as far
+/// as the pointer does, a `step` at a time (a hundredth of the range unless given). Past an end it waits there until the
+/// pointer has come back the same way.
 public struct MetalDial: View {
     @Binding private var value: Double
     private let range: ClosedRange<Double>
@@ -20,7 +24,7 @@ public struct MetalDial: View {
     @MetalMotionPreference private var reduceMotion
 
     public init(value: Binding<Double>, in range: ClosedRange<Double> = 0...1,
-                step: Double = .one, largeStep: Double? = nil,
+                step: Double? = nil, largeStep: Double? = nil,
                 curl: Double = .one, initialCurl: Double? = nil,
                 barLength: Double? = nil, marks: [Double] = [], ticks: [MetalSliderTick] = [],
                 tickStyle: MetalSliderTickStyle = .meta, label: String,
@@ -29,7 +33,8 @@ public struct MetalDial: View {
                 onFocusChange: ((Bool) -> Void)? = nil, onDragChange: ((Bool) -> Void)? = nil) {
         // A value that isn't a number sits at the start of the reel.
         _value = Binding(get: { value.wrappedValue.finite(or: range.lowerBound) }, set: { value.wrappedValue = $0 })
-        self.range = range; self.step = step.finite(or: .zero); self.largeStep = (largeStep ?? step * 10).finite(or: .zero)
+        let step = (step ?? (range.upperBound - range.lowerBound) / 100).finite(or: .zero)
+        self.range = range; self.step = step; self.largeStep = (largeStep ?? step * 10).finite(or: .zero)
         // The bar it unwinds into has a length, and the curl runs from a bar (0) to a reel (1).
         let curl = curl.finite(or: .one).within(.zero, .one)
         self.curl = curl; self.barLength = barLength.metalSize.map { min(10_000, max(1, $0)) }
@@ -77,7 +82,9 @@ private struct MetalDialBody: View, Animatable {
     let onFocusChange: ((Bool) -> Void)?
     let onDragChange: ((Bool) -> Void)?
     @State private var dragging = false
+    @State private var hold: MetalDialHold?
     @State private var hovering = false
+    @State private var keyboardFocus = false
     @FocusState private var focused: Bool
     @Environment(\.isEnabled) private var enabled
     @Environment(\.metalColorway) private var colorway
@@ -89,7 +96,22 @@ private struct MetalDialBody: View, Animatable {
     }
     private var span: Double { max(Double.leastNonzeroMagnitude, range.upperBound - range.lowerBound) }
     private var fraction: Double { min(.one, max(.zero, (value - range.lowerBound) / span)) }
-    private func set(_ next: Double) { if enabled { value = min(range.upperBound, max(range.lowerBound, next)) } }
+    private func set(_ next: Double) { if enabled, next.isFinite { value = min(range.upperBound, max(range.lowerBound, next)) } }
+    /// On a whole step. The ends are always reached, whole step or not.
+    private func land(_ at: Double) {
+        if at <= .zero { set(range.lowerBound) } else if at >= .one { set(range.upperBound) }
+        else { set(range.lowerBound + (step > .zero ? (at * span / step).rounded() * step : at * span)) }
+    }
+    private func drag(_ geometry: MetalDialGeometry, to point: CGPoint, down: Bool) {
+        if down || hold == nil {
+            hold = geometry.hold(at: point, value: fraction)
+            if let hold, hold.at != fraction { land(hold.at) }
+        } else if let was = hold {
+            hold = geometry.turn(was, to: point)
+            if let hold, hold.at != was.at { land(hold.at) }
+        }
+        if hold == nil { land(geometry.nearest(to: point, previous: fraction)) }
+    }
 
     var body: some View {
         let geometry = MetalDialGeometry(curl: curl, barLength: barLength)
@@ -151,7 +173,7 @@ private struct MetalDialBody: View, Animatable {
             .frame(width: knob.diameter, height: knob.diameter)
             .rotationEffect(.degrees(knob.facing))
             .overlay {
-                if focused {
+                if focused && keyboardFocus {
                     Circle().inset(by: -(MetalRing.focusOffset + MetalRing.focusWidth / 2))
                         .stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)
                 }
@@ -160,6 +182,7 @@ private struct MetalDialBody: View, Animatable {
             .focusable(enabled, interactions: .edit).focusEffectDisabled().focused($focused)
             .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .pageUp, .pageDown, .home, .end], phases: [.down, .repeat]) { press in
                 guard enabled else { return .ignored }
+                keyboardFocus = true
                 let by = press.modifiers.contains(.shift) ? largeStep : step
                 switch press.key {
                 case .leftArrow, .downArrow: set(value - by)
@@ -187,15 +210,24 @@ private struct MetalDialBody: View, Animatable {
         .onHover { hovering = $0 }
         .gesture(DragGesture(minimumDistance: .zero).onChanged { gesture in
             guard enabled else { return }
-            if !dragging { dragging = true; focused = true; onDragChange?(true) }
-            set(range.lowerBound + geometry.nearest(to: gesture.location, previous: fraction) * span)
-        }.onEnded { _ in dragging = false; onDragChange?(false) })
+            let down = !dragging
+            if down { dragging = true; focused = true; keyboardFocus = false; onDragChange?(true) }
+            drag(geometry, to: gesture.location, down: down)
+        }.onEnded { _ in dragging = false; hold = nil; onDragChange?(false) })
         .background {
             if !snapshot && enabled { MetalDialScroll { direction in set(value + direction * step) } }
         }
         .opacity(enabled ? .one : MetalRecipes.slider.scalar("self.disabled"))
-        .onChange(of: focused) { _, next in onFocusChange?(next) }
-        .onChange(of: enabled) { _, next in if !next && dragging { dragging = false; onDragChange?(false) } }
+        .onChange(of: focused) { _, next in
+            // The ring is for who came by key, as on the slider.
+            #if os(macOS)
+            if next { keyboardFocus = NSApp.currentEvent?.type == .keyDown }
+            #else
+            if next && !dragging { keyboardFocus = true }
+            #endif
+            onFocusChange?(next)
+        }
+        .onChange(of: enabled) { _, next in if !next && dragging { dragging = false; hold = nil; onDragChange?(false) } }
         .onDisappear { if dragging { onDragChange?(false) }; onFocusChange?(false) }
         // Winding up is clockwise in every script, and the dot and the drag are worked out from the left.
         .metalFromLeft()
@@ -208,6 +240,11 @@ extension MetalDial {
     public static var woundSize: CGSize { MetalDialGeometry(curl: .one, barLength: nil).size }
 }
 
+/// A hand on the closed ring: where along the track it has turned to, outside 0...1 past an end, and the angle it is at.
+struct MetalDialHold {
+    var at: Double
+    var angle: Double?
+}
 
 /// The dial's reel construction, sampled for drawing and pointer projection.
 /// Numbers here are mathematical fractions/sample counts; all physical dimensions are recipes.
@@ -319,13 +356,45 @@ struct MetalDialGeometry {
     }
 
     func nearest(to point: CGPoint, previous: Double) -> Double {
-        let fraction = (0...Self.samples).min { a, b in
+        (0...Self.samples).min { a, b in
             let pa = at(Double(a) / Double(Self.samples)), pb = at(Double(b) / Double(Self.samples))
             return hypot(pa.x - point.x, pa.y - point.y) < hypot(pb.x - point.x, pb.y - point.y)
         }.map { Double($0) / Double(Self.samples) } ?? previous
-        // A straight bar has no gap; a wound track retains the end it left rather than jumping.
-        if curl > .zero && abs(fraction - previous) > 0.5 { return previous > 0.5 ? .one : .zero }
-        return fraction
+    }
+
+    /// The middle of a ring that has closed. Until then it is a bar on its way, with no gap to keep out of.
+    private var closed: CGPoint? { reel.bend == nil ? (curl >= 1 ? centre : nil) : (curl > 0.5 ? centre : nil) }
+    /// A full turn, in track lengths, and which way along the track a clockwise turn goes.
+    private var lap: Double { 2 * Double.pi / max(Double.leastNonzeroMagnitude, sweep * curl) }
+    private var way: Double { reel.bend == nil ? -1 : 1 }
+
+    /// Takes hold of the ring: the disc where it is, the track where it was pressed.
+    func hold(at point: CGPoint, value: Double) -> MetalDialHold? {
+        guard let middle = closed else { return nil }
+        let out = Double(hypot(point.x - middle.x, point.y - middle.y)), disc = knob(at: value).diameter
+        let angle = Double(atan2(point.y - middle.y, point.x - middle.x))
+        // In the very middle a pixel is a quarter turn, so the angle there says nothing.
+        if out <= disc / 2 { return MetalDialHold(at: value, angle: out < disc / 6 ? nil : angle) }
+        let start = at(.zero), spare = (lap - 1) / 2
+        let first = Double(atan2(start.y - middle.y, start.x - middle.x))
+        let from = way * (angle - first) / (sweep * curl) + spare
+        return MetalDialHold(at: from - lap * (from / lap).rounded(.down) - spare, angle: angle)
+    }
+
+    /// Turns with the pointer, as far as it has turned.
+    func turn(_ hold: MetalDialHold, to point: CGPoint) -> MetalDialHold? {
+        guard let middle = closed else { return nil }
+        guard Double(hypot(point.x - middle.x, point.y - middle.y)) >= knob(at: .zero).diameter / 6 else { return hold }
+        let angle = Double(atan2(point.y - middle.y, point.x - middle.x))
+        guard let was = hold.angle else { return MetalDialHold(at: hold.at, angle: angle) }
+        let by = (angle - was).remainder(dividingBy: 2 * Double.pi)
+        var go = way * by / (sweep * curl)
+        // Across the middle both ways round are about as long: take the one that stays on the track.
+        let other = go > .zero ? go - lap : go + lap, track = 0.0...1.0
+        if abs(go) > lap / 3, !track.contains(hold.at + go), track.contains(hold.at + other) { go = other }
+        let at = hold.at + go
+        // However many turns past an end, one turn back is enough.
+        return MetalDialHold(at: at < -lap ? at + lap : at > 1 + lap ? at - lap : at, angle: angle)
     }
 
     func path(to fraction: Double = .one) -> Path {
@@ -353,6 +422,22 @@ struct MetalDialGeometry {
     }
 }
 
+/// A trackpad's points as steps: the first one counts, then every 12 points do, until it has rested.
+struct MetalDialNotches {
+    private var last: TimeInterval = -.infinity
+    private var points: Double = .zero
+
+    mutating func turn(by delta: Double, at now: TimeInterval) -> Double? {
+        guard delta != .zero else { return nil }
+        let fresh = now - last > 0.2
+        last = now
+        points = fresh ? .zero : points + delta
+        guard fresh || abs(points) >= 12 else { return nil }
+        points = .zero
+        return delta > .zero ? .one : -.one
+    }
+}
+
 #if canImport(AppKit)
 import AppKit
 
@@ -366,6 +451,7 @@ struct MetalDialScroll: NSViewRepresentable {
 final class MetalDialScrollView: NSView {
     var turn: ((Double) -> Void)?
     private var monitor: Any?
+    private var notches = MetalDialNotches()
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow(); detach()
@@ -374,7 +460,9 @@ final class MetalDialScrollView: NSView {
             guard let self, self.window === event.window,
                   self.bounds.contains(self.convert(event.locationInWindow, from: nil)) else { return event }
             let delta = event.scrollingDeltaY == .zero ? event.scrollingDeltaX : event.scrollingDeltaY
-            if delta != .zero { self.turn?(delta > .zero ? .one : -.one) }
+            // A mouse sends a notch at a time, a trackpad a point or two.
+            if !event.hasPreciseScrollingDeltas { self.notches = MetalDialNotches() }
+            if let way = self.notches.turn(by: delta, at: event.timestamp) { self.turn?(way) }
             return nil
         }
     }
@@ -395,6 +483,7 @@ final class MetalDialScrollView: UIView, UIGestureRecognizerDelegate {
     var turn: ((Double) -> Void)?
     private weak var observedWindow: UIWindow?
     private var previous: CGPoint = .zero
+    private var notches = MetalDialNotches()
     private lazy var scroll: UIPanGestureRecognizer = {
         let recognizer = UIPanGestureRecognizer(target: self, action: #selector(scrolled))
         recognizer.allowedScrollTypesMask = .all
@@ -416,7 +505,7 @@ final class MetalDialScrollView: UIView, UIGestureRecognizerDelegate {
         let point = scroll.translation(in: observedWindow)
         let dy = point.y - previous.y, dx = point.x - previous.x
         let delta = dy == .zero ? dx : dy
-        if delta != .zero { turn?(delta < .zero ? .one : -.one) }
+        if let way = notches.turn(by: -delta, at: ProcessInfo.processInfo.systemUptime) { turn?(way) }
         previous = point
     }
 }

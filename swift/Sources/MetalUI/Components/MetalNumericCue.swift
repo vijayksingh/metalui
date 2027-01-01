@@ -164,7 +164,7 @@ public struct MetalNumericCue: View {
     }
 
     private var editor: some View {
-        TextField(label, text: $draft).textFieldStyle(.plain)
+        TextField(label, text: $draft).textFieldStyle(.plain).tint(MetalShared.focus.color)
             .font(.metal(MetalType.content)).monospacedDigit()
             .padding(.top, presentation == .documentLine ? .zero : MetalRecipes.button.points("compact.glyph") + MetalSpace.s2)
             .focused($focused)

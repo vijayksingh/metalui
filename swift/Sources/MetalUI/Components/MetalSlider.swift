@@ -74,6 +74,8 @@ public struct MetalSlider: View {
     @FocusState private var focused: Int?
     @State private var keyboardFocus = false
     @State private var dragging: Int?
+    /// Until the value first moves: two knobs on one spot are told apart by where the pointer goes.
+    @State private var undecided = false
     @State private var hovering = false
     @State private var refusals = 0
     @State private var refusalDirection: Double = .one
@@ -123,6 +125,12 @@ public struct MetalSlider: View {
     private var reversed: Bool { vertical || layoutDirection == .rightToLeft }
     private var span: Double { max(.leastNonzeroMagnitude, range.upperBound - range.lowerBound) }
     private func fraction(_ value: Double) -> Double { min(1, max(0, (value - range.lowerBound) / span)) }
+    /// The labels hang under the track, and a slider keeps the room they need, as on the web.
+    private var tickRoom: CGFloat {
+        guard !vertical, !ticks.isEmpty else { return .zero }
+        let recipe = MetalRecipes.slider
+        return max(.zero, metric("track") / 2 + CGFloat(recipe.points("tick.gap") * 2 + recipe.points("tick.h") + MetalType.meta.line) - metric("knob") / 2)
+    }
     private func metric(_ key: String) -> CGFloat { MetalRecipes.slider.points("\(size.rawValue).\(key)") }
     private func bounds(_ index: Int) -> ClosedRange<Double> {
         let gap = Double(max(0, minStepsBetweenValues)) * step
@@ -160,10 +168,12 @@ public struct MetalSlider: View {
         let layout = vertical ? AnyLayout(VStackLayout(spacing: metric("gap"))) : AnyLayout(HStackLayout(spacing: metric("gap")))
         layout {
             if let icon = vertical ? endIcon : startIcon { glyph(icon, act: vertical ? endActs : startActs) }
-            control
+            // As thick as its knob. It used to take all the room across, and push apart what stood above and below it.
+            control.frame(width: vertical ? metric("knob") : nil, height: vertical ? nil : metric("knob"))
             if let icon = vertical ? startIcon : endIcon { glyph(icon, act: vertical ? startActs : endActs) }
             if showsValue { readout }
         }
+        .padding(.bottom, tickRoom)
         .opacity(isEnabled ? .one : MetalRecipes.slider.scalar("self.disabled"))
         #if os(macOS)
         .focusSection()
@@ -324,16 +334,23 @@ public struct MetalSlider: View {
                 let position = vertical ? gesture.location.y : gesture.location.x
                 if dragging == nil {
                     dragging = values.indices.filter { !disabledThumbs.contains($0) }.min { abs(along(fraction(values[$0])) - position) < abs(along(fraction(values[$1])) - position) }
-                    if let dragging { focused = dragging; keyboardFocus = false; onDragChange?(true) }
+                    if let dragging { focused = dragging; keyboardFocus = false; undecided = true; onDragChange?(true) }
                     #if os(macOS)
                     NSCursor.closedHand.set()
                     #endif
                 }
-                guard let index = dragging else { return }
+                guard var index = dragging, values.indices.contains(index) else { return }
                 let side = position < .zero ? -1 : position > extent ? 1 : 0
                 if side != 0 && side != pointerSide { refuse(Double(side)) }; pointerSide = side
                 let raw = min(1, max(0, (position - knob / 2) / max(.leastNonzeroMagnitude, travel)))
-                set(range.lowerBound + (reversed ? 1 - raw : raw) * span, index: index)
+                let next = range.lowerBound + (reversed ? 1 - raw : raw) * span, was = values[index]
+                if undecided, next != was {
+                    // The lower one can't pass the upper, so a range closed at its start could never be opened again.
+                    let together = values.indices.filter { !disabledThumbs.contains($0) && values[$0] == was }
+                    if let other = next > was ? together.last : together.first, other != index { index = other; dragging = other; focused = other }
+                }
+                set(next, index: index)
+                if values[index] != was { undecided = false }
             }.onEnded { _ in dragging = nil; pointerSide = 0; onDragChange?(false)
                 #if os(macOS)
                 NSCursor.openHand.set()

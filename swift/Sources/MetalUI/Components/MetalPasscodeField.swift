@@ -322,6 +322,17 @@ private final class MetalPasscodeEditing {
         DispatchQueue.main.async { [weak self, weak field] in if let field { self?.holdAtEnd(of: field) } }
     }
 
+    /// Tab with nowhere to go ends the edit and starts it again in the same field, which isn't asked to take the keyboard:
+    /// the system's own caret came back, and the ring was gone from a field that still took every key.
+    func ended(in field: NSTextField) {
+        focusChanged?(false)
+        DispatchQueue.main.async { [weak self, weak field] in
+            guard let self, let field, field.currentEditor() != nil else { return }
+            self.focusChanged?(true)
+            self.holdAtEnd(of: field)
+        }
+    }
+
     func holdAtEnd(of field: NSTextField) {
         guard let editor = field.currentEditor() as? NSTextView else { return }
         if shown == nil { shown = (editor.insertionPointColor, editor.selectedTextAttributes) }
@@ -351,7 +362,7 @@ private final class MetalPasscodeTextField: NSTextField {
     override func textDidEndEditing(_ notification: Notification) {
         editing.restore(notification.object as? NSTextView)
         super.textDidEndEditing(notification)
-        editing.focusChanged?(false)
+        editing.ended(in: self)
     }
 }
 
@@ -368,7 +379,7 @@ private final class MetalPasscodeSecureField: NSSecureTextField {
     override func textDidEndEditing(_ notification: Notification) {
         editing.restore(notification.object as? NSTextView)
         super.textDidEndEditing(notification)
-        editing.focusChanged?(false)
+        editing.ended(in: self)
     }
 }
 

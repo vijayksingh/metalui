@@ -118,10 +118,28 @@ private struct MetalRenameGlyph: View {
 private final class MetalRenameTextField: NSTextField {
     var initialRange: NSRange?
     var gainedFocus: (() -> Void)?
+    /// The window lends one editor to all its fields, so its own caret is put back on the way out.
+    private var caret: NSColor?
+
+    func began() {
+        gainedFocus?()
+        guard let editor = currentEditor() as? NSTextView else { return }
+        if caret == nil { caret = editor.insertionPointColor }
+        editor.insertionPointColor = NSColor(MetalShared.focus.color)
+    }
+
+    override func textDidEndEditing(_ notification: Notification) {
+        if let caret { (notification.object as? NSTextView)?.insertionPointColor = caret }
+        caret = nil
+        super.textDidEndEditing(notification)
+        // Tab with nowhere to go ends the edit and starts it again in the same field, which isn't asked to take the keyboard.
+        DispatchQueue.main.async { [weak self] in if let self, self.currentEditor() != nil { self.began() } }
+    }
+
     override func becomeFirstResponder() -> Bool {
         let accepted = super.becomeFirstResponder()
         if accepted {
-            gainedFocus?()
+            began()
             if let range = initialRange {
                 initialRange = nil
                 DispatchQueue.main.async { [weak self] in self?.currentEditor()?.selectedRange = range }

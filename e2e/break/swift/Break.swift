@@ -273,14 +273,14 @@ enum Break {
     private static func press(_ desk: NSWindow, _ clicks: [CGPoint], _ to: CGPoint?, _ keys: [UInt16]) {
         func point(_ type: NSEvent.EventType, _ at: CGPoint) {
             if let event = NSEvent.mouseEvent(with: type, location: CGPoint(x: inset + at.x, y: sheet.height - inset - at.y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
-            spin(0.02, hiding: desk)
         }
         for (index, click) in clicks.enumerated() {
             point(.leftMouseDown, click)
             if let to, index == clicks.count - 1 {
-                for step in 1...8 { let part = CGFloat(step) / 8; point(.leftMouseDragged, CGPoint(x: click.x + (to.x - click.x) * part, y: click.y + (to.y - click.y) * part)) }
-                point(.leftMouseUp, to)
+                for step in 1...8 { spin(0.02, hiding: desk); let part = CGFloat(step) / 8; point(.leftMouseDragged, CGPoint(x: click.x + (to.x - click.x) * part, y: click.y + (to.y - click.y) * part)) }
+                spin(0.02, hiding: desk); point(.leftMouseUp, to)
             } else {
+                // No wait before the button comes up: a text field that hears it go down doesn't return until it does.
                 point(.leftMouseUp, click)
             }
             // Past the wait for a second click, so what comes next doesn't arrive before the click has counted.

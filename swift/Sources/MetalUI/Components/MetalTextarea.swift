@@ -32,6 +32,7 @@ public struct MetalTextarea: View {
     public var body: some View {
         VStack(alignment: .trailing, spacing: MetalRecipes.textarea.points("count.gap")) {
         TextField(label, text: $text, axis: .vertical)
+            .tint(MetalShared.focus.color)
             .font(.metal(size == .large ? MetalType.content : MetalType.ui))
             .lineLimit(minRows...maxRows)
             .onChange(of: text) { _, new in

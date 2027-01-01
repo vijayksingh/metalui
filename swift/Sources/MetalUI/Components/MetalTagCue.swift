@@ -49,7 +49,7 @@ private func recentTags(_ tags: [String]) -> [String] {
         let pad = MetalRecipes.field.points("regular.pad-left")
         ScrollViewReader { proxy in VStack(alignment: .leading, spacing: MetalSpace.s8) {
             MetalWell(.field) {
-                TextField("Find a recent tag", text: $query).textFieldStyle(.plain)
+                TextField("Find a recent tag", text: $query).textFieldStyle(.plain).tint(MetalShared.focus.color)
                     .font(.metal(MetalType.ui)).padding(.horizontal, pad)
                     .frame(height: MetalRecipes.field.points("regular.height"))
                     .focused($focused).accessibilityLabel(label)
