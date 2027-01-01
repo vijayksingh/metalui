@@ -12,6 +12,7 @@ import { ComboboxFit, ComboboxRows } from '../combobox/combobox';
 import { menuParts } from '../menu/menu';
 import { usePortalScope } from '../../theme/portal-colorway';
 import { listed, textOf } from '../../text/values';
+import { ReadsAs } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * TAG FIELD, several short values in one field, on Base UI Combobox (multiple)
@@ -254,7 +255,7 @@ export function TagField({
   if (menu && asNew !== (offerNew ? typed : null)) setAsNew(offerNew ? typed : null);
 
   return (
-    <BaseCombobox.Root<string, true>
+    <ReadsAs at={anchor}><BaseCombobox.Root<string, true>
       multiple
       items={offered}
       filteredItems={offered}
@@ -375,6 +376,6 @@ export function TagField({
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>
       </BaseCombobox.Portal>
-    </BaseCombobox.Root>
+    </BaseCombobox.Root></ReadsAs>
   );
 }

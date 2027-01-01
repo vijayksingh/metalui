@@ -1882,7 +1882,7 @@
   font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit;
 }
 @utility table-sort-arrow {
-  transition: opacity var(--mu-spring-settle-d) var(--mu-spring-settle); opacity: 0; [aria-sort=ascending] & { opacity: 1; } [aria-sort=descending] & { opacity: 1; } @media (hover: hover) and (pointer: fine) { button:hover > & { opacity: .5; } }
+  transition: opacity var(--mu-spring-settle-d) var(--mu-spring-settle); opacity: 0; [aria-sort=ascending] & { opacity: 1; } [aria-sort=descending] & { opacity: 1; } @media (hover: hover) and (pointer: fine) { [aria-sort=none] button:hover > & { opacity: .5; } }
 }
 @utility empty-state-arrive {
   animation: mu-empty-state-arrive var(--mu-spring-settle-d) var(--mu-spring-settle) both;

@@ -8,6 +8,7 @@ import { menuParts, ListGlide } from '../menu/menu';
 import { usePortalScope } from '../../theme/portal-colorway';
 import { oneLine } from '../../text/words';
 import { listed, uniqueKeys } from '../../text/values';
+import { ReadsAs } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * SELECT on Base UI Select: one value from a list of named options
@@ -118,7 +119,7 @@ export function Select<V extends string = string>({
   const flat = isGroups(options) ? options.flatMap((g) => listed(g.options)) : options;
   const byValue = React.useMemo(() => new Map(flat.map((o) => [o.value, o])), [flat]);
   return (
-    <BaseSelect.Root<V>
+    <ReadsAs at={anchor}><BaseSelect.Root<V>
       value={value}
       defaultValue={defaultValue}
       onValueChange={(v) => { if (v != null) onValueChange?.(v as V); }}
@@ -157,6 +158,6 @@ export function Select<V extends string = string>({
           </BaseSelect.Popup>
         </BaseSelect.Positioner>
       </BaseSelect.Portal>
-    </BaseSelect.Root>
+    </BaseSelect.Root></ReadsAs>
   );
 }

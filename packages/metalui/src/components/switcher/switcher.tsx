@@ -6,6 +6,7 @@ import { Radio } from '@base-ui/react/radio';
 import { SlidingIndicator } from '../../motion/indicator';
 import { listed, uniqueKeys } from '../../text/values';
 import { oneLine } from '../../text/words';
+import { ReadsAs } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * SWITCHER (object sheet) on Base UI RadioGroup
@@ -57,8 +58,10 @@ export const trackParts = { TRACK, THUMB, OPTION } as const;
 export function Switcher<V extends string = string>({ options: given, value, defaultValue, onValueChange, size = 'regular', disabled, className, ...props }: SwitcherProps<V>) {
   const options = listed(given);
   const keys = uniqueKeys(options, (o) => o.value);
+  const root = React.useRef<HTMLDivElement>(null);
   return (
-    <RadioGroup
+    <ReadsAs at={root}><RadioGroup
+      ref={root}
       value={value}
       defaultValue={defaultValue}
       onValueChange={(v) => onValueChange?.(v as V)}
@@ -74,7 +77,7 @@ export function Switcher<V extends string = string>({ options: given, value, def
           {oneLine(o.label)}
         </Radio.Root>
       ))}
-    </RadioGroup>
+    </RadioGroup></ReadsAs>
   );
 }
 

@@ -7,6 +7,7 @@ import { menuParts, ListGlide } from '../menu/menu';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import { usePortalScope } from '../../theme/portal-colorway';
 import { listed } from '../../text/values';
+import { ReadsAs } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * COMBOBOX, type to find one of many, on Base UI Combobox
@@ -105,7 +106,7 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
   // An item is its own value, so a repeat in the host's list is the same choice.
   const choices = React.useMemo(() => [...new Set(listed(items))], [items]);
   return (
-    <BaseCombobox.Root<Item> items={choices} defaultOpen={defaultOpen} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v as Item | null)} disabled={disabled}>
+    <ReadsAs at={anchor}><BaseCombobox.Root<Item> items={choices} defaultOpen={defaultOpen} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v as Item | null)} disabled={disabled}>
       <BaseCombobox.InputGroup ref={setAnchor} {...(invalid ? { 'data-invalid': '' } : null)} className={className ? `${group} ${className}` : group}>
         <BaseCombobox.Input autoFocus={autoFocus} className={INPUT} placeholder={placeholder} aria-label={aria['aria-label']} aria-invalid={invalid || undefined} />
         <BaseCombobox.Clear className={CLEAR} aria-label="Clear">
@@ -130,6 +131,6 @@ export function Combobox<Item extends string = string>({ items, value, defaultVa
           </BaseCombobox.Popup>
         </BaseCombobox.Positioner>
       </BaseCombobox.Portal>
-    </BaseCombobox.Root>
+    </BaseCombobox.Root></ReadsAs>
   );
 }

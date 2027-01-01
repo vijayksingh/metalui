@@ -24,5 +24,6 @@
     "status": "alpha"
   },
   "agent": "island.agent.md",
+  "page": "/components/island",
   "nav": "Island"
 }

@@ -6,6 +6,7 @@ import { SlidingIndicator } from '../../motion/indicator';
 import { trackParts } from '../switcher/switcher';
 import { listed, uniqueKeys } from '../../text/values';
 import { oneLine } from '../../text/words';
+import { ReadsAs } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * TABS on Base UI Tabs: switch which panel is shown
@@ -63,10 +64,11 @@ const join = (a: string, b?: string) => (b ? `${a} ${b}` : a);
 
 /** Holds the active tab; put a TabList and one TabPanel per tab anywhere inside. */
 export function Tabs<V extends string = string>({ value, defaultValue, onValueChange, children, className, orientation = 'horizontal' }: TabsProps<V>) {
+  const root = React.useRef<HTMLDivElement>(null);
   return (
-    <BaseTabs.Root orientation={orientation} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v as V)} className={join('mu-tabs data-[orientation=vertical]:flex data-[orientation=vertical]:items-start data-[orientation=vertical]:gap-mu-related', className)}>
+    <ReadsAs at={root}><BaseTabs.Root ref={root} orientation={orientation} value={value} defaultValue={defaultValue} onValueChange={(v) => onValueChange?.(v as V)} className={join('mu-tabs data-[orientation=vertical]:flex data-[orientation=vertical]:items-start data-[orientation=vertical]:gap-mu-related', className)}>
       {children}
-    </BaseTabs.Root>
+    </BaseTabs.Root></ReadsAs>
   );
 }
 

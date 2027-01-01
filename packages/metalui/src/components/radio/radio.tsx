@@ -4,6 +4,7 @@ import * as React from 'react';
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Radio as BaseRadio } from '@base-ui/react/radio';
 import { WRAP } from '../../text/words';
+import { ReadsAs, useOwnRef } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * RADIO GROUP, one choice from a short list, on Base UI RadioGroup and Radio
@@ -52,8 +53,9 @@ const WELL = [
 const PIP = 'mu-radio-pip radio-pip data-checked:radio-pip-on reduced-motion:transition-none';
 
 /** One choice from a short list. Wrap `Radio` options; `value` and `onValueChange` hold the choice. */
-function Root({ orientation = 'vertical', className, ...props }: RadioGroupProps) {
-  return <BaseRadioGroup data-orientation={orientation} className={className ? `${GROUP[orientation]} ${className}` : GROUP[orientation]} {...props} />;
+function Root({ orientation = 'vertical', className, ref, ...props }: RadioGroupProps) {
+  const [root, hold] = useOwnRef(ref);
+  return <ReadsAs at={root}><BaseRadioGroup data-orientation={orientation} className={className ? `${GROUP[orientation]} ${className}` : GROUP[orientation]} {...props} ref={hold} /></ReadsAs>;
 }
 
 /** One option: the round well and its label. The label is part of the hit area. */

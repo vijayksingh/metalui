@@ -62,7 +62,7 @@ Rows of one section must be adjacent. The palette filters by every query word ag
 
 ## Accessibility
 
-- Dialog with a label, "Search" unless the host passes `aria-label`; the field is a combobox and the list a listbox (Base UI): arrows move `aria-activedescendant`, ↩ runs, ⎋ closes and focus returns to the trigger.
+- Dialog with a label, "Search" unless the host passes `aria-label`; the field is a combobox and the list a listbox (Base UI): arrows move `aria-activedescendant`, and so do Tab and ⇧Tab, as in Spotlight; ↩ runs, ⎋ closes and focus returns to the trigger.
 - Sections are groups labelled by their engraving. Keycaps speak their names (`⎋` "Escape").
 
 ## Tokens

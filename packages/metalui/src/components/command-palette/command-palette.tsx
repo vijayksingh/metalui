@@ -198,6 +198,12 @@ export function CommandPalette({
                 spellCheck={false}
                 aria-label={ariaLabel}
                 onKeyDown={(e) => {
+                  // Tab and ⇧Tab step through the rows too, as in Spotlight. The field keeps the keyboard.
+                  if (e.key === 'Tab') {
+                    e.preventDefault();
+                    e.currentTarget.dispatchEvent(new KeyboardEvent('keydown', { key: e.shiftKey ? 'ArrowUp' : 'ArrowDown', bubbles: true, cancelable: true }));
+                    return;
+                  }
                   // ⇧↩ runs pinned; Base UI handles plain ↩ through onValueChange.
                   if (e.key === 'Enter' && e.shiftKey && pinnable) {
                     e.preventDefault();

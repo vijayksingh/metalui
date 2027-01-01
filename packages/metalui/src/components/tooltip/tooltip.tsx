@@ -27,7 +27,7 @@ export interface TooltipProps {
   label: React.ReactNode;
   /** The key, shown dimmed after the name: "V", "⌘Z". */
   shortcut?: string;
-  /** Where it sits. Default top; it flips near the edge. */
+  /** Where it sits. By default the side its container names (TooltipSide), else top. It flips near the edge. */
   side?: 'top' | 'bottom' | 'left' | 'right';
   /** The trigger. It must accept a ref and props (a button, a ToolButton's cap). */
   children: React.ReactElement;
@@ -57,9 +57,19 @@ function Place({ trigger, ...props }: BaseTooltip.Positioner.Props & { trigger: 
   return <BaseTooltip.Positioner {...usePortalScopeOf(trigger)} {...props} />;
 }
 
+type Side = NonNullable<TooltipProps['side']>;
+const SideContext = React.createContext<Side>('top');
+
+/** The side the tooltips inside open on, where one doesn't name its own: a bar under the thing it acts on opens them below. */
+export function TooltipSide({ side, children }: { side: Side; children: React.ReactNode }) {
+  return <SideContext.Provider value={side}>{children}</SideContext.Provider>;
+}
+
 /** Names an icon-only control and its key, one hover away. */
-function TooltipRoot({ label, shortcut, side = 'top', children, open, onOpenChange, disabled, wrap, delay, offset, className }: TooltipProps) {
+function TooltipRoot({ label, shortcut, side: named, children, open, onOpenChange, disabled, wrap, delay, offset, className }: TooltipProps) {
   const trigger = React.useRef<HTMLButtonElement>(null);
+  const inherited = React.useContext(SideContext);
+  const side = named ?? inherited;
   return (
     <BaseTooltip.Root open={open} disabled={disabled} onOpenChange={(next, details) => {
       if (details.reason === 'escape-key') details.allowPropagation();

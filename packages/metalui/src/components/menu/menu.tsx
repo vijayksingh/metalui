@@ -7,6 +7,7 @@ import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { Kbd } from '../kbd/kbd';
 import { TickGlyph } from '../../icons/TickGlyph';
 import { usePortalScope } from '../../theme/portal-colorway';
+import { ReadsAs } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * MENU and CORRECTION POPOVER (the brief, 04 §8, §18; the reference design's #pop) on Base UI Menu
@@ -81,14 +82,14 @@ export function Menu({ trigger, heading, side = 'bottom', align = 'start', child
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const scope = usePortalScope(anchor);
   return (
-    <BaseMenu.Root open={open} onOpenChange={onOpenChange ? (o) => onOpenChange(o) : undefined}>
+    <ReadsAs at={anchor}><BaseMenu.Root open={open} onOpenChange={onOpenChange ? (o) => onOpenChange(o) : undefined}>
       <BaseMenu.Trigger ref={setAnchor} render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner {...scope} className={POSITIONER} side={side} align={align} sideOffset={gap ?? offset()} collisionPadding={8}>
           <Plate heading={heading} className={className}>{children}</Plate>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
-    </BaseMenu.Root>
+    </BaseMenu.Root></ReadsAs>
   );
 }
 
@@ -109,14 +110,14 @@ export function ContextMenu({ menu, heading, children }: ContextMenuProps) {
   const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
   const scope = usePortalScope(anchor);
   return (
-    <BaseContextMenu.Root>
+    <ReadsAs at={anchor}><BaseContextMenu.Root>
       <BaseContextMenu.Trigger ref={setAnchor} render={children} />
       <BaseContextMenu.Portal>
         <BaseContextMenu.Positioner {...scope} className={POSITIONER} collisionPadding={8}>
           <Plate heading={heading}>{menu}</Plate>
         </BaseContextMenu.Positioner>
       </BaseContextMenu.Portal>
-    </BaseContextMenu.Root>
+    </BaseContextMenu.Root></ReadsAs>
   );
 }
 
@@ -169,4 +170,22 @@ export function MenuCheckboxItem({ indeterminate, shortcut, children, ...props }
 /** An engraved rule between groups of rows. */
 export function MenuSeparator() {
   return <BaseMenu.Separator className={SEP} />;
+}
+
+export interface MenuSectionProps {
+  /** What its rows have in common, engraved above them: "Sort by". */
+  title: string;
+  /** The rows: MenuItem and MenuCheckboxItem. */
+  children: React.ReactNode;
+}
+
+/** Rows under a heading of their own, with a rule above it unless it comes first. */
+export function MenuSection({ title, children }: MenuSectionProps) {
+  return (
+    <BaseMenu.Group className="group/section">
+      <div aria-hidden className={`${SEP} group-first-of-type/section:hidden`} />
+      <BaseMenu.GroupLabel className={HEADING}>{title}</BaseMenu.GroupLabel>
+      {children}
+    </BaseMenu.Group>
+  );
 }

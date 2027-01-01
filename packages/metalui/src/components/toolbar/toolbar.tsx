@@ -6,6 +6,7 @@ import { Toggle } from '@base-ui/react/toggle';
 import { Tooltip, TooltipProvider } from '../tooltip/tooltip';
 import { Kbd } from '../kbd/kbd';
 import { oneLine } from '../../text/words';
+import { ReadsAs } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * TOOLBAR and TOOL BUTTON on Base UI Toolbar + Toggle + Tooltip
@@ -38,15 +39,17 @@ const SEARCH = 'mu-toolbar-search flex items-center border-0 cursor-text [&>.mu-
 
 /** A strip of tools: 48 tall, a capsule. */
 export function Toolbar({ variant = 'frost', className, children, ...props }: ToolbarProps) {
+  const root = React.useRef<HTMLDivElement>(null);
   return (
     <TooltipProvider>
-      <BaseToolbar.Root
+      <ReadsAs at={root}><BaseToolbar.Root
+        ref={root}
         aria-label={props['aria-label']}
         data-variant={variant}
         className={className ? `${STRIP[variant]} ${className}` : STRIP[variant]}
       >
         {children}
-      </BaseToolbar.Root>
+      </BaseToolbar.Root></ReadsAs>
     </TooltipProvider>
   );
 }

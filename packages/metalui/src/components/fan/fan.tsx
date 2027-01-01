@@ -11,6 +11,7 @@ import { Toggle } from '@base-ui/react/toggle';
 import { INKS, INK_WIDTHS, inkColor, type Ink, type InkWidth } from '../draw-picks/draw-picks';
 import { oneLine } from '../../text/words';
 import { listed } from '../../text/values';
+import { ReadsAs } from '../../theme/reading';
 
 /* Compact canvas control: one grouped tool grid or contextual tray is open.
  * Caps use the shared tool recipe; all travel uses the part spring. */
@@ -220,7 +221,7 @@ function FanTray({ label, icon, children }: FanTrayProps) {
     <MorphShape material="tool" from="left">
       <div className={`mu-fan-tray relative inline-flex items-center min-h-icon-button-tool-size rounded-icon-button-tool-radius${isOpen ? ' recipe-icon-button-tool' : ''}`}>
         {isOpen ? (
-          <BaseToolbar.Root
+          <ReadsAs at={inner}><BaseToolbar.Root
             ref={inner}
             aria-label={label}
             className="mu-fan-tray-inner relative inline-flex flex-wrap items-center gap-toolbar-gap p-toolbar-pad"
@@ -230,7 +231,7 @@ function FanTray({ label, icon, children }: FanTrayProps) {
             <BaseToolbar.Button aria-label={`Fold ${label}`} title="Fold" className={`${CAP} mu-fan-fold`} onClick={() => setOpen(null)}>
               <CloseIcon />
             </BaseToolbar.Button>
-          </BaseToolbar.Root>
+          </BaseToolbar.Root></ReadsAs>
         ) : (
           <button ref={cap} type="button" aria-expanded={false} aria-label={label} title={label} className={CAP} onClick={toggle}>
             {icon}

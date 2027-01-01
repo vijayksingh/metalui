@@ -14,6 +14,7 @@ import { Menu, MenuItem, menuParts } from '../../components/menu/menu';
 import { MoreIcon } from '../../icons/components.generated';
 import { useReducedMotion } from '../../motion/reduced';
 import { entry, listed, textOf, uniqueKeys, whole } from '../../text/values';
+import { ReadsAs } from '../../theme/reading';
 
 const STRIP = 'mu-toolstrip relative inline-flex items-center gap-toolstrip-gap p-toolstrip-pad animate-toolstrip-in [&>.mu-rule]:h-toolstrip-sep-height';
 const KEY = 'mu-toolstrip-button relative z-1 [&>svg]:size-button-compact-glyph has-[svg]:w-button-strip-height has-[svg]:px-0';
@@ -137,7 +138,7 @@ export function ToolStrip({ items, selection, verbSets, label, count: held = sel
     return () => clearTimeout(timer);
   }, [root, signature, reduced]);
 
-  const content = <TooltipProvider><Toolbar.Root ref={setRoot} aria-label={`Tools for ${label}`} data-mu-colorway="graphite" className={[STRIP, className].filter(Boolean).join(' ')}>
+  const content = <TooltipProvider><ReadsAs at={root}><Toolbar.Root ref={setRoot} aria-label={`Tools for ${label}`} data-mu-colorway="graphite" className={[STRIP, className].filter(Boolean).join(' ')}>
     <Surface ref={surface} material="graphite-strip" radius="strip" aria-hidden className="absolute inset-0 z-0 origin-left rtl:origin-right" />
     {count !== undefined && <Label data-count variant="on-graphite" className="relative z-1 px-toolstrip-gap tabular-nums" aria-label={`${count} selected`}><SwapText value={`${count} selected`} /></Label>}
     {displayed.flatMap((item) => [
@@ -145,7 +146,7 @@ export function ToolStrip({ items, selection, verbSets, label, count: held = sel
       <StripKey key={identity(item)} item={item} />,
     ])}
     {leaving.map(({ item, x, y }) => <span key={identity(item)} aria-hidden inert className={`${buttonClasses(item.destructive ? 'strip-danger' : 'strip')} ${KEY} absolute pointer-events-none`} style={{ position: 'absolute', left: x, top: y }} ref={(el) => { if (el) { const css = getComputedStyle(el); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: durationMs(css, '--mu-spring-settle-d'), easing: css.getPropertyValue('--mu-spring-settle').trim(), fill: 'forwards' }); } }}>{item.icon ?? item.label}</span>)}
-  </Toolbar.Root></TooltipProvider>;
+  </Toolbar.Root></ReadsAs></TooltipProvider>;
   const [anchorNode, setAnchorNode] = React.useState<HTMLSpanElement | null>(null);
   if (!anchor) return content;
   return <>{!isElement(anchor) && <span key={`${anchor.x},${anchor.y},${anchor.width},${anchor.height}`} ref={setAnchorNode} aria-hidden style={{ position: 'fixed', left: anchor.x, top: anchor.y, width: anchor.width, height: anchor.height, pointerEvents: 'none', opacity: 0 }} />}<Popover.Root open modal={false}><Popover.Portal><Popover.Positioner anchor={isElement(anchor) ? anchor : anchorNode} collisionBoundary={boundary} positionMethod="fixed" side="top" align="center" sideOffset={() => root ? cssNumber(getComputedStyle(root), '--mu-toolstrip-gap-above') : 0} collisionPadding={root ? cssNumber(getComputedStyle(root), '--mu-space-8') : undefined} className="z-menu-z" collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'none' }}><Popover.Popup initialFocus={false} finalFocus={false} render={<div />}>{content}</Popover.Popup></Popover.Positioner></Popover.Portal></Popover.Root></>;

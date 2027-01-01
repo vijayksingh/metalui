@@ -9,6 +9,7 @@ import { Led } from '../../components/led/led';
 import { Switcher, type SwitcherOption } from '../../components/switcher/switcher';
 import { IconButton } from '../../components/icon-button/icon-button';
 import { listed, textOf } from '../../text/values';
+import { ReadsAs } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * FILTER BAR (the reference design's #lensBar): a composition on Base UI Toolbar
@@ -57,8 +58,10 @@ export interface FilterBarProps {
 
 /** Names the question a filter asks and switches how the answer is shown. */
 export function FilterBar({ query, count, note, view = 'place', onViewChange, views = VIEWS.map((m) => m.value), onPin, onClose, glyphs, className }: FilterBarProps) {
+  const root = React.useRef<HTMLDivElement>(null);
   return (
-    <Toolbar.Root
+    <ReadsAs at={root}><Toolbar.Root
+      ref={root}
       aria-label={`Filter: ${textOf(query)}`}
       render={<Surface material="frost" radius="pill" className={className ? `${BAR} ${className}` : BAR} />}
     >
@@ -82,7 +85,7 @@ export function FilterBar({ query, count, note, view = 'place', onViewChange, vi
         <Toolbar.Button render={<IconButton variant="ghost" label="Pin as a live region" icon={glyphs.pin} title="Pin as a live region" />} onClick={onPin} />
       )}
       <Toolbar.Button render={<IconButton variant="ghost" label="Close" icon={glyphs.close} title="Close · ⎋" />} onClick={onClose} />
-    </Toolbar.Root>
+    </Toolbar.Root></ReadsAs>
   );
 }
 

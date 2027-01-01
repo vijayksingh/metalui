@@ -47,7 +47,7 @@ Reduce Motion: they clear at once.
   <SnapGuides guides={guides} scale={scale} onEngage={() => haptic('alignment')} />
   ```
 
-  Browsers expose no trackpad haptics, so on a Mac the web is silent: say so (the docs demo shows the path), and never replace a haptic with a sound or a flash. Whether the web should stand in for it at all is the owner's decision; until then, the guide's own catch (it lights in the frame of the snap) is the only feedback.
+  Browsers expose no trackpad haptics, so on a Mac the web is silent: say so (the docs demo shows the path), and never replace a haptic with a sound or a flash. Nothing stands in for it there: the guide lights in the same frame as the snap, and the object holds on the line. That is enough to know it caught.
 
 ### A web view in a Mac app
 

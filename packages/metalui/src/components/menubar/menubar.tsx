@@ -5,6 +5,7 @@ import { Menubar as BaseMenubar } from '@base-ui/react/menubar';
 import { Menu } from '../menu/menu';
 import { SlidingIndicator } from '../../motion/indicator';
 import { oneLine } from '../../text/words';
+import { ReadsAs, useOwnRef } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * MENUBAR, an app's commands under a few words across the top
@@ -30,12 +31,13 @@ export interface MenubarProps extends Omit<BaseMenubar.Props, 'className'> {
   className?: string;
 }
 
-function Root({ className, children, ...props }: MenubarProps) {
+function Root({ className, children, ref, ...props }: MenubarProps) {
+  const [root, hold] = useOwnRef(ref);
   return (
-    <BaseMenubar className={className ? `${BAR} ${className}` : BAR} {...props}>
+    <ReadsAs at={root}><BaseMenubar className={className ? `${BAR} ${className}` : BAR} {...props} ref={hold}>
       <SlidingIndicator activeSelector="[data-popup-open]" watch={['data-popup-open']} className={GLIDE} />
       {children}
-    </BaseMenubar>
+    </BaseMenubar></ReadsAs>
   );
 }
 

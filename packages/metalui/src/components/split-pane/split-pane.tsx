@@ -61,7 +61,9 @@ function Root({ orientation = 'horizontal', size, defaultSize: askedSize = 30, o
   const [dragging, setDragging] = React.useState(false);
   const [snapping, setSnapping] = React.useState(false);
   const root = React.useRef<HTMLDivElement>(null);
-  const box = React.useRef<DOMRect | null>(null); // measured once at pointer down: the pane does not move under the pointer
+  // Measured once at pointer down: the pane does not move under the pointer. `by` is how far beside the divider it was taken
+  // hold of, so taking hold doesn't move it.
+  const held = React.useRef<{ box: DOMRect; by: number; moved: boolean } | null>(null);
   const firstId = React.useId();
   const horizontal = orientation === 'horizontal';
 
@@ -81,6 +83,14 @@ function Root({ orientation = 'horizontal', size, defaultSize: askedSize = 30, o
     return el ? parseFloat(getComputedStyle(el).getPropertyValue(`--mu-r-split-pane-self-${name}`)) || fallback : fallback;
   };
 
+  /** Read when it's needed: the page may turn round while it's open. */
+  const rightToLeft = () => horizontal && !!root.current && getComputedStyle(root.current).direction === 'rtl';
+  /** The pointer's place as a share of the whole, from the side the first pane is on. */
+  const share = (e: React.PointerEvent, r: DOMRect) => {
+    if (!horizontal) return ((e.clientY - r.top) / r.height) * 100;
+    return ((rightToLeft() ? r.right - e.clientX : e.clientX - r.left) / r.width) * 100;
+  };
+
   const settle = (v: number) => {
     const detent = read('detent', 3);
     if (collapsible && v < min / 2) return set(0, true);
@@ -92,28 +102,33 @@ function Root({ orientation = 'horizontal', size, defaultSize: askedSize = 30, o
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    box.current = root.current!.getBoundingClientRect();
+    const box = root.current!.getBoundingClientRect();
+    held.current = { box, by: current - share(e, box), moved: false };
     setDragging(true);
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging || !box.current) return;
-    const r = box.current;
-    const v = horizontal ? ((e.clientX - r.left) / r.width) * 100 : ((e.clientY - r.top) / r.height) * 100;
+    if (!dragging || !held.current) return;
+    held.current.moved = true;
+    const v = share(e, held.current.box) + held.current.by;
     set(Math.min(max, Math.max(collapsible ? 0 : min, v)));
   };
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-    box.current = null;
+    const moved = held.current?.moved;
+    held.current = null;
     setDragging(false);
-    settle(current);
+    // A click that didn't drag leaves it where it is.
+    if (moved) settle(current);
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
     const step = (read('step', 8) / extent()) * 100;
-    const back = horizontal ? 'ArrowLeft' : 'ArrowUp';
-    const on = horizontal ? 'ArrowRight' : 'ArrowDown';
+    const turned = rightToLeft();
+    const back = horizontal ? (turned ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp';
+    const on = horizontal ? (turned ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown';
     let next: number | null = null;
-    if (e.key === back) next = Math.max(collapsible && current <= min ? 0 : min, current - step);
+    // From its smallest size a pane that can close closes. It has no sizes between the two.
+    if (e.key === back) next = collapsible && current <= min ? 0 : Math.max(min, current - step);
     if (e.key === on) next = Math.min(max, Math.max(current <= 0 ? min : current, current + step));
     if (e.key === 'Home') next = collapsible ? 0 : min;
     if (e.key === 'End') next = max;

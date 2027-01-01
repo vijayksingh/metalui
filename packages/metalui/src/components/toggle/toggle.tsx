@@ -8,6 +8,7 @@ import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { buttonParts } from '../button/button';
 import { Led } from '../led/led';
 import { oneLine } from '../../text/words';
+import { ReadsAs, useOwnRef } from '../../theme/reading';
 
 /* ─────────────────────────────────────────────────────────
  * TOGGLE and TOGGLE GROUP, latching push buttons, on Base UI Toggle and ToggleGroup
@@ -57,11 +58,12 @@ export interface ToggleGroupProps extends Omit<BaseToggleGroup.Props, 'className
 }
 
 /** Toggles in a row. `multiple` lets several latch at once; otherwise latching one releases the other. */
-export function ToggleGroup({ className, joined = false, children, ...props }: ToggleGroupProps) {
+export function ToggleGroup({ className, joined = false, children, ref, ...props }: ToggleGroupProps) {
+  const [root, hold] = useOwnRef(ref);
   const own = joined ? 'mu-toggle-group mu-button-group inline-flex max-w-full items-stretch rounded-pill recipe-button button-group-bar text-ink' : GROUP;
-  return <BaseToggleGroup className={className ? `${own} ${className}` : own} {...props}>
+  return <ReadsAs at={root}><BaseToggleGroup className={className ? `${own} ${className}` : own} {...props} ref={hold}>
     {joined ? <span className="inline-flex min-w-0 max-w-full items-stretch rounded-pill overflow-clip">{React.Children.toArray(children).map((child, index) => <span key={index} className="inline-flex min-w-0 button-group-seam">{child}</span>)}</span> : children}
-  </BaseToggleGroup>;
+  </BaseToggleGroup></ReadsAs>;
 }
 
 
@@ -75,8 +77,9 @@ export interface RadioKeyProps<Value = string> extends Omit<BaseRadio.Root.Props
 }
 
 /** One form value in latching caps. Choosing the current key never clears it. */
-function RadioKeysRoot<Value = string>({ className, ...props }: RadioKeysProps<Value>) {
-  return <BaseRadioGroup className={className ? `${GROUP} ${className}` : GROUP} {...props} />;
+function RadioKeysRoot<Value = string>({ className, ref, ...props }: RadioKeysProps<Value>) {
+  const [root, hold] = useOwnRef(ref);
+  return <ReadsAs at={root}><BaseRadioGroup className={className ? `${GROUP} ${className}` : GROUP} {...props} ref={hold} /></ReadsAs>;
 }
 
 /** Base UI owns the hidden form input, arrow selection, and roving keyboard stop. */

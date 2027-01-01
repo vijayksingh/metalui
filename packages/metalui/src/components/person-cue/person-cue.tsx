@@ -11,6 +11,7 @@ import { Mark, useReadingLine } from '../mark/mark';
 import { MARK_GLYPH_SIZE } from '../mark/identity.generated';
 import { ListGlide, menuParts } from '../menu/menu';
 import { listed, textOf } from '../../text/values';
+import { ReadsAs } from '../../theme/reading';
 
 export interface PersonCueChoice {
   /** Exact name written into the document. Identity and recognition belong to the host. */
@@ -84,7 +85,7 @@ export const PersonCue = React.forwardRef<HTMLButtonElement, PersonCueProps>(fun
   const own = 'mu-person-cue person-cue relative inline-grid grid-cols-1 max-w-full text-start wrap-anywhere align-baseline border-0 bg-transparent p-0 type-content text-ink select-none focus-visible:focus-ring data-disabled:opacity-field-state-disabled';
   const names = [...new Set([...choices.map(choice => choice.value), value])];
   const description = [...new Set(["Choose a known person. Arrows or type a name, Return chooses, Escape cancels.", triggerEvents["aria-description"], triggerProps?.["aria-description"]].filter(Boolean))].join(" ");
-  return <BaseSelect.Root<string> value={value} open={open} disabled={disabled || !valid}
+  return <ReadsAs at={anchor}><BaseSelect.Root<string> value={value} open={open} disabled={disabled || !valid}
     onOpenChange={next => {
       if (!next) { cancel(); setOpen(false); return; }
       if (!mutable || callbacks.current.onBegin?.() === false) return;
@@ -112,5 +113,5 @@ export const PersonCue = React.forwardRef<HTMLButtonElement, PersonCueProps>(fun
         </BaseSelect.Popup>
       </BaseSelect.Positioner>
     </BaseSelect.Portal>
-  </BaseSelect.Root>;
+  </BaseSelect.Root></ReadsAs>;
 });
