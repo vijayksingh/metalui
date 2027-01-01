@@ -77,16 +77,19 @@ export const LinkCue = React.forwardRef<HTMLAnchorElement, LinkCueProps>(functio
     const element = root.current, reserved = reserve.current;
     const context = document.createElement('canvas').getContext('2d');
     if (!element || !reserved || !context) { setError('The source footprint is not available yet.'); return; }
-    const font = getComputedStyle(element); context.font = `${font.fontStyle} ${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
-    const spacing = parseFloat(font.letterSpacing) || 0;
-    const sourceWidth = context.measureText(draft).width + Math.max(0, draft.length - 1) * spacing;
+    const font = getComputedStyle(element);
     const chip = reserved.querySelector<HTMLAnchorElement>('.mu-cue-url');
     if (!chip) { setError('The source footprint is not available yet.'); return; }
     const chipFont = getComputedStyle(chip);
-    context.font = `${chipFont.fontStyle} ${chipFont.fontWeight} ${chipFont.fontSize} ${chipFont.fontFamily}`;
-    const chipWidth = context.measureText(nextDestination.hostname).width + Math.max(0, nextDestination.hostname.length - 1) * (parseFloat(chipFont.letterSpacing) || 0)
-      + MARK_GLYPH_SIZE + (parseFloat(chipFont.columnGap) || 0) + (parseFloat(chipFont.paddingLeft) || 0) + (parseFloat(chipFont.paddingRight) || 0);
-    if (Math.ceil(Math.max(sourceWidth, chipWidth)) > Math.ceil(reserved.getBoundingClientRect().width)) { setError('This URL exceeds the source footprint allowed by the document.'); return; }
+    const long = (words: string, style: CSSStyleDeclaration) => {
+      context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      return context.measureText(words).width + Math.max(0, words.length - 1) * (parseFloat(style.letterSpacing) || 0);
+    };
+    const around = MARK_GLYPH_SIZE + (parseFloat(chipFont.columnGap) || 0) + (parseFloat(chipFont.paddingLeft) || 0) + (parseFloat(chipFont.paddingRight) || 0);
+    // As wide as the address in full or its host on a chip. Both sides are measured the same way, on one line: in running
+    // text the footprint's own box is only as wide as the link that is there now.
+    const wide = (words: string) => Math.max(long(words, font), long(destination(words)?.hostname ?? words, chipFont) + around);
+    if (Math.ceil(wide(draft)) > Math.ceil(Math.max(...footprint.map(wide)))) { setError('This URL exceeds the source footprint allowed by the document.'); return; }
     const refused = callbacks.current.validate?.(draft);
     if (refused) { setError(refused); return; }
     if (draft !== value && callbacks.current.onChange(draft) === false) { cancel(); return; }

@@ -4,6 +4,10 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ## Unreleased
 
+### Fixed
+
+- A link in running text can be changed to a longer address again, up to what its `footprint` allows. 0.7.0 refused one that needed more room than the link took up already.
+
 ## 0.7.0 - 2027-01-02
 
 ### Added
