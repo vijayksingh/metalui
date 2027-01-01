@@ -1,6 +1,6 @@
 {
   "name": "@unlocalhosted/metalui-icons",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "MetalUI's icons on their own: 287 animated icons for React in three sets (product, life and frosted glass), with SVGs",
   "type": "module",
   "license": "MIT",

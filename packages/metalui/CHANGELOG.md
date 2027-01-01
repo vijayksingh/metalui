@@ -4,6 +4,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ## Unreleased
 
+## 0.7.0 - 2027-01-02
+
 ### Added
 
 - [Passcode field](https://metalui.dev/components/passcode-field): a sign-in code or a PIN, with a socket for each character. Each key drops into place as you type, and a pasted code fills the row. Pass the result of your check as `state`: a right code latches flush and the dash turns into a tick, a wrong one stays to be corrected. React and SwiftUI (`MetalPasscodeField`).
@@ -12,6 +14,9 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - [Frosted icons](https://metalui.dev/icons/frosted) in SwiftUI: `MetalFrostedIcon(.music, size: 48, tone: .cobalt, selected: isOn)`, with the same 100 names, 13 tones and poses as React. Each part springs from one pose to the next; the steps an act takes on the way are on the web only.
 - Frosted icons in the shadcn registry, one item each: `npx shadcn@latest add https://metalui.dev/r/frosted-play.json`.
 - `morphSeconds` from `@unlocalhosted/metalui/icons`: how long a morph plan takes on its spring, for drawing a morph yourself.
+- SwiftUI: a text field and a search opener (`MetalField`, `MetalSearchField`), [Folder](https://metalui.dev/components/folder), [Line handles](https://metalui.dev/components/line-handles), [Day](https://metalui.dev/components/day) and [Code card](https://metalui.dev/components/code-card). The library had none of them in SwiftUI.
+- SwiftUI: 22 components that were placeholders are written in full: Accordion, Alert dialog, Avatar, Breadcrumbs, Card, Checkbox group, Combobox, Form field, Menubar, Navigation menu, Number field, Pagination, Popover, Preview card, Radio group, Scroll area, Sheet, Sidebar, Skeleton, Split pane, Table and Textarea. Options were added to most of them; each page on the site shows its SwiftUI code.
+- The SwiftUI additions above, the frosted icons and the floating panels under Changed compile for macOS and iOS. They haven't been tried on screen yet, so treat them as a preview and report what looks wrong.
 - `MenuSection` in [Menu](https://metalui.dev/components/menu): rows under a heading such as "Sort by", with a rule above it unless it comes first. React.
 - `TooltipSide` in [Tooltip](https://metalui.dev/components/tooltip): the side that every tooltip inside it opens on, for a bar that sits under the thing it acts on. React.
 - Tab and Shift Tab step through the rows of the [Command palette](https://metalui.dev/components/command-palette), as the arrow keys do. React.
@@ -30,6 +35,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - SwiftUI: a click on a button, toggle, radio key, link or person cue no longer takes the keyboard from the field someone is typing in. Tab reaches what is pressed when the Mac's Keyboard navigation is on, as it does Apple's own. To have Tab reach all of it always, set `.environment(\.metalKeyboardStops, true)`. That used to cover tool buttons and the Island only.
 - SwiftUI: a switcher, tabs, radio keys, a radio group, ink picks and a calendar are one keyboard stop each, on what is chosen, and the arrow keys move the choice. A calendar was 42 stops, and opened with the keyboard on a day of the month before.
 - SwiftUI `MetalMorphIcon` performs the new icon's act as soon as the change is over, about 0.4 s after it starts instead of 0.8 s.
+- SwiftUI: menus, selects, tooltips, popovers and pickers open in a panel of their own, so on a Mac they can reach past the edge of the window. Tooltips no longer need `metalTooltipHost()`.
+- SwiftUI: `metalSheet` draws MetalUI's own sheet, from the trailing edge. It used to show the system's; pass `edge: .bottom` for one that rises from the bottom. A popover opens below its button, as on the web; pass `arrowEdge: .top` for the old side.
 
 ### Fixed
 
