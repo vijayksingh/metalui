@@ -353,6 +353,8 @@ extension Break {
                 add("Typing", "the same with every stop on, \(what)", use: false, click: field, then: control, keys: [31, 40], shows: ["pressed 1", "typed ok"], ring: false) { Pressed { make($0) }.environment(\.metalKeyboardStops, true) }
             }
             add("Tab", "\(what), then its key", use: false, click: field, keys: [48, key], shows: ["pressed 1"], ring: true) { Pressed { make($0) }.environment(\.metalKeyboardStops, true) }
+            // Only the Mac's own setting reaches these, so they fail unless it is on (see Break.swift, `--keyboard`).
+            if CommandLine.arguments.contains("--keyboard") { add("Setting", "\(what), then its key", use: false, click: field, keys: [48, key], shows: ["pressed 1"], ring: true) { Pressed { make($0) } } }
         }
         let right: UInt16 = 124
         every("a button") { hit in MetalButton("Save") { hit() } }

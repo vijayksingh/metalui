@@ -9,13 +9,14 @@
 //   break <folder> --layers          draws the picture from the layers, and prints which scrollers cut what is past their edge
 //   break <folder> --screen          asks macOS for the window as it is composited, which is what a person would see
 //   break <folder> --rtl             the layout of an app that reads from right to left
+//   break <folder> --keyboard        adds the "Setting" tries, for a Mac with Keyboard navigation on
 //   break <folder> --sheets          only puts the pictures taken so far on pages, twenty to each
 //   break <folder> --against <old>   lists the pictures that differ from the ones in another folder
 //
 // The "Alike" tries give rows with different names one id or value, and report a name that isn't in the picture.
 // The "Keys" tries press the same keys every time. Their names say where the choice should end; the picture says where it did.
-// SwiftUI doesn't ask the program whether the Mac's Keyboard navigation is on, and this one can't pretend it is: a try
-// that needs Tab to reach a control sets `metalKeyboardStops`.
+// A try that needs Tab to reach a control sets `metalKeyboardStops`, so it says the same on every Mac. The "Setting" tries
+// don't. They need the Mac's Keyboard navigation on, or lldb answering `IsFullTabbingEnabled` with 1.
 //
 // Links go nowhere, and nothing here can open a file picker.
 import AppKit
