@@ -18,7 +18,9 @@ Springs and distances are named on the Transitions page. This page says when to 
   middle, where a pixel is a quarter turn and a line through it goes neither way round. The dial used to guess from how far the value had jumped, and a press on the
   far side of its ring sent it to 0.
 - A drag back to where it began brings the first value back. Count from the start of the drag, never from one event to the
-  next: an amount in a sentence went from 6 hours to 7h40 on the way up and back.
+  next: an amount in a sentence went from 6 hours to 7h40 on the way up and back. Past a limit the value waits there
+  until the finger has come back.
+- Read where the pointer is, not how far it says it moved, and don't lock it: a browser puts up a banner for that.
 - Taking hold of a knob doesn't move it. A press on its track does.
 - What only shows while something is held gets looked at while it's held. Two bubbles lay on top of each other there, and
   a mouse drew the keyboard's ring.

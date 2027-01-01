@@ -55,15 +55,20 @@ export interface NumericCueProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   /** External controlled changes invalidate a gesture without restoring its obsolete value. */
   onCancel?: (reason: 'escape' | 'external' | 'pointer') => void;
 }
-interface Gesture { initial: NumericCueValue; source: string; expected: NumericCueValue; x: number; y: number; unitSteps: number; valueSteps: number; axis?: 'value' | 'unit'; cancelled?: boolean }
+interface Gesture {
+  initial: NumericCueValue; source: string; expected: NumericCueValue; cancelled?: boolean;
+  /** The pointer that holds it: where it went down and on what, and how far along it is. `raw` has not met the limits. */
+  drag?: { id: number; x: number; y: number; unit: string; raw: number; steps: number; axis?: 'value' | 'unit' };
+}
 const NO_AMOUNT: NumericCueValue = { value: Number.NaN, unit: '' };
 const same = (a: NumericCueValue, b: NumericCueValue) => a.unit === b.unit && a.value === b.value;
 
 /** How far a drag goes for one step. */
 const STEP_PX = 2;
 
-/** An inline, host-controlled numeric cue. Base UI owns the spinbutton and typing. A drag is counted here, from where it
- *  began: Base UI's own count depends on how fast the pointer went, so back at the start it showed another number.
+/** An inline, host-controlled numeric cue. Base UI owns the spinbutton and typing. A drag is counted here, by how far the
+ *  pointer is from where it went down. Base UI adds up movements: that depends on the pointer's speed, so back at the start
+ *  it showed another number, and it locks the pointer on every press, which a browser announces with a banner.
  *  With no amount or no unit to work with it is plain words: a mistake in one value never takes the text down with it. */
 export const NumericCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function NumericCue({ units, footprint, min, max, ...props }, ref) {
   const value = props.value ?? NO_AMOUNT;
@@ -89,6 +94,7 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
   const gesture = React.useRef<Gesture | null>(null);
   const current = React.useRef(value);
   const cancelledInput = React.useRef(false);
+  const pressing = React.useRef(false);
   const callbacks = React.useRef({ onValueChange, onBegin, onSourceChange, onCommit, onCancel });
   callbacks.current = { onValueChange, onBegin, onSourceChange, onCommit, onCancel };
   current.current = value;
@@ -104,7 +110,7 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
     if (gesture.current) return !gesture.current.cancelled;
     const selected = units.find(u => u.id === current.current.unit)!;
     if (callbacks.current.onBegin?.() === false) return false;
-    gesture.current = { initial: { ...current.current }, source: selected.source(tidy(current.current.value / selected.factor)), expected: { ...current.current }, x: 0, y: 0, unitSteps: 0, valueSteps: 0 };
+    gesture.current = { initial: { ...current.current }, source: selected.source(tidy(current.current.value / selected.factor)), expected: { ...current.current } };
     return true;
   };
   const finish = () => {
@@ -141,14 +147,14 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
     setTyping(false);
     gesture.current = null;
     input.current?.blur();
-    try { document.exitPointerLock(); } catch { /* Pointer lock is optional. */ }
   };
-  const convert = (direction: number) => {
+  /** To the unit `direction` places along, or, in a drag, that far from the one it began in. */
+  const convert = (direction: number, from = gesture.current?.expected.unit ?? current.current.unit) => {
     const active = gesture.current;
     if (disabled || readOnly || active?.cancelled) return;
     if (!begin()) return;
     const state = active?.expected ?? current.current;
-    const index = units.findIndex(u => u.id === state.unit);
+    const index = units.findIndex(u => u.id === from);
     const next = units[Math.max(0, Math.min(units.length - 1, index + direction))];
     if (next) publish({ value: state.value, unit: next.id }, true);
   };
@@ -181,34 +187,31 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
     if (!held) return;
     const owner = root.current?.ownerDocument.defaultView ?? window;
     const threshold = parseFloat(getComputedStyle(root.current!).getPropertyValue('--mu-space-16')) || 16;
+    const mine = (event: PointerEvent) => gesture.current?.drag?.id === event.pointerId;
     const move = (event: PointerEvent) => {
-      const active = gesture.current;
-      if (!active || active.cancelled) return;
-      active.x += event.movementX;
-      active.y += event.movementY;
-      if (!active.axis && Math.max(Math.abs(active.x), Math.abs(active.y)) >= 2) active.axis = Math.abs(active.x) > Math.abs(active.y) ? 'unit' : 'value';
-      if (active.axis === 'value') {
-        const steps = Math.trunc(-active.y / STEP_PX), by = steps - active.valueSteps;
-        active.valueSteps = steps;
-        const each = event.shiftKey ? unit.largeStep ?? 10 : event.altKey ? unit.smallStep ?? .1 : unit.step ?? 1;
-        if (by) publish({ value: active.expected.value + by * each * unit.factor, unit: unit.id }, true);
-        return;
-      }
-      if (active.axis !== 'unit') return;
-      const stops = Math.trunc(active.x / threshold);
-      const direction = Math.sign(stops - active.unitSteps);
-      while (active.unitSteps !== stops) {
-        active.unitSteps += direction;
-        convert(direction);
-      }
+      const active = gesture.current, drag = active?.drag;
+      if (!active || !drag || active.cancelled || !mine(event)) return;
+      const x = event.clientX - drag.x, y = event.clientY - drag.y;
+      if (!drag.axis && Math.max(Math.abs(x), Math.abs(y)) >= 2) drag.axis = Math.abs(x) > Math.abs(y) ? 'unit' : 'value';
+      if (!drag.axis) return;
+      const steps = drag.axis === 'value' ? Math.trunc(-y / STEP_PX) : Math.trunc(x / threshold), by = steps - drag.steps;
+      if (!by) return;
+      drag.steps = steps;
+      if (drag.axis === 'unit') { convert(steps, drag.unit); return; }
+      const each = event.shiftKey ? unit.largeStep ?? 10 : event.altKey ? unit.smallStep ?? .1 : unit.step ?? 1;
+      // Past a limit the amount waits there until the pointer has come back.
+      drag.raw += by * each * unit.factor;
+      publish({ value: drag.raw, unit: unit.id }, true);
     };
-    const up = () => {
+    const up = (event: PointerEvent) => {
+      if (!mine(event)) return;
       const active = gesture.current;
       // A click that went nowhere opens the number for typing. It used to take the keys without showing them.
-      if (!active || active.cancelled || active.axis || !allowTyping || disabled || readOnly) { finish(); return; }
+      if (!active || active.cancelled || active.drag?.axis || !allowTyping || disabled || readOnly) { finish(); return; }
+      active.drag = undefined;
       setHeld(false); setTyping(true); input.current?.select();
     };
-    const abort = () => cancel('pointer');
+    const abort = (event: PointerEvent) => { if (mine(event)) cancel('pointer'); };
     owner.addEventListener('pointermove', move, true);
     owner.addEventListener('pointerup', up, true);
     owner.addEventListener('pointercancel', abort, true);
@@ -228,24 +231,32 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
       if (next === null || details.reason === 'scrub' || (!allowTyping && details.reason !== 'keyboard')) return;
       publish({ value: next * unit.factor, unit: unit.id }, details.reason === 'keyboard');
     }} onValueCommitted={() => { if (!held) finish(); }} {...props}>
-    <TooltipProvider><Tooltip label={help} disabled={disabled || !!resolved || !hint} wrap><BaseNumberField.ScrubArea direction="vertical"
-      className="mu-numeric-cue-face block cursor-ns-resize"
-      onPointerDownCapture={() => {
-        if (disabled || readOnly) return;
+    <TooltipProvider><Tooltip label={help} disabled={disabled || !!resolved || !hint} wrap><span
+      className="mu-numeric-cue-face block cursor-ns-resize select-none touch-none"
+      onPointerDown={event => {
+        if (disabled || readOnly || event.button !== 0 || !event.isPrimary) return;
         cancelledInput.current = false;
         // Finish the previous field's blur transaction before capturing this source range.
+        pressing.current = true;
         input.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+        pressing.current = false;
         setTyping(false);
-        if (begin()) setHeld(true);
+        if (!begin() || !gesture.current) return;
+        const { value: raw, unit: from } = gesture.current.expected;
+        gesture.current.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, unit: from, raw, steps: 0 };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setHeld(true);
       }}
+      // The press has put the keyboard on the number: the browser would take it off again.
+      onMouseDown={event => event.preventDefault()}
       onDoubleClick={() => { if (allowTyping && !readOnly && !disabled) { setTyping(true); input.current?.focus(); } }}>
       <Mark kind={kind} meaning={held && !reading ? undefined : meaning} meaningLabel={`${label}, ${formatted}`} raw={raw || disabled || readOnly} resolved={hint ? resolved : undefined} data-reveal={hint && held && resolved ? true : undefined} className="block">
         <SwapText value={raw ? words : formatted} />
       </Mark>
-    </BaseNumberField.ScrubArea></Tooltip></TooltipProvider>
+    </span></Tooltip></TooltipProvider>
     <BaseNumberField.Input {...inputAria} ref={input} role="spinbutton" aria-label={label} aria-valuemin={min / unit.factor} aria-valuemax={max / unit.factor} aria-valuenow={amount} aria-valuetext={resolved ? `${formatted}, ${resolved}` : `${formatted}, ${unit.label}`} title={hint ? help : undefined}
       className="mu-numeric-cue-input text-entry absolute inset-0 w-full bg-transparent p-0 border-0 rounded-none text-inherit focus-visible:focus-ring"
-      onFocus={() => { if (!held) { cancelledInput.current = false; if (begin()) setTyping(allowTyping); } }} onBlur={() => { setTyping(false); finish(); }}
+      onFocus={() => { if (!held && !pressing.current) { cancelledInput.current = false; if (begin()) setTyping(allowTyping); } }} onBlur={() => { setTyping(false); finish(); }}
 
       onBeforeInput={event => { if (!allowTyping) event.preventDefault(); }} onPaste={event => { if (!allowTyping) event.preventDefault(); }}
       onKeyDown={event => {

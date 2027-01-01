@@ -7,7 +7,7 @@ import { buttonClasses } from '../button/button';
 import { SwapText } from '../../motion/swap';
 import { refuse } from '../../motion/refuse';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
-import { knownFormat, knownLocales } from '../../text/values';
+import { knownFormat, knownLocales, tidy } from '../../text/values';
 
 /* ─────────────────────────────────────────────────────────
  * NUMBER FIELD, a number you step, scrub or type, on Base UI NumberField
@@ -16,7 +16,8 @@ import { knownFormat, knownLocales } from '../../text/values';
  *             (the button press) and turns the value one drum step on the settle spring:
  *             + rolls up (the new number comes from below), − rolls down; holding repeats
  *   arrows    ↑ ↓ step the same way; Shift steps by 10
- *   scrub     drag the label sideways: each change turns the drum the way it went
+ *   scrub     drag the label sideways, one step for 2 px, counted from where it began: back there, the first number is
+ *             back. Each change turns the drum the way it went. Past a limit it waits until the pointer has come back
  *   limit     at min or max that keycap disables; an arrow past it shakes only the digits
  *             on the refusal spring (a nest aside)
  *   type      plain text while typing (no drum); it commits and formats on blur
@@ -36,6 +37,8 @@ const WINDOW = 'mu-number-field-window relative grid flex-1 min-w-0 h-full place
 const INPUT = 'mu-number-field-input text-entry col-start-1 row-start-1 w-full min-w-0 h-full p-0 border-0 outline-none bg-transparent text-center type-lead tabular-nums text-ink caret-field-field-caret data-[turning]:text-transparent';
 const DRUM = 'mu-number-field-drum col-start-1 row-start-1 pointer-events-none type-lead tabular-nums text-ink';
 
+/** How far the label is dragged for one step. */
+const STEP_PX = 2;
 const STEPPED = new Set(['increment-press', 'decrement-press', 'keyboard', 'wheel', 'scrub']);
 
 export interface NumberFieldProps extends Omit<BaseNumberField.Root.Props, 'className' | 'children'> {
@@ -65,6 +68,47 @@ function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase',
   const known = (n: number | null | undefined) => (n == null || Number.isFinite(n) ? n : null);
   const shown = value !== undefined ? known(value) ?? null : current;
   const labelId = React.useId();
+  // What the host was told last. Two moves can come before it has drawn the first.
+  const told = React.useRef(shown);
+  told.current = shown;
+  const change = (next: number | null, details: BaseNumberField.Root.ChangeEventDetails) => {
+    const prev = told.current;
+    onValueChange?.(next, details);
+    if (details.isCanceled) return;
+    told.current = next;
+    if (value === undefined) setCurrent(next);
+    if (STEPPED.has(details.reason) && prev != null && next != null && next !== prev) {
+      setTurn((t) => ({ n: (t?.n ?? 0) + 1, dir: next > prev ? 'up' : 'down' }));
+    }
+  };
+  // Base UI's own label adds up the pointer's movements, so what it ends on depends on their speed, and it locks the pointer.
+  const drag = React.useRef<{ id: number; x: number; steps: number; raw: number } | null>(null);
+  const grab = (e: React.PointerEvent) => {
+    const field = input.current;
+    if (e.button !== 0 || !e.isPrimary || !field || field.disabled || field.readOnly) return;
+    field.focus({ preventScroll: true });
+    drag.current = { id: e.pointerId, x: e.clientX, steps: 0, raw: shown ?? Math.min(max ?? 0, Math.max(min ?? 0, 0)) };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const scrub = (e: React.PointerEvent) => {
+    const held = drag.current;
+    if (!held || held.id !== e.pointerId) return;
+    const steps = Math.trunc((e.clientX - held.x) / STEP_PX), by = steps - held.steps;
+    if (!by) return;
+    held.steps = steps;
+    const one = (n: unknown, usual: number) => (typeof n === 'number' ? n : usual);
+    held.raw += by * (e.shiftKey ? one(moves(largeStep), 10) : e.altKey ? one(moves(smallStep), 0.1) : one(moves(step), 1));
+    const next = tidy(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, held.raw)));
+    if (next === told.current) return;
+    const details = { reason: 'scrub', event: e.nativeEvent, trigger: undefined, direction: Math.sign(by), isCanceled: false, isPropagationAllowed: false, cancel() { details.isCanceled = true; }, allowPropagation() { details.isPropagationAllowed = true; } };
+    change(next, details as unknown as BaseNumberField.Root.ChangeEventDetails);
+  };
+  const drop = (e: React.PointerEvent) => {
+    if (drag.current?.id !== e.pointerId) return;
+    const moved = drag.current.steps !== 0 || told.current !== drag.current.raw;
+    drag.current = null;
+    if (moved) props.onValueCommitted?.(told.current, { reason: 'scrub', event: e.nativeEvent } as unknown as BaseNumberField.Root.CommitEventDetails);
+  };
 
   // The drum shows exactly what the input shows (its formatted text), read after each render.
   useIsoLayoutEffect(() => { if (input.current) setFace(input.current.value); }, [shown]);
@@ -80,8 +124,7 @@ function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase',
   return (
     <BaseNumberField.Root
       className={className ? `${ROOT} ${className}` : ROOT}
-      value={known(value)}
-      defaultValue={known(defaultValue) ?? undefined}
+      value={shown}
       min={min}
       max={max}
       step={moves(step)}
@@ -89,20 +132,12 @@ function Root({ label, decrementLabel = 'Decrease', incrementLabel = 'Increase',
       largeStep={moves(largeStep)}
       locale={knownLocales(locale)}
       format={knownFormat(format)}
-      onValueChange={(next, details) => {
-        const prev = shown;
-        if (value === undefined) setCurrent(next);
-        if (STEPPED.has(details.reason) && prev != null && next != null && next !== prev) {
-          setTurn((t) => ({ n: (t?.n ?? 0) + 1, dir: next > prev ? 'up' : 'down' }));
-        }
-        onValueChange?.(next, details);
-      }}
+      onValueChange={change}
       {...props}
     >
       {label != null && (
-        <BaseNumberField.ScrubArea className="w-fit max-w-full">
-          <span id={labelId} className={LABEL}>{label}</span>
-        </BaseNumberField.ScrubArea>
+        // The press puts the keyboard in the field: the browser would take it off again.
+        <span id={labelId} className={`${LABEL} touch-pan-y`} onPointerDown={grab} onPointerMove={scrub} onPointerUp={drop} onPointerCancel={drop} onMouseDown={(e) => e.preventDefault()}>{label}</span>
       )}
       <BaseNumberField.Group className={GROUP} data-invalid={invalid ? '' : undefined}>
         <BaseNumberField.Decrement className={KEY} aria-label={decrementLabel}><Icon name="minus" size={16} className="size-number-field-key-glyph!" /></BaseNumberField.Decrement>

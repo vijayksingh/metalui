@@ -14,7 +14,7 @@ import { ENUM_CUE_STOP } from './gesture.generated';
 import { listed, textOf } from '../../text/values';
 
 /** What a pull up or down would bring, each on a tip's plate: it lies over the lines around the sentence. */
-const NEIGHBOUR = 'absolute start-0 rounded-tooltip-radius px-tooltip-pad-x py-tooltip-pad-y recipe-tooltip text-tooltip-ink type-tooltip';
+const NEIGHBOUR = 'absolute start-0 z-tooltip-z rounded-tooltip-radius px-tooltip-pad-x py-tooltip-pad-y recipe-tooltip text-tooltip-ink type-tooltip';
 
 export interface EnumCueChoice {
   /** Complete words written into the host source, such as #todo. */

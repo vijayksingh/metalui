@@ -76,6 +76,7 @@ const LiveDate = React.forwardRef<HTMLSpanElement, DateCueProps>(function LiveDa
   const changed = React.useRef(false);
   const capturedWords = React.useRef<string | undefined>(undefined);
   const pending = React.useRef<(() => void) | null>(null);
+  const pressed = React.useRef<{ id: number; target: EventTarget } | null>(null);
   const [open, setOpen] = React.useState(false);
   const popupId = React.useId();
   const hintId = React.useId();
@@ -95,7 +96,9 @@ const LiveDate = React.forwardRef<HTMLSpanElement, DateCueProps>(function LiveDa
   const openCalendar = () => {
     if (disabled || readOnly) return;
     stopHold();
-    try { document.exitPointerLock(); } catch { /* A normal touch press does not use pointer lock. */ }
+    // The calendar takes over from the press that opened it: the day under the pointer stays as it is.
+    const held = pressed.current; pressed.current = null;
+    if (held) held.target.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: held.id }));
     setOpen(true);
   };
   const hold = (event: React.PointerEvent<HTMLSpanElement>) => {
@@ -107,9 +110,10 @@ const LiveDate = React.forwardRef<HTMLSpanElement, DateCueProps>(function LiveDa
     const delay = parseFloat(css.getPropertyValue('--mu-r-button-hold-duration'));
     const tolerance = parseFloat(css.getPropertyValue('--mu-space-2'));
     if (!Number.isFinite(delay) || delay <= 0) return;
-    let distance = 0;
-    const cancel = () => stopHold();
-    const move = (movement: PointerEvent) => { distance += Math.abs(movement.movementX) + Math.abs(movement.movementY); if (distance >= tolerance) stopHold(); };
+    const { pointerId, clientX, clientY, target } = event;
+    pressed.current = { id: pointerId, target };
+    const cancel = (now: PointerEvent) => { if (now.pointerId === pointerId) { pressed.current = null; stopHold(); } };
+    const move = (now: PointerEvent) => { if (now.pointerId === pointerId && Math.hypot(now.clientX - clientX, now.clientY - clientY) >= tolerance) stopHold(); };
     const timer = owner.setTimeout(openCalendar, delay);
     owner.addEventListener('pointermove', move, true); owner.addEventListener('pointerup', cancel, true); owner.addEventListener('pointercancel', cancel, true);
     pending.current = () => { owner.clearTimeout(timer); owner.removeEventListener('pointermove', move, true); owner.removeEventListener('pointerup', cancel, true); owner.removeEventListener('pointercancel', cancel, true); };

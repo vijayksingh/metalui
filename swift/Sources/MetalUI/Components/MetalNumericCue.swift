@@ -65,6 +65,8 @@ public struct MetalNumericCue: View {
     @State private var expected: MetalNumericCueValue?
     @State private var axis: Axis?
     @State private var lastStop = 0
+    /// What a drag comes to before the limits: past one, the amount waits there until the pointer has come back.
+    @State private var unheld: Double?
     @State private var blockedDrag = false
 
     public init(_ label: String, value: Binding<MetalNumericCueValue>, units: [MetalNumericCueUnit],
@@ -191,14 +193,14 @@ public struct MetalNumericCue: View {
     }
     private func commit() {
         let active = initial != nil
-        initial = nil; initialSource = nil; expected = nil; held = false; axis = nil; lastStop = 0
+        initial = nil; initialSource = nil; expected = nil; held = false; axis = nil; lastStop = 0; unheld = nil
         if active { onCommit() }
     }
     private func cancel(_ reason: MetalNumericCueCancelReason) {
         guard let original = initial else { return }
         let originalSource = initialSource
         let wasHeld = held
-        initial = nil; initialSource = nil; expected = nil; held = false; typing = false; focused = false; axis = nil; lastStop = 0
+        initial = nil; initialSource = nil; expected = nil; held = false; typing = false; focused = false; axis = nil; lastStop = 0; unheld = nil
         if reason != .external {
             value = original
             if let originalSource { onSourceChange(originalSource) }
@@ -213,8 +215,9 @@ public struct MetalNumericCue: View {
     private func step(_ direction: Double, amount: Double) {
         publish(MetalNumericCueValue(value: (value.value + direction * amount * unit.factor).metalTidy, unit: value.unit), detent: true)
     }
-    private func convert(_ direction: Int) {
-        guard let index = units.firstIndex(where: { $0.id == value.unit }) else { return }
+    /// To the unit `direction` places along, or, in a drag, that far from the one it began in.
+    private func convert(_ direction: Int, from start: String? = nil) {
+        guard let index = units.firstIndex(where: { $0.id == start ?? value.unit }) else { return }
         let next = units[min(units.count - 1, max(0, index + direction))]
         publish(MetalNumericCueValue(value: value.value, unit: next.id), detent: true)
     }
@@ -226,7 +229,7 @@ public struct MetalNumericCue: View {
         let stops: Int
         if axis == .horizontal {
             stops = Int(whole: (Double(x) / Double(MetalSpace.s16)).rounded(.towardZero))
-            while stops != lastStop { let direction = stops > lastStop ? 1 : -1; lastStop += direction; convert(direction) }
+            if stops != lastStop { lastStop = stops; convert(stops, from: initial?.unit) }
         } else {
             stops = Int(whole: (Double(-y) / Double(MetalSpace.s2)).rounded(.towardZero))
             var amount = unit.step
@@ -235,7 +238,10 @@ public struct MetalNumericCue: View {
             else if NSEvent.modifierFlags.contains(.option) { amount = unit.smallStep }
             #endif
             let difference = stops - lastStop; lastStop = stops
-            if difference != 0 { step(Double(difference), amount: amount) }
+            guard difference != 0 else { return }
+            let next = (unheld ?? value.value) + Double(difference) * amount * unit.factor
+            unheld = next
+            publish(MetalNumericCueValue(value: next.metalTidy, unit: value.unit), detent: true)
         }
     }
     private func handleKey(_ press: KeyPress) -> KeyPress.Result {
