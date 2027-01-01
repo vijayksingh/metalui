@@ -31,7 +31,7 @@ import { ReadsAs } from '../../theme/reading';
  * Reduce Motion: keys fade in place; nothing travels or rattles; the well changes size at once.
  * ───────────────────────────────────────────────────────── */
 
-const WELL = 'mu-tag-field relative block box-border min-w-combobox-min-width overflow-clip cursor-text recipe-well-field focus-within:focus-ring-flush has-[.mu-tag:focus-visible]:outline-none data-disabled:opacity-field-state-disabled data-disabled:cursor-default data-invalid:invalid-ring transition-textarea-grow reduced-motion:transition-none';
+const WELL = 'mu-tag-field relative block box-border min-w-combobox-min-width overflow-clip cursor-text recipe-well-field not-has-[.mu-tag:focus-visible]:focus-within:focus-ring-flush data-disabled:opacity-field-state-disabled data-disabled:cursor-default data-invalid:invalid-ring transition-textarea-grow reduced-motion:transition-none';
 const SIZE = {
   regular: 'rounded-field-regular-radius',
   compact: 'rounded-field-compact-radius',

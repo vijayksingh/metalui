@@ -49,7 +49,10 @@ export interface TooltipProps {
 
 /* Styled with the theme's utilities (the tooltip recipe): the chip fades in and out in a tenth of a second. */
 const POSITIONER = 'mu-tooltip-positioner z-tooltip-z';
-const POPUP = 'mu-tooltip box-border wrap-anywhere overflow-x-clip text-ellipsis max-w-tooltip-max-width py-tooltip-pad-y px-tooltip-pad-x rounded-tooltip-radius pointer-events-none type-tooltip text-tooltip-ink recipe-tooltip transition-tooltip data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none';
+const POPUP = 'mu-tooltip box-border max-w-tooltip-max-width py-tooltip-pad-y px-tooltip-pad-x rounded-tooltip-radius pointer-events-none type-tooltip text-tooltip-ink recipe-tooltip transition-tooltip data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none';
+/* A name keeps to one line and ends in an ellipsis. A sentence wraps, inside a long word too. */
+const ONE_LINE = 'whitespace-nowrap overflow-x-clip text-ellipsis';
+const WRAPPED = 'whitespace-normal wrap-anywhere overflow-x-clip';
 const KEY = 'mu-tooltip-key text-tooltip-key-ink';
 
 /** The chip's place, in the colorway and motion of its trigger. */
@@ -78,7 +81,7 @@ function TooltipRoot({ label, shortcut, side: named, children, open, onOpenChang
       <BaseTooltip.Trigger ref={trigger} delay={delay} render={children} />
       <BaseTooltip.Portal>
         <Place trigger={trigger} className={POSITIONER} side={side} sideOffset={offset ?? gap()} collisionPadding={8}>
-          <BaseTooltip.Popup className={`${POPUP} ${wrap ? 'whitespace-normal' : 'whitespace-nowrap'}${className ? ` ${className}` : ''}`} data-wrap={wrap ? '' : undefined}>
+          <BaseTooltip.Popup className={`${POPUP} ${wrap ? WRAPPED : ONE_LINE}${className ? ` ${className}` : ''}`} data-wrap={wrap ? '' : undefined}>
             {label}
             {shortcut && <span className={KEY}> · {shortcut}</span>}
           </BaseTooltip.Popup>
