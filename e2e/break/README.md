@@ -17,6 +17,9 @@ What a component has to survive is written in `docs/ROBUSTNESS.md`.
 - **Pages** (`sweep` in `rig.tsx`): opens docs pages and lists words that are cut off. A fix that is too
   eager shows up here.
 
+- **Right to left** (`mirror.mjs`): loads each component page from left to right and from right to left, and lists
+  what isn't at the mirror image of its usual place. `node e2e/break/mirror.mjs switch` with the docs site running.
+
 It reports crashes, React's warnings, `NaN` or `undefined` on the page, anything that runs past its place,
 words cut without an ellipsis, and layers left behind. It can't judge meaning: a wrong label, lost focus or a
 picture that never loads looks fine to it. Read the component too.
