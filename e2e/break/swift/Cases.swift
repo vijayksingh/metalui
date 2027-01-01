@@ -639,7 +639,7 @@ extension Break {
         add("Reviewed", "a select clicked twice: shut", use: false, click: CGPoint(x: 60, y: 16), then: CGPoint(x: 60, y: 16), lacks: ["Low"]) { Hold(Optional(1)) { v in MetalSelect("Priority", selection: v, options: [MetalSelectOption(1, label: "High"), MetalSelectOption(2, label: "Low")]) } }
         add("Reviewed", "a menu button clicked twice: shut", use: false, click: CGPoint(x: 30, y: 14), then: CGPoint(x: 30, y: 14), lacks: ["Duplicate"]) { Opened { open in MetalButton("Open") { open.wrappedValue.toggle() }.metalMenu(isPresented: open, items: [MetalMenuItem("Duplicate") {}]) } }
         add("Reviewed", "a combobox in a form field that isn't accepted: red, and why", use: false, shows: ["Choose a city."]) { Hold(Optional<String>.none) { v in MetalFormField("City", error: "Choose a city.") { MetalCombobox("City", items: ["Rome", "Oslo"], selection: v) } } }
-        add("Reviewed", "a date picker clicked twice: shut", use: false, click: CGPoint(x: 100, y: 16), then: CGPoint(x: 100, y: 16)) { Hold(Optional(Date(timeIntervalSince1970: 1_798_700_000))) { v in MetalDatePicker("Due", selection: v) } }
+        add("Reviewed", "a date picker clicked twice: shut", use: false, click: CGPoint(x: 100, y: 16), then: CGPoint(x: 100, y: 16), lacks: ["Today"]) { Hold(Optional(Date(timeIntervalSince1970: 1_798_700_000))) { v in MetalDatePicker("Due", selection: v) } }
     }
 
     /// What a host app asked for in November, which nobody had seen running.
