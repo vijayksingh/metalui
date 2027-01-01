@@ -300,6 +300,12 @@ The launch checklist was written on 1 October, at 0.3.3, and hadn't been touched
 - **What couldn't be tried:** SwiftUI takes the Mac's Keyboard navigation setting from the system itself. We tried four ways to make one program believe it is on, and none works, so someone has to switch it on for a minute.
 - **Media hooks:** each ported component beside its web version; the split pane before and after; the two sizes of `AI.md`.
 
+**0.7.0, the same night.** The owner asked for everything to be pushed, and then for the release.
+
+- **What the push showed:** GitHub's checks were red within two minutes. Under the rule of no checks while building, nobody had run them for 104 commits. They stop at the first finding, so it took four pushes to see them all. Two findings were bookkeeping. One was real: a slider's tick label was 96 pixels wide at most on our site, and 384 in an app that copies the component, because that app counts its sizes in fours.
+- **What compiled first time:** some 10,000 lines of SwiftUI that had only ever been read. Three rounds of independent reading had taken the errors out beforehand.
+- **What we chose:** the release went out before the new SwiftUI components had been seen on screen, and the notes say so.
+
 ## Open gaps
 
 As of 2027-01-02, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
@@ -310,15 +316,14 @@ As of 2027-01-02, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 - The three feature tests that no longer matched the morphing page are corrected, and haven't been run.
 - The SwiftUI versions of the code field, tag field and tree have been clicked and typed in at random on a Mac, off screen. Nobody has used them by hand, or on a phone. The SwiftUI code field edits only from the end, as Apple's own passcode entry does, so a wrong digit in the middle means deleting back to it.
 - Touch was tried in a simulated phone browser only. No MetalUI component from this week has been used on a real phone.
-- Main went to GitHub and the live site on 2 January, ahead of a release. The site now documents things that npm's 0.6.0 doesn't have, such as the Passcode field, Tag field and Tree, and the components it hands out for copying ask for 0.6.0. The next release closes that.
 - With the Mac's Keyboard navigation on, a SwiftUI control should be one stop with a green ring. Nobody has seen that yet: no program can pretend the setting is on. The tries for it are ready (`break … --keyboard`).
-- The 28 SwiftUI components written on 2 January (22 that were placeholders, the text and search fields, Folder, Line handles, Day and Code card) haven't been compiled or looked at yet.
+- The 28 SwiftUI components written on 2 January (22 that were placeholders, the text and search fields, Folder, Line handles, Day and Code card) went out in 0.7.0 without having been seen on screen. They compile for Mac and iPhone on GitHub, and the release notes call them a preview.
 - The SwiftUI morphs haven't been seen in between: the breaking tool never counts as the front app, and the icons hold still then. It says it is in front from the next build on.
 - At 16 points a SwiftUI morph fades from its last frame to the small drawing of pause, group, tidy and send away. Written on 2 January, not seen yet.
 - Four more feature tests failed on GitHub for 0.6.0 (949 of 959 passed, three more on a second try): the hold-to-delete lid, the AI composer under reduced motion, the off-screen spinner and the icon detail pages. The lid, the spinner and the composer were each tried on the live site and work. The detail pages ran out of time taking screenshots. GitHub's slow machine is the likely cause of all four.
 - The launch film was opened in Remotion 4.0.551 on 2 January: five moments of it draw, with no errors. It hasn't been rendered since the update.
-- The SwiftUI frosted icons haven't been compiled or looked at yet. They go straight from pose to pose, without the steps the web's acts take on the way, and nothing moves when previous, next or the snow globe is selected.
-- npm doesn't yet let GitHub publish `@unlocalhosted/metalui-icons`. Until the owner allows it, the next release will stop at the icons package, after MetalUI itself has gone out. The command is in `docs/RELEASING.md`.
+- The SwiftUI frosted icons compile and haven't been looked at yet. They go straight from pose to pose, without the steps the web's acts take on the way, and nothing moves when previous, next or the snow globe is selected.
+- npm doesn't yet let GitHub publish `@unlocalhosted/metalui-icons`. So 0.7.0 stopped there on 2 January: MetalUI is on 0.7.0, the icons package on 0.6.0, and the GitHub release page wasn't made. Once the owner allows it (the command is in `docs/RELEASING.md`), running the failed job again does both.
 - Keyboard stops (`metalKeyboardStops`) are SwiftUI only. The web needs none: Tab reaches every control there.
 - React Plumber's ledgers hold 3,657 places of known drift in the library and 1,259 in the docs site; 29 are paid down by hand. Since 0.11 (ledgers re-recorded on 2026-12-11: 1,259 in the site, 3,657 in the library) Plumber can fix recorded debt once a person picks the token. The configs don't yet name the site's component folders or the library's `mu-` part names, which 0.11 proposes.
 - The November host fixes (chapter 7) have tries now, and wait for the next build to be seen.
@@ -349,11 +354,11 @@ As of 2027-01-02, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 
 ## Shipped · 2026-W47
 
-- (on main, not released) Menu headings, tooltip sides, palette keyboard stepping, a minimum pointer target, contrast fixes for code and link paths. [Ch. 7](#7-what-a-host-app-needs-1823-november)
+- (0.6.0) Menu headings, tooltip sides, palette keyboard stepping, a minimum pointer target, contrast fixes for code and link paths. [Ch. 7](#7-what-a-host-app-needs-1823-november)
 
 ## Shipped · 2026-W48
 
-- (on main, not released) Tool buttons and the Island capsule can be keyboard stops in a host app. [Ch. 7](#7-what-a-host-app-needs-1823-november)
+- (0.6.0) Tool buttons and the Island capsule can be keyboard stops in a host app. [Ch. 7](#7-what-a-host-app-needs-1823-november)
 
 ## Shipped · 2026-W50
 
@@ -376,7 +381,9 @@ As of 2027-01-02, from `docs/LAUNCH_CHECKLIST.md` and `docs/BACKLOG.md`:
 ## Shipped · 2026-W53
 
 - MetalUI's 287 icons install on their own, without the components: `npm install @unlocalhosted/metalui-icons`. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
-- (on main, not released) Three new components on web and SwiftUI: a field for sign-in codes and PINs, a field that holds several tags, and a tree whose branches open like drawers. [Ch. 9](#three-controls-the-library-lacked-31-december)
-- (on main, not released) Every component takes a long word, a bad number or date, or a repeated entry without breaking the page, and `docs/ROBUSTNESS.md` says what each one does instead. [Ch. 9](#breaking-everything-on-purpose-31-december)
-- (on main, not released) The same holds in SwiftUI, where a bad value used to stop the app: 864 tries, no crash. [Ch. 9](#swiftui-broken-on-purpose-too-31-december)
-- (on main, not released) Menus, selects and dialogs can be read in 140 ms and are gone in 100, a selection lands exactly, and buttons answer the pointer. [Ch. 9](#how-it-feels-31-december)
+- (0.7.0) Three new components on web and SwiftUI: a field for sign-in codes and PINs, a field that holds several tags, and a tree whose branches open like drawers. [Ch. 9](#three-controls-the-library-lacked-31-december)
+- (0.7.0) Every component takes a long word, a bad number or date, or a repeated entry without breaking the page, and `docs/ROBUSTNESS.md` says what each one does instead. [Ch. 9](#breaking-everything-on-purpose-31-december)
+- (0.7.0) The same holds in SwiftUI, where a bad value used to stop the app: 864 tries, no crash. [Ch. 9](#swiftui-broken-on-purpose-too-31-december)
+- (0.7.0) Menus, selects and dialogs can be read in 140 ms and are gone in 100, a selection lands exactly, and buttons answer the pointer. [Ch. 9](#how-it-feels-31-december)
+- (0.7.0) On a right-to-left page, sliders, switches, calendars and the arrow keys work the right way round, without any setup. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
+- (0.7.0, preview) The SwiftUI library has every component the web has, and the 100 frosted icons. They compile for Mac and iPhone and haven't been tried on screen yet. [Ch. 9](#9-the-frosted-icons-come-over-27-december)
