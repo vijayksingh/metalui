@@ -51,7 +51,6 @@ MetalCombobox("Choose a city", items: cities, selection: $city)
 - A combobox input with a listbox; ↑ ↓ move the highlight, ↩ chooses, Esc closes, typing filters. Name it with a visible label or `aria-label`.
 - The field keeps the keyboard while the list is open. Typed words that were not chosen give way to the value when it closes, and emptying the field takes the value away. Esc in a closed field does the same.
 - Return with no row lit closes the list and is the form's.
-- SwiftUI: Home and End go to the first and last row while the list is open; on the web they move in the text.
 
 ## Rules
 

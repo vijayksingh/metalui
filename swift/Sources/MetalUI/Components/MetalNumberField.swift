@@ -119,6 +119,7 @@ public struct MetalNumberField: View {
                 case .ended: if scrubbed == nil { NSCursor.arrow.set() }
                 }
             }
+            .onDisappear { if scrubbed != nil { NSCursor.arrow.set() } }
             #endif
             // The input has the name.
             .accessibilityHidden(true)
@@ -182,10 +183,10 @@ public struct MetalNumberField: View {
         let able = mutable && canGo(way)
         return MetalNumberKey(icon: icon, able: able, move: { press(way) })
             // A field that is disabled dims as one thing, so a key in it doesn't dim again.
-            .disabled(isEnabled && !canGo(way))
+            .disabled(isEnabled && !able)
             .environment(\.isEnabled, true)
             .allowsHitTesting(mutable)
-            .accessibilityLabel([verb, label].filter { !$0.isEmpty }.joined(separator: " "))
+            .accessibilityLabel("\(verb) \(name)")
             .accessibilityHidden(!mutable)
     }
 
@@ -245,6 +246,8 @@ public struct MetalNumberField: View {
         // Anything that isn't part of a number is dropped, and this is asked again about what is left.
         guard kept == now else { draft = kept; return }
         typed = true
+        // What is typed is seen at once, whatever the drum was doing.
+        turning = false
         if let number = read(now) { value = hold(number) }
     }
 

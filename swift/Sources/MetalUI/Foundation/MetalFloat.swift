@@ -28,6 +28,14 @@ struct MetalFloatPlan: Equatable {
     var takesPointer: Bool
     var closesOutside: Bool
     var slides: Bool
+    /// How far round the trigger a click still counts as one on it, from its left, top, right and bottom.
+    var spares: EdgeInsets = EdgeInsets()
+
+    /// The trigger with that room round it, with y going down.
+    func own(_ trigger: CGRect) -> CGRect {
+        CGRect(x: trigger.minX - spares.leading, y: trigger.minY - spares.top,
+               width: trigger.width + spares.leading + spares.trailing, height: trigger.height + spares.top + spares.bottom)
+    }
 }
 
 // MARK: Where it goes
@@ -147,11 +155,17 @@ struct MetalFloatPlate: Equatable {
 
 private struct MetalFloatStateKey: EnvironmentKey { static let defaultValue: MetalFloatState? = nil }
 private struct MetalFloatWidthKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
+private struct MetalInFloatKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
     /// Set inside a panel whose shadows are drawn for it, in a window underneath.
     var metalFloatState: MetalFloatState? {
         get { self[MetalFloatStateKey.self] }
         set { self[MetalFloatStateKey.self] = newValue }
+    }
+    /// Inside a panel, which shuts itself on a click outside.
+    var metalInFloat: Bool {
+        get { self[MetalInFloatKey.self] }
+        set { self[MetalInFloatKey.self] = newValue }
     }
     /// Inside a panel, how wide the thing it opened from is.
     var metalFloatWidth: CGFloat? {
@@ -202,9 +216,11 @@ private struct MetalFloatRoot: View {
             }
             .modifier(MetalFloatMotion(state: state))
             .fixedSize()
+            #if canImport(AppKit)
             .offset(x: state.spot.minX, y: state.spot.minY)
             .offset(x: -state.corner.x, y: -state.corner.y)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            #endif
             // Places are counted from the left. The panel inside reads its own way: its environment is set closer to it.
             .metalFromLeft()
             .ignoresSafeArea()
@@ -218,6 +234,7 @@ private extension AnyView {
         AnyView(
             self.environment(\.metalFloatWidth, width)
                 .environment(\.metalFloatState, state)
+                .environment(\.metalInFloat, true)
                 .environment(\.lineLimit, nil)
                 .environment(\.metalButtonGroup, nil)
                 .environment(\.self, environment)
@@ -274,6 +291,7 @@ extension View {
     ///     the keyboard stays where it is, as under a field that lists what it found.
     ///   - closesOutside: a click anywhere else closes it. A click on this view doesn't: its own action decides.
     ///   - slides: the panel glides after this view when it moves, as one plate does along a row of words.
+    ///   - spares: how far round this view a click still counts as one on it: the other words of its bar.
     ///   - onHover: whether the pointer is over the panel.
     func metalFloat<Panel: View>(
         isPresented: Binding<Bool>,
@@ -284,10 +302,11 @@ extension View {
         takesPointer: Bool = true,
         closesOutside: Bool = true,
         slides: Bool = false,
+        spares: EdgeInsets = EdgeInsets(),
         onHover: ((Bool) -> Void)? = nil,
         @ViewBuilder panel: @escaping () -> Panel
     ) -> some View {
-        let plan = MetalFloatPlan(edge: edge, align: align, gap: gap, takesKeyboard: takesKeyboard, takesPointer: takesPointer, closesOutside: closesOutside, slides: slides)
+        let plan = MetalFloatPlan(edge: edge, align: align, gap: gap, takesKeyboard: takesKeyboard, takesPointer: takesPointer, closesOutside: closesOutside, slides: slides, spares: spares)
         return modifier(MetalFloatModifier(isPresented: isPresented, plan: plan, onHover: onHover, panel: panel))
     }
 
@@ -401,6 +420,7 @@ private struct MetalFloatShade: View {
                 .offset(x: state.spot.minX, y: state.spot.minY)
                 .offset(x: plate.reach - state.corner.x, y: plate.reach - state.corner.y)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .metalFromLeft()
                 .ignoresSafeArea()
         }
     }
@@ -665,7 +685,12 @@ private struct MetalFloatBridge: NSViewRepresentable {
             if here === window { return }
             at = here.parent
         }
-        if let trigger, event.window === trigger.window, trigger.bounds.contains(trigger.convert(event.locationInWindow, from: nil)) { return }
+        if let trigger, event.window === trigger.window {
+            let at = trigger.convert(event.locationInWindow, from: nil), bounds = trigger.bounds
+            // An AppKit view counts from its bottom.
+            let own = plan.own(CGRect(x: bounds.minX, y: .zero, width: bounds.width, height: bounds.height))
+            if own.contains(CGPoint(x: at.x, y: trigger.isFlipped ? at.y - bounds.minY : bounds.maxY - at.y)) { return }
+        }
         close()
     }
 
@@ -722,6 +747,12 @@ private final class MetalFloatLayer: UIView {
     var takesPointer = true
     var trigger: () -> CGRect = { .zero }
     var close: () -> Void = {}
+
+    /// An iPad's own keyboard has an Escape key. What is typed in hears it first.
+    override var keyCommands: [UIKeyCommand]? {
+        [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(escaped))]
+    }
+    @objc private func escaped() { close() }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         if let panel = subviews.first, panel.frame.contains(point) {
@@ -781,6 +812,7 @@ private struct MetalFloatBridge: UIViewRepresentable {
     private var size = CGSize.zero
     private var waiting = false
     private var left = false
+    private var typing: NSObjectProtocol?
 
     func show(_ next: AnyView) {
         panel = next
@@ -802,7 +834,10 @@ private struct MetalFloatBridge: UIViewRepresentable {
 
     private func settle() {
         guard !left, let window = trigger?.window else { return }
-        if layer == nil { open(in: window) } else { place() }
+        guard let layer else { open(in: window); return }
+        layer.closesOutside = plan.closesOutside
+        layer.takesPointer = plan.takesPointer
+        place()
     }
 
     private func open(in window: UIWindow) {
@@ -812,7 +847,7 @@ private struct MetalFloatBridge: UIViewRepresentable {
         layer.closesOutside = plan.closesOutside
         layer.takesPointer = plan.takesPointer
         layer.close = { [weak self] in self?.close() }
-        layer.trigger = { [weak self] in self?.at ?? .zero }
+        layer.trigger = { [weak self] in self.map { $0.plan.own($0.at) } ?? .zero }
         let hosting = UIHostingController(rootView: root)
         hosting.view.backgroundColor = .clear
         hosting.safeAreaRegions = []
@@ -820,6 +855,10 @@ private struct MetalFloatBridge: UIViewRepresentable {
         window.addSubview(layer)
         self.layer = layer
         self.hosting = hosting
+        // The keyboard comes up after the panel has opened, and would cover it.
+        typing = NotificationCenter.default.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.later() }
+        }
         let bounds = self.bounds(of: window)
         state.most = bounds.size
         state.sized = { [weak self] size in self?.grew(size) }
@@ -864,6 +903,8 @@ private struct MetalFloatBridge: UIViewRepresentable {
     func leave() {
         guard !left else { return }
         left = true
+        if let typing { NotificationCenter.default.removeObserver(typing) }
+        typing = nil
         layer?.isUserInteractionEnabled = false
         Task { @MainActor in
             self.state.leave()

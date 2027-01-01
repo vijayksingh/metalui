@@ -19,6 +19,7 @@ struct MetalFloatFit<Content: View>: View {
     @State private var drawn: CGSize?
     @MetalMotionPreference private var reduceMotion
     @Environment(\.layoutDirection) private var direction
+    @Environment(\.metalFloatState) private var window
 
     init(radius: CGFloat, @ViewBuilder content: () -> Content) {
         self.radius = radius
@@ -29,21 +30,45 @@ struct MetalFloatFit<Content: View>: View {
         content
             .environment(\.layoutDirection, direction)
             .onGeometryChange(for: CGSize.self, of: { $0.size }) { next in take(next) }
-            .mask(alignment: .topLeading) {
+            .mask(alignment: held) {
                 RoundedRectangle(cornerRadius: radius, style: .continuous).frame(width: drawn?.width, height: drawn?.height)
             }
-            .background(alignment: .topLeading) {
+            .background(alignment: held) {
                 Color.clear.frame(width: drawn?.width, height: drawn?.height).metalFloatPlate(radius: radius)
             }
             // The panel is placed by its left edge, so the plate grows from there whichever way the app reads.
             .metalFromLeft()
     }
 
+    /// Opened above its trigger, it stays on the trigger's side while it shrinks.
+    private var held: Alignment { (window?.from.y ?? .zero) > 0.5 ? .bottomLeading : .topLeading }
+
     private func take(_ next: CGSize) {
         guard drawn != next else { return }
         guard drawn != nil, !reduceMotion else { drawn = next; return }
         withAnimation(MetalSprings.settle.animation) { drawn = next }
     }
+}
+
+/// Rows that are whole where there is room for them. Where there isn't they scroll, and the row a key goes to comes into view.
+private struct MetalListRoom<ID: Hashable>: ViewModifier {
+    let lit: ID?
+    /// Goes up by one with each key: the pointer's own row is in view already, and shouldn't move under it.
+    let keyed: Int
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { reader in
+            ViewThatFits(in: .vertical) {
+                content
+                ScrollView(.vertical) { content }
+            }
+            .onChange(of: keyed) { _, _ in if let lit { reader.scrollTo(lit) } }
+        }
+    }
+}
+
+extension View {
+    func metalListRoom<ID: Hashable>(lit: ID?, keyed: Int) -> some View { modifier(MetalListRoom(lit: lit, keyed: keyed)) }
 }
 
 /// Where the words of a bar are, by the name each goes by in it.

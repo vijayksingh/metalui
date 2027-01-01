@@ -97,6 +97,8 @@ public struct MetalCheckboxGroup: View {
         turns = order
         // A value the group doesn't list isn't its to clear.
         selection = selection.subtracting(values).union(next)
+        // The turns are for this press alone. A change the host makes later comes at once.
+        DispatchQueue.main.async { turns = [:] }
     }
 }
 
@@ -140,7 +142,11 @@ private struct MetalCheckRow: View {
         .overlay { target }
         .onHover { hovering = $0 }
         // One thing to a screen reader, as large as the row.
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(mixed ? "Mixed" : on ? "Checked" : "Not checked")
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityAction { press() }
         .onChange(of: on) { _, now in land(now) }
     }
 

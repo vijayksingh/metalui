@@ -100,15 +100,18 @@ private struct MetalAlertOutside: ViewModifier {
     let refuse: () -> Void
     #if os(macOS)
     @State private var monitor: Any?
+    /// The question's own window: another window's question isn't this one's.
+    @State private var place = MetalAlertPlace()
     #endif
 
     func body(content: Content) -> some View {
         #if os(macOS)
         content
+            .background { MetalAlertProbe(place: place) }
             .onAppear {
                 guard monitor == nil else { return }
                 monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown]) { event in
-                    if event.window?.attachedSheet != nil { refuse() }
+                    if let own = place.view?.window, event.window?.attachedSheet === own { refuse() }
                     return event
                 }
             }
@@ -121,6 +124,19 @@ private struct MetalAlertOutside: ViewModifier {
         #endif
     }
 }
+
+#if os(macOS)
+private final class MetalAlertPlace { weak var view: NSView? }
+private struct MetalAlertProbe: NSViewRepresentable {
+    let place: MetalAlertPlace
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        place.view = view
+        return view
+    }
+    func updateNSView(_ view: NSView, context: Context) {}
+}
+#endif
 
 public extension View {
     /// Use `MetalButton("Delete regions…", icon: .trash)` for the launcher; the destructive

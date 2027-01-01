@@ -131,6 +131,8 @@ private struct MetalPreviewCardModifier: ViewModifier {
                 if now, input.byKey { ask() } else if !now { loosen() }
             }
             .onChange(of: card == nil) { _, none in if none { hide() } }
+            // A link that is followed doesn't leave its card behind.
+            .simultaneousGesture(TapGesture().onEnded { hide() })
             .onDisappear { waiting?.cancel() }
     }
 

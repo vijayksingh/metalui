@@ -50,6 +50,9 @@ public struct MetalCombobox: View {
     @MetalMotionPreference private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.metalColorway) private var colorway
+    @Environment(\.metalFieldInvalid) private var fieldInvalid
+    @Environment(\.metalFieldWords) private var fieldWords
+    @Environment(\.metalFieldAsked) private var asked
 
     /// - Parameters:
     ///   - label: names the field for assistive technology, where no visible label does. The prompt when left out.
@@ -95,7 +98,7 @@ public struct MetalCombobox: View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         well(radius)
             .overlay {
-                if invalid { shape.strokeBorder(colorway.tokens.invalid.color, lineWidth: MetalRing.invalidWidth) }
+                if invalid || fieldInvalid { shape.strokeBorder(colorway.tokens.invalid.color, lineWidth: MetalRing.invalidWidth) }
             }
             .overlay {
                 if focused && isEnabled {
@@ -116,6 +119,7 @@ public struct MetalCombobox: View {
                 if !now { close() } else if touches { show(from: nil) }
             }
             .onChange(of: isEnabled) { _, now in if !now { close() } }
+            .onChange(of: asked) { _, _ in if isEnabled { focused = true } }
             .task {
                 // Asked once the field is in its window: before that there is nothing to give the keyboard to.
                 if takesFocus { focused = true }
@@ -162,14 +166,14 @@ public struct MetalCombobox: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .focused($focused)
             .onSubmit { if open, let lit { take(lit) } }
-            .onKeyPress(keys: [.upArrow, .downArrow, .home, .end, .return, .escape], phases: [.down, .repeat]) { key($0) }
+            .onKeyPress(keys: [.upArrow, .downArrow, .return, .escape], phases: [.down, .repeat]) { key($0) }
             #if os(macOS)
             // While the field types, Escape can arrive as a command from its editor instead of a key.
             .onExitCommand(perform: leaving)
             #endif
             .metalPressed { show(from: nil) }
             .accessibilityLabel(label)
-            .accessibilityHint(open ? "" : "Down Arrow lists the choices")
+            .accessibilityHint(metalFieldHint(fieldWords, invalid: invalid || fieldInvalid, also: open ? "" : "Down Arrow lists the choices"))
     }
 
     private var clear: some View {
@@ -270,12 +274,6 @@ public struct MetalCombobox: View {
         switch press.key {
         case .downArrow: move(1)
         case .upArrow: move(-1)
-        case .home:
-            guard open else { return .ignored }
-            reach(matches.first)
-        case .end:
-            guard open else { return .ignored }
-            reach(matches.last)
         case .return:
             guard open else { return .ignored }
             // With no row lit Return is the form's.

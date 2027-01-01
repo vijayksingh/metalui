@@ -111,6 +111,8 @@ public struct MetalSplitPane<First: View, Second: View>: View {
             .contentShape(Rectangle())
             .metalFocusRing(focused && isEnabled && input.byKey, radius: MetalShared.zero)
             .onContinuousHover { phase in point(phase) }
+            // Taken away under the pointer, it can't put the arrow back later.
+            .onDisappear { if hovering || hold != nil { NSCursor.arrow.set() } }
             .focusable(isEnabled && reach)
             .focusEffectDisabled()
             .focused($focused)

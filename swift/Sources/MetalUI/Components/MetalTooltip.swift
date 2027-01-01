@@ -97,6 +97,7 @@ private struct MetalTooltipModifier: ViewModifier {
             .simultaneousGesture(TapGesture().onEnded { pending?.cancel(); shown = false })
             // Held, a showing name goes for good: it doesn't return when the hold ends.
             .onChange(of: held) { _, now in if now { pending?.cancel(); shown = false } }
+            .onDisappear { pending?.cancel(); shown = false }
             .accessibilityHint(said)
     }
 }

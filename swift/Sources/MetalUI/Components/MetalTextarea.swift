@@ -224,6 +224,7 @@ public struct MetalTextarea: View {
         #if os(macOS)
         guard isEnabled, !metalIsComposing, press.modifiers.isDisjoint(with: [.command, .control]) else { return .ignored }
         let line = press.key == .return
+        if readOnly, press.key == .delete || press.key == .deleteForward { return .handled }
         guard line || Self.writes(press.characters), let editor else { return .ignored }
         guard !readOnly else { return .handled }
         if full, editor.selectedRange().length == 0 { refuse(); return .handled }

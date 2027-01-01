@@ -371,6 +371,13 @@ public struct MetalNavigationKeys: View {
         if word.element.hasPanel { show(word.id, held: true, entered: true) } else { press(word) }
     }
 
+    /// From inside a panel, on to the next section that has one.
+    private func step(_ way: Int) {
+        let able = words.filter { $0.element.hasPanel }
+        guard able.count > 1, let at = able.firstIndex(where: { $0.id == open }) else { return }
+        show(able[(at + way + able.count) % able.count].id, held: true, entered: true)
+    }
+
     private func walk(_ press: KeyPress) -> KeyPress.Result {
         let ids = words.map(\.id)
         guard !ids.isEmpty else { return .ignored }
@@ -441,7 +448,11 @@ public struct MetalNavigationKeys: View {
             Color.clear
                 .frame(width: at.width, height: at.height)
                 .metalFloat(isPresented: presented, align: .center, gap: CGFloat(MetalRecipes.navigationMenu.points("plate.offset")),
-                            takesKeyboard: entered, slides: true, onHover: { here in crossed(here) }) { contents }
+                            takesKeyboard: entered, slides: true,
+                            // The whole bar is its own: a press on another word slides the plate there.
+                            spares: EdgeInsets(top: at.minY, leading: at.minX, bottom: max(.zero, geometry.size.height - at.maxY),
+                                               trailing: max(.zero, geometry.size.width - at.maxX)),
+                            onHover: { here in crossed(here) }) { contents }
                 // The panel reads the way the app does, though its place is counted from the left.
                 .environment(\.layoutDirection, direction)
                 .offset(x: at.minX, y: at.minY)
@@ -461,6 +472,7 @@ public struct MetalNavigationKeys: View {
             }
         }
         .environment(\.metalNavigationClose, { show(nil) })
+        .environment(\.metalNavigationStep, { step($0) })
         .environment(\.metalNavigationEntered, entered)
         // Inside a panel Tab always goes from link to link.
         .environment(\.metalKeyboardStops, true)
@@ -545,6 +557,7 @@ private struct MetalNavigationLinks: View {
     @FocusState private var focused: Bool
     @Environment(\.metalNavigationEntered) private var entered
     @Environment(\.metalNavigationClose) private var close
+    @Environment(\.metalNavigationStep) private var step
     @Environment(\.openURL) private var openURL
     @Environment(\.layoutDirection) private var direction
 
@@ -578,13 +591,18 @@ private struct MetalNavigationLinks: View {
         switch press.key {
         case .downArrow: next = at + across
         case .upArrow: next = at - across
-        case .leftArrow where across > 1: next = at - direction.metalRight
-        case .rightArrow where across > 1: next = at + direction.metalRight
+        case .leftArrow, .rightArrow:
+            let way = press.key == .rightArrow ? direction.metalRight : -direction.metalRight
+            let column = at % across + way
+            // Past the last column of links, to the section beside this one.
+            guard (0..<across).contains(column) else { step(way); return .handled }
+            next = at + way
         case .home: next = 0
         case .end: next = links.count - 1
         case .tab:
             next = press.modifiers.contains(.shift) ? at - 1 : at + 1
-            guard links.indices.contains(next) else { return .ignored }
+            // Past the last link the panel shuts, and the keyboard is back on the bar.
+            guard links.indices.contains(next) else { close(); return .handled }
         case .return, .space:
             guard press.phase == .down else { return .handled }
             links[at].go(openURL, closing: close)
@@ -645,6 +663,7 @@ private struct MetalNavigationColumns: Layout {
 private struct MetalNavigationLitKey: EnvironmentKey { static let defaultValue: Bool? = nil }
 private struct MetalNavigationEnteredKey: EnvironmentKey { static let defaultValue = false }
 private struct MetalNavigationCloseKey: EnvironmentKey { static let defaultValue: () -> Void = {} }
+private struct MetalNavigationStepKey: EnvironmentKey { static let defaultValue: (Int) -> Void = { _ in } }
 
 private extension EnvironmentValues {
     /// Whether the arrows are on this link; nil where a link is on its own and takes the keyboard itself.
@@ -661,5 +680,10 @@ private extension EnvironmentValues {
     var metalNavigationClose: () -> Void {
         get { self[MetalNavigationCloseKey.self] }
         set { self[MetalNavigationCloseKey.self] = newValue }
+    }
+    /// Goes to the section before or after this one, from inside its panel.
+    var metalNavigationStep: (Int) -> Void {
+        get { self[MetalNavigationStepKey.self] }
+        set { self[MetalNavigationStepKey.self] = newValue }
     }
 }

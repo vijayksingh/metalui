@@ -44,6 +44,7 @@ public struct MetalSelect<Value: Hashable>: View {
     @State private var hovering = false
     /// The row under the pointer or the arrows; two rows may share a value, and only one is lit.
     @State private var highlighted: MetalNth<Value>?
+    @State private var keyed = 0
     @FocusState private var listFocused: Bool
     @FocusState private var triggerFocused: Bool
     @Namespace private var glide
@@ -169,6 +170,7 @@ public struct MetalSelect<Value: Hashable>: View {
         .padding(recipe.points("self.pad"))
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
         .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
+        .metalListRoom(lit: highlighted, keyed: keyed)
         .metalFloatPlate(radius: recipe.points("self.radius"))
     }
 
@@ -179,17 +181,19 @@ public struct MetalSelect<Value: Hashable>: View {
         .task {
             await Task.yield()
             listFocused = true
+            keyed += 1
         }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
-        .onKeyPress(.home) { highlighted = enabledRows.first?.id; return .handled }
-        .onKeyPress(.end) { highlighted = enabledRows.last?.id; return .handled }
+        .onKeyPress(.home) { highlighted = enabledRows.first?.id; keyed += 1; return .handled }
+        .onKeyPress(.end) { highlighted = enabledRows.last?.id; keyed += 1; return .handled }
         .onKeyPress(.return) { choose(); return .handled }
         .onKeyPress(.space) { choose(); return .handled }
         .onKeyPress(.escape) { open = false; return .handled }
         .onKeyPress { press in
-            guard let character = press.characters.first, character.isLetter || character.isNumber else { return .ignored }
+            guard let character = press.characters.first, character.isLetter || character.isNumber, press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
             highlighted = enabledRows.first { $0.element.label.localizedLowercase.hasPrefix(String(character).localizedLowercase) }?.id ?? highlighted
+            keyed += 1
             return .handled
         }
         .accessibilityElement(children: .contain)
@@ -229,6 +233,7 @@ public struct MetalSelect<Value: Hashable>: View {
     }
 
     private func move(_ step: Int) {
+        keyed += 1
         let enabled = enabledRows
         guard !enabled.isEmpty else { return }
         guard let index = enabled.firstIndex(where: { $0.id == highlighted }) else {

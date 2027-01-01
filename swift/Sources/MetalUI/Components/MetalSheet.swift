@@ -155,7 +155,11 @@ private struct MetalSheetPresenter<Panel: View>: ViewModifier {
 
     @MainActor private func ask() {
         // Asked for again on its way out, it turns round from where it is.
-        guard !mounted else { return enter() }
+        guard !mounted else {
+            keyboard.remember()
+            enter()
+            return
+        }
         keyboard.remember()
         pulled = .zero
         hurry = .one

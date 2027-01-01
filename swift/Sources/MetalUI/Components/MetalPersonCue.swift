@@ -30,6 +30,7 @@ public struct MetalPersonCue: View {
     @State private var hovering = false
     @State private var original: String?
     @State private var highlighted: String?
+    @State private var keyed = 0
     @State private var prefix = ""
     @State private var lastKey = Date.distantPast
     @Namespace private var glide
@@ -98,6 +99,7 @@ public struct MetalPersonCue: View {
         }
         .padding(recipe.points("self.pad"))
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
+        .metalListRoom(lit: highlighted, keyed: keyed)
         .metalFloatPlate(radius: recipe.points("self.radius"))
         .metalAnimation(.settle, value: highlighted)
         .focusable().focusEffectDisabled().focused($listFocused)
@@ -105,15 +107,16 @@ public struct MetalPersonCue: View {
         .task {
             await Task.yield(); listFocused = true
         }
-        .onKeyPress(.downArrow) { move(1); return .handled }
-        .onKeyPress(.upArrow) { move(-1); return .handled }
-        .onKeyPress(.home) { highlighted = available.first?.value; return .handled }
-        .onKeyPress(.end) { highlighted = available.metalFirsts { $0.value }.last?.value; return .handled }
+        .onKeyPress(.downArrow) { move(1); keyed += 1; return .handled }
+        .onKeyPress(.upArrow) { move(-1); keyed += 1; return .handled }
+        .onKeyPress(.home) { highlighted = available.first?.value; keyed += 1; return .handled }
+        .onKeyPress(.end) { highlighted = available.metalFirsts { $0.value }.last?.value; keyed += 1; return .handled }
         .onKeyPress(.return) { choose(); return .handled }
         .onKeyPress(.space) { choose(); return .handled }
         .onKeyPress(.escape) { cancel(); return .handled }
         .onKeyPress { press in
-            guard press.characters.first?.isLetter == true else { return .ignored }
+            guard press.characters.first?.isLetter == true, press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
+            keyed += 1
             let now = Date(); if now.timeIntervalSince(lastKey) > MetalSpringClass.release.spring.duration { prefix = "" }; lastKey = now
             prefix += press.characters.localizedLowercase
             if let match = available.first(where: { ($0.label ?? $0.value).localizedLowercase.hasPrefix(prefix) }) { highlighted = match.value }
@@ -145,6 +148,7 @@ public struct MetalPersonCue: View {
         .accessibilityAddTraits(value == choice.value ? [.isSelected] : [])
     }
     private func begin() {
+        if open { cancel(); return }
         guard mutable, onBegin() else { return }
         original = value; highlighted = available.first(where: { $0.value == value })?.value ?? available.first?.value; prefix = ""; open = true
     }

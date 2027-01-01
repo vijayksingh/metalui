@@ -143,7 +143,7 @@ public struct MetalCalendar: View {
             HStack(spacing: recipe.points("head.gap")) {
                 stepKey(-1, turn: .left).disabled(limits.map { month <= monthStart($0.lowerBound) } ?? false)
                 Spacer(minLength: .zero)
-                Button { jump = true } label: { Text(formatted(month, "MMMM yyyy")).font(.metal(MetalType.title)).contentTransition(.numericText(countsDown: !later)) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { jump = true }.accessibilityLabel("Choose month and year: \(formatted(month, "MMMM yyyy"))").metalFloat(isPresented: $jump, align: .center, gap: CGFloat(MetalMenuMetrics.offset)) {
+                Button { jump.toggle() } label: { Text(formatted(month, "MMMM yyyy")).font(.metal(MetalType.title)).contentTransition(.numericText(countsDown: !later)) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { jump.toggle() }.accessibilityLabel("Choose month and year: \(formatted(month, "MMMM yyyy"))").metalFloat(isPresented: $jump, align: .center, gap: CGFloat(MetalMenuMetrics.offset)) {
                     VStack(spacing: MetalLayout.gapRelated) {
                         Stepper("Year \(calendar.component(.year, from: month))", value: Binding(get: { calendar.component(.year, from: month) }, set: { year in if let date = calendar.date(from: DateComponents(year: year, month: calendar.component(.month, from: month), day: 1)) { show(date) } }), in: metalRange(limits.map { calendar.component(.year, from: $0.lowerBound) } ?? 1, limits.map { calendar.component(.year, from: $0.upperBound) } ?? 9999))
                         ForEach(1...12, id: \.self) { number in
@@ -364,7 +364,7 @@ public struct MetalDatePicker: View {
         return HStack(spacing: recipe.points("regular.gap")) {
             entry(end: false)
             if isRange { Text("–"); entry(end: true) }
-            Button { open = true } label: { MetalMorphIcon(.calendar, size: recipe.points("regular.glyph")) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { open = true }.accessibilityLabel("Choose \(label)").disabled(readOnly)
+            Button { open.toggle() } label: { MetalMorphIcon(.calendar, size: recipe.points("regular.glyph")) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { open.toggle() }.accessibilityLabel("Choose \(label)").disabled(readOnly)
             if chosen != nil && !readOnly { Button { clear() } label: { MetalMorphIcon(.close, size: recipe.points("regular.glyph")) }.buttonStyle(.plain).metalPressStop(ring: MetalRadius.key, press: clear).accessibilityLabel("Clear \(label)") }
         }
         .padding(.leading, recipe.points("regular.pad-left")).padding(.trailing, recipe.points("regular.pad-right"))
@@ -394,11 +394,11 @@ public struct MetalDatePicker: View {
         }
     }
     private func words(_ text: String, quiet: Bool) -> some View {
-        Button { open = true } label: {
+        Button { open.toggle() } label: {
             Text(text).font(.metal(MetalType.ui)).foregroundStyle((quiet ? colorway.tokens.ink3 : colorway.tokens.ink).color)
                 .metalYields().contentShape(Rectangle())
         }
-        .buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { open = true }.disabled(readOnly)
+        .buttonStyle(.plain).metalPressStop(ring: MetalRadius.key) { open.toggle() }.disabled(readOnly)
         .accessibilityValue(quiet ? "No date chosen" : "")
     }
     @ViewBuilder private func nativeEntry(end: Bool) -> some View {

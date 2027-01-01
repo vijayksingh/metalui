@@ -162,11 +162,16 @@ public struct MetalLinkCue: View {
         .metalYields(atMost: recipe.points("self.max-width"))
         .metalFloatPlate(radius: recipe.points("self.radius"))
         .onChange(of: error) { _, message in if let message { AccessibilityNotification.Announcement(message).post() } }
-        .onKeyPress(.escape) { cancel(); return .handled }
+        .onKeyPress(.escape) {
+            guard !metalIsComposing else { return .ignored }
+            cancel()
+            return .handled
+        }
         .task { await Task.yield(); fieldFocused = true }
         .metalColorway(colorway)
     }
     private func begin() {
+        if presented { cancel(); return }
         guard mutable, onBegin() else { return }
         original = value; draft = value; error = nil; presented = true
     }

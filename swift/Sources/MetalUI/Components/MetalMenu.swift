@@ -71,9 +71,10 @@ public struct MetalMenuPanel: View {
     let plated: Bool
 
     @Environment(\.metalColorway) private var colorway
-    /// Set when it is in a window of its own, which shuts it on a click outside.
-    @Environment(\.metalFloatState) private var window
+    /// In a panel of its own, which shuts it on a click outside.
+    @Environment(\.metalInFloat) private var inFloat
     @State private var highlighted: Int?
+    @State private var keyed = 0
     @FocusState private var focused: Bool
     @Namespace private var glide
 
@@ -121,6 +122,7 @@ public struct MetalMenuPanel: View {
         .metalAnimation(.chrome, value: highlighted)
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
         .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
+        .metalListRoom(lit: highlighted, keyed: keyed)
         .modifier(MetalMenuPlate(plated: plated))
         .focusable()
         .focusEffectDisabled()
@@ -136,16 +138,17 @@ public struct MetalMenuPanel: View {
         .task { await Task.yield(); focused = true }
         .onHover { if !$0 { highlighted = nil } }
         // A click elsewhere takes focus: the menu closes, nothing runs.
-        .onChange(of: focused) { _, now in if !now, window == nil { onClose() } }
+        .onChange(of: focused) { _, now in if !now, !inFloat { onClose() } }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
-        .onKeyPress(.home) { highlighted = choosable.first; return .handled }
-        .onKeyPress(.end) { highlighted = choosable.last; return .handled }
+        .onKeyPress(.home) { highlighted = choosable.first; keyed += 1; return .handled }
+        .onKeyPress(.end) { highlighted = choosable.last; keyed += 1; return .handled }
         .onKeyPress(.return) { choose(highlighted); return .handled }
         .onKeyPress(.space) { choose(highlighted); return .handled }
         .onKeyPress { press in
-            guard let character = press.characters.first, character.isLetter || character.isNumber else { return .ignored }
-            highlighted = choosable.first { items[$0].label.localizedLowercase.hasPrefix(String(character).localizedLowercase) }
+            guard let character = press.characters.first, character.isLetter || character.isNumber, press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
+            highlighted = choosable.first { items[$0].label.localizedLowercase.hasPrefix(String(character).localizedLowercase) } ?? highlighted
+            keyed += 1
             return .handled
         }
         .onKeyPress(.escape) { onClose(); return .handled }
@@ -154,6 +157,7 @@ public struct MetalMenuPanel: View {
     }
 
     private func move(_ by: Int) {
+        keyed += 1
         let rows = choosable
         guard !rows.isEmpty else { return }
         guard let current = highlighted, let at = rows.firstIndex(of: current) else {
