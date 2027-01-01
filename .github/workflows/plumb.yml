@@ -18,12 +18,12 @@ jobs:
         with:
           node-version: '22.18.0'
       - run: npm ci
-      - uses: unlocalhosted/plumb@v0.10.0
+      - uses: unlocalhosted/plumb@v0.13.0
         with:
           base: ${{ github.event.pull_request.base.sha }}
           working-directory: "packages/metalui"
           ledger-approvers: ""
-      - uses: unlocalhosted/plumb@v0.10.0
+      - uses: unlocalhosted/plumb@v0.13.0
         with:
           base: ${{ github.event.pull_request.base.sha }}
           working-directory: "apps/docs"
