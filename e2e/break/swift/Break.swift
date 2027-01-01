@@ -16,11 +16,12 @@
 // The "Alike" tries give rows with different names one id or value, and report a name that isn't in the picture.
 // The "Keys" tries press the same keys every time. Their names say where the choice should end; the picture says where it did.
 // A try that needs Tab to reach a control sets `metalKeyboardStops`, so it says the same on every Mac. The "Setting" tries
-// don't. They need the Mac's Keyboard navigation on, or lldb answering `IsFullTabbingEnabled` with 1.
+// don't. They need the Mac's Keyboard navigation on: SwiftUI takes it from the system, and nothing in this program can
+// pretend it.
 //
 // Links go nowhere, and nothing here can open a file picker.
 import AppKit
-import MetalUI
+@testable import MetalUI
 import SwiftUI
 import Vision
 
@@ -32,6 +33,8 @@ struct Try {
     /// Where the pointer is dragged to after the last click went down.
     let to: CGPoint?
     let keys: [UInt16]
+    /// Where the pointer rests, for what shows itself under it.
+    let hover: CGPoint?
     /// Words that must be read off the picture: rows sharing an id were dropped once, and no picture looked wrong for it.
     let shows: [String]
     /// Words that must not be there, and the most height it may take.
@@ -80,6 +83,8 @@ private struct Place: View {
         .background(Break.colorway == .bone ? Color.white : Color(white: 0.1))
         .environment(\.openURL, OpenURLAction { _ in .handled })
         .environment(\.colorScheme, Break.colorway == .bone ? .light : .dark)
+        // Icons keep still in an app that isn't in front, and this one never is.
+        .environment(\.scenePhase, .active)
         .metalColorway(Break.colorway)
     }
 }
@@ -96,9 +101,63 @@ private final class Host<Content: View>: NSHostingView<Content> {
 
 private final class Desk: NSWindow {
     override var canBecomeKey: Bool { true }
-    override var isKeyWindow: Bool { true }
+    override var isKeyWindow: Bool { Panels.keyed == nil }
     override var isMainWindow: Bool { true }
+    override func makeKey() {
+        let back = Panels.keyed != nil
+        Panels.keyed = nil
+        super.makeKey()
+        if back { becomeKey() }
+    }
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
+/// The library opens some things in small windows of their own. A panel that asks for the keyboard would take it from
+/// whatever the person at this Mac is typing in, so here it is only told that it has it.
+@MainActor private enum Panels {
+    static weak var keyed: NSPanel?
+
+    static func pretend() {
+        let make: @convention(block) (NSPanel) -> Void = { panel in
+            MainActor.assumeIsolated {
+                guard panel.canBecomeKey, keyed !== panel else { return }
+                keyed = panel
+                panel.parent?.resignKey()
+                panel.becomeKey()
+            }
+        }
+        let isKey: @convention(block) (NSPanel) -> Bool = { panel in MainActor.assumeIsolated { keyed === panel } }
+        class_replaceMethod(NSPanel.self, NSSelectorFromString("makeKeyWindow"), imp_implementationWithBlock(make), "v@:")
+        class_replaceMethod(NSPanel.self, NSSelectorFromString("isKeyWindow"), imp_implementationWithBlock(isKey), "B@:")
+    }
+
+    /// The panels open over a window, the lowest first.
+    static func over(_ window: NSWindow) -> [NSWindow] { (window.childWindows ?? []).filter { far($0) }.flatMap { [$0] + over($0) } }
+
+    /// Off every screen, as everything here is. Apple's own popovers put themselves on one, and are hidden.
+    static func far(_ window: NSWindow) -> Bool { !NSScreen.screens.contains { $0.frame.intersects(window.frame) } }
+
+    /// What a press at a point of the window would land on, and the point in there.
+    static func under(_ desk: NSWindow, _ at: CGPoint) -> (NSWindow, CGPoint) {
+        let there = CGPoint(x: desk.frame.minX + at.x, y: desk.frame.minY + at.y)
+        guard let top = over(desk).last(where: { !$0.ignoresMouseEvents && $0.frame.contains(there) }) else { return (desk, at) }
+        return (top, CGPoint(x: there.x - top.frame.minX, y: there.y - top.frame.minY))
+    }
+
+    /// Puts the open panels on the picture of the window they are over.
+    static func add(to picture: NSBitmapImageRep, over desk: NSWindow) {
+        guard let context = NSGraphicsContext(bitmapImageRep: picture) else { return }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        for panel in over(desk) {
+            guard let view = panel.contentView, view.bounds.width > 0, view.bounds.height > 0, let part = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { continue }
+            view.cacheDisplay(in: view.bounds, to: part)
+            part.draw(in: CGRect(x: panel.frame.minX - desk.frame.minX, y: panel.frame.minY - desk.frame.minY, width: panel.frame.width, height: panel.frame.height),
+                      from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: false, hints: nil)
+        }
+        context.flushGraphics()
+        NSGraphicsContext.restoreGraphicsState()
+    }
 }
 
 private struct Dice {
@@ -116,8 +175,8 @@ enum Break {
     nonisolated(unsafe) static var beat = Date()
     static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, mirrored = false, settle = 0.12
 
-    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, drag: CGPoint? = nil, keys: [UInt16] = [], shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, ring: Bool? = nil, @ViewBuilder _ make: @escaping @MainActor () -> V) {
-        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, to: drag, keys: keys, shows: shows, lacks: lacks, within: within, ring: ring, make: { AnyView(make()) }))
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, drag: CGPoint? = nil, keys: [UInt16] = [], hover: CGPoint? = nil, shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, ring: Bool? = nil, @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, to: drag, keys: keys, hover: hover, shows: shows, lacks: lacks, within: within, ring: ring, make: { AnyView(make()) }))
     }
 
     static func main() {
@@ -181,6 +240,7 @@ enum Break {
         let app = Front.shared
         app.setActivationPolicy(.prohibited)
         app.finishLaunching()
+        Panels.pretend()
         watch()
         let results = folder.appendingPathComponent("results-\(lane).txt"), at = folder.appendingPathComponent("at-\(lane).txt")
         for index in from..<max(from, tries.count) where index % lanes == lane {
@@ -217,6 +277,7 @@ enum Break {
         desk.orderBack(nil); desk.makeKey()
         spin(settle)
         if !one.clicks.isEmpty { press(desk, one.clicks, one.to, one.keys) }
+        if let hover = one.hover { rest(host, desk, hover) }
         if after, one.use { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         var faults: [String] = [], read: [String] = []
         let size = seen.size
@@ -224,7 +285,7 @@ enum Break {
         if !size.width.isFinite || !size.height.isFinite { faults.append("size isn't a number") }
         if screen, shot(desk) == nil { faults.append("no picture of the window") }
         if let picture = screen ? shot(desk) : host.bitmapImageRepForCachingDisplay(in: host.bounds) {
-            if screen { } else if layers { draw(host, in: picture); clips(host) } else { host.cacheDisplay(in: host.bounds, to: picture) }
+            if screen { } else if layers { draw(host, in: picture); clips(host) } else { host.cacheDisplay(in: host.bounds, to: picture); Panels.add(to: picture, over: desk) }
             read = words(in: picture, carefully: !one.shows.isEmpty || !one.lacks.isEmpty)
             if let ring = one.ring, ringed(picture) != ring { faults.append(ring ? "no focus ring" : "a focus ring") }
             if let far = ink(picture), far > Int(inset + width) + 6 { faults.append("drawn \(far - Int(inset + width)) past its place") }
@@ -241,6 +302,7 @@ enum Break {
         if size.height > one.within { faults.append("\(Int(min(size.height, 99_999))) tall, more than \(Int(one.within))") }
         if one.use, !after { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         for extra in NSApp.windows where extra !== desk { extra.close() }
+        Panels.keyed = nil
         desk.contentView = nil; desk.close()
         spin(0.02)
         return (faults.isEmpty ? "ok" : "LOOK") + "\t\(one.name)\t\(faults.joined(separator: "; "))"
@@ -275,7 +337,8 @@ enum Break {
     /// A click or two and the keys after them, the same every time: for what the keyboard should reach.
     private static func press(_ desk: NSWindow, _ clicks: [CGPoint], _ to: CGPoint?, _ keys: [UInt16]) {
         func point(_ type: NSEvent.EventType, _ at: CGPoint) {
-            if let event = NSEvent.mouseEvent(with: type, location: CGPoint(x: inset + at.x, y: sheet.height - inset - at.y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
+            let (window, spot) = Panels.under(desk, CGPoint(x: inset + at.x, y: sheet.height - inset - at.y))
+            if let event = NSEvent.mouseEvent(with: type, location: spot, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
         }
         for (index, click) in clicks.enumerated() {
             point(.leftMouseDown, click)
@@ -289,16 +352,35 @@ enum Break {
             // Past the wait for a second click, so what comes next doesn't arrive before the click has counted.
             spin(NSEvent.doubleClickInterval + 0.1, hiding: desk)
         }
-        let named: [UInt16: String] = [48: "\t", 49: " ", 31: "o", 40: "k"]
+        let named: [UInt16: String] = [48: "\t", 49: " ", 31: "o", 40: "k", 18: "1", 19: "2", 36: "\r", 53: "\u{1B}", 115: "\u{F729}", 119: "\u{F72B}"]
         let arrows: [UInt16: String] = [123: "\u{F702}", 124: "\u{F703}", 125: "\u{F701}", 126: "\u{F700}"]
         for key in keys {
             for type in [NSEvent.EventType.keyDown, .keyUp] {
                 let said = arrows[key] ?? named[key] ?? ""
-                if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: arrows[key] == nil ? [] : [.numericPad, .function], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, characters: said, charactersIgnoringModifiers: said, isARepeat: false, keyCode: key) { desk.sendEvent(event) }
+                if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: arrows[key] == nil ? [] : [.numericPad, .function], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: (Panels.keyed ?? desk).windowNumber, context: nil, characters: said, charactersIgnoringModifiers: said, isARepeat: false, keyCode: key) { (Panels.keyed ?? desk).sendEvent(event) }
             }
             spin(0.05, hiding: desk)
         }
         spin(0.4, hiding: desk)
+    }
+
+    /// The pointer comes to a point and stays there for a second. The real pointer isn't touched: the view is told.
+    private static func rest(_ host: NSView, _ desk: NSWindow, _ at: CGPoint) {
+        for step in 0..<12 {
+            let spot = CGPoint(x: inset + at.x + CGFloat(step % 2), y: sheet.height - inset - at.y)
+            if let event = NSEvent.mouseEvent(with: .mouseMoved, location: spot, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0) {
+                host.mouseMoved(with: event)
+                watchers(of: host, at: spot).forEach { $0.mouseMoved(with: event) }
+            }
+            spin(0.08, hiding: desk)
+        }
+    }
+
+    /// The library's own views that follow the pointer at a point of the window.
+    private static func watchers(of view: NSView, at spot: CGPoint) -> [NSResponder] {
+        let here = view.bounds.contains(view.convert(spot, from: nil))
+        let own = !here ? [] : view.trackingAreas.filter { $0.options.contains(.mouseMoved) }.compactMap { $0.owner as? NSResponder }.filter { $0 === view }
+        return (view.superview == nil ? [] : own) + view.subviews.flatMap { watchers(of: $0, at: spot) }
     }
 
     private static func play(_ desk: NSWindow, _ size: CGSize, _ seed: UInt64) {
@@ -306,7 +388,8 @@ enum Break {
         let wide = Int(min(max(size.width, 1), width)), tall = Int(min(max(size.height, 1), 460))
         func spot() -> CGPoint { CGPoint(x: inset + CGFloat(dice.roll(wide)), y: sheet.height - inset - CGFloat(dice.roll(tall))) }
         func mouse(_ type: NSEvent.EventType, _ at: CGPoint, _ clicks: Int = 1) {
-            if let event = NSEvent.mouseEvent(with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: clicks, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
+            let (window, spot) = Panels.under(desk, at)
+            if let event = NSEvent.mouseEvent(with: type, location: spot, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: clicks, pressure: type == .leftMouseUp ? 0 : 1) { NSApp.postEvent(event, atStart: false) }
         }
         let keys: [(String, UInt16)] = [("\t", 48), (" ", 49), ("\r", 36), ("\u{1B}", 53), ("\u{F702}", 123), ("\u{F703}", 124), ("\u{F701}", 125), ("\u{F700}", 126), ("a", 0), ("7", 26), ("é", 14), ("\u{7F}", 51), ("\u{F729}", 115), ("\u{F72B}", 119)]
         for _ in 0..<max(0, steps) {
@@ -322,7 +405,7 @@ enum Break {
             default:
                 let key = keys[dice.roll(keys.count)]
                 for type in [NSEvent.EventType.keyDown, .keyUp] {
-                    if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, characters: key.0, charactersIgnoringModifiers: key.0, isARepeat: false, keyCode: key.1) { desk.sendEvent(event) }
+                    if let event = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: (Panels.keyed ?? desk).windowNumber, context: nil, characters: key.0, charactersIgnoringModifiers: key.0, isARepeat: false, keyCode: key.1) { (Panels.keyed ?? desk).sendEvent(event) }
                 }
             }
             spin(0.01, hiding: desk)
@@ -334,7 +417,7 @@ enum Break {
         let end = Date(timeIntervalSinceNow: seconds)
         repeat {
             if let event = NSApp.nextEvent(matching: .any, until: min(end, Date(timeIntervalSinceNow: 0.01)), inMode: .default, dequeue: true) { NSApp.sendEvent(event) }
-            if let desk { for extra in NSApp.windows where extra !== desk && extra.alphaValue > 0 { extra.alphaValue = 0; extra.ignoresMouseEvents = true } }
+            if let desk { for extra in NSApp.windows where extra !== desk && extra.alphaValue > 0 && !Panels.far(extra) { extra.alphaValue = 0; extra.ignoresMouseEvents = true } }
         } while Date() < end
     }
 

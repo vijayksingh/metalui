@@ -1,6 +1,6 @@
 // The hard values, one component to a line, so a line that stops compiling can be left out by itself.
 import AppKit
-import MetalUI
+@testable import MetalUI
 import SwiftUI
 
 private let word = String(repeating: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbau", count: 4)
@@ -20,7 +20,7 @@ private let days = ["2026-02-30", "not a day", "", "0000-00-00", "99999-01-01", 
 private let now = Date(timeIntervalSince1970: 1_798_700_000)
 
 extension Break {
-    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts() }
+    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); floats(); november(); formControls(); overlays(); structure(); places() }
 
     static func words() {
         for (what, s) in texts { add("Accordion", what) { Hold(true) { open in MetalAccordion(s, expanded: open) { Text(s) } } } }
@@ -603,5 +603,467 @@ private struct Asked: View {
         MetalDialogPopup("Delete it?") { Text("It can't be brought back.") } actions: { MetalButton("Cancel") { hit() }.focused($focused); MetalButton("Delete", cap: .destructive) {} }
             .environment(\.metalKeyboardStops, true)
             .onAppear { focused = true }
+    }
+}
+
+// MARK: panels that open beside something
+
+extension Break {
+    /// Panels that open beside something, in a window of their own.
+    static func floats() {
+        let places: [(String, Edge, MetalFloatAlign)] = [
+            ("below, from the start", .bottom, .start), ("below, in the middle", .bottom, .center), ("below, to the end", .bottom, .end),
+            ("above, so it turns to below", .top, .center), ("after it", .trailing, .start), ("before it, so it turns to after", .leading, .center),
+        ]
+        for (what, edge, align) in places {
+            add("Float", what, use: false, shows: ["Harbour"]) { Floated(edge: edge, align: align) }
+        }
+        add("Float", "from the far end: it stays inside", use: false, shows: ["Harbour"]) { HStack { Spacer(); Floated(edge: .bottom, align: .start) }.frame(width: 620, alignment: .trailing).fixedSize().frame(width: 300, alignment: .leading) }
+        add("Float", "inside a scroller that is too short for it: whole", use: false, shows: ["Harbour"]) { ScrollView { Floated(edge: .bottom, align: .start) }.frame(width: 200, height: 40) }
+        add("Float", "a click on its key: pressed 1", use: false, click: CGPoint(x: 40, y: 88), shows: ["pressed 1"]) { Floated(edge: .bottom, align: .start) }
+        add("Float", "a click outside: gone", use: false, click: CGPoint(x: 290, y: 300), lacks: ["Harbour"]) { Floated(edge: .bottom, align: .start) }
+        add("Float", "Escape: gone", use: false, click: CGPoint(x: 90, y: 52), keys: [53], lacks: ["Harbour"]) { Floated(edge: .bottom, align: .start) }
+        add("Float", "typing under it goes on in the field", use: false, click: CGPoint(x: 60, y: 12), keys: [31, 40], shows: ["typed ok", "Harbour"]) { FloatedField() }
+        add("Float", "a list that grows by three", use: false, shows: ["Line 5"]) { Later("2", "5") { count in Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { VStack(alignment: .leading) { ForEach(0..<(Int(count) ?? 2), id: \.self) { Text("Line \($0 + 1)") } }.padding(14).metalFloatPlate(radius: 18) } } }
+        add("Float", "what the app keeps in the environment", use: false, shows: ["from the app"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Kept().padding(14).metalFloatPlate(radius: 18) }.environmentObject(Keeps()) }
+        add("Float", "open already, then the pointer rests: a tooltip beside the edge", use: false, hover: CGPoint(x: 8, y: 8), shows: ["SELECT"]) { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select a part of the page to move", shortcut: "V") }
+        add("Float", "a tooltip inside a short scroller: whole", use: false, hover: CGPoint(x: 12, y: 12), shows: ["SELECT"]) { ScrollView { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select", shortcut: "V") }.frame(width: 60, height: 32) }
+    }
+
+    /// What a host app asked for in November, which nobody had seen running.
+    static func november() {
+        add("November", "a menu with two headings", use: false, shows: ["Newest", "Oldest", "Grid"]) { MetalMenuPanel(heading: "Notes", items: [.section("Sort by"), MetalMenuItem("Newest", checked: true) {}, MetalMenuItem("Oldest", checked: false) {}, .section("Show as"), MetalMenuItem("Grid") {}]) {} }
+        add("November", "the palette, Tab twice: the third is lit", use: false, click: CGPoint(x: 120, y: 24), keys: [48, 48]) { Hold("") { q in MetalCommandPalette(query: q, items: ["Harbour", "Crane", "Tide", "Berry"].map { MetalCommandPaletteItem(id: $0, label: $0, section: "Recent", icon: .document) }, onRun: { _, _ in }, onClose: {}).frame(height: 300) } }
+        add("November", "an island that Tab reaches: a ring", use: false, click: CGPoint(x: 60, y: 12), keys: [48], ring: true) { Pressed { _ in MetalIsland("Harbour", detail: "3 boats", tone: .live, open: .constant(false)) { Text("menu") } }.environment(\.metalKeyboardStops, true) }
+        add("November", "a bar whose tooltips open below", use: false, hover: CGPoint(x: 24, y: 24), shows: ["SELECT"]) { MetalToolbar("Tools") { MetalToolButton("Select", icon: .select) {}; MetalToolButton("Draw", icon: .pen) {} }.metalTooltipEdge(.bottom) }
+        add("November", "the same bar holding its tooltips back", use: false, hover: CGPoint(x: 24, y: 24), lacks: ["SELECT"]) { MetalToolbar("Tools") { MetalToolButton("Select", icon: .select) {}; MetalToolButton("Draw", icon: .pen) {} }.metalTooltipsHeld(true) }
+    }
+}
+
+@MainActor private final class Keeps: ObservableObject { let words = "from the app" }
+private struct Kept: View { @EnvironmentObject private var keeps: Keeps; var body: some View { Text(keeps.words) } }
+
+private struct Floated: View {
+    let edge: Edge
+    let align: MetalFloatAlign
+    @State private var open = true
+    @State private var presses = 0
+    var body: some View {
+        MetalButton("Open") { open.toggle() }
+            .metalFloat(isPresented: $open, edge: edge, align: align) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Harbour plan")
+                    MetalButton("Save", size: .compact) { presses += 1 }
+                    Text("pressed \(presses)")
+                }
+                .padding(14).metalFloatPlate(radius: 18)
+            }
+    }
+}
+
+private struct FloatedField: View {
+    @State private var words = ""
+    var body: some View {
+        VStack(alignment: .leading) {
+            TextField("Name", text: $words).frame(width: 120)
+                .metalFloat(isPresented: .constant(true), takesKeyboard: false) { Text("Harbour plan").padding(14).metalFloatPlate(radius: 18) }
+            Text("typed \(words)").padding(.top, 90)
+        }
+    }
+}
+
+
+// MARK: fields and choices
+
+extension Break {
+    static func formControls() {
+        let field = CGPoint(x: 60, y: 12), control = CGPoint(x: 14, y: 46)
+        let formats = [MetalRadioOption("png", "PNG"), MetalRadioOption("svg", "SVG"), MetalRadioOption("pdf", "PDF")]
+        let kinds: [(value: String, label: String)] = [(value: "notes", label: "Notes"), (value: "photos", label: "Photos"), (value: "links", label: "Links")]
+
+        // Radio group. Rows are 24 tall and 4 apart: their middles are at 12, 40 and 68.
+        add("Ordinary", "radio group: SVG chosen", use: false, shows: ["PNG", "SVG", "PDF"], ring: false) { Hold("svg") { v in MetalRadioGroup("Export format", selection: v, options: formats) } }
+        add("Ordinary", "radio group in a row, the last one disabled", use: false, shows: ["Dots", "Lines", "None"]) { Hold("dots") { v in MetalRadioGroup("Grid", selection: v, axis: .horizontal, options: [MetalRadioOption("dots", "Dots"), MetalRadioOption("lines", "Lines"), MetalRadioOption("none", "None", disabled: true)]) } }
+        add("Ordinary", "radio group, not accepted: a red ring on the two not chosen", use: false) { Hold("svg") { v in MetalRadioGroup("Export format", selection: v, options: formats, invalid: true) } }
+        add("Ordinary", "radio group in a row with more than fits: two lines", use: false, shows: ["Harbour plan", "Tide table", "Crane schedule"]) { Hold(0) { v in MetalRadioGroup("Plan", selection: v, axis: .horizontal, options: [MetalRadioOption(0, "Harbour plan"), MetalRadioOption(1, "Tide table"), MetalRadioOption(2, "Crane schedule"), MetalRadioOption(3, "Second reading")]) } }
+        add("Pointer", "radio row clicked on its words: pdf, no ring", use: false, click: CGPoint(x: 36, y: 68), shows: ["chosen pdf"], ring: false) { Hold("png") { v in VStack(alignment: .leading, spacing: 12) { MetalRadioGroup("Export format", selection: v, options: formats); Text("chosen \(v.wrappedValue)") } } }
+        add("Pointer", "radio row clicked when it is read only: still png", use: false, click: CGPoint(x: 36, y: 68), shows: ["chosen png"]) { Hold("png") { v in VStack(alignment: .leading, spacing: 12) { MetalRadioGroup("Export format", selection: v, options: formats, readOnly: true); Text("chosen \(v.wrappedValue)") } } }
+        add("Tab", "a chosen radio that is disabled: the ring is on it", use: false, click: field, keys: [48], shows: ["chosen svg"], ring: true) {
+            Hold("svg") { v in UnderAField { MetalRadioGroup("Export format", selection: v, options: [MetalRadioOption("png", "PNG", disabled: true), MetalRadioOption("svg", "SVG", disabled: true)]); Text("chosen \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true)
+        }
+        add("Tab", "radio group, down past a disabled one: pdf", use: false, click: field, keys: [48, 125], shows: ["chosen pdf"], ring: true) {
+            Hold("png") { v in UnderAField { MetalRadioGroup("Export format", selection: v, options: [MetalRadioOption("png", "PNG"), MetalRadioOption("svg", "SVG", disabled: true), MetalRadioOption("pdf", "PDF")]); Text("chosen \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true)
+        }
+
+        // Checkbox group. Rows are 28 tall and 2 apart: 14, 44, 74, 104. Under a parent they start 22 in.
+        func chosen(_ v: Binding<Set<String>>, all: String? = "Everything", disabled: Set<String> = []) -> some View {
+            VStack(alignment: .leading, spacing: 12) { MetalCheckboxGroup("Include", options: kinds, selection: v, all: all, disabled: disabled); Text("chosen \(v.wrappedValue.sorted().joined(separator: ", "))") }
+        }
+        add("Ordinary", "checkbox group, some ticked: a dash on the first", use: false, shows: ["Everything", "Notes", "Photos", "Links"]) { Hold(Set(["notes"])) { v in chosen(v) } }
+        add("Ordinary", "checkbox group with no parent: nothing set in", use: false, shows: ["Notes", "Photos", "Links"]) { Hold(Set(["notes", "links"])) { v in chosen(v, all: nil) } }
+        add("Ordinary", "checkbox group, one row disabled", use: false) { Hold(Set(["photos"])) { v in chosen(v, disabled: ["photos"]) } }
+        add("Ordinary", "checkbox group, disabled", use: false) { Hold(Set(["photos"])) { v in chosen(v) }.disabled(true) }
+        add("Pointer", "checkbox row clicked on its words: photos too", use: false, click: CGPoint(x: 62, y: 74), shows: ["chosen notes, photos"], ring: false) { Hold(Set(["notes"])) { v in chosen(v) } }
+        add("Pointer", "a dash clicked: all three", use: false, click: CGPoint(x: 8, y: 14), shows: ["chosen links, notes, photos"]) { Hold(Set(["notes"])) { v in chosen(v) } }
+        add("Pointer", "a dash clicked twice: none, and the one it can't change", use: false, click: CGPoint(x: 8, y: 14), then: CGPoint(x: 8, y: 14), shows: ["chosen photos"], lacks: ["notes, photos"]) { Hold(Set(["photos", "notes"])) { v in chosen(v, disabled: ["photos"]) } }
+        add("Typing", "a click on a checkbox row leaves the caret in the field", use: false, click: field, then: control, keys: [31, 40], shows: ["pressed 1", "typed ok"], ring: false) { Pressed { hit in MetalCheckboxGroup(options: kinds, selection: Binding(get: { [] }, set: { _ in hit() })) } }
+        add("Tab", "a checkbox row, then Space", use: false, click: field, keys: [48, 49], shows: ["pressed 1"], ring: true) { Pressed { hit in MetalCheckboxGroup(options: kinds, selection: Binding(get: { [] }, set: { _ in hit() })) }.environment(\.metalKeyboardStops, true) }
+
+        // Number field. The label is 16 tall and the well starts at 22: the keys are at 16 and 116 along, 38 down.
+        func number(_ v: Binding<Int>, in range: ClosedRange<Int> = 1...20) -> some View {
+            VStack(alignment: .leading, spacing: 12) { MetalNumberField("Copies", value: v, in: range); Text("at \(v.wrappedValue)") }
+        }
+        add("Ordinary", "number field at 4", use: false, shows: ["Copies", "4"], ring: false) { Hold(4) { v in number(v) } }
+        add("Ordinary", "number field at its most: plus is dimmed", use: false) { Hold(12) { v in MetalNumberField("Columns", value: v, in: 1...12) } }
+        add("Ordinary", "number field, disabled, and one not accepted", use: false, shows: ["Locked", "Seats"]) { VStack(alignment: .leading, spacing: 12) { MetalNumberField("Locked", value: .constant(4), in: 1...9).disabled(true); MetalNumberField("Seats", value: .constant(0), in: 0...8, invalid: true) } }
+        add("Ordinary", "number field with a unit", use: false, shows: ["12 pt"]) { Hold(12) { v in MetalNumberField("Size", value: v, in: 6...96, format: { "\($0) pt" }) } }
+        add("Pointer", "number field, plus clicked: 5, once", use: false, click: CGPoint(x: 116, y: 38), shows: ["at 5"], ring: false) { Hold(4) { v in number(v) } }
+        add("Pointer", "number field scrubbed 20 along its label: ten more", use: false, click: CGPoint(x: 10, y: 8), drag: CGPoint(x: 30, y: 8), shows: ["at 14"]) { Hold(4) { v in number(v) } }
+        add("Pointer", "number field scrubbed far past its most: 20", use: false, click: CGPoint(x: 10, y: 8), drag: CGPoint(x: 200, y: 8), shows: ["at 20"]) { Hold(4) { v in number(v) } }
+        add("Keys", "number field clicked, two up and one down: 5", use: false, click: CGPoint(x: 66, y: 38), keys: [126, 126, 125], shows: ["at 5"], ring: true) { Hold(4) { v in number(v) } }
+        add("Keys", "number field, a letter typed: nothing of it stays", use: false, click: CGPoint(x: 66, y: 38), keys: [31], shows: ["at 4"], lacks: ["4o", "o4"]) { Hold(4) { v in number(v) } }
+        add("Keys", "number field, 1 typed after Tab, which selects it all: 1 (types 1)", use: false, click: field, keys: [48, 18], shows: ["at 1"], ring: true) { Hold(4) { v in UnderAField { number(v) } } }
+        add("Typing", "a click on a number's key leaves the caret in the field", use: false, click: field, then: control, keys: [31, 40], shows: ["pressed 1", "typed ok"], ring: false) { Pressed { hit in MetalNumberField("", value: Binding(get: { 4 }, set: { _ in hit() }), in: 0...9) } }
+
+        // Textarea. Three rows of 20 and an edge of 11: 82 tall.
+        add("Ordinary", "textarea with nothing in it", use: false, shows: ["Write a note"], ring: false) { Hold("") { t in MetalTextarea("Note", text: t, limit: 120, prompt: "Write a note…") } }
+        add("Ordinary", "textarea, not accepted, and one disabled", use: false, shows: ["This needs a date.", "Read only for now."]) { VStack(spacing: 12) { MetalTextarea("Note", text: .constant("This needs a date."), minRows: 2, invalid: true); MetalTextarea("Note", text: .constant("Read only for now."), minRows: 2).disabled(true) } }
+        add("Ordinary", "textarea near its limit: the counter", use: false, shows: ["17/20"]) { Hold("Seventeen letters") { t in MetalTextarea("Note", text: t, minRows: 1, limit: 20) } }
+        add("Ordinary", "textarea as tall as its words: five lines", use: false, shows: ["one", "five"]) { Hold("one\ntwo\nthree\nfour\nfive") { t in MetalTextarea("Note", text: t) } }
+        add("Ordinary", "textarea with twelve lines in three rows: cut at the third", use: false, lacks: ["line 9"], within: 90) { Hold((1...12).map { "line \($0)" }.joined(separator: "\n")) { t in MetalTextarea("Note", text: t, minRows: 1, maxRows: 3) } }
+        add("Ordinary", "textarea that came in too long: all of it kept", use: false, shows: ["34/20"]) { Hold("The harbour needs a second reading") { t in MetalTextarea("Note", text: t, limit: 20) } }
+        add("Keys", "textarea at its limit, o typed: nothing added", use: false, click: CGPoint(x: 200, y: 20), keys: [31], shows: ["tide", "4/4"], lacks: ["tideo"], ring: true) { Hold("tide") { t in VStack(alignment: .leading, spacing: 12) { MetalTextarea("Note", text: t, limit: 4); Text("has \(t.wrappedValue)") } } }
+        add("Keys", "textarea, Return starts a line (Return)", use: false, click: CGPoint(x: 200, y: 20), keys: [36, 31, 40], shows: ["lines 2"], ring: true) { Hold("tide") { t in VStack(alignment: .leading, spacing: 12) { MetalTextarea("Note", text: t); Text("lines \(t.wrappedValue.split(separator: "\n").count)") } } }
+
+        // Form field.
+        add("Ordinary", "form field with a description", use: false, shows: ["Region name", "Shown on its edge"]) { Hold("") { t in MetalFormField("Region name", description: "Shown on its edge and in search.") { MetalTextarea("Region name", text: t, minRows: 1) } } }
+        add("Ordinary", "form field with an error: a red ring, and why", use: false, shows: ["Give the region a name."]) { Hold("") { t in MetalFormField("Region name", description: "Shown on its edge and in search.", error: "Give the region a name.") { MetalTextarea("Region name", text: t, minRows: 1) } } }
+        add("Ordinary", "form field whose error comes a moment later", use: false, shows: ["Give the region a name.", "below"]) { Later("", "Give the region a name.") { words in VStack(alignment: .leading, spacing: 12) { MetalFormField("Seats", error: words) { MetalNumberField("Seats", value: .constant(0), in: 0...8) }; Text("below") } } }
+        add("Ordinary", "form field, disabled", use: false) { MetalFormField("Region name", description: "Shown on its edge and in search.") { MetalTextarea("Region name", text: .constant("Harbour"), minRows: 1) }.disabled(true) }
+        add("Ordinary", "form field and a number field with one label: said once", use: false, shows: ["Copies"]) { Hold(4) { v in MetalFormField("Copies") { MetalNumberField("Copies", value: v, in: 1...9) } } }
+        add("Ordinary", "fieldset round a radio group", use: false, shows: ["EXPORT AS", "PNG"]) { Hold("png") { v in MetalFieldset("Export as") { MetalRadioGroup(selection: v, axis: .horizontal, options: formats) } } }
+        add("Typing", "a click on a form field's label puts the caret in its textarea", use: false, click: CGPoint(x: 10, y: 8), keys: [31, 40], shows: ["has ok"], ring: true) { Hold("") { t in VStack(alignment: .leading, spacing: 12) { MetalFormField("Notes") { MetalTextarea("Notes", text: t) }; Text("has \(t.wrappedValue)") } } }
+    }
+}
+
+
+// MARK: what opens
+
+extension Break {
+    /// What opens beside something and holds a task, a list or links.
+    static func overlays() {
+        popovers(); previews(); comboboxes(); menubars(); navigations()
+    }
+
+    private static func popovers() {
+        add("Ordinary", "popover, open", use: false, shows: ["Rename region", "The name shows", "Save"]) { Hold(true) { p in MetalPopover("Rename region", description: "The name shows on its edge and in search.", isPresented: p) { MetalButton("Rename…") { p.wrappedValue.toggle() } } content: { Hold("This week") { t in TextField("Name", text: t) }; MetalButton("Save", cap: .primary) { p.wrappedValue = false } } } }
+        add("Ordinary", "popover with only a title, after its button", use: false, shows: ["Saved"]) { Hold(true) { p in MetalPopover("Saved", isPresented: p, arrowEdge: .trailing, align: .start) { MetalButton("Open") { p.wrappedValue.toggle() } } content: { EmptyView() } } }
+        for (what, s) in texts { add("Popover open", what) { Hold(true) { p in MetalPopover(s, description: s, isPresented: p) { MetalButton("Open") { p.wrappedValue.toggle() } } content: { Text(s) } } } }
+        add("Popover open", "a hundred lines: it scrolls, the title in view", shows: ["Plan", "Line 1"]) { Hold(true) { p in MetalPopover("Plan", isPresented: p) { MetalButton("Open") { p.wrappedValue.toggle() } } content: { Lines(count: 100) } } }
+        add("Keys", "popover, its button clicked: open", use: false, click: CGPoint(x: 30, y: 16), shows: ["Rename region"]) { Hold(false) { p in MetalPopover("Rename region", isPresented: p) { MetalButton("Open") { p.wrappedValue.toggle() } } content: { MetalButton("Save") {} } } }
+        add("Keys", "popover, its button clicked twice: shut", use: false, click: CGPoint(x: 30, y: 16), then: CGPoint(x: 30, y: 16), lacks: ["Rename region"]) { Hold(false) { p in MetalPopover("Rename region", isPresented: p) { MetalButton("Open") { p.wrappedValue.toggle() } } content: { MetalButton("Save") {} } } }
+        add("Keys", "popover, Escape: shut", use: false, click: CGPoint(x: 30, y: 16), keys: [53], lacks: ["Rename region"]) { Hold(false) { p in MetalPopover("Rename region", isPresented: p) { MetalButton("Open") { p.wrappedValue.toggle() } } content: { MetalButton("Save") {} } } }
+        add("Keys", "popover that refuses to close, Escape: still open", use: false, click: CGPoint(x: 30, y: 16), keys: [53], shows: ["Saving"]) { MetalPopover("Saving", isPresented: .constant(true)) { MetalButton("Open") {} } content: { Text("One moment") } }
+    }
+
+    private static func previews() {
+        add("Ordinary", "preview card", use: false, shows: ["Base UI", "Unstyled", "base-ui.com"]) { MetalPreviewCard("Base UI", description: "Unstyled, accessible parts for building your own library.", host: "base-ui.com") }
+        add("Ordinary", "preview card whose picture doesn't load: no gap above the title", use: false, shows: ["Base UI"], within: 90) { MetalPreviewCard("Base UI", host: "base-ui.com", image: URL(string: "file:///nowhere.png")) }
+        for (what, s) in texts { add("Preview card in a narrow place", what) { MetalPreviewCard(s, description: s, host: s).frame(width: 200) } }
+        add("Pointer", "link with a card, rested on: the card", use: false, hover: CGPoint(x: 20, y: 8), shows: ["Unstyled"]) { MetalLink("Base UI", destination: URL(string: "https://example.com")!).metalPreviewCard { MetalPreviewCard("Base UI", description: "Unstyled, accessible parts.", host: "base-ui.com") } }
+        add("Pointer", "link whose card hasn't loaded, rested on: no card", use: false, hover: CGPoint(x: 20, y: 8), lacks: ["Unstyled"]) { MetalLink("Base UI", destination: URL(string: "https://example.com")!).metalPreviewCard(isEnabled: false) { MetalPreviewCard("Base UI", description: "Unstyled, accessible parts.") } }
+        add("Pointer", "link with no card for it, rested on: nothing", use: false, hover: CGPoint(x: 20, y: 8), shows: ["Base UI"]) { MetalLink("Base UI", destination: URL(string: "https://example.com")!).metalPreviewCard { nil } }
+    }
+
+    private static func comboboxes() {
+        let cities = ["Amsterdam", "Athens", "Barcelona", "Berlin", "Bologna", "Lisbon", "Málaga", "Oslo", "Porto", "Rome"]
+        func city(_ chosen: String? = nil, _ items: [String]? = nil, open: Bool = false) -> some View {
+            Hold(chosen) { v in VStack(alignment: .leading, spacing: 12) { MetalCombobox("Choose a city", items: items ?? cities, selection: v, startsOpen: open).frame(width: 240); Text("to \(v.wrappedValue ?? "nowhere")").padding(.top, 250) } }
+        }
+        add("Ordinary", "comboboxes: empty, chosen, compact, invalid, disabled", use: false, shows: ["Choose", "Lisbon", "Compact", "Atlantis", "Disabled"]) { VStack(alignment: .leading, spacing: 12) { MetalCombobox("Choose a city", items: cities, selection: .constant(nil)); MetalCombobox("Choose a city", items: cities, selection: .constant("Lisbon")); MetalCombobox("Compact", items: cities, selection: .constant(nil), size: .compact); MetalCombobox("Invalid", items: cities, selection: .constant("Atlantis"), invalid: true); MetalCombobox("Disabled", items: cities, selection: .constant(nil)).disabled(true) }.frame(width: 240) }
+        add("Ordinary", "combobox, open: seven rows of ten", use: false, shows: ["Amsterdam", "Lisbon"], lacks: ["Oslo"]) { city(open: true) }
+        add("Ordinary", "combobox, open on its value near the end: in view and lit", use: false, shows: ["Porto"]) { city("Porto", open: true) }
+        for (what, s) in texts { add("Combobox open", what) { Hold(String?.none) { v in MetalCombobox(s, items: [s, s, "Harbour"], selection: v, emptyText: s, startsOpen: true) } } }
+        add("Combobox open", "none: one quiet row", shows: ["No matches"]) { Hold(String?.none) { v in MetalCombobox("Choose", items: [], selection: v, startsOpen: true) } }
+        add("Combobox open", "five thousand rows") { Hold(String?.none) { v in MetalCombobox("Choose", items: (1...5_000).map { "City \($0)" }, selection: v, startsOpen: true) } }
+        add("Combobox open", "one that is there twice, and one that looks like a repeat", use: false, shows: ["oak", "ash"]) { Hold(String?.none) { v in MetalCombobox("Tree", items: ["oak", "oak", "oak·2", "ash"], selection: v, startsOpen: true) } }
+        add("Keys", "combobox, clicked, o typed: what holds an o", use: false, click: CGPoint(x: 60, y: 16), keys: [31], shows: ["Barcelona", "Oslo", "Porto"], lacks: ["Berlin", "Athens"]) { city() }
+        add("Keys", "combobox, o typed, two down, Return: to Bologna", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 125, 125, 36], shows: ["to Bologna"]) { city() }
+        add("Keys", "combobox, ok typed: no matches", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 40], shows: ["No matches", "to nowhere"]) { city() }
+        add("Keys", "combobox, End and Return: to Rome", use: false, click: CGPoint(x: 60, y: 16), keys: [119, 36], shows: ["to Rome"]) { city() }
+        add("Keys", "combobox, o typed, Escape: the value is back", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 53], shows: ["to Lisbon"], lacks: ["Oslo"]) { city("Lisbon") }
+        add("Keys", "combobox, its second row clicked: to Athens", use: false, click: CGPoint(x: 60, y: 16), then: CGPoint(x: 60, y: 89), shows: ["to Athens"]) { city() }
+        add("Keys", "combobox, its cross clicked: to nowhere", use: false, click: CGPoint(x: 222, y: 16), shows: ["to nowhere"]) { city("Lisbon") }
+    }
+
+    private static func menubars() {
+        func menus(_ did: Binding<String>) -> [MetalMenubarMenu] {
+            [MetalMenubarMenu("File", items: [MetalMenuItem("New canvas", icon: .board, shortcut: "⌘N") { did.wrappedValue = "new" }, MetalMenuItem("Open…", icon: .document, shortcut: "⌘O") { did.wrappedValue = "open" }, .separator, MetalMenuItem("Export…", icon: .download, shortcut: "⇧⌘E") {}]),
+             MetalMenubarMenu("Edit", items: [MetalMenuItem("Undo", icon: .undo, shortcut: "⌘Z") { did.wrappedValue = "undo" }, MetalMenuItem("Redo", icon: .redo, shortcut: "⇧⌘Z") {}]),
+             MetalMenubarMenu("Arrange", disabled: true, items: [MetalMenuItem("Nothing selected") {}]),
+             MetalMenubarMenu("View", items: [MetalMenuItem("Show the grid", icon: .layout) {}])]
+        }
+        func bar() -> some View { Hold("nothing") { did in VStack(alignment: .leading, spacing: 12) { MetalMenubar("App", menus: menus(did)); Text("did \(did.wrappedValue)").padding(.top, 180) } } }
+        add("Ordinary", "menu bar: three words and a dim one", use: false, shows: ["File", "Edit", "Arrange", "View"]) { bar() }
+        add("Ordinary", "menu bar, File pressed: its menu, the word lifted", use: false, click: CGPoint(x: 20, y: 15), shows: ["New canvas", "Export"]) { bar() }
+        for (what, s) in texts { add("Menu bar of menus", what) { MetalMenubar(s, menus: (0..<6).map { _ in MetalMenubarMenu(s, heading: s, items: [MetalMenuItem(s) {}]) }) } }
+        add("Menu bar of menus", "none") { MetalMenubar("App", menus: []) }
+        add("Menu bar of menus", "three of one name", shows: ["File"]) { MetalMenubar("App", menus: ["a", "b", "c"].map { MetalMenubarMenu("File", items: [MetalMenuItem($0) {}]) }) }
+        add("Keys", "menu bar, File open, one right: Edit's menu", use: false, click: CGPoint(x: 20, y: 15), keys: [124], shows: ["Undo"], lacks: ["New canvas"]) { bar() }
+        add("Keys", "menu bar, File open, two right past the dim one: View's menu", use: false, click: CGPoint(x: 20, y: 15), keys: [124, 124], shows: ["Show the grid"], lacks: ["Undo", "Nothing selected"]) { bar() }
+        add("Keys", "menu bar, File open, two down, Return: did open", use: false, click: CGPoint(x: 20, y: 15), keys: [125, 125, 36], shows: ["did open"], lacks: ["New canvas"]) { bar() }
+        add("Keys", "menu bar, File pressed twice: shut", use: false, click: CGPoint(x: 20, y: 15), then: CGPoint(x: 20, y: 15), lacks: ["New canvas"]) { bar() }
+    }
+
+    private static func navigations() {
+        func site(width: CGFloat? = nil) -> some View {
+            Hold("home") { at in VStack(alignment: .leading, spacing: 12) {
+                MetalNavigationMenu("Site", items: [
+                    MetalNavigationItem("Foundations", width: 300, links: [
+                        MetalNavigationLink("Color & ink", description: "Inks, colorways and the signals.") { at.wrappedValue = "color" },
+                        MetalNavigationLink("Typography", description: "The type roles every control uses.", active: true) { at.wrappedValue = "type" },
+                        MetalNavigationLink("Motion", description: "Springs by mass, travel by the grid.") { at.wrappedValue = "motion" }]),
+                    MetalNavigationItem("Components", columns: 2, width: width, links: [
+                        MetalNavigationLink("Button", description: "Press-in caps.") { at.wrappedValue = "button" },
+                        MetalNavigationLink("Field", description: "Text in a well.") { at.wrappedValue = "field" },
+                        MetalNavigationLink("Select", description: "One of many, in a list.") { at.wrappedValue = "select" }]),
+                    .link("Icons") { at.wrappedValue = "icons" }])
+                Text("at \(at.wrappedValue)").padding(.top, 220) } }
+        }
+        add("Ordinary", "navigation: two sections and a link", use: false, shows: ["Foundations", "Components", "Icons"]) { site() }
+        add("Ordinary", "navigation, Foundations clicked: its panel", use: false, click: CGPoint(x: 40, y: 15), shows: ["Typography", "travel by the grid"]) { site() }
+        for (what, s) in texts { add("Navigation of panels", what) { MetalNavigationMenu(s, items: (0..<5).map { _ in MetalNavigationItem(s, columns: 2, links: [MetalNavigationLink(s, description: s) {}, MetalNavigationLink(s) {}]) }) } }
+        add("Navigation of panels", "none, and a section with no links") { VStack(alignment: .leading) { MetalNavigationMenu("Site", items: []); MetalNavigationMenu("Site", items: [MetalNavigationItem("Empty", columns: -2, width: .nan, links: [])], delay: .nan, closeDelay: -1) } }
+        add("Keys", "navigation, from Foundations to Components: one panel, two columns", use: false, click: CGPoint(x: 40, y: 15), then: CGPoint(x: 150, y: 15), shows: ["Button", "Text in a well"], lacks: ["Typography"]) { site(width: 420) }
+        add("Keys", "navigation, a panel of the app's own", use: false, click: CGPoint(x: 30, y: 15), shows: ["A panel", "Harbour"]) { MetalNavigationMenu("Site", items: [.panel("Places") { VStack(alignment: .leading) { Text("A panel"); MetalNavigationLink("Harbour") {} }.frame(width: 200) }]) }
+        add("Keys", "navigation by key: into the panel, two down, Return: at motion", use: false, click: CGPoint(x: 300, y: 200), keys: [48, 125, 125, 125, 36], shows: ["at motion"], lacks: ["Typography"]) { site().environment(\.metalKeyboardStops, true) }
+        add("Pointer", "navigation, rested on: its panel", use: false, hover: CGPoint(x: 40, y: 15), shows: ["Typography"]) { site() }
+    }
+}
+
+
+// MARK: tables, cards and panes
+
+extension Break {
+    static func structure() {
+        let field = CGPoint(x: 60, y: 12)
+
+        // Table. Its labels are 32 tall and its rows 40; with checkboxes the first column starts 40 in.
+        func trips(_ rows: [Trip], sort: Binding<MetalTableSort?>? = nil, chosen: Binding<Set<String>>? = nil) -> some View {
+            MetalTable("Trips", columns: tripColumns, rows: rows, sort: sort, defaultSort: MetalTableSort("Place"), selection: chosen, empty: "No trips yet.").frame(width: 320)
+        }
+        add("Ordinary", "table, sorted by place, one row chosen", use: false, shows: ["Trips", "Lisbon", "31"]) { Hold(Set(["kyo"])) { v in trips(Trip.all, chosen: v) } }
+        add("Ordinary", "table with nothing in it", use: false, shows: ["PLACE", "No trips yet"]) { Hold(Set<String>()) { v in trips([], chosen: v) } }
+        add("Ordinary", "table read from right to left", use: false, shows: ["Lisbon"]) { Hold(Set(["kyo"])) { v in trips(Trip.all, chosen: v) }.environment(\.layoutDirection, .rightToLeft) }
+        for (what, s) in texts { add("Table", what) { Hold(Set(["a"])) { v in MetalTable(s, columns: [MetalTableColumn(s, sortBy: { (t: Trip) in t.place }, value: { (t: Trip) in t.place }), MetalTableColumn("Days", align: .end, value: { (t: Trip) in "\(t.days)" })], rows: [Trip(id: "a", place: s, days: 3, notes: 1), Trip(id: "b", place: "Oslo", days: 12, notes: 2)], selection: v, empty: s) } } }
+        add("Table", "ten columns in a narrow place: it scrolls") { MetalTable("Wide", columns: (0..<10).map { n in MetalTableColumn("Column \(n)", value: { (t: Trip) in t.place }) }, rows: Trip.all) }
+        add("Alike", "table with columns", shows: ["Harbour", "Crane", "Anchor"]) { MetalTable("Places", columns: [MetalTableColumn("Name", sortBy: { (a: Alike) in a.name }, value: { (a: Alike) in a.name }), MetalTableColumn("Name", value: { (_: Alike) in "x" })], rows: ["Harbour", "Crane", "Anchor"].map { Alike(name: $0) }) }
+        for (what, clicks, says) in [("once", false, "Place up"), ("twice", true, "Place down")] {
+            let label = CGPoint(x: 24, y: 46)
+            add("Pointer", "table's first label clicked \(what)", use: false, click: label, then: clicks ? label : nil, shows: [says]) {
+                Hold(MetalTableSort?.none) { v in VStack(alignment: .leading, spacing: 12) { trips(Trip.all, sort: v); Text("\(v.wrappedValue?.column ?? "none") \(v.wrappedValue?.direction == .descending ? "down" : "up")") } }
+            }
+        }
+        // By days: the two with no number of days stay last both ways, so the last row drawn is one of them.
+        add("Ordinary", "table sorted by a number two rows haven't got: they are last", use: false, shows: ["Nowhere"]) { MetalTable("Trips", columns: [MetalTableColumn("Place", value: { (t: Trip) in t.place }), MetalTableColumn("Days", align: .end, sortBy: { (t: Trip) in t.days }, value: { (t: Trip) in t.days.isFinite ? "\(Int(t.days))" : "–" })], rows: [Trip(id: "x", place: "Nowhere", days: .nan, notes: 0)] + Trip.all + [Trip(id: "y", place: "Somewhere", days: .nan, notes: 0)], defaultSort: MetalTableSort("Days", .descending)) }
+
+        // Card.
+        let trip = "Trip to Lisbon", line = "14 notes, 3 photos, a tram map."
+        add("Ordinary", "card with a picture and two actions, chosen", use: false, shows: ["Lisbon", "Choose", "Share"]) { MetalCard(trip, description: line, selected: true).media { LinearGradient(colors: [.orange, .brown], startPoint: .topLeading, endPoint: .bottomTrailing) }.actions { MetalButton("Choose", size: .compact) {}; MetalButton("Share", icon: .share, size: .compact) {} }.onOpen {}.frame(width: 240) }
+        add("Ordinary", "card that goes nowhere", use: false, shows: ["Packing list"]) { MetalCard("Packing list", description: "This card goes nowhere, so it stays still.").frame(width: 240) }
+        add("Ordinary", "card whose picture has no address: the well, and its place kept", use: false, shows: ["Lisbon"]) { MetalCard(trip, description: line).media { MetalCardPicture(nil, label: "Lisbon") }.frame(width: 240) }
+        for (what, s) in texts { add("Card that opens", what) { MetalCard(s, description: s) { Text(s) }.media { Color.gray }.actions { MetalButton(s, size: .compact) {}; MetalButton("Share", size: .compact) {} }.onOpen {} } }
+        add("Typing", "a click on a card opens it and leaves the caret in the field", use: false, click: field, then: CGPoint(x: 200, y: 60), keys: [31, 40], shows: ["pressed 1", "typed ok"], ring: false) { Pressed { hit in MetalCard(trip, description: line).onOpen(hit) } }
+        add("Typing", "a click on a card's own button doesn't open it", use: false, click: CGPoint(x: 46, y: 86), shows: ["pressed 0"]) { Pressed(typing: false) { hit in MetalCard(trip, description: line).actions { MetalButton("Choose", size: .compact) {} }.onOpen(hit) } }
+        add("Tab", "a card, then Space", use: false, click: field, keys: [48, 49], shows: ["pressed 1"], ring: true) { Pressed { hit in MetalCard(trip, description: line).onOpen(hit) }.environment(\.metalKeyboardStops, true) }
+
+        // Accordion. A shut header is 40 tall.
+        func sections(_ open: Binding<Set<String>>, multiple: Bool = false) -> some View {
+            MetalAccordionGroup(expanded: open, sections: [MetalAccordionSection("export", title: "Export options"), MetalAccordionSection("sharing", title: "Sharing"), MetalAccordionSection("billing", title: "Billing (owners only)", disabled: true)], multiple: multiple) { value in Text("Inside \(value)") }.frame(width: 300)
+        }
+        add("Ordinary", "accordion, its first section open, its last disabled", use: false, shows: ["Inside export", "Sharing", "Billing"], lacks: ["Inside sharing"]) { Hold(Set(["export"])) { v in sections(v) } }
+        add("Ordinary", "accordion read from right to left", use: false, shows: ["Inside export"]) { Hold(Set(["export"])) { v in sections(v) }.environment(\.layoutDirection, .rightToLeft) }
+        for (what, s) in texts { add("Accordion group", what) { Hold(Set([1])) { v in MetalAccordionGroup(expanded: v, sections: [MetalAccordionSection(1, title: s), MetalAccordionSection(2, title: s)], multiple: true) { _ in Text(s) } } } }
+        add("Alike", "accordion: three sections with one value", shows: ["Harbour", "Crane", "Anchor"]) { Hold(Set<Int>()) { v in MetalAccordionGroup(expanded: v, sections: ["Harbour", "Crane", "Anchor"].map { MetalAccordionSection(1, title: $0) }) { _ in Text("same") } } }
+        for (what, multiple, lacks) in [("one at a time: the first shuts", false, ["Inside export"]), ("several at a time: the first stays", true, [String]())] {
+            add("Pointer", "accordion, \(what)", use: false, click: CGPoint(x: 60, y: 90), shows: ["Inside sharing"], lacks: lacks) { Hold(Set(["export"])) { v in sections(v, multiple: multiple) } }
+        }
+        add("Pointer", "accordion, its disabled section clicked: nothing opens", use: false, click: CGPoint(x: 60, y: 100), lacks: ["Inside billing"]) { Hold(Set<String>()) { v in sections(v) } }
+        add("Tab", "an accordion's second header, then Space", use: false, click: field, keys: [48, 48, 49], shows: ["Inside sharing"], ring: true) { Hold(Set<String>()) { v in UnderAField { sections(v) } }.environment(\.metalKeyboardStops, true) }
+
+        // Split pane, 320 wide: a share of 30 puts the line at 96, and one step of the keys is 2.5.
+        func panes(_ size: Binding<Double>, axis: Axis = .horizontal, collapsible: Bool = false) -> some View {
+            VStack(alignment: .leading, spacing: 12) {
+                MetalSplitPane("Resize", axis: axis, size: size, min: 20, max: 70, collapsible: collapsible) { Text("Notes").padding(8) } second: { Text("Detail").padding(8) }.frame(width: 320, height: 160)
+                Text("at \(Int(size.wrappedValue.rounded()))")
+            }
+        }
+        add("Ordinary", "split pane", use: false, shows: ["Notes", "Detail", "at 30"]) { Hold(30.0) { v in panes(v) } }
+        add("Ordinary", "split pane, one over the other", use: false, shows: ["Notes", "Detail"]) { Hold(50.0) { v in panes(v, axis: .vertical) } }
+        add("Ordinary", "split pane, its first pane shut", use: false, shows: ["Detail"], lacks: ["Notes"]) { Hold(0.0) { v in panes(v, collapsible: true) } }
+        for (what, n) in numbers { add("Split pane", what) { MetalSplitPane("Resize", size: .constant(n), defaultSize: n, min: n, max: n) { Text("Notes") } second: { Text("Detail") }.frame(height: 160) } }
+        let drags: [(String, LayoutDirection, Double, Double, Bool, String)] = [("to the middle of the right half", .leftToRight, 96.0, 192.0, false, "at 60"), ("right to left", .rightToLeft, 224.0, 128.0, false, "at 60"), ("near where it began: the detent", .leftToRight, 96.0, 103.0, false, "at 30"), ("under its minimum: back to it", .leftToRight, 96.0, 20.0, false, "at 20"), ("nearly shut: it shuts", .leftToRight, 96.0, 20.0, true, "at 0")]
+        for (what, way, from, to, collapsible, ends) in drags {
+            add("Pointer", "split pane dragged \(what)", use: false, click: CGPoint(x: from, y: 30), drag: CGPoint(x: to, y: 30), shows: [ends], ring: false) { Hold(30.0) { v in panes(v, collapsible: collapsible) }.environment(\.layoutDirection, way) }
+        }
+        add("Keys", "split pane clicked, two right: two steps and a ring", use: false, click: CGPoint(x: 96, y: 30), keys: [124, 124], shows: ["at 35"], ring: true) { Hold(30.0) { v in panes(v) } }
+
+        // Scroll area, 300 by 160 over forty lines.
+        func forty(_ seen: Binding<Double>) -> some View {
+            VStack(alignment: .leading, spacing: 12) { MetalScrollArea("Lines", onScroll: { seen.wrappedValue = Double($0) }) { Lines(count: 40) }.frame(width: 300, height: 160); Text(seen.wrappedValue > 0 ? "scrolled" : "at the top") }
+        }
+        add("Ordinary", "scroll area at its top: only the lower edge fades", use: false, shows: ["Line 1", "at the top"], lacks: ["Line 40"]) { Hold(0.0) { v in forty(v) } }
+        add("Ordinary", "scroll area with two lines: no fade, no bar", use: false, shows: ["Line 1", "Line 2"]) { MetalScrollArea { Lines(count: 2) }.frame(width: 300, height: 160) }
+        add("Ordinary", "scroll area with nothing in it", use: false) { MetalScrollArea { EmptyView() }.frame(width: 300, height: 160) }
+        add("Scroll area", "one long word, round corners") { MetalScrollArea(word, radius: 24) { Text(word) }.frame(height: 80) }
+        add("Pointer", "scroll area, its thumb dragged to the end", use: false, click: CGPoint(x: 294, y: 12), drag: CGPoint(x: 294, y: 158), shows: ["Line 40", "scrolled"]) { Hold(0.0) { v in forty(v) } }
+        add("Pointer", "scroll area, pressed beside its thumb, low down", use: false, click: CGPoint(x: 294, y: 156), shows: ["Line 40", "scrolled"]) { Hold(0.0) { v in forty(v) } }
+        add("Tab", "scroll area, then Space eight times: its end, and a ring", use: false, click: field, keys: [48] + Array(repeating: 49, count: 8), shows: ["Line 40"], ring: true) { Hold(0.0) { v in UnderAField { forty(v) } }.environment(\.metalKeyboardStops, true) }
+
+        // Skeleton.
+        add("Ordinary", "skeleton of a note", use: false) { HStack(alignment: .top, spacing: 12) { MetalSkeletonCircle(); VStack(alignment: .leading, spacing: 8) { MetalSkeleton(width: 72); MetalSkeletonText(lines: 3) } }.frame(width: 300) }
+        for (what, n) in numbers { add("Skeleton circle", what) { MetalSkeletonCircle(size: n) } }
+        for (what, c) in counts { add("Skeleton lines", what) { MetalSkeletonText(lines: c, width: 200) } }
+        for (what, s) in texts { add("Skeleton swap", what) { MetalSkeletonSwap(loading: true, label: s) { Text(s) } fallback: { MetalSkeletonText(lines: 2) } } }
+        add("Ordinary", "skeleton whose words arrive", use: false, shows: ["Arrived"]) { Later("", "Arrived") { now in MetalSkeletonSwap(loading: now.isEmpty) { Text(now) } fallback: { MetalSkeletonText(lines: 2) }.frame(width: 300) } }
+        add("Ordinary", "content that was never waited for", use: false, shows: ["Here"]) { MetalSkeletonSwap(loading: false) { Text("Here") } fallback: { MetalSkeletonText(lines: 2) } }
+    }
+}
+
+private struct Trip: Identifiable {
+    let id: String
+    let place: String
+    let days: Double
+    let notes: Int
+    static let all = [Trip(id: "lis", place: "Lisbon", days: 5, notes: 14), Trip(id: "por", place: "Porto", days: 2, notes: 6), Trip(id: "kyo", place: "Kyoto", days: 9, notes: 31), Trip(id: "osl", place: "Oslo", days: 3, notes: 4), Trip(id: "mex", place: "Mexico City", days: 7, notes: 22)]
+}
+
+private let tripColumns: [MetalTableColumn<Trip>] = [
+    MetalTableColumn("Place", sortBy: { $0.place }, value: { $0.place }),
+    MetalTableColumn("Days", align: .end, sortBy: { $0.days }, value: { "\(Int($0.days))" }),
+    MetalTableColumn("Notes", align: .end, sortBy: { $0.notes }, value: { "\($0.notes)" }),
+]
+
+
+// MARK: places
+
+/// A sidebar with the docs page's places, in its own height.
+private struct Sided: View {
+    let sections: [MetalSidebarSection]
+    let header: [MetalSidebarItem]
+    @State private var here: String?
+    @State private var rail: Bool
+    init(_ here: String? = "notes", collapsed: Bool = false, header: [MetalSidebarItem] = [], sections: [MetalSidebarSection]) {
+        self.sections = sections
+        self.header = header
+        _here = State(initialValue: here)
+        _rail = State(initialValue: collapsed)
+    }
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            MetalSidebar("Spaces", selection: $here, sections: sections, header: header, collapsed: $rail)
+            Text("at \(here ?? "nowhere")").padding(8)
+        }
+    }
+}
+
+private let spaces = [
+    MetalSidebarSection("Spaces", items: [MetalSidebarItem("board", "Board", icon: .board), MetalSidebarItem("notes", "Notes", icon: .note, count: 12), MetalSidebarItem("regions", "Regions", icon: .region)]),
+    MetalSidebarSection("Kept", items: [MetalSidebarItem("pinned", "Pinned", icon: .pin), MetalSidebarItem("shared", "Shared with me", icon: .share), MetalSidebarItem("trash", "Trash", icon: .trash, disabled: true)]),
+]
+/// No titles: the rows' middles are 24, 58 and 92 from the top.
+private let bare = [MetalSidebarSection(items: spaces[0].items)]
+
+/// A place with a sheet over it, and words under it that say whether the sheet is open.
+private struct Sheeted<C: View>: View {
+    let title: String?
+    let words: String?
+    let edge: MetalSheetEdge
+    let size: CGSize
+    let content: C
+    @State private var shown = true
+    init(_ title: String? = "Share", words: String? = "Anyone with the link can view.", edge: MetalSheetEdge = .bottom, size: CGSize = CGSize(width: 300, height: 190), @ViewBuilder content: () -> C) {
+        self.title = title; self.words = words; self.edge = edge; self.size = size; self.content = content()
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Color.gray.opacity(0.2).frame(width: size.width, height: size.height)
+                .overlay(alignment: .topLeading) { Text("The canvas behind").padding(8) }
+                .metalSheet(title, description: words, isPresented: $shown, edge: edge) { content }
+            Text(shown ? "sheet open" : "sheet shut")
+        }
+    }
+}
+
+extension Break {
+    static func places() {
+        let field = CGPoint(x: 60, y: 12), rest = CGPoint(x: 150, y: 150)
+        let search = [MetalSidebarItem("search", "Search", icon: .search) {}]
+
+        // Sidebar. Compare with the docs page's first bench: 380 tall, Notes current.
+        add("Ordinary", "sidebar: Notes current, its count, Trash dimmed", use: false, shows: ["Search", "Board", "Notes", "12", "Shared with me", "Collapse"], ring: false) { Sided(header: search, sections: spaces).frame(height: 380) }
+        add("Ordinary", "sidebar as a rail: glyphs where they were, no words", use: false, lacks: ["Board", "Search", "Collapse"]) { Sided(collapsed: true, header: search, sections: spaces).frame(height: 380) }
+        add("Ordinary", "sidebar read from right to left", use: false, shows: ["Notes", "12"]) { Sided(header: search, sections: spaces).frame(height: 380).environment(\.layoutDirection, .rightToLeft) }
+        add("Ordinary", "sidebar in a short place: the key at the foot is there, the sections are cut above it", use: false, shows: ["Search", "Collapse"]) { Sided(header: search, sections: spaces).frame(height: 200) }
+        add("Pointer", "sidebar, its third item clicked: regions, no ring", use: false, click: CGPoint(x: 90, y: 92), shows: ["at regions"], ring: false) { Sided(sections: bare).frame(height: 200) }
+        add("Pointer", "a rail under the pointer: the name beside the third glyph", use: false, hover: CGPoint(x: 26, y: 92), shows: ["Regions"]) { Sided(collapsed: true, sections: bare).frame(height: 200) }
+        add("Tab", "sidebar, its second item, Space: notes", use: false, click: field, keys: [48, 48, 49], shows: ["at notes"], ring: true) { UnderAField { Sided("board", sections: bare).frame(height: 200) }.environment(\.metalKeyboardStops, true) }
+        add("Alike", "sidebar: one id, one highlight", shows: ["Harbour", "Crane", "Anchor"]) { Sided("same", sections: [MetalSidebarSection("Places", items: [MetalSidebarItem("same", "Harbour", icon: .board), MetalSidebarItem("same", "Crane", icon: .note)]), MetalSidebarSection("More", items: [MetalSidebarItem("same", "Anchor", icon: .pin)])]).frame(height: 300) }
+        for (what, s) in texts { add("Sidebar from data", what) { Sided(s, header: search, sections: [MetalSidebarSection(s, items: [MetalSidebarItem(s, s, icon: .note, count: 3), MetalSidebarItem("b", s, icon: .pin)]), MetalSidebarSection(s, items: [])]).frame(height: 300) } }
+        for (what, c) in counts { add("Sidebar count", what) { Sided("a", sections: [MetalSidebarSection("Places", items: [MetalSidebarItem("a", "Shared with me", icon: .share, count: c)])]).frame(height: 200) } }
+        add("Sidebar from data", "none") { Sided(nil, sections: []).frame(height: 200) }
+
+        // Sheet. The first is a window of 600 by 400 at half its size, so the scrim shows beside the 380 wide sheet.
+        add("Ordinary", "sheet beside the work: 380 wide, rounded on its inner edge, Done at the foot", use: false, hover: rest, shows: ["Done"]) {
+            Sheeted("Region", words: "Trip to Lisbon · 14 notes, 3 photos.", edge: .trailing, size: CGSize(width: 600, height: 400)) { MetalSwitch("Show on the canvas", isOn: .constant(true), showsLabel: true); Spacer(); MetalButton("Done") {} }
+                .scaleEffect(0.5, anchor: .topLeading).frame(width: 300, height: 215, alignment: .topLeading)
+        }
+        add("Ordinary", "sheet from below: a grip, as tall as what is in it", use: false, hover: rest, shows: ["Share", "Done", "sheet open"]) { Sheeted { MetalButton("Done") {} } }
+        add("Ordinary", "sheet read from right to left: it stands at the left", use: false, hover: rest, shows: ["Region"]) { Sheeted("Region", edge: .trailing) { MetalButton("Done") {} }.environment(\.layoutDirection, .rightToLeft) }
+        add("Pointer", "sheet, a click on the scrim: shut", use: false, click: CGPoint(x: 150, y: 10), shows: ["sheet shut", "The canvas behind"], lacks: ["Share"]) { Sheeted { MetalButton("Done") {} } }
+        add("Pointer", "sheet pulled down past half-way: shut", use: false, click: CGPoint(x: 200, y: 175), drag: CGPoint(x: 200, y: 330), shows: ["sheet shut"], lacks: ["Share"]) { Sheeted { MetalButton("Done") {} }.metalReduceMotion() }
+        add("Pointer", "sheet pulled a little: it goes home", use: false, click: CGPoint(x: 200, y: 175), drag: CGPoint(x: 200, y: 190), shows: ["sheet open", "Share"]) { Sheeted { MetalButton("Done") {} }.metalReduceMotion() }
+        add("Keys", "sheet, (Escape): shut", use: false, click: CGPoint(x: 200, y: 175), keys: [53], shows: ["sheet shut"], lacks: ["Share"]) { Sheeted { MetalButton("Done") {} }.metalReduceMotion() }
+        add("Ordinary", "sheet from below with sixty lines: 85% of its place, and it scrolls", use: false, hover: rest, shows: ["Share", "Line 1"], lacks: ["Line 40"]) { Sheeted { Lines(count: 60) } }
+        for (what, s) in texts { add("Sheet", what) { Sheeted(s, words: s) { Text(s) } } }
+        for (what, s) in texts { add("Sheet beside", what) { Sheeted(s, words: s, edge: .trailing) { Text(s) } } }
+
+        // Pagination. Each key is 28 wide or a little more: with a pad of 3, Previous ends at 33 and the pages follow.
+        add("Ordinary", "pagination: page 1 of 12", use: false, shows: ["1", "2", "12"], ring: false) { Hold(1) { v in MetalPagination(page: v, count: 12) } }
+        add("Ordinary", "pagination: page 6 of 12, folded on both sides", use: false, shows: ["5", "6", "7", "12"], lacks: ["3", "9"]) { Hold(6) { v in MetalPagination(page: v, count: 12) } }
+        add("Ordinary", "pagination: a gap of one page shows the page", use: false, shows: ["2", "3", "4", "5", "6"]) { Hold(4) { v in MetalPagination(page: v, count: 7) } }
+        add("Ordinary", "pagination read from right to left, disabled", use: false) { Hold(2) { v in MetalPagination(page: v, count: 5) }.disabled(true).environment(\.layoutDirection, .rightToLeft) }
+        add("Pointer", "pagination, Next clicked at page 2 of 3: page 3, no ring", use: false, click: CGPoint(x: 132, y: 17), shows: ["page 3"], ring: false) { Hold(2) { v in VStack(alignment: .leading, spacing: 12) { MetalPagination(page: v, count: 3); Text("page \(v.wrappedValue)") } } }
+        add("Pointer", "pagination told of page 99 of 3, its 3 clicked: page 3", use: false, click: CGPoint(x: 103, y: 17), shows: ["page 3"]) { Hold(99) { v in VStack(alignment: .leading, spacing: 12) { MetalPagination(page: v, count: 3); Text("page \(v.wrappedValue)") } } }
+        // Tab goes to Previous, 1, 2, 3, then Next. Next ends on page 3 and hands the keyboard to it.
+        add("Tab", "pagination, Next from page 2 of 3, Space: page 3, ringed", use: false, click: field, keys: [48, 48, 48, 48, 48, 49], shows: ["page 3"], ring: true) { Hold(2) { v in UnderAField { MetalPagination(page: v, count: 3); Text("page \(v.wrappedValue)") } }.environment(\.metalKeyboardStops, true) }
+        for (what, c) in counts { add("Pagination siblings", what) { Hold(50) { v in MetalPagination(page: v, count: 100, siblings: c) } } }
+
+        // Breadcrumbs.
+        let trip = ["Spaces", "Travel", "2026", "Lisbon", "Day two", "Photos", "Tram 28"]
+        add("Ordinary", "breadcrumbs, seven levels: the first, the fold, the last two", use: false, shows: ["Spaces", "Photos", "Tram 28"], lacks: ["Travel", "Lisbon"]) { MetalBreadcrumbs(path: trip) { _ in } }
+        add("Ordinary", "breadcrumbs, four levels with room: all four", use: false, shows: ["Spaces", "Travel", "2026", "Lisbon"]) { MetalBreadcrumbs(path: Array(trip.prefix(4))) { _ in } }
+        add("Ordinary", "breadcrumbs, four levels in a narrow place: Travel folded", use: false, shows: ["Spaces", "Lisbon"], lacks: ["Travel"]) { MetalBreadcrumbs(path: Array(trip.prefix(4))) { _ in }.frame(width: 170, alignment: .leading) }
+        add("Ordinary", "breadcrumbs, a level deeper a moment later: it is there", use: false, hover: CGPoint(x: 10, y: 100), shows: ["Travel", "2026"]) { Later("", "2026") { last in MetalBreadcrumbs(path: ["Spaces", "Travel"] + (last.isEmpty ? [] : [last])) { _ in } } }
+        add("Ordinary", "breadcrumbs read from right to left", use: false, shows: ["Spaces", "Tram 28"]) { MetalBreadcrumbs(path: trip) { _ in }.environment(\.layoutDirection, .rightToLeft) }
+        add("Pointer", "breadcrumbs, the first clicked: level 0, no ring", use: false, click: CGPoint(x: 16, y: 11), shows: ["level 0"], ring: false) { Hold(9) { v in VStack(alignment: .leading, spacing: 12) { MetalBreadcrumbs(path: trip) { v.wrappedValue = $0 }; Text("level \(v.wrappedValue)") } } }
+        add("Tab", "breadcrumbs, the fold, Space, two down, Space: level 2", use: false, click: field, keys: [48, 48, 49, 125, 125, 49], shows: ["level 2"]) { Hold(9) { v in UnderAField { Text("level \(v.wrappedValue)"); MetalBreadcrumbs(path: trip) { v.wrappedValue = $0 } } }.environment(\.metalKeyboardStops, true) }
+        add("Alike", "breadcrumbs", shows: ["Harbour", "Crane", "Anchor"]) { MetalBreadcrumbs(items: ["Harbour", "Crane", "Anchor"].map { MetalCrumb("same", $0) }) { _ in } }
+
+        // Avatar.
+        add("Ordinary", "avatars: three sizes, here, away and offline", use: false) { HStack(spacing: 16) { MetalAvatar(name: "Ana Rocha", size: .large, presence: .live); MetalAvatar(name: "Chen Wei", presence: .waiting); MetalAvatar(name: "Dara Lin", presence: .off); MetalAvatar(name: "Eli Park", size: .small) } }
+        add("Ordinary", "avatar with a photo that isn't there: DL stays", use: false, hover: CGPoint(x: 200, y: 100), shows: ["DL"]) { MetalAvatar(name: "Dara Lin", photo: URL(fileURLWithPath: "/nowhere/dara.png"), size: .large) }
+        add("Ordinary", "avatar with a photo: no letters through it", use: false, lacks: ["AR"]) { MetalAvatar(name: "Ana Rocha", image: Image(nsImage: NSImage(size: NSSize(width: 64, height: 32), flipped: false) { NSColor.orange.setFill(); $0.fill(); return true }), size: .large, presence: .live) }
+        add("Ordinary", "initials: a family, flags, two Arabic letters apart, Hebrew, one word, a mark before the name", use: false) { VStack(alignment: .leading, spacing: 8) { HStack { MetalAvatar(name: "👩‍👩‍👧‍👦 Rocha", size: .large); MetalAvatar(name: "🏳️‍🌈 🇵🇹"); MetalAvatar(name: "محمد علي", size: .large) }; HStack { MetalAvatar(name: "דנה לוי", size: .large); MetalAvatar(name: "Zoë"); MetalAvatar(name: "\u{200F}محمد"); MetalAvatar(name: "ßa ǆ") } } }
+        let people = ["Ana Rocha", "Ben Okafor", "Chen Wei", "Dara Lin", "Eli Park", "Fay Moss", "Gus Hale"].map { MetalAvatarPerson($0) }
+        add("Ordinary", "seven people, room for five: four and +3", use: false, shows: ["+3"]) { MetalAvatarGroup("Shared with", people: people, max: 5) }
+        add("Pointer", "the same under the pointer: spread", use: false, hover: CGPoint(x: 40, y: 16), shows: ["+3"]) { MetalAvatarGroup("Shared with", people: people, max: 5) }
+        for (what, c) in counts { add("Avatar group, room for", what) { MetalAvatarGroup("Shared with", people: people, max: c) } }
+        add("Avatar group", "one name three times, a thousand more, nobody") { VStack(alignment: .leading) { MetalAvatarGroup("Same", people: ["Ana", "Ana", "Ana"].map { MetalAvatarPerson($0) }); MetalAvatarGroup("Many", people: (0..<1_003).map { MetalAvatarPerson("P \($0)") }); MetalAvatarGroup("None", people: []) } }
+
+        // Alert dialog: the question without the system's sheet, which the tool can't show.
+        add("Ordinary", "a question: its words 4 under its title, Cancel ringed", use: false, hover: CGPoint(x: 10, y: 200), shows: ["Cancel", "Delete regions"], ring: true) { MetalAlertQuestion(title: "Delete 3 regions?", message: "Their notes move to the past, where you can bring them back for 30 days.", isPresented: .constant(true), confirm: "Delete regions", role: .destructive, cancel: "Cancel", hold: false, onConfirm: {}) }
+        add("Keys", "a question, Space on Cancel: shut and nothing done", use: false, click: CGPoint(x: 500, y: 300), keys: [49], shows: ["shut", "done 0"]) { Hold(0) { hits in Hold(true) { open in VStack(alignment: .leading, spacing: 12) { Text(open.wrappedValue ? "asked" : "shut"); Text("done \(hits.wrappedValue)"); MetalAlertQuestion(title: "Delete it?", message: "It can't be brought back.", isPresented: open, confirm: "Delete", role: .destructive, cancel: "Cancel", hold: false, onConfirm: { hits.wrappedValue += 1 }) } } } }
+        for (what, s) in texts { add("Alert dialog", what) { MetalAlertQuestion(title: s, message: s, isPresented: .constant(true), confirm: s, role: nil, cancel: s, hold: true, onConfirm: {}) } }
     }
 }
