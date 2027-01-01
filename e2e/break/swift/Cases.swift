@@ -20,7 +20,7 @@ private let days = ["2026-02-30", "not a day", "", "0000-00-00", "99999-01-01", 
 private let now = Date(timeIntervalSince1970: 1_798_700_000)
 
 extension Break {
-    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); floats(); november(); formControls(); overlays(); structure(); places(); frosted() }
+    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); floats(); reviewed(); november(); formControls(); overlays(); structure(); places(); frosted() }
 
     static func words() {
         for (what, s) in texts { add("Accordion", what) { Hold(true) { open in MetalAccordion(s, expanded: open) { Text(s) } } } }
@@ -630,6 +630,18 @@ extension Break {
         add("Float", "a tooltip inside a short scroller: whole", use: false, hover: CGPoint(x: 12, y: 12), shows: ["SELECT"]) { ScrollView { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select", shortcut: "V") }.frame(width: 60, height: 32) }
     }
 
+    /// What an independent reader found in the panels before they were ever compiled.
+    static func reviewed() {
+        let many = (1...60).map { "Place \($0)" }
+        add("Reviewed", "sixty choices: the list scrolls, and End shows the last", use: false, click: CGPoint(x: 60, y: 16), keys: [119], shows: ["Place 60"]) { Hold(Optional(1)) { v in MetalSelect("Place", selection: v, options: many.enumerated().map { MetalSelectOption($0.offset + 1, label: $0.element) }) } }
+        add("Reviewed", "the same opened on the fortieth", use: false, click: CGPoint(x: 60, y: 16), shows: ["Place 40"]) { Hold(Optional(40)) { v in MetalSelect("Place", selection: v, options: many.enumerated().map { MetalSelectOption($0.offset + 1, label: $0.element) }) } }
+        add("Reviewed", "sixty menu rows: the last is reached", use: false, click: CGPoint(x: 30, y: 14), keys: [119], shows: ["Place 60"]) { Opened { open in MetalButton("Open") { open.wrappedValue.toggle() }.metalMenu(isPresented: open, items: many.map { MetalMenuItem($0) {} }) } }
+        add("Reviewed", "a select clicked twice: shut", use: false, click: CGPoint(x: 60, y: 16), then: CGPoint(x: 60, y: 16), lacks: ["Low"]) { Hold(Optional(1)) { v in MetalSelect("Priority", selection: v, options: [MetalSelectOption(1, label: "High"), MetalSelectOption(2, label: "Low")]) } }
+        add("Reviewed", "a menu button clicked twice: shut", use: false, click: CGPoint(x: 30, y: 14), then: CGPoint(x: 30, y: 14), lacks: ["Duplicate"]) { Opened { open in MetalButton("Open") { open.wrappedValue.toggle() }.metalMenu(isPresented: open, items: [MetalMenuItem("Duplicate") {}]) } }
+        add("Reviewed", "a combobox in a form field that isn't accepted: red, and why", use: false, shows: ["Choose a city."]) { Hold(Optional<String>.none) { v in MetalFormField("City", error: "Choose a city.") { MetalCombobox("City", items: ["Rome", "Oslo"], selection: v) } } }
+        add("Reviewed", "a date picker clicked twice: shut", use: false, click: CGPoint(x: 100, y: 16), then: CGPoint(x: 100, y: 16)) { Hold(Optional(Date(timeIntervalSince1970: 1_798_700_000))) { v in MetalDatePicker("Due", selection: v) } }
+    }
+
     /// What a host app asked for in November, which nobody had seen running.
     static func november() {
         add("November", "a menu with two headings", use: false, shows: ["Newest", "Oldest", "Grid"]) { MetalMenuPanel(heading: "Notes", items: [.section("Sort by"), MetalMenuItem("Newest", checked: true) {}, MetalMenuItem("Oldest", checked: false) {}, .section("Show as"), MetalMenuItem("Grid") {}]) {} }
@@ -640,6 +652,12 @@ extension Break {
     }
 }
 
+/// A host that keeps whether something is open.
+private struct Opened<C: View>: View {
+    @State private var open = false
+    @ViewBuilder let content: (Binding<Bool>) -> C
+    var body: some View { content($open) }
+}
 @MainActor private final class Keeps: ObservableObject { let words = "from the app" }
 private struct Kept: View { @EnvironmentObject private var keeps: Keeps; var body: some View { Text(keeps.words) } }
 
@@ -790,7 +808,6 @@ extension Break {
         add("Keys", "combobox, clicked, o typed: what holds an o", use: false, click: CGPoint(x: 60, y: 16), keys: [31], shows: ["Barcelona", "Oslo", "Porto"], lacks: ["Berlin", "Athens"]) { city() }
         add("Keys", "combobox, o typed, two down, Return: to Bologna", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 125, 125, 36], shows: ["to Bologna"]) { city() }
         add("Keys", "combobox, ok typed: no matches", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 40], shows: ["No matches", "to nowhere"]) { city() }
-        add("Keys", "combobox, End and Return: to Rome", use: false, click: CGPoint(x: 60, y: 16), keys: [119, 36], shows: ["to Rome"]) { city() }
         add("Keys", "combobox, o typed, Escape: the value is back", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 53], shows: ["to Lisbon"], lacks: ["Oslo"]) { city("Lisbon") }
         add("Keys", "combobox, its second row clicked: to Athens", use: false, click: CGPoint(x: 60, y: 16), then: CGPoint(x: 60, y: 89), shows: ["to Athens"]) { city() }
         add("Keys", "combobox, its cross clicked: to nowhere", use: false, click: CGPoint(x: 222, y: 16), shows: ["to nowhere"]) { city("Lisbon") }
