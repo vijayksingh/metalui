@@ -413,28 +413,28 @@ extension Break {
             add("Pointer", "slider clicked near its left end\(what)", use: false, click: CGPoint(x: 30, y: 15), shows: [clicked]) { Hold(50.0) { level($0) } }
             add("Pointer", "slider dragged from its middle to its right end\(what)", use: false, click: CGPoint(x: 150, y: 15), drag: CGPoint(x: 290, y: 15), shows: [dragged]) { Hold(50.0) { level($0) } }
         }
-        // The ring runs clockwise from seven to five; its middle is 52 in from both sides. It once went to 0 for three of these.
+        // The ring runs clockwise from seven to five; its middle is 49.5 in from both sides. It once went to 0 for three of these.
         func turned(_ from: Double) -> some View {
             Hold(from) { v in VStack(alignment: .leading, spacing: 12) { MetalDial(value: v, in: 0...100, step: 1, largeStep: 10, label: "Level"); Text("at \(Int(v.wrappedValue))") } }
         }
-        add("Pointer", "dial at 10, its ring pressed at three", use: false, click: CGPoint(x: 91, y: 52), shows: ["at 78"]) { turned(10) }
-        add("Pointer", "dial dragged from nine straight across to three", use: false, click: CGPoint(x: 14, y: 52), drag: CGPoint(x: 91, y: 52), shows: ["at 78"]) { turned(50) }
+        add("Pointer", "dial at 10, its ring pressed at three", use: false, click: CGPoint(x: 88, y: 49.5), shows: ["at 80"]) { turned(10) }
+        add("Pointer", "dial dragged from nine straight across to three", use: false, click: CGPoint(x: 11, y: 49.5), drag: CGPoint(x: 88, y: 49.5), shows: ["at 80"]) { turned(50) }
         add("Pointer", "dial dragged from eight round the bottom: the low end", use: false, click: CGPoint(x: 18, y: 72), drag: CGPoint(x: 86, y: 72), shows: ["at 0"]) { turned(50) }
         add("Pointer", "dial pressed on its disc: nothing turns", use: false, click: CGPoint(x: 72, y: 50), shows: ["at 50"]) { turned(50) }
         // Cues are dragged inside a sentence. Two points are one step, so twenty up is ten.
         add("Pointer", "number cue dragged up 20: ten more", use: false, click: CGPoint(x: 12, y: 30), drag: CGPoint(x: 12, y: 10), shows: ["50"]) {
             Hold(MetalNumericCueValue(value: 40, unit: "kg")) { v in MetalNumericCue("Weight", value: v, units: [MetalNumericCueUnit(id: "kg", label: "kg", factor: 1, format: { "\(Int($0)) kg" }, source: { "\(Int($0))kg" })], in: 0...100, footprint: ["100 kg"]) }.padding(.top, 20)
         }
-        add("Pointer", "choice cue dragged up one stop", use: false, click: CGPoint(x: 12, y: 50), drag: CGPoint(x: 12, y: 24), shows: ["Low"]) {
+        add("Pointer", "choice cue dragged up one stop: no ring", use: false, click: CGPoint(x: 12, y: 50), drag: CGPoint(x: 12, y: 24), shows: ["Low"], ring: false) {
             Hold("High") { v in MetalEnumCue(v.wrappedValue, choices: [MetalEnumCueChoice("High"), MetalEnumCueChoice("Low"), MetalEnumCueChoice("Later")], label: "Priority", onChange: { v.wrappedValue = $0 }) }.padding(.top, 40)
         }
         // Two knobs on one spot: the one that can go that way goes. The lower one used to be picked, and couldn't pass the other.
-        for (what, both, to, end) in [("shut at its start, opened", 0.0, 200.0, "0 to 50"), ("shut at its end, opened", 100.0, 100.0, "50 to 100"), ("shut in the middle, opened down", 50.0, 20.0, "0 to 50")] {
+        for (what, both, to, end) in [("shut at its start, opened", 0.0, 200.0, "at 0 and 50"), ("shut at its end, opened", 100.0, 100.0, "at 50 and 100"), ("shut in the middle, opened down", 50.0, 20.0, "at 0 and 50")] {
             add("Pointer", "range \(what)", use: false, click: CGPoint(x: 11 + both * 2.78, y: 11), drag: CGPoint(x: to, y: 11), shows: [end]) {
-                Hold([both, both]) { v in VStack(alignment: .leading, spacing: 12) { MetalSlider(values: v, in: 0...100, step: 50, largeStep: 50, label: "Range", valueText: { "\(Int($0))" }).frame(width: 300); Text("\(Int(v.wrappedValue[0])) to \(Int(v.wrappedValue[1]))") } }
+                Hold([both, both]) { v in VStack(alignment: .leading, spacing: 12) { MetalSlider(values: v, in: 0...100, step: 50, largeStep: 50, label: "Range", valueText: { "\(Int($0))" }).frame(width: 300); Text("at \(Int(v.wrappedValue[0])) and \(Int(v.wrappedValue[1]))") } }
             }
         }
-        add("Pointer", "dial gripped on its disc, pulled across the middle: nothing turns", use: false, click: CGPoint(x: 28, y: 52), drag: CGPoint(x: 76, y: 52), shows: ["at 50"]) { turned(50) }
+        add("Pointer", "dial gripped on its disc, pulled across the middle: nothing turns", use: false, click: CGPoint(x: 26, y: 49.5), drag: CGPoint(x: 73, y: 49.5), shows: ["at 50"]) { turned(50) }
         add("Pointer", "time scrubber dragged back: not now", use: false, click: CGPoint(x: 300, y: 26), drag: CGPoint(x: 60, y: 26), lacks: ["at now"]) {
             Hold(Date?.none) { v in VStack(alignment: .leading, spacing: 12) { MetalTimeScrubber(range: now.addingTimeInterval(-6 * 86_400)...now, selection: v); Text(v.wrappedValue == nil ? "at now" : "at then") } }
         }

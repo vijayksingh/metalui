@@ -145,14 +145,15 @@ private struct MetalDialBody: View, Animatable {
                 }
                 for tick in ticks {
                     let point = geometry.at(tick.at), normal = geometry.normal(at: tick.at)
-                    let side: Double = geometry.curl < 0.5 ? .one : -.one
+                    // A plain ring bends over its ticks, which swap sides mid-wind. A reel winds up above them: outside all the way.
+                    let side: Double = barLength != nil || geometry.curl < 0.5 ? .one : -.one
                     let outset = geometry.track / 2 + recipe.points("self.tick-out")
                     var path = Path()
                     path.move(to: CGPoint(x: point.x + normal.dx * outset * side, y: point.y + normal.dy * outset * side))
                     path.addLine(to: CGPoint(x: point.x + normal.dx * (outset + recipe.points("self.tick")) * side,
                                             y: point.y + normal.dy * (outset + recipe.points("self.tick")) * side))
                     var tickContext = context
-                    tickContext.opacity = abs(1 - geometry.curl * 2)
+                    tickContext.opacity = barLength != nil ? 1 : abs(1 - geometry.curl * 2)
                     tickContext.stroke(path, with: .color(recipe.color("tick.color", colorway: finish)?.color ?? .clear),
                                        lineWidth: MetalRecipes.slider.points("tick.w"))
                 }

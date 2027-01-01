@@ -67,6 +67,8 @@ Springs and distances are named on the Transitions page. This page says when to 
   can't hear Space, and hides the focus from the button's style.
 - A row of choices, a grid or a list is one stop with a cursor inside it (switcher, radio keys, picks, tree, calendar,
   menu). When each cell is a stop, the window opens with the keyboard on the first one.
+- A control that takes the keyboard on a click shows no ring for it. The ring comes with the first key
+  (`metalRingByKey`).
 - What opens over the page has the keyboard at once. What sits on the page never takes it by appearing.
 - Landing on something never presses it.
 

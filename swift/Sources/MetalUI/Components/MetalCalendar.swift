@@ -36,6 +36,7 @@ public struct MetalCalendar: View {
     /// The whole grid is one keyboard stop. This is the day the arrows are on.
     @State private var cursor: Date?
     @FocusState private var focused: Bool
+    @State private var ringed = false
     @Environment(\.layoutDirection) private var direction
     @Environment(\.metalColorway) private var colorway
     @MetalMotionPreference private var reduceMotion
@@ -158,7 +159,7 @@ public struct MetalCalendar: View {
                 HStack(alignment: .top, spacing: MetalLayout.gapGroup) { panels }
                 VStack(spacing: MetalLayout.gapGroup) { panels }
             }
-            .focusable().focusEffectDisabled().focused($focused)
+            .focusable().focusEffectDisabled().focused($focused).metalRingByKey(focused, $ringed)
             .onKeyPress(phases: [.down, .repeat], action: key)
             if currentRange?.start != nil && currentRange?.end == nil { Text("Choose the end date").font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink3.color) }
         }
@@ -263,7 +264,7 @@ public struct MetalCalendar: View {
                 }
                 .overlay(alignment: .bottom) { if calendar.isDateInToday(date) { Circle().fill(MetalShared.focus.color).frame(width: recipe.points("today.size"), height: recipe.points("today.size")).padding(.bottom, recipe.points("today.offset")) } }
                 .overlay(alignment: .topTrailing) { if mark != nil { Circle().fill(MetalShared.focus.color).frame(width: recipe.points("today.size"), height: recipe.points("today.size")).padding(recipe.points("today.offset")) } }
-                .overlay { if focused && same(date, stop) { shape.strokeBorder(MetalShared.focus.color, lineWidth: MetalRecipes.switcher.points("option.focus-width")) } }
+                .overlay { if focused && ringed && same(date, stop) { shape.strokeBorder(MetalShared.focus.color, lineWidth: MetalRecipes.switcher.points("option.focus-width")) } }
         }
         .buttonStyle(.plain).disabled(outside(date)).opacity(outside(date) || blocked ? recipe.scalar("self.disabled") : .one)
         .focusable(false)

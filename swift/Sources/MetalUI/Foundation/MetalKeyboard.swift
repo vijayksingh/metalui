@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 // How a control that is pressed takes the keyboard. One rule, so a form never has some controls Tab reaches and
 // others it passes over.
@@ -24,6 +27,29 @@ extension EnvironmentValues {
         get { self[MetalKeyboardReachKey.self] }
         set { self[MetalKeyboardReachKey.self] = newValue }
     }
+}
+
+/// For a control that takes the keyboard on a click. The ring is for who came by key, so after a click it waits for the first
+/// one. Put it between `focused` and the control's own `onKeyPress`, which may not let a key past.
+private struct MetalRingByKey: ViewModifier {
+    let focused: Bool
+    @Binding var ringed: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: focused) { _, now in
+                #if os(macOS)
+                ringed = now && NSApp.currentEvent?.type == .keyDown
+                #else
+                ringed = now
+                #endif
+            }
+            .onKeyPress(phases: .down) { _ in ringed = true; return .ignored }
+    }
+}
+
+extension View {
+    func metalRingByKey(_ focused: Bool, _ ringed: Binding<Bool>) -> some View { modifier(MetalRingByKey(focused: focused, ringed: ringed)) }
 }
 
 private struct MetalKeyboardStop: ViewModifier {

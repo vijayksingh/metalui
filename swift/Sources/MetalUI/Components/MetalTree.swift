@@ -61,6 +61,7 @@ public struct MetalTree: View {
     @State private var typed = ""
     @State private var typedAt = Date.distantPast
     @FocusState private var focused: Bool
+    @State private var ringed = false
     @MetalMotionPreference private var reduceMotion
     @Environment(\.layoutDirection) private var direction
 
@@ -105,12 +106,13 @@ public struct MetalTree: View {
     }
 
     public var body: some View {
-        MetalTreeList(nodes: items, parent: nil, level: 0, selection: selection, expanded: expanded, current: focused ? stop : nil,
+        MetalTreeList(nodes: items, parent: nil, level: 0, selection: selection, expanded: expanded, current: focused && ringed ? stop : nil,
                       choosable: mode != .none, open: { setOpen([$0], $1) }, press: press, act: act)
             .contentShape(Rectangle())
             .focusable()
             .focusEffectDisabled()
             .focused($focused)
+            .metalRingByKey(focused, $ringed)
             .onKeyPress(phases: [.down, .repeat], action: key)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)

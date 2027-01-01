@@ -30,6 +30,7 @@ public struct MetalEnumCue: View {
     @State private var gesture: Gesture?
     @State private var wheelEnd: Task<Void, Never>?
     @FocusState private var focused: Bool
+    @State private var ringed = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isEnabled) private var enabled
     @Environment(\.metalColorway) private var colorway
@@ -115,8 +116,8 @@ public struct MetalEnumCue: View {
     // Split in two so the type checker keeps up: the control, then what cancels a held edit.
     private var control: some View {
         Button(action: cycle) { face }
-        .buttonStyle(.plain).disabled(!mutable).focusable(enabled).focused($focused).focusEffectDisabled()
-        .overlay { if focused { Rectangle().strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
+        .buttonStyle(.plain).disabled(!mutable).focusable(enabled).focused($focused).focusEffectDisabled().metalRingByKey(focused, $ringed)
+        .overlay { if focused && ringed { Rectangle().strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
         .opacity(enabled ? Double.one : MetalRecipes.field.scalar("state.disabled"))
         .highPriorityGesture(hold)
         .onKeyPress(keys: [.space, .upArrow, .downArrow, .escape], phases: [.down, .repeat, .up]) { key in

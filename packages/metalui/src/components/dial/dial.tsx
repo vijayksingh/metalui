@@ -89,7 +89,7 @@ function cssPx(el: Element | null, name: string, fallback: number) {
   if (!el || typeof window === 'undefined') return fallback;
   const raw = getComputedStyle(el).getPropertyValue(name).trim();
   if (!raw) return fallback;
-  const plain = Number(raw.replace(/px$/, ''));
+  const plain = Number(raw.replace(/(px|deg)$/, ''));
   if (Number.isFinite(plain)) return plain;
   // an unregistered custom property keeps its calc() as text: let layout resolve it
   const probe = document.createElement('span');
@@ -198,7 +198,7 @@ export function Dial({
   const root = React.useRef<HTMLDivElement>(null);
   const curl = useCurl(target, within(finite(initialCurl, target), 0, 1), root, onCurlRest);
   const ring = cssPx(root.current, '--mu-r-dial-self-length', 200);
-  const sweep = (cssPx(root.current, '--mu-r-dial-self-sweep', 320) * Math.PI) / 180;
+  const sweep = (cssPx(root.current, '--mu-r-dial-self-sweep', 300) * Math.PI) / 180;
   const bar = cssPx(root.current, '--mu-r-dial-self-track', 10);
   const groove = cssPx(root.current, '--mu-r-dial-self-groove', 6);
   const knob = cssPx(root.current, '--mu-r-dial-self-knob', 22);
@@ -338,9 +338,10 @@ export function Dial({
   // the disc faces the value: its knurl and dot turn to the point on the groove
   const facing = g.centre ? (Math.atan2(py - cy, px - cx) * 180) / Math.PI + 90 : 0;
   const bar01 = Math.max(0, 1 - curl * 4);
-  // ticks sit below a bar and outside a ring; they swap sides while faded out mid-wind
-  const side = curl < 0.5 ? 1 : -1;
-  const tickFade = Math.abs(1 - curl * 2);
+  // ticks sit below a bar and outside a ring: a plain one bends over them, so they swap sides while faded out mid-wind,
+  // and a reel winds up above them, so they are outside all the way
+  const side = reel || curl < 0.5 ? 1 : -1;
+  const tickFade = reel ? 1 : Math.abs(1 - curl * 2);
 
   return (
     <div
