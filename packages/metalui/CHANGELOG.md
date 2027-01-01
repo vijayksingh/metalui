@@ -12,6 +12,9 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - [Frosted icons](https://metalui.dev/icons/frosted) in SwiftUI: `MetalFrostedIcon(.music, size: 48, tone: .cobalt, selected: isOn)`, with the same 100 names, 13 tones and poses as React. Each part springs from one pose to the next; the steps an act takes on the way are on the web only.
 - Frosted icons in the shadcn registry, one item each: `npx shadcn@latest add https://metalui.dev/r/frosted-play.json`.
 - `morphSeconds` from `@unlocalhosted/metalui/icons`: how long a morph plan takes on its spring, for drawing a morph yourself.
+- `MenuSection` in [Menu](https://metalui.dev/components/menu): rows under a heading such as "Sort by", with a rule above it unless it comes first. React.
+- `TooltipSide` in [Tooltip](https://metalui.dev/components/tooltip): the side that every tooltip inside it opens on, for a bar that sits under the thing it acts on. React.
+- Tab and Shift Tab step through the rows of the [Command palette](https://metalui.dev/components/command-palette), as the arrow keys do. React.
 
 ### Changed
 
@@ -39,6 +42,10 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - [Button](https://metalui.dev/components/button) with `hold`: let go early and the fill slides back in 0.3 s, and an icon's lid closes with it. Both snapped back. Held to the end, the cap settles.
 - [Combobox](https://metalui.dev/components/combobox) and [Tag field](https://metalui.dev/components/tag-field): a long list shows seven rows and scrolls. It used to fill the window.
 - [Split pane](https://metalui.dev/components/split-pane): `defaultSize={0}` starts a collapsible pane folded away. [Region](https://metalui.dev/components/region) takes a `height` without a `width`.
+- [Split pane](https://metalui.dev/components/split-pane): taking hold of the divider no longer moves it, and from its smallest size a pane that can close closes on the next arrow key. It used to shrink step by step.
+- [Table](https://metalui.dev/components/table): the arrow on a sorted column shows at full strength under the pointer.
+- [Frosted icons](https://metalui.dev/icons/frosted): under reduced motion every icon comes back to rest after the pointer leaves, and a folded corner goes white again.
+- [Day](https://metalui.dev/components/day): on a page that reads from right to left the clock no longer lies over the date, and 30 December says "1 day left".
 - SwiftUI: an amount with no upper limit takes values over two thousand million, and a date cue with one limit that isn't a date keeps its other limit. It used to shut out every day before today.
 - Dial: with no `step`, a step is a hundredth of the range. On a dial from 0 to 1 one arrow key went from end to end. React and SwiftUI.
 - [Attachment](https://metalui.dev/components/attachment): the card no longer jumps when its status changes. The new words wrapped to the width of the old ones. [Tag field](https://metalui.dev/components/tag-field): a removed tag is gone before the next one takes its place.
@@ -62,7 +69,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 - SwiftUI: the shape that holds a place while something loads is drawn. It was an empty box. So are the sunk fields of a button group's readout and the date picker.
 - SwiftUI `MetalDatePicker` with no date says "Choose a day". It said today's date, as if someone had chosen it. Several days read "3 days chosen", as on the web.
 - SwiftUI `MetalCalendar` on a page no longer takes the keyboard when it appears. One that opens from a date field still does.
-- On a page that reads from right to left: the thumb of a [Switch](https://metalui.dev/components/switch) stays in its track, [Progress](https://metalui.dev/components/progress) and [Slider](https://metalui.dev/components/slider) fill from the right, the arrows of a calendar, pagination, breadcrumbs and an accordion point the right way, and a size such as 320 × 214, code and a row of keys keep their order. For the arrow keys in tabs, toolbars and menus, wrap the app in `DirectionProvider`, exported from `@unlocalhosted/metalui`.
+- On a page that reads from right to left: the thumb of a [Switch](https://metalui.dev/components/switch) stays in its track, [Progress](https://metalui.dev/components/progress) and [Slider](https://metalui.dev/components/slider) fill from the right, the arrows of a calendar, pagination, breadcrumbs and an accordion point the right way, and a size such as 320 × 214, code and a row of keys keep their order. The arrow keys in tabs, toolbars, switchers, menus and the navigation menu follow the page's direction by themselves, and so does the divider of a split pane.
 - SwiftUI, in an app that reads from right to left: a slider fills from the right and its knob follows the pointer, the focus ring in a button group is on the focused key, and a tooltip, a menu at a click and a tool strip open where they should. Ticks, drawing icons and code aren't turned round, and a size or a row of keys keeps its order.
 - SwiftUI: a menu bar or a strip that scrolls no longer cuts the shadows under its buttons flat.
 - SwiftUI: the recent tags picker shows which tag the arrow keys are on, and a long list scrolls.
