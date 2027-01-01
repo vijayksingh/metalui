@@ -110,7 +110,7 @@ function versions(root: Element, to: IconState, o: Opts) {
   const shuffle = () => {
     const leaving = st.top
     st.top = leaving === 0 ? 1 : 0
-    if (o.now) { v.show.jump(1); v.out.jump(0); v.lift.jump(0); return }
+    if (o.now) { v.show.jump(0); v.show.jump(1); v.out.jump(0); v.lift.jump(0); return } // from 0, or nothing changes and the old version stays
     ghostMark?.setAttribute('d', SHAPES[leaving]) // the ghost carries the version that is going
     st.going = true
     v.out.jump(0)

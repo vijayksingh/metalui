@@ -91,7 +91,12 @@ export type Opts = { slow: number; now: boolean }
  * spring defined by its duration, so then the same spring is given as stiffness and damping instead.
  */
 export function go(v: MotionValue<number>, target: number, t: Timing, bounce: number, o: Opts, velocity?: number) {
-  if (o.now) return v.jump(target)
+  if (o.now) {
+    // A jump tells the drawing about itself before it forgets how fast it went, and a part that stretches with speed
+    // stayed stretched. The second jump is too short to see, and has no speed.
+    v.jump(target + 1e-7)
+    return v.jump(target)
+  }
   const { visualDuration } = springOf(t, bounce)
   if (velocity === undefined) return animate(v, target, { type: 'spring', visualDuration: visualDuration * o.slow, bounce })
   const stiffness = ((2 * Math.PI) / (visualDuration * o.slow * 1.2)) ** 2

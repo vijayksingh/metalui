@@ -226,12 +226,13 @@ function techniques(root: Element, to: IconState, o: Opts) {
     const st = { on: false, pressed: false, riffling: false, starts: EVEN }
     const balls = Array.from({ length: PAGES + 1 }, (_, i) => [...root.querySelectorAll<SVGPathElement>(`.fr-m-ball${i}`)])
     const nears = [...root.querySelectorAll<SVGPathElement>('.fr-b-near')], fars = [...root.querySelectorAll<SVGPathElement>('.fr-b-far')]
-    // each page's underside: the page's paper a shade greyer, with the curl's shade over it
+    // each page's underside: the page's paper a shade greyer, with the curl's shade over it. Both come in as a page lifts
+    // and go as it lies back: at rest it is the drawing's own white
     const NS = 'http://www.w3.org/2000/svg'
     const flaps = Array.from({ length: PAGES }, (_, k) => {
       const g = root.querySelector<SVGGElement>(`.fr-m-flap${k}`)
       const face = g?.querySelector('path') ?? null
-      if (g) g.style.filter = `brightness(${UNDERSIDE}) ${g.style.filter}`
+      const shadow = g?.style.filter ?? ''
       const grad = document.createElementNS(NS, 'linearGradient')
       grad.id = `fr-tq-${k}-${Math.random().toString(36).slice(2, 8)}`
       grad.setAttribute('gradientUnits', 'userSpaceOnUse')
@@ -244,15 +245,18 @@ function techniques(root: Element, to: IconState, o: Opts) {
       const shade = document.createElementNS(NS, 'path')
       shade.setAttribute('fill', `url(#${grad.id})`)
       g?.appendChild(shade)
-      return { face, shade, grad }
+      return { g, face, shade, grad, shadow }
     })
     const glass = glassOf(root)
     const paint = () => {
       const thumb = Math.max(0, v.thumb.get())
       const fr = frameOf(turnedAt(clamp(v.riffle.get()), st.starts), thumb, v.squash.get())
       fr.balls.forEach((d, i) => { for (const e of balls[i]) e.setAttribute('d', d) })
+      const dark = clamp(Math.abs(thumb - THUMB.rest) * 6 + v.riffle.get() * 6)
       fr.flaps.forEach((fl, k) => {
-        const { face, shade, grad } = flaps[k]
+        const { g, face, shade, grad, shadow } = flaps[k]
+        if (g) g.style.filter = `brightness(${f(1 - (1 - UNDERSIDE) * dark)}) ${shadow}`
+        shade.setAttribute('opacity', f(dark))
         face?.setAttribute('d', fl.d); shade.setAttribute('d', fl.d)
         const a = at(fl.from, MID_T), b = at(fl.to, MID_T)
         grad.setAttribute('x1', f(a.x)); grad.setAttribute('y1', f(a.y)); grad.setAttribute('x2', f(b.x)); grad.setAttribute('y2', f(b.y))

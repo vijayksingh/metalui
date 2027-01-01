@@ -170,8 +170,9 @@ function stickers(root: Element, to: IconState, o: Opts) {
     const flapGroup = root.querySelector<SVGGElement>('.fr-m-flap')
     const flap = flapGroup?.querySelector('path')
     // the underside: the same paper, a shade greyer, its shadow kept
-    if (flapGroup) flapGroup.style.filter = `brightness(${UNDERSIDE}) ${flapGroup.style.filter}`
-    // the roll: a shade over the flap, deepest along the bend, gone by its middle, a little light at the tip
+    const shadow = flapGroup?.style.filter ?? ''
+    // the roll: a shade over the flap, deepest along the bend, gone by its middle, a little light at the tip.
+    // Both come in as the corner lifts and go as it lies back: at rest it is the drawing's own white
     const shadeId = `fr-stk-${Math.random().toString(36).slice(2, 8)}`
     const NS = 'http://www.w3.org/2000/svg'
     const grad = document.createElementNS(NS, 'linearGradient')
@@ -209,6 +210,9 @@ function stickers(root: Element, to: IconState, o: Opts) {
       const peeled = Math.max(0, Math.min(1, c) - REST_CURL) / (1 - REST_CURL) // how far past its resting curl the corner is up
       const shown = Math.min(1, Math.max(peeled * SLOT_SHOW, Math.hypot(dx, dy) / SEP))
       for (const el of slot) el.setAttribute('opacity', f(shown))
+      const dark = Math.min(1, peeled * 6)
+      if (flapGroup) flapGroup.style.filter = `brightness(${f(1 - (1 - UNDERSIDE) * dark)}) ${shadow}`
+      shade.setAttribute('opacity', f(dark))
       glass(AIRBORNE * up + v.depth.get())
     }
     for (const x of Object.values(v)) x.on('change', paint)

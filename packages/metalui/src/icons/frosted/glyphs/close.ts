@@ -85,7 +85,7 @@ function close(root: Element, to: IconState, o: Opts) {
       outlineTo(doorsAt(deg))
       for (const e of handles) e.setAttribute('d', handlesAt(deg))
       for (const e of inside) e.style.transform = `translate(0px,${f(v.jolt.get())}px)`
-      glass(v.depth.get() + 0.003 * Math.max(0, deg)) // open doors stand off the cabinet
+      glass(v.depth.get() + 0.003 * Math.max(0, deg - AJAR)) // doors opened wider than they rest stand off the cabinet
     }
     for (const x of Object.values(v)) x.on('change', paint)
     // the doors meet still moving: they knock and give back a hair, the cabinet takes the jolt
