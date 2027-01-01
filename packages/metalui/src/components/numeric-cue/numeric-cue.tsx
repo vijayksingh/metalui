@@ -9,7 +9,7 @@ import { haptic } from '../../motion/haptic';
 import { useReducedMotion } from '../../motion/reduced';
 import { useIsoLayoutEffect } from '../../motion/layout-effect';
 import './numeric-cue.css';
-import { NO_VALUE, knownFormat, knownLocales, listed, warnOnce } from '../../text/values';
+import { NO_VALUE, knownFormat, knownLocales, listed, tidy, warnOnce } from '../../text/values';
 
 /** Canonical quantity and a presentation unit. Conversion preserves the canonical quantity. */
 export interface NumericCueValue { value: number; unit: string }
@@ -55,11 +55,15 @@ export interface NumericCueProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   /** External controlled changes invalidate a gesture without restoring its obsolete value. */
   onCancel?: (reason: 'escape' | 'external' | 'pointer') => void;
 }
-interface Gesture { initial: NumericCueValue; source: string; expected: NumericCueValue; x: number; y: number; unitSteps: number; axis?: 'value' | 'unit'; cancelled?: boolean }
+interface Gesture { initial: NumericCueValue; source: string; expected: NumericCueValue; x: number; y: number; unitSteps: number; valueSteps: number; axis?: 'value' | 'unit'; cancelled?: boolean }
 const NO_AMOUNT: NumericCueValue = { value: Number.NaN, unit: '' };
 const same = (a: NumericCueValue, b: NumericCueValue) => a.unit === b.unit && a.value === b.value;
 
-/** An inline, host-controlled numeric cue. Base UI owns the spinbutton, typing and vertical scrub.
+/** How far a drag goes for one step. */
+const STEP_PX = 2;
+
+/** An inline, host-controlled numeric cue. Base UI owns the spinbutton and typing. A drag is counted here, from where it
+ *  began: Base UI's own count depends on how fast the pointer went, so back at the start it showed another number.
  *  With no amount or no unit to work with it is plain words: a mistake in one value never takes the text down with it. */
 export const NumericCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function NumericCue({ units, footprint, min, max, ...props }, ref) {
   const value = props.value ?? NO_AMOUNT;
@@ -100,7 +104,7 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
     if (gesture.current) return !gesture.current.cancelled;
     const selected = units.find(u => u.id === current.current.unit)!;
     if (callbacks.current.onBegin?.() === false) return false;
-    gesture.current = { initial: { ...current.current }, source: selected.source(current.current.value / selected.factor), expected: { ...current.current }, x: 0, y: 0, unitSteps: 0 };
+    gesture.current = { initial: { ...current.current }, source: selected.source(tidy(current.current.value / selected.factor)), expected: { ...current.current }, x: 0, y: 0, unitSteps: 0, valueSteps: 0 };
     return true;
   };
   const finish = () => {
@@ -113,11 +117,11 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
     if (disabled || readOnly || cancelledInput.current || gesture.current?.cancelled || !Number.isFinite(next.value)) return;
     const selected = units.find(u => u.id === next.unit);
     if (!selected) return;
-    const bounded = { value: Math.max(min, Math.min(max, next.value)), unit: next.unit };
+    const bounded = { value: Math.max(min, Math.min(max, tidy(next.value))), unit: next.unit };
     if (same(bounded, gesture.current?.expected ?? current.current)) return;
     if (!begin()) return;
     if (gesture.current) gesture.current.expected = bounded;
-    if (callbacks.current.onSourceChange?.(selected.source(bounded.value / selected.factor)) === false) { cancel('external'); return; }
+    if (callbacks.current.onSourceChange?.(selected.source(tidy(bounded.value / selected.factor))) === false) { cancel('external'); return; }
     current.current = bounded;
     callbacks.current.onValueChange(bounded);
     if (detent) haptic('detent');
@@ -183,6 +187,13 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
       active.x += event.movementX;
       active.y += event.movementY;
       if (!active.axis && Math.max(Math.abs(active.x), Math.abs(active.y)) >= 2) active.axis = Math.abs(active.x) > Math.abs(active.y) ? 'unit' : 'value';
+      if (active.axis === 'value') {
+        const steps = Math.trunc(-active.y / STEP_PX), by = steps - active.valueSteps;
+        active.valueSteps = steps;
+        const each = event.shiftKey ? unit.largeStep ?? 10 : event.altKey ? unit.smallStep ?? .1 : unit.step ?? 1;
+        if (by) publish({ value: active.expected.value + by * each * unit.factor, unit: unit.id }, true);
+        return;
+      }
       if (active.axis !== 'unit') return;
       const stops = Math.trunc(active.x / threshold);
       const direction = Math.sign(stops - active.unitSteps);
@@ -191,30 +202,31 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
         convert(direction);
       }
     };
-    const up = () => finish();
+    const up = () => {
+      const active = gesture.current;
+      // A click that went nowhere opens the number for typing. It used to take the keys without showing them.
+      if (!active || active.cancelled || active.axis || !allowTyping || disabled || readOnly) { finish(); return; }
+      setHeld(false); setTyping(true); input.current?.select();
+    };
     const abort = () => cancel('pointer');
     owner.addEventListener('pointermove', move, true);
     owner.addEventListener('pointerup', up, true);
     owner.addEventListener('pointercancel', abort, true);
     return () => { owner.removeEventListener('pointermove', move, true); owner.removeEventListener('pointerup', up, true); owner.removeEventListener('pointercancel', abort, true); };
-  }, [held, units, min, max, disabled, readOnly]);
-  const words = unit.source(value.value / unit.factor);
-  const formatted = unit.format(value.value / unit.factor);
+  }, [held, units, unit, min, max, disabled, readOnly, allowTyping]);
+  // Nine and a third hours are 560 minutes, and arithmetic makes that 560.0000000000003.
+  const amount = tidy(value.value / unit.factor);
+  const words = unit.source(amount);
+  const formatted = unit.format(amount);
   const help = `${label} · Drag vertically to change; horizontally to convert. ↑/↓ step; Shift large, Alt small. Alt+←/→ converts. Escape cancels.`;
   return <BaseNumberField.Root render={<span />} ref={node => { root.current = node; if (typeof forwardedRef === 'function') forwardedRef(node); else if (forwardedRef) forwardedRef.current = node; }}
-    value={value.value / unit.factor} min={min / unit.factor} max={max / unit.factor} step={unit.step ?? 1} smallStep={unit.smallStep ?? .1} largeStep={unit.largeStep ?? 10}
+    value={amount} min={min / unit.factor} max={max / unit.factor} step={unit.step ?? 1} smallStep={unit.smallStep ?? .1} largeStep={unit.largeStep ?? 10}
     disabled={disabled} readOnly={readOnly} name={name} locale={knownLocales(locale)} format={knownFormat(numberFormat)}
     className={`mu-numeric-cue numeric-cue relative inline-block has-[input:focus-visible]:focus-ring align-baseline${className ? ` ${className}` : ''}`}
     style={{ ...style, width: reading && !held && !typing ? undefined : width }} data-held={held || undefined} data-typing={typing || undefined} data-reduced={reduced || undefined} data-unit={unit.id}
-    onValueChange={(amount, details) => {
-      if (amount === null || (!allowTyping && details.reason !== 'keyboard' && details.reason !== 'scrub')) return;
-      if (details.reason === 'scrub') {
-        const event = details.event as PointerEvent;
-        const active = gesture.current;
-        if (active && !active.axis && (event.movementX || event.movementY)) active.axis = Math.abs(event.movementX) > Math.abs(event.movementY) ? 'unit' : 'value';
-        if (!active || active.axis === 'unit') return;
-      }
-      publish({ value: amount * unit.factor, unit: unit.id }, details.reason === 'scrub' || details.reason === 'keyboard');
+    onValueChange={(next, details) => {
+      if (next === null || details.reason === 'scrub' || (!allowTyping && details.reason !== 'keyboard')) return;
+      publish({ value: next * unit.factor, unit: unit.id }, details.reason === 'keyboard');
     }} onValueCommitted={() => { if (!held) finish(); }} {...props}>
     <TooltipProvider><Tooltip label={help} disabled={disabled || !!resolved || !hint} wrap><BaseNumberField.ScrubArea direction="vertical"
       className="mu-numeric-cue-face block cursor-ns-resize"
@@ -222,16 +234,16 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
         if (disabled || readOnly) return;
         cancelledInput.current = false;
         // Finish the previous field's blur transaction before capturing this source range.
-        input.current?.focus({ preventScroll: true });
+        input.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
         setTyping(false);
         if (begin()) setHeld(true);
       }}
       onDoubleClick={() => { if (allowTyping && !readOnly && !disabled) { setTyping(true); input.current?.focus(); } }}>
-      <Mark kind={kind} meaning={meaning} meaningLabel={`${label}, ${formatted}`} raw={raw || disabled || readOnly} resolved={hint ? resolved : undefined} data-reveal={hint && held && resolved ? true : undefined} className="block">
+      <Mark kind={kind} meaning={held && !reading ? undefined : meaning} meaningLabel={`${label}, ${formatted}`} raw={raw || disabled || readOnly} resolved={hint ? resolved : undefined} data-reveal={hint && held && resolved ? true : undefined} className="block">
         <SwapText value={raw ? words : formatted} />
       </Mark>
     </BaseNumberField.ScrubArea></Tooltip></TooltipProvider>
-    <BaseNumberField.Input {...inputAria} ref={input} role="spinbutton" aria-label={label} aria-valuemin={min / unit.factor} aria-valuemax={max / unit.factor} aria-valuenow={value.value / unit.factor} aria-valuetext={resolved ? `${formatted}, ${resolved}` : `${formatted}, ${unit.label}`} title={hint ? help : undefined}
+    <BaseNumberField.Input {...inputAria} ref={input} role="spinbutton" aria-label={label} aria-valuemin={min / unit.factor} aria-valuemax={max / unit.factor} aria-valuenow={amount} aria-valuetext={resolved ? `${formatted}, ${resolved}` : `${formatted}, ${unit.label}`} title={hint ? help : undefined}
       className="mu-numeric-cue-input text-entry absolute inset-0 w-full bg-transparent p-0 border-0 rounded-none text-inherit focus-visible:focus-ring"
       onFocus={() => { if (!held) { cancelledInput.current = false; if (begin()) setTyping(allowTyping); } }} onBlur={() => { setTyping(false); finish(); }}
 
@@ -244,7 +256,7 @@ const LiveCue = React.forwardRef<HTMLSpanElement, NumericCueProps>(function Live
         else if (!allowTyping && event.key.length === 1 && !event.ctrlKey && !event.metaKey) event.preventDefault();
         else { cancelledInput.current = false; begin(); }
       }} />
-    {held && <span aria-hidden className="mu-numeric-cue-scale absolute start-0 bottom-full mb-mu-space-2 rounded-tooltip-radius px-tooltip-pad-x py-tooltip-pad-y recipe-tooltip text-tooltip-ink type-tooltip tabular-nums whitespace-nowrap">
+    {held && <span aria-hidden className={`mu-numeric-cue-scale absolute start-0 ${resolved && hint ? 'top-full mt-mu-space-2' : 'bottom-full mb-mu-space-2'} rounded-tooltip-radius px-tooltip-pad-x py-tooltip-pad-y recipe-tooltip text-tooltip-ink type-tooltip tabular-nums whitespace-nowrap`}>
       <span className="inline-flex gap-mu-related"><span>−</span><span>│</span><span>{formatted}</span><span>│</span><span>+</span></span>
     </span>}
   </BaseNumberField.Root>;

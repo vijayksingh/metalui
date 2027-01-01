@@ -9,8 +9,8 @@ import cssSource from '../../../../../packages/metalui/src/components/numeric-cu
 import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalNumericCue.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/components/numeric-cue/numeric-cue.agent.md?raw';
 
-const compact = (n: number) => String(n);
-const duration = (n: number) => { const hours = Math.floor(n / 60), minutes = Number((n % 60).toFixed(2)); return hours ? `${hours}h${minutes || ''}` : `${minutes}min`; };
+const compact = (n: number) => String(Number(n.toFixed(4)));
+const duration = (amount: number) => { const n = Number(amount.toFixed(1)), hours = Math.floor(n / 60), minutes = Number((n % 60).toFixed(2)); return hours ? `${hours}h${minutes || ''}` : `${minutes}min`; };
 const clock = (n: number) => { const minute = Math.round(n) % 1440, h = Math.floor(minute / 60); return `${h % 12 || 12}${minute % 60 ? `:${String(minute % 60).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`; };
 const hours: readonly NumericCueUnit[] = [
   { id: 'h', label: 'hours', factor: 60, step: 1 / 12, smallStep: 1 / 60, largeStep: 1, format: n => duration(n * 60), source: n => `${compact(n)}h` },
@@ -40,7 +40,7 @@ function DocumentHost() {
   const [externallyLocked, setExternallyLocked] = React.useState(false);
   const sync = (source: string) => {
     const found = source.match(/([\d.]+)(h|min)/);
-    if (found) setAmount({ value: Number(found[1]) * (found[2] === 'h' ? 60 : 1), unit: found[2] });
+    if (found) setAmount({ value: Number((Number(found[1]) * (found[2] === 'h' ? 60 : 1)).toFixed(1)), unit: found[2] });
   };
   const restore = (action: () => void) => { action(); };
   React.useEffect(() => { if (!document.editing) sync(document.source); }, [document.source, document.editing]);

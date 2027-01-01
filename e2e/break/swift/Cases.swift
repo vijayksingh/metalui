@@ -421,6 +421,13 @@ extension Break {
         add("Pointer", "dial dragged from nine straight across to three", use: false, click: CGPoint(x: 14, y: 52), drag: CGPoint(x: 91, y: 52), shows: ["at 78"]) { turned(50) }
         add("Pointer", "dial dragged from eight round the bottom: the low end", use: false, click: CGPoint(x: 18, y: 72), drag: CGPoint(x: 86, y: 72), shows: ["at 0"]) { turned(50) }
         add("Pointer", "dial pressed on its disc: nothing turns", use: false, click: CGPoint(x: 72, y: 50), shows: ["at 50"]) { turned(50) }
+        // Cues are dragged inside a sentence. Two points are one step, so twenty up is ten.
+        add("Pointer", "number cue dragged up 20: ten more", use: false, click: CGPoint(x: 12, y: 30), drag: CGPoint(x: 12, y: 10), shows: ["50"]) {
+            Hold(MetalNumericCueValue(value: 40, unit: "kg")) { v in MetalNumericCue("Weight", value: v, units: [MetalNumericCueUnit(id: "kg", label: "kg", factor: 1, format: { "\(Int($0)) kg" }, source: { "\(Int($0))kg" })], in: 0...100, footprint: ["100 kg"]) }.padding(.top, 20)
+        }
+        add("Pointer", "choice cue dragged up one stop", use: false, click: CGPoint(x: 12, y: 50), drag: CGPoint(x: 12, y: 24), shows: ["Low"]) {
+            Hold("High") { v in MetalEnumCue(v.wrappedValue, choices: [MetalEnumCueChoice("High"), MetalEnumCueChoice("Low"), MetalEnumCueChoice("Later")], label: "Priority", onChange: { v.wrappedValue = $0 }) }.padding(.top, 40)
+        }
         // Two knobs on one spot: the one that can go that way goes. The lower one used to be picked, and couldn't pass the other.
         for (what, both, to, end) in [("shut at its start, opened", 0.0, 200.0, "0 to 50"), ("shut at its end, opened", 100.0, 100.0, "50 to 100"), ("shut in the middle, opened down", 50.0, 20.0, "0 to 50")] {
             add("Pointer", "range \(what)", use: false, click: CGPoint(x: 11 + both * 2.78, y: 11), drag: CGPoint(x: to, y: 11), shows: [end]) {

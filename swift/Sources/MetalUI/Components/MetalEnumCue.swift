@@ -86,12 +86,13 @@ public struct MetalEnumCue: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            if gesture != nil, let index { Text(neighbour(index, -1))
-                .font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink2.color).offset(y: -MetalSpace.s24).accessibilityHidden(true) }
+            // On a tip's plate: it lies over the lines around the sentence.
+            if gesture != nil, let index { MetalTooltipChip(label: neighbour(index, -1), shortcut: nil)
+                .offset(y: -(MetalRecipes.button.points("compact.height") + MetalSpace.s2)).allowsHitTesting(false).accessibilityHidden(true) }
         }
         .overlay(alignment: .bottomLeading) {
-            if gesture != nil, let index { Text(neighbour(index, 1))
-                .font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink2.color).offset(y: MetalSpace.s24).accessibilityHidden(true) }
+            if gesture != nil, let index { MetalTooltipChip(label: neighbour(index, 1), shortcut: nil)
+                .offset(y: MetalRecipes.button.points("compact.height") + MetalSpace.s2).allowsHitTesting(false).accessibilityHidden(true) }
         }
     }
     /// The label (or value) of the choice `step` places from `index`, wrapping around.

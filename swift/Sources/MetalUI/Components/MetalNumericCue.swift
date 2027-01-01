@@ -92,7 +92,7 @@ public struct MetalNumericCue: View {
         self.onBegin = onBegin; self.onSourceChange = onSourceChange; self.onCommit = onCommit; self.onCancel = onCancel
     }
     private var unit: MetalNumericCueUnit { units.first { $0.id == value.unit } ?? units[0] }
-    private var displayed: Double { value.value.finite(or: bounds.lowerBound) / unit.factor }
+    private var displayed: Double { (value.value.finite(or: bounds.lowerBound) / unit.factor).metalTidy }
     /// With no unit given the number stands as it is.
     private static var plain: MetalNumericCueUnit {
         MetalNumericCueUnit(id: "", label: "", factor: 1, format: { $0.formatted() }, source: { $0.formatted() })
@@ -186,7 +186,7 @@ public struct MetalNumericCue: View {
         let accepted = MetalNumericCueValue(value: min(bounds.upperBound, max(bounds.lowerBound, next.value)), unit: next.unit)
         guard accepted != value else { return }
         guard begin() else { return }; expected = accepted; value = accepted
-        onSourceChange(selected.source(accepted.value / selected.factor))
+        onSourceChange(selected.source((accepted.value / selected.factor).metalTidy))
         if detent { MetalHaptic.detent.perform() }
     }
     private func commit() {
@@ -211,7 +211,7 @@ public struct MetalNumericCue: View {
         typing = true; focused = true
     }
     private func step(_ direction: Double, amount: Double) {
-        publish(MetalNumericCueValue(value: value.value + direction * amount * unit.factor, unit: value.unit), detent: true)
+        publish(MetalNumericCueValue(value: (value.value + direction * amount * unit.factor).metalTidy, unit: value.unit), detent: true)
     }
     private func convert(_ direction: Int) {
         guard let index = units.firstIndex(where: { $0.id == value.unit }) else { return }

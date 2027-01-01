@@ -13,6 +13,9 @@ import { MARK_GLYPH_SIZE } from '../mark/identity.generated';
 import { ENUM_CUE_STOP } from './gesture.generated';
 import { listed, textOf } from '../../text/values';
 
+/** What a pull up or down would bring, each on a tip's plate: it lies over the lines around the sentence. */
+const NEIGHBOUR = 'absolute start-0 rounded-tooltip-radius px-tooltip-pad-x py-tooltip-pad-y recipe-tooltip text-tooltip-ink type-tooltip';
+
 export interface EnumCueChoice {
   /** Complete words written into the host source, such as #todo. */
   value: string;
@@ -120,7 +123,7 @@ export const EnumCue = React.forwardRef<HTMLElement, EnumCueProps>(function Enum
     onClick: event => { if (ignoreClick.current && event.detail > 0) { ignoreClick.current = false; return; } ignoreClick.current = false; if (begin('keyboard')) { step(1); commit(); } },
     onPointerDown: event => {
       if (event.button !== 0 || !mutable) return;
-      event.currentTarget.focus({ preventScroll: true });
+      event.currentTarget.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
       if (!begin('pointer', event.clientY, event.pointerId)) return;
       ignoreClick.current = false; event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId);
     },
@@ -149,9 +152,9 @@ export const EnumCue = React.forwardRef<HTMLElement, EnumCueProps>(function Enum
     {(!reading || held) && choices.map((item, at) => <span key={at} aria-hidden className={`invisible col-start-1 row-start-1 min-w-0 wrap-anywhere${reading ? ' inline-flex items-baseline gap-mu-space-4 px-cue-tag-pad-x' : ''}`}>{reading && choices.some(choice => choice.glyph) && <span className="w-button-compact-glyph flex-none" />}{item.value}</span>)}
     <span className="col-start-1 row-start-1 min-w-0 max-w-full justify-self-start"><Mark kind="tag" raw={raw} meaningGlyph={reading && current.glyph ? <Icon name={current.glyph} size={MARK_GLYPH_SIZE} /> : undefined} style={{ '--mu-cue-identity': current.tint ?? 'var(--mu-ink3)' } as React.CSSProperties}>{value.startsWith('#') ? <><span className="mu-mark-hash">#</span><SwapText value={value.slice(1)} /></> : <SwapText value={value} />}</Mark></span>
     {!reading && !raw && !held && current.glyph && <span aria-hidden className="mark-semantic-glyph"><Icon name={current.glyph} size={MARK_GLYPH_SIZE} /></span>}
-    {held && choices.length > 1 && <span data-enum-instrument aria-hidden className="pointer-events-none absolute inset-0 type-meta text-ink2 whitespace-nowrap">
-      <span className="absolute start-0 bottom-full mb-mu-space-8">{choices[(index - 1 + choices.length) % choices.length]?.label ?? choices[(index - 1 + choices.length) % choices.length]?.value}</span>
-      <span className="absolute start-0 top-full mt-mu-space-8">{choices[(index + 1) % choices.length]?.label ?? choices[(index + 1) % choices.length]?.value}</span>
+    {held && choices.length > 1 && <span data-enum-instrument aria-hidden className="pointer-events-none absolute inset-0 whitespace-nowrap">
+      <span className={`${NEIGHBOUR} bottom-full mb-mu-space-2`}>{choices[(index - 1 + choices.length) % choices.length]?.label ?? choices[(index - 1 + choices.length) % choices.length]?.value}</span>
+      <span className={`${NEIGHBOUR} top-full mt-mu-space-2`}>{choices[(index + 1) % choices.length]?.label ?? choices[(index + 1) % choices.length]?.value}</span>
     </span>}
   </BaseButton>;
   return <Tooltip label="Space cycles · Up/Down steps · Focus to scroll · Hold and drag" disabled={!hint || held || !mutable} wrap>{control}</Tooltip>;

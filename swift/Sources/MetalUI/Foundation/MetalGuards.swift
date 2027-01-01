@@ -6,6 +6,11 @@ import AppKit
 
 /// What a component does with a value it can't use. The same rules as the web's: a number that isn't one
 /// becomes a stated fallback, limits work in either order, and two entries with one id both show.
+extension Double {
+    /// This number without the noise arithmetic leaves behind: 560.0000000000003 is 560, and 0.1 + 0.2 is 0.3.
+    var metalTidy: Double { isFinite && rounded() != self ? Double(String(format: "%.13g", self)) ?? self : self }
+}
+
 extension BinaryFloatingPoint {
     /// This number, or the fallback when it isn't one.
     func finite(or fallback: Self) -> Self { isFinite ? self : fallback }

@@ -11,6 +11,9 @@ export const NO_VALUE = '–';
 /** The number, or `fallback` for NaN, an infinity or anything that isn't a number. */
 export const finite = (n: unknown, fallback: number): number => (typeof n === 'number' && Number.isFinite(n) ? n : fallback);
 
+/** The number without the noise arithmetic leaves behind: 560.0000000000003 is 560, and 0.1 + 0.2 is 0.3. */
+export const tidy = (n: number): number => (Number.isFinite(n) && !Number.isInteger(n) ? Number(n.toPrecision(13)) : n);
+
 /** `n` held between two ends, given in either order. */
 export const within = (n: number, a: number, b: number): number => Math.min(Math.max(n, Math.min(a, b)), Math.max(a, b));
 
