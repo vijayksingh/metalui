@@ -1,4 +1,5 @@
 import reactSource from '../../../../../packages/metalui/src/components/lasso/lasso.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalLasso.swift?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
 import agentSource from '../../../../../packages/metalui/src/components/lasso/lasso.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -15,6 +16,7 @@ export default function LassoPage() {
       sources={[
         { id: 'react', label: 'React', code: reactSource },
         { id: 'css', label: 'CSS', code: cssSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

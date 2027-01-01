@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Switch } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/components/switch/switch.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalSwitch.swift?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
 import agentSource from '../../../../../packages/metalui/src/components/switch/switch.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -29,6 +30,7 @@ export default function SwitchPage() {
       sources={[
         { id: 'react', label: 'React', code: reactSource },
         { id: 'css', label: 'CSS', code: cssSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

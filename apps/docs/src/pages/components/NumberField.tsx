@@ -4,6 +4,7 @@ import { NumberField } from '@unlocalhosted/metalui';
 import { type SpringName } from '../../../../../packages/metalui/src/motion/springs.generated';
 import { SPRING_NAMES, springVars } from '../../ui/springTuning';
 import reactSource from '../../../../../packages/metalui/src/components/number-field/number-field.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalNumberField.swift?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
 import agentSource from '../../../../../packages/metalui/src/components/number-field/number-field.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -63,6 +64,7 @@ export default function NumberFieldPage() {
       sources={[
         { id: 'react', label: 'React', code: reactSource },
         { id: 'css', label: 'CSS', code: cssSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

@@ -6,6 +6,7 @@ import { SPRING_NAMES, springVars } from '../../ui/springTuning';
 import { tokens } from '../../lib/tokens';
 import { CheckboxXray } from '../../ui/xray/CheckboxXray';
 import reactSource from '../../../../../packages/metalui/src/components/checkbox/checkbox.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalCue.swift?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
 import agentSource from '../../../../../packages/metalui/src/components/checkbox/checkbox.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -85,6 +86,7 @@ export default function CheckboxPage() {
       sources={[
         { id: 'react', label: "React", code: reactSource },
         { id: 'css', label: "CSS", code: cssSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: "Agent guide", code: agentSource },
       ]}
       rules={[

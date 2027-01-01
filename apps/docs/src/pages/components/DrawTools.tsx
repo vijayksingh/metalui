@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { DrawTools, type DrawTool, type Ink, type InkWidth } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/blocks/draw-tools/draw-tools.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Blocks/MetalDrawTools.swift?raw';
 import picksSource from '../../../../../packages/metalui/src/components/draw-picks/draw-picks.tsx?raw';
 import agentSource from '../../../../../packages/metalui/src/blocks/draw-tools/draw-tools.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -26,6 +27,7 @@ export default function DrawToolsPage() {
       sources={[
         { id: 'react', label: 'React', code: reactSource },
         { id: 'css', label: 'Picks', code: picksSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Field, Kbd, SearchField } from '@unlocalhosted/metalui';
 import { Icon } from '@unlocalhosted/metalui/icons';
 import { TagDemo } from '../../ui/tag/TagDemo';
-import swiftExample from '../../../../../swift/Examples/MetalTagExample.swift?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalField.swift?raw';
 import { FieldXray } from '../../ui/xray/FieldXray';
 import reactSource from '../../../../../packages/metalui/src/components/field/field.tsx?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
@@ -36,7 +36,7 @@ export default function FieldPage() {
       ) }]}
       sources={[
         { id: 'react', label: "React", code: reactSource },
-        { id: 'swift', label: 'SwiftUI tag host', code: swiftExample },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'css', label: "CSS", code: cssSource },
         { id: 'agent', label: "Agent guide", code: agentSource },
       ]}

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useDialKit } from 'dialkit';
 import { useAwake, Weather, WeatherTile, WEATHER_SKIES, type WeatherDay, type WeatherHour, type WeatherKind, type WeatherSky } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/blocks/weather/weather.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Blocks/MetalWeather.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/blocks/weather/weather.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
 
@@ -165,6 +166,7 @@ export default function WeatherPage() {
       more={[{ id: 'tiles', title: 'Tiles', lede: 'One sky each, at the same time of day. Move the time to see the sun and the moon cross them all.', node: <Tiles /> }]}
       sources={[
         { id: 'react', label: 'React', code: reactSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Button, Switcher, Settings, StatusBadge, Switch } from '@unlocalhosted/metalui';
 import { Icon } from '@unlocalhosted/metalui/icons';
 import reactSource from '../../../../../packages/metalui/src/blocks/settings/settings.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Blocks/MetalSettings.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/blocks/settings/settings.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
 
@@ -57,6 +58,7 @@ export default function SettingsPage() {
       play={{ lede: 'Switch sync off and read its detail change, pick a colorway, hover a row and notice it does not light up. The backup keys show the host action slots; connect Download and Restore to your app’s backup transport.', node: <SettingsView /> }}
       sources={[
         { id: 'react', label: 'React', code: reactSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Button, Select, Toolbar, ToolButton, ToolbarSeparator, Surface } from '@unlocalhosted/metalui';
 import { CheckIcon, DuplicateIcon, SendAwayIcon, ShareIcon, SelectIcon } from '@unlocalhosted/metalui/icons';
 import reactSource from '../../../../../packages/metalui/src/components/select/select.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalSelect.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/components/select/select.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
 
@@ -73,6 +74,7 @@ export default function SelectPage() {
       more={[{ id: 'portal', title: 'A scoped host', lede: 'The list keeps the trigger’s nearest colorway, including changes while open. It portals outside clipped hosts. SwiftUI carries the native colorway environment.', node: <ScopedSelect /> }]}
       sources={[
         { id: 'react', label: 'React', code: reactSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

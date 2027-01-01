@@ -4,6 +4,7 @@ import { RadioGroup, Radio } from '@unlocalhosted/metalui';
 import { type SpringName } from '../../../../../packages/metalui/src/motion/springs.generated';
 import { SPRING_NAMES, springVars } from '../../ui/springTuning';
 import reactSource from '../../../../../packages/metalui/src/components/radio/radio.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalRadioGroup.swift?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
 import agentSource from '../../../../../packages/metalui/src/components/radio/radio.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -80,6 +81,7 @@ export default function RadioPage() {
       sources={[
         { id: 'react', label: 'React', code: reactSource },
         { id: 'css', label: 'CSS', code: cssSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

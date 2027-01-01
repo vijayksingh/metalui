@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { PerfectPreview, inkColor } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/components/perfect-preview/perfect-preview.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalPerfectPreview.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/components/perfect-preview/perfect-preview.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
 
@@ -238,6 +239,7 @@ export default function PerfectPreviewPage() {
       play={{ lede: 'Draw a rough circle, triangle, box or line and keep the pointer still without letting go. When it snaps, keep holding: move to turn and resize it, then let go. Move before the outline closes to keep your own stroke.', node: <Play /> }}
       sources={[
         { id: 'react', label: 'React', code: reactSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

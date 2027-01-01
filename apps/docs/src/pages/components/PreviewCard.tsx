@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useDialKit } from 'dialkit';
 import { Link, PreviewCard } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/components/preview-card/preview-card.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalPreviewCard.swift?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
 import agentSource from '../../../../../packages/metalui/src/components/preview-card/preview-card.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -55,6 +56,7 @@ export default function PreviewCardPage() {
       sources={[
         { id: 'react', label: 'React', code: reactSource },
         { id: 'css', label: 'CSS', code: cssSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

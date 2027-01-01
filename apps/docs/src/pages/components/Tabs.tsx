@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Tabs, TabList, TabPanel } from '@unlocalhosted/metalui';
 import reactSource from '../../../../../packages/metalui/src/components/tabs/tabs.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalTabs.swift?raw';
 import agentSource from '../../../../../packages/metalui/src/components/tabs/tabs.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
 
@@ -58,6 +59,7 @@ export default function TabsPage() {
       more={[{ id: 'vertical', title: 'A vertical track', lede: 'Up and Down select sections; disabled tabs remain reachable to explain why and never activate. Tab moves into the panel. The same thumb moves along the vertical track, and the panel enters from above or below.', node: <VerticalTabs /> }]}
       sources={[
         { id: 'react', label: 'React', code: reactSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: 'Agent guide', code: agentSource },
       ]}
       rules={[

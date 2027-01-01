@@ -3,6 +3,7 @@ import { useDialKit } from 'dialkit';
 import { RenameDemo } from '../../ui/rename/RenameDemo';
 import { DialogXray } from '../../ui/xray/DialogXray';
 import reactSource from '../../../../../packages/metalui/src/components/dialog/dialog.tsx?raw';
+import swiftSource from '../../../../../swift/Sources/MetalUI/Components/MetalDialog.swift?raw';
 import cssSource from '../../../../../packages/metalui/src/components/theme.css?raw';
 import agentSource from '../../../../../packages/metalui/src/components/dialog/dialog.agent.md?raw';
 import { ComponentPage } from '../../ui/ComponentPage';
@@ -20,6 +21,7 @@ export default function DialogPage() {
       sources={[
         { id: 'react', label: "React", code: reactSource },
         { id: 'css', label: "CSS", code: cssSource },
+        { id: 'swift', label: 'SwiftUI', code: swiftSource },
         { id: 'agent', label: "Agent guide", code: agentSource },
       ]}
       rules={[

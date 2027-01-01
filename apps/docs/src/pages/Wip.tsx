@@ -9,7 +9,7 @@ import backlog from '../../../../docs/BACKLOG.md?raw';
 /* ─────────────────────────────────────────────────────────
  * WORK IN PROGRESS · what is unfinished, read from the sources, never filed by hand
  *
- *   swift     parts whose meta.json says swift.status "wip" (a placeholder on the system's views)
+ *   swift     parts whose meta.json says swift.status "wip" (a placeholder on the system's views) or "planned" (none)
  *   blocks    every block (React only for now)
  *   reworks   each backlog topic (docs/BACKLOG.md "## " headings) with its open items counted
  * ───────────────────────────────────────────────────────── */
@@ -28,7 +28,7 @@ function topics() {
 const pill = 'inline-flex h-28 items-center rounded-pill px-12 type-ui text-ink no-underline recipe-button hover:text-ink focus-visible:focus-ring';
 
 export default function WipPage() {
-  const swift = PARTS.filter((m) => m.swift?.status === 'wip' && m.page).sort((a, b) => partLabel(a).localeCompare(partLabel(b)));
+  const swift = PARTS.filter((m) => (m.swift?.status === 'wip' || m.swift?.status === 'planned') && m.page).sort((a, b) => partLabel(a).localeCompare(partLabel(b)));
   const blocks = NAV.find((g) => g.label === 'Blocks')?.items ?? [];
   const open = topics();
   const openCount = open.reduce((n, t) => n + t.open, 0);
@@ -37,9 +37,9 @@ export default function WipPage() {
       <PageHeader
         title="Work in progress"
         lede="MetalUI is 0.0 alpha. This page lists what is unfinished, read straight from the components and the backlog, so it is always current."
-        tags={[...(swift.length ? [{ label: `${swift.length} SwiftUI placeholders`, led: 'amber' as const }] : []), { label: openCount === 1 ? '1 open item' : `${openCount} open items`, led: openCount ? 'amber' as const : 'green' as const }]}
+        tags={[...(swift.length ? [{ label: `${swift.length} without SwiftUI`, led: 'amber' as const }] : []), { label: openCount === 1 ? '1 open item' : `${openCount} open items`, led: openCount ? 'amber' as const : 'green' as const }]}
       />
-      {swift.length > 0 && <Section id="swiftui" title="SwiftUI not yet" lede="These have a React component and a SwiftUI placeholder built on the system's own views, with the same API shape. Web is the reference until each one is ported.">
+      {swift.length > 0 && <Section id="swiftui" title="SwiftUI not yet" lede="These have a React component and no finished SwiftUI version yet. Web is the reference until each one is ported.">
         <ul className="m-0 flex list-none flex-wrap gap-8 p-0">
           {swift.map((m) => <li key={m.name}><Link to={m.page!} className={pill}>{partLabel(m)}</Link></li>)}
         </ul>
