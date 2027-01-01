@@ -497,6 +497,23 @@ extension Break {
         for (what, s) in texts { add("Recent tags", what, shows: ["harbour"]) { MetalTagCuePicker(s, recentTags: [s, "#" + word, "#harbour", "#harbour"], onChoose: { _ in }) } }
         add("Recent tags", "none") { MetalTagCuePicker("Tags", recentTags: [], onChoose: { _ in }) }
         add("Recent tags", "forty", shows: ["tag1"], lacks: ["tag20"]) { MetalTagCuePicker("Tags", recentTags: (1...40).map { "#tag\($0)" }, onChoose: { _ in }) }
+        // One icon becoming another, as on the site's morph page. Run these with a few `--settle` times to see the way there.
+        let changes: [[(MetalIconName, MetalIconName)]] = [
+            [(.eye, .eyeOff), (.sun, .moon), (.more, .close), (.synced, .offline), (.info, .warning), (.plus, .minus)],
+            [(.copy, .check), (.save, .check), (.paste, .check), (.download, .check), (.attach, .check), (.send, .check)],
+            [(.play, .pause), (.retry, .stop), (.undo, .redo), (.download, .upload), (.group, .ungroup), (.bell, .trash)],
+        ]
+        for side in [CGFloat(40), 16] {
+            add("Morph", "every pair at \(Int(side))", use: false) {
+                Later("before", "after") { now in
+                    Grid(horizontalSpacing: 8, verticalSpacing: 12) {
+                        ForEach(0..<3, id: \.self) { row in
+                            GridRow { ForEach(0..<6, id: \.self) { at in MetalMorphIcon(now == "before" ? changes[row][at].0 : changes[row][at].1, size: side) } }
+                        }
+                    }
+                }
+            }
+        }
         add("Keys", "recent tags, two down: tide is lit", use: false, click: CGPoint(x: 200, y: 16), keys: [125, 125]) { MetalTagCuePicker("Tags", recentTags: ["#harbour", "#crane", "#tide", "#berry"], onChoose: { _ in }) }
         add("Keys", "recent tags, twelve down of forty: tag13 is lit and in view", use: false, click: CGPoint(x: 200, y: 16), keys: Array(repeating: 125, count: 12), shows: ["tag13"]) { MetalTagCuePicker("Tags", recentTags: (1...40).map { "#tag\($0)" }, onChoose: { _ in }) }
         for (what, s) in texts { add("Toast stack", what) { MetalToastDeckView(stack([s, "Second", "Third", "Fourth", "Fifth"])) } }
