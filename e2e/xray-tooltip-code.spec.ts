@@ -63,6 +63,8 @@ async function render(page: Page, xray: Locator, snippet: { React: string; CSS?:
     const zoomed = well.firstElementChild as HTMLElement;
     const mount = document.createElement('div');
     mount.id = 'snippet';
+    // a tooltip takes the colours of the place it opens from, and the specimen's tool stands on a graphite strip
+    mount.dataset.muColorway = 'graphite';
     mount.style.zoom = zoomed.style.zoom;
     zoomed.after(mount);
     // the snippet's popup is portalled like any tooltip's, so the specimen's zoom is given to it the same way the specimen gets its own

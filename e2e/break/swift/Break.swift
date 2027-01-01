@@ -276,8 +276,9 @@ enum Break {
         desk.contentView = host
         desk.orderBack(nil); desk.makeKey()
         spin(settle)
-        if !one.clicks.isEmpty { press(desk, one.clicks, one.to, one.keys) }
+        // Where a try has both, the pointer comes to rest first, as it does before anyone presses.
         if let hover = one.hover { rest(host, desk, hover) }
+        if !one.clicks.isEmpty { press(desk, one.clicks, one.to, one.keys) }
         if after, one.use { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         var faults: [String] = [], read: [String] = []
         let size = seen.size
@@ -366,6 +367,11 @@ enum Break {
 
     /// The pointer comes to a point and stays there for a second. The real pointer isn't touched: the view is told.
     private static func rest(_ host: NSView, _ desk: NSWindow, _ at: CGPoint) {
+        // SwiftUI's own hover begins when the pointer comes in over one of the window's tracked areas.
+        let first = CGPoint(x: inset + at.x, y: sheet.height - inset - at.y)
+        for area in host.trackingAreas where area.options.contains(.mouseEnteredAndExited) {
+            if let event = NSEvent.enterExitEvent(with: .mouseEntered, location: first, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, trackingNumber: Int(bitPattern: Unmanaged.passUnretained(area).toOpaque()), userData: nil) { host.mouseEntered(with: event) }
+        }
         for step in 0..<12 {
             let spot = CGPoint(x: inset + at.x + CGFloat(step % 2), y: sheet.height - inset - at.y)
             if let event = NSEvent.mouseEvent(with: .mouseMoved, location: spot, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: desk.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0) {

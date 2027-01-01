@@ -1,6 +1,7 @@
 // The hard values, one component to a line, so a line that stops compiling can be left out by itself.
 import AppKit
 @testable import MetalUI
+import Observation
 import SwiftUI
 
 private let word = String(repeating: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbau", count: 4)
@@ -626,6 +627,8 @@ extension Break {
         add("Float", "typing under it goes on in the field", use: false, click: CGPoint(x: 60, y: 12), keys: [31, 40], shows: ["typed ok", "Harbour"]) { FloatedField() }
         add("Float", "a list that grows by three", use: false, shows: ["Line 5"]) { Later("2", "5") { count in Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { VStack(alignment: .leading) { ForEach(0..<(Int(count) ?? 2), id: \.self) { Text("Line \($0 + 1)") } }.padding(14).metalFloatPlate(radius: 18) } } }
         add("Float", "what the app keeps in the environment", use: false, shows: ["from the app"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Kept().padding(14).metalFloatPlate(radius: 18) }.environmentObject(Keeps()) }
+        add("Float", "a model the app watches", use: false, shows: ["from the model"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Watching().padding(14).metalFloatPlate(radius: 18) }.environment(Watched()) }
+        add("Float", "a setting of the app's own that panels keep, in French", use: false, shows: ["the harbour", "janvier"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Planned().padding(14).metalFloatPlate(radius: 18) }.environment(\.planner, "the harbour").environment(\.locale, Locale(identifier: "fr")).metalPanels(keep: \.planner) }
         add("Float", "open already, then the pointer rests: a tooltip beside the edge", use: false, hover: CGPoint(x: 8, y: 8), shows: ["SELECT"]) { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select a part of the page to move", shortcut: "V") }
         add("Float", "a tooltip inside a short scroller: whole", use: false, hover: CGPoint(x: 12, y: 12), shows: ["SELECT"]) { ScrollView { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select", shortcut: "V") }.frame(width: 60, height: 32) }
     }
@@ -672,6 +675,11 @@ private struct Opened<C: View>: View {
 }
 @MainActor private final class Keeps: ObservableObject { let words = "from the app" }
 private struct Kept: View { @EnvironmentObject private var keeps: Keeps; var body: some View { Text(keeps.words) } }
+@Observable private final class Watched { var words = "from the model" }
+private struct Watching: View { @Environment(Watched.self) private var model; var body: some View { Text(model.words) } }
+private struct PlannerKey: EnvironmentKey { static let defaultValue = "nothing" }
+private extension EnvironmentValues { var planner: String { get { self[PlannerKey.self] } set { self[PlannerKey.self] = newValue } } }
+private struct Planned: View { @Environment(\.planner) private var planner; @Environment(\.locale) private var locale; var body: some View { Text("\(planner), \(Date(timeIntervalSince1970: 0).formatted(.dateTime.month(.wide).locale(locale)))") } }
 
 private struct Floated: View {
     let edge: Edge
@@ -945,8 +953,8 @@ extension Break {
         add("Ordinary", "scroll area with two lines: no fade, no bar", use: false, shows: ["Line 1", "Line 2"]) { MetalScrollArea { Lines(count: 2) }.frame(width: 300, height: 160) }
         add("Ordinary", "scroll area with nothing in it", use: false) { MetalScrollArea { EmptyView() }.frame(width: 300, height: 160) }
         add("Scroll area", "one long word, round corners") { MetalScrollArea(word, radius: 24) { Text(word) }.frame(height: 80) }
-        add("Pointer", "scroll area, its thumb dragged to the end", use: false, click: CGPoint(x: 294, y: 12), drag: CGPoint(x: 294, y: 158), shows: ["Line 40", "scrolled"]) { Hold(0.0) { v in forty(v) } }
-        add("Pointer", "scroll area, pressed beside its thumb, low down", use: false, click: CGPoint(x: 294, y: 156), shows: ["Line 40", "scrolled"]) { Hold(0.0) { v in forty(v) } }
+        add("Pointer", "scroll area, its thumb dragged to the end", use: false, click: CGPoint(x: 294, y: 12), drag: CGPoint(x: 294, y: 158), hover: CGPoint(x: 294, y: 12), shows: ["Line 40", "scrolled"]) { Hold(0.0) { v in forty(v) } }
+        add("Pointer", "scroll area, pressed beside its thumb, low down", use: false, click: CGPoint(x: 294, y: 156), hover: CGPoint(x: 294, y: 156), shows: ["Line 40", "scrolled"]) { Hold(0.0) { v in forty(v) } }
         add("Tab", "scroll area, then Space eight times: its end, and a ring", use: false, click: field, keys: [48] + Array(repeating: 49, count: 8), shows: ["Line 40"], ring: true) { Hold(0.0) { v in UnderAField { forty(v) } }.environment(\.metalKeyboardStops, true) }
 
         // Skeleton.
@@ -1144,7 +1152,7 @@ extension Break {
         add("Ordinary", "folder open, the front slot held empty", use: false) { MetalFolder("poster refs", count: 3, peeks: peeks + [MetalFolderPeek(id: "photo", fill: Color.yellow, waiting: true)], hue: .green, open: true).padding(.top, 60) }
         add("Ordinary", "folder with nothing in it", use: false, shows: ["0 BLOCKS"]) { MetalFolder("Later", count: 0, hue: .blue) }
         add("Ordinary", "folder a block has just landed in: shut, and one more", use: false, shows: ["4 BLOCKS"]) { Landing(peeks: peeks) }
-        add("Tab", "folder, then Return: pressed 1, its cards fanned and a ring", use: false, click: CGPoint(x: 60, y: 12), keys: [48, 36], shows: ["pressed 1"], ring: true) { Pressed { hit in MetalFolder("poster refs", count: 3, peeks: peeks, onUnfold: hit) }.environment(\.metalKeyboardStops, true) }
+        add("Tab", "folder, then Return: pressed 1, its cards fanned and a ring", use: false, click: CGPoint(x: 60, y: 12), keys: [48, 36], shows: ["pressed 1"], ring: true) { Pressed { hit in MetalFolder("poster refs", count: 3, peeks: peeks, onUnfold: hit) } above: { Color.clear.frame(width: 1, height: 70) }.environment(\.metalKeyboardStops, true) }
         for (what, s) in texts { add("Folder", what) { MetalFolder(s, count: 3, peeks: peeks) {} } }
         for (what, c) in counts { add("Folder count", what) { MetalFolder("poster refs", count: c, peeks: peeks, landed: c) {} } }
         var nine: [MetalFolderPeek] = []

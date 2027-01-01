@@ -26,10 +26,9 @@ for (const colorway of ONE_COLORWAY) {
     await expect(page.locator('#swiftui')).toHaveCount(0);
     // Blocks and open backlog topics.
     await expect(page.locator('#blocks').getByRole('link', { name: 'Studio week' })).toBeVisible();
+    // A topic is allowed to finish, and with the last one the section goes. Any still listed must declare their open count.
     const reworks = page.locator('#reworks');
-    await expect(reworks.getByRole('heading', { name: /Being reworked/ })).toBeVisible();
-    await expect(reworks).toContainText('Open items from the backlog, by topic.');
-    // A topic is allowed to finish; any topics still listed must declare their open count.
+    if (await reworks.count()) await expect(reworks).toContainText('Open items from the backlog, by topic.');
     for (const topic of await reworks.getByRole('listitem').all()) await expect(topic).toContainText(/\d+ open/);
     await page.screenshot({ path: capture(`docs-wip-${colorway}`), fullPage: true });
   });
