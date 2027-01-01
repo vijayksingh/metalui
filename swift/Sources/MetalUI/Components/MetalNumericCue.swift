@@ -134,7 +134,8 @@ public struct MetalNumericCue: View {
                 .onTapGesture { startTyping() }
                 .gesture(DragGesture(minimumDistance: MetalSpace.s2)
                     .onChanged { drag($0) }
-                    .onEnded { _ in if !blockedDrag { commit() }; blockedDrag = false })
+                    // The last move can come with the release and not before it.
+                    .onEnded { last in if held { drag(last) }; if !blockedDrag { commit() }; blockedDrag = false })
             if typing { editor }
         }
         .metalYields(ownHeight: false, hugs: presentation == .documentLine)

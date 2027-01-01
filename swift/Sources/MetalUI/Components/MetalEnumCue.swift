@@ -30,7 +30,7 @@ public struct MetalEnumCue: View {
     @State private var gesture: Gesture?
     @State private var wheelEnd: Task<Void, Never>?
     @FocusState private var focused: Bool
-    @State private var ringed = false
+    @ObservedObject private var input = MetalInput.shared
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isEnabled) private var enabled
     @Environment(\.metalColorway) private var colorway
@@ -101,28 +101,35 @@ public struct MetalEnumCue: View {
         let choice = choices[(index + step + choices.count) % choices.count]
         return choice.label ?? choice.value
     }
+    private func follow(_ drag: DragGesture.Value) {
+        let stops = Int(whole: Double(-drag.translation.height / MetalSpace.s24))
+        if stops != 0 { gesture?.moved = true }
+        if let gesture { land(gesture.index + stops) }
+    }
     /// Hold and drag vertically: each stop is one choice; a press without travel cycles.
     private var hold: some SwiftUI.Gesture {
         DragGesture(minimumDistance: .zero).onChanged { drag in
+            input.used(key: false)
             guard begin(.pointer) else { return }
-            let stops = Int(whole: Double(-drag.translation.height / MetalSpace.s24))
-            if stops != 0 { gesture?.moved = true }
-            if let gesture { land(gesture.index + stops) }
-        }.onEnded { _ in
+            follow(drag)
+        }.onEnded { drag in
             guard gesture?.kind == .pointer else { return }
+            // The last move can come with the release and not before it.
+            follow(drag)
             if gesture?.moved == false { step(1) }; commit()
         }
     }
     // Split in two so the type checker keeps up: the control, then what cancels a held edit.
     private var control: some View {
         Button(action: cycle) { face }
-        .buttonStyle(.plain).disabled(!mutable).focusable(enabled).focused($focused).focusEffectDisabled().metalRingByKey(focused, $ringed)
-        .overlay { if focused && ringed { Rectangle().strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
+        .buttonStyle(.plain).disabled(!mutable).focusable(enabled).focused($focused).focusEffectDisabled()
+        .overlay { if focused && input.byKey { Rectangle().strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
         .opacity(enabled ? Double.one : MetalRecipes.field.scalar("state.disabled"))
         .highPriorityGesture(hold)
         .onKeyPress(keys: [.space, .upArrow, .downArrow, .escape], phases: [.down, .repeat, .up]) { key in
             if key.key == .escape, gesture != nil { cancel(); return .handled }
             guard mutable, key.key != .escape else { return .ignored }
+            input.used(key: true)
             if key.phase == .up { if gesture?.kind == .keyboard { commit() } }
             else if begin(.keyboard) { step(key.key == .upArrow ? -1 : 1) }
             return .handled

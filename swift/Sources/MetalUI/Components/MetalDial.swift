@@ -39,7 +39,9 @@ public struct MetalDial: View {
         // The bar it unwinds into has a length, and the curl runs from a bar (0) to a reel (1).
         let curl = curl.finite(or: .one).within(.zero, .one)
         self.curl = curl; self.barLength = barLength.metalSize.map { min(10_000, max(1, $0)) }
-        self.marks = marks.filter(range.contains); self.ticks = ticks.filter { range.contains($0.at) }; self.tickStyle = tickStyle
+        // Marks and ticks are places along the track, 0 to 1, whatever the range.
+        let track = 0.0...1.0
+        self.marks = marks.filter(track.contains); self.ticks = ticks.filter { track.contains($0.at) }; self.tickStyle = tickStyle
         self.label = label; self.valueText = valueText; self.onCurlRest = onCurlRest
         self.onFocusChange = onFocusChange; self.onDragChange = onDragChange
         _shownCurl = State(initialValue: (initialCurl ?? curl).finite(or: curl).within(.zero, .one))
@@ -124,8 +126,11 @@ private struct MetalDialBody: View, Animatable {
         let recipe = MetalRecipes.dial
         let knob = geometry.knob(at: fraction)
         let finish = MetalRecipeColorway(colorway)
+        let reach = recipe.points("self.tick-out") + recipe.points("self.tick")
         ZStack(alignment: .topLeading) {
+            // A little larger than the dial: the ticks of a winding reel reach past it, and a canvas cuts at its edge.
             Canvas { context, _ in
+                context.translateBy(x: reach, y: reach)
                 let track = geometry.path()
                 let stroke = StrokeStyle(lineWidth: geometry.track, lineCap: .round, lineJoin: .round)
                 context.stroke(track, with: .color(recipe.color("track.edge", colorway: finish)?.color ?? .clear),
@@ -158,6 +163,7 @@ private struct MetalDialBody: View, Animatable {
                                        lineWidth: MetalRecipes.slider.points("tick.w"))
                 }
             }
+            .padding(-reach)
             .allowsHitTesting(false).accessibilityHidden(true)
             ForEach(Array(ticks.enumerated()), id: \.offset) { _, tick in
                 let point = geometry.at(tick.at)
@@ -220,7 +226,11 @@ private struct MetalDialBody: View, Animatable {
             let down = !dragging
             if down { dragging = true; focused = true; keyboardFocus = false; onDragChange?(true) }
             drag(geometry, to: gesture.location, down: down)
-        }.onEnded { _ in dragging = false; hold = nil; onDragChange?(false) })
+        }.onEnded { gesture in
+            // The last move can come with the release and not before it.
+            if dragging, enabled { drag(geometry, to: gesture.location, down: false) }
+            dragging = false; hold = nil; onDragChange?(false)
+        })
         .background {
             if !snapshot && enabled { MetalDialScroll { direction in set(value + direction * step) } }
         }

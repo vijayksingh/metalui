@@ -29,27 +29,29 @@ extension EnvironmentValues {
     }
 }
 
-/// For a control that takes the keyboard on a click. The ring is for who came by key, so after a click it waits for the first
-/// one. Put it between `focused` and the control's own `onKeyPress`, which may not let a key past.
-private struct MetalRingByKey: ViewModifier {
-    let focused: Bool
-    @Binding var ringed: Bool
+/// Whether the last thing the person used was a key. Controls that take the keyboard on a click show their ring only then,
+/// as `:focus-visible` does on the web: a click hides it and the next key brings it back.
+@MainActor final class MetalInput: ObservableObject {
+    static let shared = MetalInput()
+    @Published private(set) var byKey: Bool
+    private var monitor: Any?
 
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: focused) { _, now in
-                #if os(macOS)
-                ringed = now && NSApp.currentEvent?.type == .keyDown
-                #else
-                ringed = now
-                #endif
-            }
-            .onKeyPress(phases: .down) { _ in ringed = true; return .ignored }
+    private init() {
+        #if os(macOS)
+        byKey = false
+        // Kept for as long as the app runs, and it lets every event through.
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
+            if event.type != .keyDown { self?.used(key: false) }
+            else if event.modifierFlags.isDisjoint(with: [.command, .control]) { self?.used(key: true) }
+            return event
+        }
+        #else
+        byKey = true
+        #endif
     }
-}
 
-extension View {
-    func metalRingByKey(_ focused: Bool, _ ringed: Binding<Bool>) -> some View { modifier(MetalRingByKey(focused: focused, ringed: ringed)) }
+    /// On iOS nothing tells an app which it was, so a control says when a finger chose it, and when it was given a key.
+    func used(key: Bool) { if byKey != key { byKey = key } }
 }
 
 private struct MetalKeyboardStop: ViewModifier {

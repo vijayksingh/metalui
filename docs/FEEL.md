@@ -21,6 +21,7 @@ Springs and distances are named on the Transitions page. This page says when to 
   next: an amount in a sentence went from 6 hours to 7h40 on the way up and back. Past a limit the value waits there
   until the finger has come back.
 - Read where the pointer is, not how far it says it moved, and don't lock it: a browser puts up a banner for that.
+- A drag ends where the finger lets go. In SwiftUI the last move can come with the release only, so handle `onEnded` too.
 - Taking hold of a knob doesn't move it. A press on its track does.
 - What only shows while something is held gets looked at while it's held. Two bubbles lay on top of each other there, and
   a mouse drew the keyboard's ring.
@@ -68,7 +69,7 @@ Springs and distances are named on the Transitions page. This page says when to 
 - A row of choices, a grid or a list is one stop with a cursor inside it (switcher, radio keys, picks, tree, calendar,
   menu). When each cell is a stop, the window opens with the keyboard on the first one.
 - A control that takes the keyboard on a click shows no ring for it. The ring comes with the first key
-  (`metalRingByKey`).
+  (`MetalInput.byKey`), and a click hides it again.
 - What opens over the page has the keyboard at once. What sits on the page never takes it by appearing.
 - Landing on something never presses it.
 

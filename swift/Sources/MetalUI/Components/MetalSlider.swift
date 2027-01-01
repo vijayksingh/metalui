@@ -114,8 +114,9 @@ public struct MetalSlider: View {
         }, set: { values.wrappedValue = $0 })
         self.range = range; self.step = step.finite(or: .zero); self.largeStep = largeStep.finite(or: .zero)
         self.minStepsBetweenValues = minStepsBetweenValues; self.disabledThumbs = disabledThumbs; self.thumbLabels = thumbLabels
-        // A mark outside the range, or at no number, has no place on the track.
-        self.marks = marks.filter(range.contains); self.ticks = ticks.filter { range.contains($0.at) }; self.tickStyle = tickStyle; self.size = size
+        // Marks and ticks are places along the track, 0 to 1, whatever the range. One outside, or at no number, has no place.
+        let track = 0.0...1.0
+        self.marks = marks.filter(track.contains); self.ticks = ticks.filter { track.contains($0.at) }; self.tickStyle = tickStyle; self.size = size
         self.startIcon = startIcon; self.endIcon = endIcon; self.knobIcon = knobIcon
         self.showsValue = showsValue; self.valueBubble = valueBubble; self.orientation = orientation; self.tone = tone
         self.centered = centered; self.detents = detents; self.label = label; self.valueText = valueText
@@ -159,6 +160,35 @@ public struct MetalSlider: View {
         if delta > .zero ? values[index] >= allowed.upperBound : values[index] <= allowed.lowerBound {
             refuse((delta > .zero ? .one : -.one) * (reversed ? -.one : .one))
         } else { set(values[index] + delta, index: index) }
+    }
+    /// Takes the nearest knob to where the pointer is along the track.
+    private func follow(_ position: Double, along extent: Double) {
+        guard isEnabled else { return }
+        let knob = Double(metric("knob")), travel = max(Double.leastNonzeroMagnitude, extent - knob)
+        if dragging == nil {
+            let far = { (index: Int) -> Double in
+                let at = fraction(values[index])
+                return abs(knob / 2 + (reversed ? 1 - at : at) * travel - position)
+            }
+            dragging = values.indices.filter { !disabledThumbs.contains($0) }.min { far($0) < far($1) }
+            if let dragging { focused = dragging; keyboardFocus = false; undecided = true; onDragChange?(true) }
+            #if os(macOS)
+            NSCursor.closedHand.set()
+            #endif
+        }
+        guard var index = dragging, values.indices.contains(index) else { return }
+        let side = position < .zero ? -1 : position > extent ? 1 : 0
+        if side != 0 && side != pointerSide { refuse(Double(side)) }
+        pointerSide = side
+        let raw = min(1, max(0, (position - knob / 2) / travel))
+        let next = range.lowerBound + (reversed ? 1 - raw : raw) * span, was = values[index]
+        if undecided, next != was {
+            // The lower one can't pass the upper, so a range closed at its start could never be opened again.
+            let together = values.indices.filter { !disabledThumbs.contains($0) && values[$0] == was }
+            if let other = next > was ? together.last : together.first, other != index { index = other; dragging = other; focused = other }
+        }
+        set(next, index: index)
+        if values[index] != was { undecided = false }
     }
     private func name(_ index: Int) -> String {
         if thumbLabels.indices.contains(index) { return thumbLabels[index] }
@@ -331,28 +361,11 @@ public struct MetalSlider: View {
                 }
             }
             .gesture(DragGesture(minimumDistance: .zero).onChanged { gesture in
-                guard isEnabled else { return }
-                let position = vertical ? gesture.location.y : gesture.location.x
-                if dragging == nil {
-                    dragging = values.indices.filter { !disabledThumbs.contains($0) }.min { abs(along(fraction(values[$0])) - position) < abs(along(fraction(values[$1])) - position) }
-                    if let dragging { focused = dragging; keyboardFocus = false; undecided = true; onDragChange?(true) }
-                    #if os(macOS)
-                    NSCursor.closedHand.set()
-                    #endif
-                }
-                guard var index = dragging, values.indices.contains(index) else { return }
-                let side = position < .zero ? -1 : position > extent ? 1 : 0
-                if side != 0 && side != pointerSide { refuse(Double(side)) }; pointerSide = side
-                let raw = min(1, max(0, (position - knob / 2) / max(.leastNonzeroMagnitude, travel)))
-                let next = range.lowerBound + (reversed ? 1 - raw : raw) * span, was = values[index]
-                if undecided, next != was {
-                    // The lower one can't pass the upper, so a range closed at its start could never be opened again.
-                    let together = values.indices.filter { !disabledThumbs.contains($0) && values[$0] == was }
-                    if let other = next > was ? together.last : together.first, other != index { index = other; dragging = other; focused = other }
-                }
-                set(next, index: index)
-                if values[index] != was { undecided = false }
-            }.onEnded { _ in dragging = nil; pointerSide = 0; onDragChange?(false)
+                follow(Double(vertical ? gesture.location.y : gesture.location.x), along: Double(extent))
+            }.onEnded { gesture in
+                // The last move can come with the release and not before it.
+                if dragging != nil { follow(Double(vertical ? gesture.location.y : gesture.location.x), along: Double(extent)) }
+                dragging = nil; pointerSide = 0; onDragChange?(false)
                 #if os(macOS)
                 NSCursor.openHand.set()
                 #endif

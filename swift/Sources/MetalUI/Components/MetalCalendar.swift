@@ -36,7 +36,7 @@ public struct MetalCalendar: View {
     /// The whole grid is one keyboard stop. This is the day the arrows are on.
     @State private var cursor: Date?
     @FocusState private var focused: Bool
-    @State private var ringed = false
+    @ObservedObject private var input = MetalInput.shared
     @Environment(\.layoutDirection) private var direction
     @Environment(\.metalColorway) private var colorway
     @MetalMotionPreference private var reduceMotion
@@ -159,7 +159,7 @@ public struct MetalCalendar: View {
                 HStack(alignment: .top, spacing: MetalLayout.gapGroup) { panels }
                 VStack(spacing: MetalLayout.gapGroup) { panels }
             }
-            .focusable().focusEffectDisabled().focused($focused).metalRingByKey(focused, $ringed)
+            .focusable().focusEffectDisabled().focused($focused)
             .onKeyPress(phases: [.down, .repeat], action: key)
             if currentRange?.start != nil && currentRange?.end == nil { Text("Choose the end date").font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink3.color) }
         }
@@ -187,6 +187,7 @@ public struct MetalCalendar: View {
         return first < end ? first : month
     }
     private func key(_ press: KeyPress) -> KeyPress.Result {
+        input.used(key: true)
         let at = stop
         let column = (calendar.component(.weekday, from: at) - calendar.firstWeekday + 7) % 7
         let right = direction.metalRight
@@ -249,7 +250,7 @@ public struct MetalCalendar: View {
         let mark = markedDays(date)
         let blocked = isDateUnavailable(date)
         let full = formatted(date, "EEEE d MMMM yyyy")
-        return Button { choose(date) } label: {
+        return Button { input.used(key: false); choose(date) } label: {
             Text("\(calendar.component(.day, from: date))").font(.metal(MetalType.ui)).monospacedDigit()
                 .frame(width: recipe.points("day.size"), height: recipe.points("day.size"))
                 .foregroundStyle((calendar.isDate(date, equalTo: at, toGranularity: .month) ? colorway.tokens.ink : colorway.tokens.ink3).color)
@@ -264,7 +265,7 @@ public struct MetalCalendar: View {
                 }
                 .overlay(alignment: .bottom) { if calendar.isDateInToday(date) { Circle().fill(MetalShared.focus.color).frame(width: recipe.points("today.size"), height: recipe.points("today.size")).padding(.bottom, recipe.points("today.offset")) } }
                 .overlay(alignment: .topTrailing) { if mark != nil { Circle().fill(MetalShared.focus.color).frame(width: recipe.points("today.size"), height: recipe.points("today.size")).padding(recipe.points("today.offset")) } }
-                .overlay { if focused && ringed && same(date, stop) { shape.strokeBorder(MetalShared.focus.color, lineWidth: MetalRecipes.switcher.points("option.focus-width")) } }
+                .overlay { if focused && input.byKey && same(date, stop) { shape.strokeBorder(MetalShared.focus.color, lineWidth: MetalRecipes.switcher.points("option.focus-width")) } }
         }
         .buttonStyle(.plain).disabled(outside(date)).opacity(outside(date) || blocked ? recipe.scalar("self.disabled") : .one)
         .focusable(false)
