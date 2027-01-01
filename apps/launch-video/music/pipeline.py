@@ -742,13 +742,29 @@ def cmd_contour(args) -> None:
 # ---------------------------------------------------------------- spectrogram
 
 
-def cmd_spectrogram(args) -> None:
-    import librosa
-    import librosa.display
-    import matplotlib
+# Dark purple through orange to pale yellow, loud last. Five stops are plenty to read a beat by.
+HEAT = ((0, 0, 4), (81, 18, 124), (183, 55, 121), (252, 137, 97), (252, 253, 191))
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+
+def png(pixels) -> bytes:
+    """A picture of rows x columns x 3 bytes, with nothing but the standard library."""
+    import struct
+    import zlib
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    high, wide, _ = pixels.shape
+    rows = b"".join(b"\0" + row.tobytes() for row in pixels)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", wide, high, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b"")
+
+
+def cmd_spectrogram(args) -> None:
+    """The sound as a picture with the bars drawn over it, one SVG for every few seconds. Open them in a browser."""
+    import base64
+    from html import escape
+
+    import librosa
 
     an = load_json(ANALYSIS)
     song = load_json(SONG)
@@ -763,25 +779,41 @@ def cmd_spectrogram(args) -> None:
         lines = [(b["t"], f"{b['n']}" + (f" {starts[b['n']]}" if b["n"] in starts else "")) for b in an["bars"]]
         marks = []
     dur = len(y) / SR
-    M = librosa.power_to_db(librosa.feature.melspectrogram(y=y, sr=SR, n_mels=128, hop_length=256, fmax=11000), ref=np.max)
+    hop, top, wide, high, left, foot = 256, 11000, 1700, 420, 60, 30
+    M = librosa.power_to_db(librosa.feature.melspectrogram(y=y, sr=SR, n_mels=128, hop_length=hop, fmax=top), ref=np.max)
+    loud = np.clip((M - M.min()) / max(1e-6, float(M.max() - M.min())), 0, 1)
+    stops = np.linspace(0, 1, len(HEAT))
+    heat = np.stack([np.interp(loud, stops, [c[k] for c in HEAT]) for k in range(3)], axis=-1).astype(np.uint8)
+    # Low notes at the bottom: a picture's first row is its top.
+    heat = heat[::-1]
+    pitches = librosa.mel_frequencies(n_mels=128, fmax=top)
     dest = OUT / "spectrograms"
     dest.mkdir(parents=True, exist_ok=True)
     span = args.seconds
     for i, a in enumerate(np.arange(0, dur, span)):
-        fig, ax = plt.subplots(figsize=(22, 6), dpi=80)
-        librosa.display.specshow(M, sr=SR, hop_length=256, x_axis="time", y_axis="mel", fmax=11000, ax=ax, cmap="magma")
-        ax.set_xlim(a, min(dur, a + span))
+        end = min(dur, a + span)
+        part = np.ascontiguousarray(heat[:, int(a * SR / hop):max(int(a * SR / hop) + 1, int(end * SR / hop))])
+        x = lambda t: left + (t - a) / (end - a) * wide  # noqa: E731
+        out = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {left + wide + 20} {high + foot}" font-family="system-ui, sans-serif">',
+            '<rect width="100%" height="100%" fill="#fff"/>',
+            f'<image x="{left}" y="0" width="{wide}" height="{high}" preserveAspectRatio="none" href="data:image/png;base64,{base64.b64encode(png(part)).decode()}"/>',
+        ]
+        for hz in (128, 512, 2048, 8192):
+            at = high - high * float(np.interp(hz, pitches, np.linspace(0, 1, len(pitches))))
+            out.append(f'<text x="{left - 6}" y="{at + 4:.1f}" font-size="11" text-anchor="end">{hz} Hz</text>')
+        for s in range(int(np.ceil(a)), int(end) + 1):
+            out.append(f'<text x="{x(s):.1f}" y="{high + 18}" font-size="11" text-anchor="middle">{s}</text>')
         for j, (t, label) in enumerate(lines):
-            if a <= t <= a + span:
-                ax.axvline(t, color="cyan", lw=1.2 if j % 4 == 0 else 0.4, alpha=0.8)
-                ax.text(t + 0.05, 9500, label, color="white", fontsize=11, weight="bold")
+            if a <= t <= end:
+                out.append(f'<path d="M{x(t):.1f} 0V{high}" stroke="cyan" stroke-opacity=".8" stroke-width="{1.5 if j % 4 == 0 else .5}"/>')
+                out.append(f'<text x="{x(t) + 4:.1f}" y="18" font-size="14" font-weight="700" fill="#fff">{escape(label)}</text>')
         for t in marks:
-            if a <= t <= a + span:
-                ax.axvline(t, color="lime", lw=2.5)
-        plt.tight_layout()
-        path = dest / f"{args.which}-{i:02d}.png"
-        plt.savefig(path)
-        plt.close()
+            if a <= t <= end:
+                out.append(f'<path d="M{x(t):.1f} 0V{high}" stroke="lime" stroke-width="3"/>')
+        out.append("</svg>\n")
+        path = dest / f"{args.which}-{i:02d}.svg"
+        path.write_text("\n".join(out))
         print(path.relative_to(APP))
 
 
