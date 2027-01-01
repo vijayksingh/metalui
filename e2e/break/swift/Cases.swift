@@ -20,7 +20,7 @@ private let days = ["2026-02-30", "not a day", "", "0000-00-00", "99999-01-01", 
 private let now = Date(timeIntervalSince1970: 1_798_700_000)
 
 extension Break {
-    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); floats(); november(); formControls(); overlays(); structure(); places() }
+    static func everything() { words(); lists(); amounts(); moments(); shapes(); blocks(); ordinary(); rowsAlike(); tallAndStacked(); parts(); floats(); november(); formControls(); overlays(); structure(); places(); frosted() }
 
     static func words() {
         for (what, s) in texts { add("Accordion", what) { Hold(true) { open in MetalAccordion(s, expanded: open) { Text(s) } } } }
@@ -1065,5 +1065,36 @@ extension Break {
         add("Ordinary", "a question: its words 4 under its title, Cancel ringed", use: false, hover: CGPoint(x: 10, y: 200), shows: ["Cancel", "Delete regions"], ring: true) { MetalAlertQuestion(title: "Delete 3 regions?", message: "Their notes move to the past, where you can bring them back for 30 days.", isPresented: .constant(true), confirm: "Delete regions", role: .destructive, cancel: "Cancel", hold: false, onConfirm: {}) }
         add("Keys", "a question, Space on Cancel: shut and nothing done", use: false, click: CGPoint(x: 500, y: 300), keys: [49], shows: ["shut", "done 0"]) { Hold(0) { hits in Hold(true) { open in VStack(alignment: .leading, spacing: 12) { Text(open.wrappedValue ? "asked" : "shut"); Text("done \(hits.wrappedValue)"); MetalAlertQuestion(title: "Delete it?", message: "It can't be brought back.", isPresented: open, confirm: "Delete", role: .destructive, cancel: "Cancel", hold: false, onConfirm: { hits.wrappedValue += 1 }) } } } }
         for (what, s) in texts { add("Alert dialog", what) { MetalAlertQuestion(title: s, message: s, isPresented: .constant(true), confirm: s, role: nil, cancel: s, hold: true, onConfirm: {}) } }
+    }
+}
+
+// MARK: frosted icons
+
+extension Break {
+    static func frosted() {
+        let all = MetalFrostedIconName.allCases, tones = MetalFrostedTone.all
+        func tray<V: View>(@ViewBuilder _ icons: () -> V) -> some View {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(48), spacing: 16), count: 5), alignment: .leading, spacing: 6) { icons() }.frame(width: 304)
+        }
+        // Twenty to a picture, held still. The web's are in the frosted gallery, in the same order.
+        for (what, pose) in [("at rest", MetalFrostedPose.rest), ("hovered", .hover), ("pressed", .press), ("selected", .selected)] {
+            for page in 0..<((all.count + 19) / 20) {
+                add("Frosted icons", "\(what), \(page + 1)", use: false) { tray { ForEach(Array(all.dropFirst(page * 20).prefix(20)), id: \.self) { MetalFrostedIcon($0, size: 48, pose: pose) } } }
+            }
+        }
+        add("Frosted icons", "thirteen tones", use: false) { tray { ForEach(tones.indices, id: \.self) { MetalFrostedIcon(.folder, size: 48, tone: tones[$0].tone) } } }
+        add("Frosted icons", "thirteen tones, selected", use: false) { tray { ForEach(tones.indices, id: \.self) { MetalFrostedIcon(.folder, size: 48, tone: tones[$0].tone, pose: .selected) } } }
+        add("Frosted icons", "a tone of its own, and a blue ground", use: false) { HStack(spacing: 24) { MetalFrostedIcon(.launch, size: 96, tone: MetalFrostedTone(back: (0xFF6F3C, 0x9B1D1D), mark: (0x3A1010, 0x1A0505))); MetalFrostedIcon(.launch, size: 96, ground: .blue) } }
+        add("Frosted icons", "32, 48 and 96 points", use: false) { HStack(alignment: .bottom, spacing: 24) { MetalFrostedIcon(.music, size: 32); MetalFrostedIcon(.music, size: 48); MetalFrostedIcon(.music, size: 96) } }
+        add("Frosted icons", "enabled beside disabled, selected beside both", use: false) { HStack(spacing: 24) { MetalFrostedIcon(.alarm, size: 48); MetalFrostedIcon(.alarm, size: 48).disabled(true); MetalFrostedIcon(.alarm, size: 48, selected: true).disabled(true); MetalFrostedIcon(.alarm, size: 48, pose: .disabled) } }
+        for (what, n) in numbers { add("Frosted icon", "size \(what)") { MetalFrostedIcon(.folder, size: n) } }
+        add("Frosted icon", "no size", use: false) { HStack(spacing: 0) { MetalFrostedIcon(.folder, size: 0); Text("beside it") } }
+        add("Frosted icon", "a blank spoken name") { MetalFrostedIcon(.folder, size: 48, accessibilityLabel: " ") }
+        // Live: run these with a few --settle times to see the way there. Music's record makes one and a half turns, replay's arrow one.
+        for name in [MetalFrostedIconName.play, .music, .replay, .folder, .stickers] {
+            add("Frosted icon", "\(name.rawValue) in a button, clicked once: selected", use: false, click: CGPoint(x: 24, y: 24)) { Hold(false) { on in Button { on.wrappedValue.toggle() } label: { MetalFrostedIcon(name, size: 48, selected: on.wrappedValue) }.buttonStyle(.plain) } }
+            add("Frosted icon", "\(name.rawValue) in a button, clicked twice: at rest again", use: false, click: CGPoint(x: 24, y: 24), then: CGPoint(x: 24, y: 24)) { Hold(false) { on in Button { on.wrappedValue.toggle() } label: { MetalFrostedIcon(name, size: 48, selected: on.wrappedValue) }.buttonStyle(.plain) } }
+        }
+        add("Frosted icon", "clicked with less motion: selected at once", use: false, click: CGPoint(x: 24, y: 24)) { Hold(false) { on in Button { on.wrappedValue.toggle() } label: { MetalFrostedIcon(.folder, size: 48, selected: on.wrappedValue) }.buttonStyle(.plain).metalReduceMotion() } }
     }
 }
