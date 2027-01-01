@@ -82,7 +82,6 @@ private struct MetalListRoom<ID: Hashable>: ViewModifier {
                     content
                     // Without its bar, which would take its room from the rows.
                     ScrollView(.vertical, showsIndicators: false) { content }
-                        .fixedSize(horizontal: true, vertical: false)
                         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
                 }
                 .onChange(of: keyed) { _, _ in if let lit { reader.scrollTo(lit) } }

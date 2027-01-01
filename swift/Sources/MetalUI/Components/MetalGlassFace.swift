@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 
 // Glass faces. Mirrors the glass-face recipe (MetalRecipes.glassFace): a bezel in the colorway around a
@@ -380,6 +381,8 @@ public enum MetalCodeDiffClass: String, Sendable {
 public struct MetalCodeFace: View {
     /// How many lines are drawn when the host doesn't say, as on the web. The tag counts them all.
     public static let mostLines = 18
+    /// More lines than a card can usefully hold, since each one is measured and tinted.
+    private static let longest = 500
     let code: String
     let language: String?
     let diff: [MetalCodeDiffClass]?
@@ -392,7 +395,7 @@ public struct MetalCodeFace: View {
         self.code = code
         self.language = language
         self.diff = diff
-        self.maxLines = max(0, maxLines)
+        self.maxLines = min(max(0, maxLines), Self.longest)
         self.tag = tag
     }
 
@@ -417,7 +420,8 @@ public struct MetalCodeFace: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                         let rowClass = index < classes.count ? classes[index] : .context
-                        let signed = rowClass == .add || rowClass == .remove
+                        // The sign is part of a diff's own text. A host that gives the classes itself may leave it out.
+                        let signed = (rowClass == .add && line.hasPrefix("+")) || (rowClass == .remove && line.hasPrefix("-"))
                         HStack(spacing: 0) {
                             Text("\(index + 1)")
                                 .foregroundStyle((r.color("tint.line", colorway: cw) ?? MetalRGBA(0, 0, 0, 0)).color)
@@ -494,7 +498,7 @@ public struct MetalCodeFace: View {
         let r = MetalRecipes.codeCard
         let role = r.typeRole("code.font", trackingKey: "code.tracking")
         let font = MetalFonts.ctFont(role, size: role.size)
-        let lines = Array(code.components(separatedBy: "\n").prefix(max(0, maxLines)))
+        let lines = Array(code.components(separatedBy: "\n").prefix(min(max(0, maxLines), longest)))
         let widest = lines.map { line -> Double in
             let attributed = NSAttributedString(string: line, attributes: [
                 NSAttributedString.Key(kCTFontAttributeName as String): font,

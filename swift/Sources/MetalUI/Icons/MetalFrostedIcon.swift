@@ -81,7 +81,7 @@ public struct MetalFrostedIcon: View {
     ) {
         self.name = name
         // No screen shows one larger than this, and a blur as wide as a host's mistake would never end.
-        self.size = min(Optional(size).metalSize ?? 24, 1024)
+        self.size = size.isFinite && size >= 0 ? min(size, 1024) : 24
         self.tone = tone
         surface = ground
         isSelected = selected

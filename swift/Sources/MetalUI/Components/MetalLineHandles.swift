@@ -38,6 +38,7 @@ public struct MetalLineHandles: View {
     private let onHandleRelease: ((End) -> Void)?
 
     @SwiftUI.State private var grip: Grip?
+    @GestureState private var dragging = false
     @SwiftUI.State private var pointed = false
     @Environment(\.metalColorway) private var colorway
 
@@ -58,7 +59,8 @@ public struct MetalLineHandles: View {
         self.onHandleRelease = onHandleRelease
     }
 
-    private var zoom: CGFloat { scale.isFinite && scale > 0 ? scale : 1 }
+    /// Nothing is drawn more than a thousand times its size, which is what a smaller scale would ask for.
+    private var zoom: CGFloat { scale.isFinite && scale > 0 ? max(scale, 0.001) : 1 }
     private var green: Color { (colorway == .graphite ? MetalPresence.guideDark : MetalPresence.guide).color }
     private func ink(_ key: String) -> Color {
         MetalRecipes.connector.color(key, colorway: MetalRecipeColorway(colorway))?.color ?? .clear
@@ -74,6 +76,9 @@ public struct MetalLineHandles: View {
             halo
             ForEach(End.allCases, id: \.self) { end in mark(end) }
         }
+        // The system can break a drag off without an end, and a handle can go while it is held.
+        .onChange(of: dragging) { _, now in if !now { letGo() } }
+        .onDisappear { letGo() }
         .opacity(state == .rest ? Double.zero : Double.one)
         .metalAnimation(.part, value: state == .rest)
         .coordinateSpace(.named(Self.space))
@@ -115,7 +120,10 @@ public struct MetalLineHandles: View {
             // As easy to press as a selection frame's handle.
             .contentShape(Circle().inset(by: -CGFloat(MetalPresence.handleHit) / zoom))
             .onHover { hover($0) }
-            .onDisappear { if pointed { hover(false) } }
+            .onDisappear {
+                if pointed { hover(false) }
+                if grip?.end == end { letGo() }
+            }
             .gesture(drag(end, from: point))
             .position(point)
     }
@@ -132,6 +140,7 @@ public struct MetalLineHandles: View {
 
     private func drag(_ end: End, from point: CGPoint) -> some Gesture {
         DragGesture(minimumDistance: .zero, coordinateSpace: .named(Self.space))
+            .updating($dragging) { _, held, _ in held = true }
             .onChanged { value in
                 // A drag the system broke off never says that it ended, so a new one is told by where it began.
                 var origin = point
@@ -144,11 +153,15 @@ public struct MetalLineHandles: View {
                 }
                 onHandleDrag?(end, CGPoint(x: origin.x + value.translation.width, y: origin.y + value.translation.height))
             }
-            .onEnded { _ in
-                grip = nil
-                cursor(held: false)
-                onHandleRelease?(end)
-            }
+            .onEnded { _ in letGo() }
+    }
+
+    /// Once for each time an end was taken hold of, however it came to be let go.
+    private func letGo() {
+        guard let end = grip?.end else { return }
+        grip = nil
+        cursor(held: false)
+        onHandleRelease?(end)
     }
 
     private func hover(_ inside: Bool) {
@@ -162,7 +175,7 @@ public struct MetalLineHandles: View {
 
     private func cursor(held: Bool) {
         #if os(macOS)
-        let cursor: NSCursor = held ? .closedHand : .openHand
+        let cursor: NSCursor = held ? .closedHand : pointed ? .openHand : .arrow
         cursor.set()
         #endif
     }

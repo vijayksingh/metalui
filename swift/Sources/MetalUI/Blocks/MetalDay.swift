@@ -56,6 +56,8 @@ public struct MetalDay<Content: View>: View {
     /// Which frame of the tear is drawn, while there is one.
     @State private var beat: Int?
     @State private var tearing: Task<Void, Never>?
+    /// What the parts on it need the time for.
+    @State private var need = MetalDayNeed.minutes
     @MetalMotionPreference private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -75,13 +77,23 @@ public struct MetalDay<Content: View>: View {
 
     private var moves: Bool { animate && !reduceMotion }
 
+    /// It wakes only as often as something on it changes: for a pulse, for a second, or with the minute.
+    private var every: Double {
+        switch need {
+        case .minutes: MetalDayDraw.minute
+        case .pulses: moves ? MetalDayDraw.pulse : MetalDayDraw.minute
+        case .seconds: moves ? MetalDayDraw.pulse : MetalDayDraw.second
+        }
+    }
+
     public var body: some View {
         let recipe = MetalRecipes.day
         let width = CGFloat(recipe.points("self.width"))
         MetalSurface(.raise, radius: .card) {
-            TimelineView(MetalDayBeat(every: moves ? MetalDayDraw.pulse : MetalDayDraw.second, running: scenePhase == .active)) { timeline in
+            TimelineView(MetalDayBeat(every: every, running: scenePhase == .active)) { timeline in
                 held(timeline.date)
             }
+            .onPreferenceChange(MetalDayNeedKey.self) { need = $0 }
             .padding(recipe.points("self.pad"))
             // Its own width where there is room, and its place's where there isn't.
             .frame(minWidth: .zero, idealWidth: width, maxWidth: width, alignment: .top)
@@ -187,7 +199,7 @@ public struct MetalDayPage: View {
 
     public var body: some View {
         if let state {
-            page(state)
+            page(state).preference(key: MetalDayNeedKey.self, value: seconds ? .seconds : clock ? .pulses : .minutes)
         } else {
             let _ = metalWarn("a MetalDayPage sits inside a MetalDay")
             EmptyView()
@@ -277,7 +289,7 @@ public struct MetalDayYear: View {
 
     public var body: some View {
         if let state {
-            year(state)
+            year(state).preference(key: MetalDayNeedKey.self, value: .pulses)
         } else {
             let _ = metalWarn("a MetalDayYear sits inside a MetalDay")
             EmptyView()
@@ -503,6 +515,17 @@ private struct MetalDayClock: Equatable {
         hours = two(parts.hour)
         minutes = two(parts.minute)
         second = parts.second ?? 0
+    }
+}
+
+/// What a part is drawn from, the most often changing last.
+private enum MetalDayNeed: Int { case minutes, pulses, seconds }
+
+private struct MetalDayNeedKey: PreferenceKey {
+    static let defaultValue = MetalDayNeed.minutes
+    static func reduce(value: inout MetalDayNeed, nextValue: () -> MetalDayNeed) {
+        let next = nextValue()
+        if next.rawValue > value.rawValue { value = next }
     }
 }
 

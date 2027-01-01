@@ -143,14 +143,35 @@ struct MetalFloatPlate: Equatable {
         painted()
     }
 
-    /// - Parameter instant: a key opened it, so it is there at once.
+    // Everything changes plainly here, and each view says which of it travels. Two animations begun in one pass don't both
+    // run: the view reads the values once, and the first one's timing is used for all of them.
+
+    /// A key opened it, so it is there at once.
+    private(set) var instant = false
+    /// On its way from one size or place to another.
+    private(set) var gliding = false
+    private(set) var slides = false
+
+    /// What opens and what settles, and nothing under Reduce Motion.
+    var settles: Animation? { gliding && !reduceMotion ? MetalSprings.settle.animation : nil }
+
     func open(instant: Bool) {
-        guard !instant else { arrived = true; seen = true; return }
-        withAnimation(.easeOut(duration: MetalMotionTokens.appear)) { seen = true }
-        if reduceMotion { arrived = true } else { withAnimation(MetalSprings.chrome.animation) { arrived = true } }
+        self.instant = instant
+        seen = true
+        arrived = true
     }
 
-    func leave() { withAnimation(.easeOut(duration: MetalMotionTokens.vanish)) { seen = false } }
+    func leave() {
+        instant = false
+        seen = false
+    }
+
+    /// - Parameter travels: it is in view and goes there; otherwise it is simply there.
+    func put(_ next: CGRect, travels: Bool, slides: Bool) {
+        gliding = travels
+        self.slides = slides
+        if spot != next { spot = next }
+    }
 }
 
 private struct MetalFloatStateKey: EnvironmentKey { static let defaultValue: MetalFloatState? = nil }
@@ -181,7 +202,9 @@ private struct MetalFloatMotion: ViewModifier {
         let small = state.arrived || state.reduceMotion ? Double.one : MetalRecipes.popover.scalar("self.enter-scale")
         content
             .scaleEffect(CGFloat(small), anchor: state.from)
+            .animation(state.instant || state.reduceMotion ? nil : MetalSprings.chrome.animation, value: state.arrived)
             .opacity(state.seen ? Double.one : Double.zero)
+            .animation(state.instant ? nil : .easeOut(duration: state.seen ? MetalMotionTokens.appear : MetalMotionTokens.vanish), value: state.seen)
     }
 }
 
@@ -219,8 +242,10 @@ private struct MetalFloatRoot: View {
             .modifier(MetalFloatMotion(state: state))
             .fixedSize()
             #if canImport(AppKit)
-            .offset(x: state.spot.minX, y: state.spot.minY)
-            .offset(x: -state.corner.x, y: -state.corner.y)
+            // Along a row of words it glides. Up and down it doesn't: there the plate grows or shrinks by itself.
+            .offset(x: state.spot.minX)
+            .animation(state.slides ? state.settles : nil, value: state.spot.minX)
+            .offset(x: -state.corner.x, y: state.spot.minY - state.corner.y)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             #endif
             // Places are counted from the left. The panel inside reads its own way: its environment is set closer to it.
@@ -425,9 +450,13 @@ private struct MetalFloatShade: View {
         if let plate = state.plate {
             MetalOuterShadows(layers: plate.shadows, shape: RoundedRectangle(cornerRadius: plate.radius, style: .continuous), excludesInterior: true)
                 .frame(width: max(state.spot.width, .zero), height: max(state.spot.height, .zero))
+                .animation(state.settles, value: state.spot.size)
+                // The side by the trigger stands still while the other one moves.
+                .frame(width: max(state.spot.width, .zero), height: max(state.spot.height, .zero), alignment: state.from.y > 0.5 ? .bottomLeading : .topLeading)
                 .modifier(MetalFloatMotion(state: state))
-                .offset(x: state.spot.minX, y: state.spot.minY)
-                .offset(x: plate.reach - state.corner.x, y: plate.reach - state.corner.y)
+                .offset(x: state.spot.minX)
+                .animation(state.slides ? state.settles : nil, value: state.spot.minX)
+                .offset(x: plate.reach - state.corner.x, y: state.spot.minY + plate.reach - state.corner.y)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .metalFromLeft()
                 .ignoresSafeArea()
@@ -644,12 +673,12 @@ private struct MetalFloatBridge: NSViewRepresentable {
         let travels = before.size != next.size || (plan.slides && before.origin != next.origin)
         guard travels, state.seen, !before.isEmpty, !state.reduceMotion else {
             cover(next)
-            state.spot = next
+            state.put(next, travels: false, slides: plan.slides)
             return
         }
         // Turned round halfway, it is somewhere between the two, and the window covers that already.
         if !covered.contains(next) { cover(covered.union(next)) }
-        withAnimation(MetalSprings.settle.animation) { state.spot = next }
+        state.put(next, travels: true, slides: plan.slides)
         tidying = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .metalWait(MetalSprings.settle.duration))
             guard !Task.isCancelled, let self, !self.left else { return }

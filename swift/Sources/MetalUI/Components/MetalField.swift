@@ -92,6 +92,7 @@ public struct MetalField<Trail: View>: View {
             if let icon {
                 MetalIcon(icon, size: points("glyph"))
                     .foregroundStyle(hint.color)
+                    .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
             input
@@ -103,9 +104,10 @@ public struct MetalField<Trail: View>: View {
         .padding(.leading, points("pad-left"))
         .padding(.trailing, points("pad-right"))
         .frame(height: points("height"))
-        .contentShape(Rectangle())
-        // The whole well is the field, as a label around it is on the web.
-        .onTapGesture { if isEnabled { focused = true } }
+        // The whole well is the field, as a label around it is on the web. Behind it, so a button at the end hears its own press.
+        .background {
+            Color.clear.contentShape(Rectangle()).onTapGesture { if isEnabled { focused = true } }
+        }
     }
 
     private var hint: MetalRGBA { recipe.color("field.hint", colorway: finish) ?? colorway.tokens.ink3 }

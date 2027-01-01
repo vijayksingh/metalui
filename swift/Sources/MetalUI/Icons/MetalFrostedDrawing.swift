@@ -430,8 +430,8 @@ struct MetalFrostedPainter {
     }
 
     func paint(in context: GraphicsContext) {
-        let shape = drawing.glass.outline.path(weights)
-        let place = drawing.glass.transform(weights, unwound: unwound).concatenating(grid)
+        let shape = drawing.glass.outline.path(weights.onGlass)
+        let place = drawing.glass.transform(weights.onGlass, unwound: unwound).concatenating(grid)
         let light = drawing.glass.light(weights)
         for part in drawing.back { paint(part, in: context, onto: grid, grained: true) }
         paintShadow(shape, place: place, light: light, in: context)
@@ -513,7 +513,7 @@ struct MetalFrostedPainter {
         frame.opacity = context.opacity * opacity
         if part.staysInGlass {
             let glass = drawing.glass
-            frame.clip(to: glass.outline.path(weights).applying(glass.transform(weights, unwound: unwound).concatenating(base)))
+            frame.clip(to: glass.outline.path(weights.onGlass).applying(glass.transform(weights.onGlass, unwound: unwound).concatenating(base)))
         }
         if let window = part.window?.blended(weights), window.count == 4 {
             let rect = CGRect(x: window[0], y: window[1], width: max(0, window[2]), height: max(0, window[3]))
