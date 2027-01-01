@@ -19,9 +19,9 @@ const fileType = (f) => (f.endsWith('.css') ? 'registry:file' : 'registry:ui');
 const shared = {
   colorway: {
     title: 'MetalUI layers',
-    description: 'What opens over the page: it takes the colorway of its anchor, and scrolls only when it is taller than the window.',
-    dependsOn: [],
-    files: ['theme/portal-colorway.ts', 'theme/tall.ts'],
+    description: 'What opens over the page: it takes the colorway and the reading direction of its anchor, and scrolls only when it is taller than the window.',
+    dependsOn: ['motion'],
+    files: ['theme/portal-colorway.ts', 'theme/reading.tsx', 'theme/tall.ts'],
   },
   motion: {
     title: 'MetalUI motion',
@@ -77,9 +77,9 @@ const sharedByFile = new Map(Object.entries(shared).flatMap(([name, g]) => g.fil
 // The tokens and theme come from the package, not a copy: a copied file can only be imported by a path
 // relative to the user's own CSS file, which the CLI cannot know (src/index.css, app/globals.css,
 // src/app/globals.css), and Next.js fails the build on a wrong one. A package import resolves everywhere.
-// TOKENS_SINCE is the first release whose tokens.css/theme.css the components expect; raise it by hand
-// when a component starts needing newer tokens.
-const TOKENS_SINCE = '0.4.0';
+// A copied component needs the tokens it was made with, so the package it asks for is the release it ships in. This was
+// raised by hand once, and stayed at 0.4.0 through 0.6.0: in a 0.x range ^0.4.0 never reaches 0.5.
+const TOKENS_SINCE = JSON.parse(readFileSync(root('packages/metalui/package.json'), 'utf8')).version;
 const tokensItem = {
   $schema: 'https://ui.shadcn.com/schema/registry-item.json',
   name: 'tokens',
@@ -176,6 +176,7 @@ const sharedItems = Object.entries(shared).map(([name, g]) => ({
   type: 'registry:lib',
   title: g.title,
   description: g.description,
+  ...(g.files.some((f) => readFileSync(join(SRC, f), 'utf8').includes("from '@base-ui/react/")) && { dependencies: [`@base-ui/react@${BASE_UI}`] }),
   registryDependencies: g.dependsOn.map((d) => `${ORIGIN}/r/${d}.json`),
   files: g.files.map((f) => file(`packages/metalui/src/${f}`, fileType(f))),
 }));

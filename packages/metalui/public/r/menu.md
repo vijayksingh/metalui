@@ -1,6 +1,6 @@
 # Menu and correction popover
 
-A frosted plate of rows. React: `Menu`, `ContextMenu`, `MenuItem`, `MenuSeparator` from `@unlocalhosted/metalui` (Base UI Menu and Context Menu). SwiftUI: `MetalMenuPanel`, `MetalMenuItem`, `.metalMenu(isPresented:at:heading:items:)`. 
+A frosted plate of rows. React: `Menu`, `ContextMenu`, `MenuItem`, `MenuSection`, `MenuSeparator` from `@unlocalhosted/metalui` (Base UI Menu and Context Menu). SwiftUI: `MetalMenuPanel`, `MetalMenuItem`, `.metalMenu(isPresented:at:heading:items:)`. 
 
 ## Use it for
 
@@ -45,6 +45,9 @@ A frosted plate of rows. React: `Menu`, `ContextMenu`, `MenuItem`, `MenuSeparato
 </ContextMenu>
 
 <Menu trigger={<button aria-label="More"><MoreIcon size={16} /></button>}>
+  <MenuSection title="Sort by">
+    <MenuCheckboxItem checked={by === 'newest'} onCheckedChange={() => setBy('newest')}>Newest</MenuCheckboxItem>
+  </MenuSection>
   <MenuItem onSelect={duplicate} shortcut="⌘D">Duplicate</MenuItem>
   <MenuItem onSelect={remove} danger shortcut="⌫">Delete</MenuItem>
 </Menu>

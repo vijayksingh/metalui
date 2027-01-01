@@ -1,4 +1,5 @@
-// Agent context: public/AI.md (full guide), public/llms.txt (index), public/components.json (manifest).
+// Agent context: public/AI.md (what an agent reads first), public/css-system.md (for extending styles), public/llms.txt
+// (index), public/components.json (manifest). A component's own guide is r/<name>.md, from scripts/build-registry.mjs.
 import { readFileSync } from 'node:fs';
 import { root, emit, finish } from './lib/emit.mjs';
 import { components } from './lib/components.mjs';
@@ -46,13 +47,14 @@ SwiftUI: add the package \`https://github.com/vijayksingh/metalui\` and \`import
 - **Choose by component name.** Only use exports listed in \`components.json\` and \`icons.json\`. Never invent names.
 - **Show real outcomes.** An animation never stands in for a real result such as a save, delete or sync.
 
----
-
-${cssSystem}
+- **Extending styles:** read ${ORIGIN}/css-system.md first. It covers layout utilities, spacing steps, cascade order and overrides.
 
 ---
 
 ## Components
+
+Find the component here, then read its guide before you use it: \`${ORIGIN}/r/<name>.md\`. The guide has its props, states, accessibility rules and what not to use it for. \`${ORIGIN}/components.json\` is this list as data.
+
 `;
 
 const iconsDoc = `
@@ -81,9 +83,9 @@ import { SendAwayIcon, Icon } from '@unlocalhosted/metalui/icons';
 - **Static:** \`animate={false}\` keeps a glyph static. Reduced motion does this automatically.
 - **SwiftUI and SVG:** the same glyphs ship as custom SF Symbols, plus static and animated SVGs at \`${ORIGIN}/icons/svg/<name>.svg\`.
 
-| Component | Name | Category | Hover | Press |
-|---|---|---|---|---|
-${icons.icons.map((i) => `| \`${i.component}\` | \`${i.name}\` | ${i.category} | ${i.hover} | ${i.press} |`).join('\n')}
+${[...new Set(icons.icons.map((i) => i.category))].map((category) => `- **${category}:** ${icons.icons.filter((i) => i.category === category).map((i) => `\`${i.component}\``).join(', ')}`).join('\n')}
+
+Each icon's name, words and what it does on hover and press are in \`${ORIGIN}/icons.json\`.
 
 ## Frosted icons
 
@@ -106,20 +108,25 @@ import { FrostedMusicIcon } from '@unlocalhosted/metalui/icons/frosted';
 ${Object.entries(frosted.categories).map(([key, label]) => `- **${label}:** ${frosted.icons.filter((i) => i.category === key).map((i) => `\`${i.component}\``).join(', ')}`).join('\n')}
 `;
 
-const guides = list.map((m) => readFileSync(root('packages/metalui/src', m.dir, m.agent ?? `${m.name}.agent.md`), 'utf8').trim()).join('\n\n---\n\n');
+/** The export to import, or the block to copy. */
+const importOf = (m) => m.react?.export ?? (Array.isArray(m.react?.exports) ? m.react.exports.join(', ') : undefined);
+const index = list.map((m) => `- [${m.title}](${ORIGIN}/r/${m.name}.md)${importOf(m) ? ` \`${importOf(m)}\`` : ''}: ${m.description}`).join('\n');
 
-emit('packages/metalui/public/AI.md', `${intro}\n${guides}\n${iconsDoc}`);
+// The whole set of guides used to be in here: 347 kB, about 90,000 tokens, most of it about components nobody had asked for.
+emit('packages/metalui/public/AI.md', `${intro}${index}\n${iconsDoc}`);
+emit('packages/metalui/public/css-system.md', `${cssSystem}\n`);
 
 emit('packages/metalui/public/llms.txt', `# MetalUI
 
 > Soft Hardware components for React (on Base UI) and SwiftUI, with animated duotone icons. Every component ships React, SwiftUI and an agent guide.
 
-- [Full agent guide](${ORIGIN}/AI.md)
+- [Agent guide](${ORIGIN}/AI.md): setup, the rules for the whole library, and every component with a link to its guide
+- [Extending styles](${ORIGIN}/css-system.md)
 - [Component manifest](${ORIGIN}/components.json)
 - [Icon manifest](${ORIGIN}/icons.json)
 - [Frosted icon manifest](${ORIGIN}/icons-frosted.json)
 - [Changelog](${ORIGIN}/changelog)
-- [Spacing and layout foundations](${ORIGIN}/foundations/spacing): shared Tailwind layout rules; full extension contract in the agent guide.
+- [Spacing and layout foundations](${ORIGIN}/foundations/spacing): shared Tailwind layout rules; the full contract is in css-system.md.
 
 ## Install
 
