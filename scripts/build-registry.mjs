@@ -146,7 +146,7 @@ const items = metas.map((meta) => {
 });
 
 // Blocks: whole screens that the docs site builds from the published package. Copied into a project,
-// not imported; they depend on the package (and Base UI) from npm, so they need the release in `since`.
+// not imported; they depend on the package (and Base UI) from npm, in the release they ship with.
 const BLOCKS = root('apps/docs/src/blocks');
 const blockItems = readdirSync(BLOCKS, { withFileTypes: true })
   .filter((d) => d.isDirectory() && existsSync(join(BLOCKS, d.name, 'meta.json')))
@@ -159,7 +159,7 @@ const blockItems = readdirSync(BLOCKS, { withFileTypes: true })
       if (imports(path).length) throw new Error(`${meta.name}: a block imports only packages, not relative files (${f})`);
       for (const [, spec] of text.matchAll(/(?:from|import)\s+['"]([^.'"][^'"]*)['"]/g)) {
         if (spec === 'react' || spec === 'react-dom') continue;
-        if (spec === PACKAGE || spec.startsWith(`${PACKAGE}/`)) deps.add(`${PACKAGE}@^${meta.since}`);
+        if (spec === PACKAGE || spec.startsWith(`${PACKAGE}/`)) deps.add(`${PACKAGE}@^${TOKENS_SINCE}`);
         else if (spec.startsWith('@base-ui/react/')) deps.add(`@base-ui/react@${BASE_UI}`);
         else throw new Error(`${meta.name} imports ${spec}, which no registry item provides`);
       }
@@ -174,7 +174,7 @@ const blockItems = readdirSync(BLOCKS, { withFileTypes: true })
       dependencies: [...deps].sort(),
       registryDependencies: [`${ORIGIN}/r/tokens.json`],
       files: meta.react.files.map(blockFile),
-      docs: `Docs: ${ORIGIN}${meta.page}. Import it from components/metalui/screens/${d.name}/${d.name}. Needs ${PACKAGE}@^${meta.since}.`,
+      docs: `Docs: ${ORIGIN}${meta.page}. Import it from components/metalui/screens/${d.name}/${d.name}. Needs ${PACKAGE}@^${TOKENS_SINCE}.`,
     };
   });
 
