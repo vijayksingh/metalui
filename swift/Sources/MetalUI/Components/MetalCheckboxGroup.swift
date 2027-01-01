@@ -97,8 +97,12 @@ public struct MetalCheckboxGroup: View {
         turns = order
         // A value the group doesn't list isn't its to clear.
         selection = selection.subtracting(values).union(next)
-        // The turns are for this press alone. A change the host makes later comes at once.
-        DispatchQueue.main.async { turns = [:] }
+        // The turns are for this press alone. A change the host makes once the last row has landed comes at once.
+        let wait = Double(order.count) * MetalRecipes.checkboxGroup.durationSeconds("self.cascade") + MetalMotionTokens.appear
+        Task { @MainActor in
+            try? await Task.sleep(for: .metalWait(wait))
+            if turns == order { turns = [:] }
+        }
     }
 }
 
@@ -146,7 +150,7 @@ private struct MetalCheckRow: View {
         .accessibilityLabel(label)
         .accessibilityValue(mixed ? "Mixed" : on ? "Checked" : "Not checked")
         .accessibilityAddTraits(.isToggle)
-        .accessibilityAction { press() }
+        .accessibilityAction { if isEnabled { press() } }
         .onChange(of: on) { _, now in land(now) }
     }
 

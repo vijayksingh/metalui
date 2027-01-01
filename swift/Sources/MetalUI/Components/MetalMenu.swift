@@ -122,7 +122,7 @@ public struct MetalMenuPanel: View {
         .metalAnimation(.chrome, value: highlighted)
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
         .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
-        .metalListRoom(lit: highlighted, keyed: keyed)
+        .metalListRoom(lit: highlighted, radius: recipe.points("self.radius"), keyed: keyed)
         .modifier(MetalMenuPlate(plated: plated))
         .focusable()
         .focusEffectDisabled()

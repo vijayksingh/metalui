@@ -331,8 +331,8 @@ public struct MetalNavigationKeys: View {
         if open == word.id {
             waiting?.cancel()
         } else if open != nil {
-            // With a panel open the next one doesn't wait.
-            show(word.id)
+            // With a panel open the next one doesn't wait, and one that was clicked open stays so.
+            show(word.id, held: held)
         } else {
             wait(delay) { if over == word.id { show(word.id) } }
         }
@@ -595,7 +595,7 @@ private struct MetalNavigationLinks: View {
             let way = press.key == .rightArrow ? direction.metalRight : -direction.metalRight
             let column = at % across + way
             // Past the last column of links, to the section beside this one.
-            guard (0..<across).contains(column) else { step(way); return .handled }
+            guard (0..<across).contains(column), links.indices.contains(at + way) else { step(way); return .handled }
             next = at + way
         case .home: next = 0
         case .end: next = links.count - 1

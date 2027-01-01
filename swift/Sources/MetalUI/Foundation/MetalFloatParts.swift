@@ -27,6 +27,15 @@ struct MetalFloatFit<Content: View>: View {
     }
 
     var body: some View {
+        if let window {
+            // Opened above its trigger, the plate stays on the trigger's side while it shrinks.
+            MetalFloatWatch(state: window) { above in fitted(above ? .bottomLeading : .topLeading) }
+        } else {
+            fitted(.topLeading)
+        }
+    }
+
+    private func fitted(_ held: Alignment) -> some View {
         content
             .environment(\.layoutDirection, direction)
             .onGeometryChange(for: CGSize.self, of: { $0.size }) { next in take(next) }
@@ -40,9 +49,6 @@ struct MetalFloatFit<Content: View>: View {
             .metalFromLeft()
     }
 
-    /// Opened above its trigger, it stays on the trigger's side while it shrinks.
-    private var held: Alignment { (window?.from.y ?? .zero) > 0.5 ? .bottomLeading : .topLeading }
-
     private func take(_ next: CGSize) {
         guard drawn != next else { return }
         guard drawn != nil, !reduceMotion else { drawn = next; return }
@@ -50,25 +56,43 @@ struct MetalFloatFit<Content: View>: View {
     }
 }
 
+/// Draws again when a panel goes to the other side of its trigger.
+private struct MetalFloatWatch<Content: View>: View {
+    @ObservedObject var state: MetalFloatState
+    @ViewBuilder let content: (Bool) -> Content
+    var body: some View { content(state.from.y > 0.5) }
+}
+
 /// Rows that are whole where there is room for them. Where there isn't they scroll, and the row a key goes to comes into view.
 private struct MetalListRoom<ID: Hashable>: ViewModifier {
     let lit: ID?
+    /// The plate's corners: rows that scroll are cut by them.
+    let radius: CGFloat
     /// Goes up by one with each key: the pointer's own row is in view already, and shouldn't move under it.
     let keyed: Int
+    @Environment(\.metalSnapshot) private var snapshot
 
-    func body(content: Content) -> some View {
-        ScrollViewReader { reader in
-            ViewThatFits(in: .vertical) {
-                content
-                ScrollView(.vertical) { content }
+    @ViewBuilder func body(content: Content) -> some View {
+        // A still can't draw what is inside a scroll view.
+        if snapshot {
+            content
+        } else {
+            ScrollViewReader { reader in
+                ViewThatFits(in: .vertical) {
+                    content
+                    // Without its bar, which would take its room from the rows.
+                    ScrollView(.vertical, showsIndicators: false) { content }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                }
+                .onChange(of: keyed) { _, _ in if let lit { reader.scrollTo(lit) } }
             }
-            .onChange(of: keyed) { _, _ in if let lit { reader.scrollTo(lit) } }
         }
     }
 }
 
 extension View {
-    func metalListRoom<ID: Hashable>(lit: ID?, keyed: Int) -> some View { modifier(MetalListRoom(lit: lit, keyed: keyed)) }
+    func metalListRoom<ID: Hashable>(lit: ID?, radius: CGFloat, keyed: Int) -> some View { modifier(MetalListRoom(lit: lit, radius: radius, keyed: keyed)) }
 }
 
 /// Where the words of a bar are, by the name each goes by in it.

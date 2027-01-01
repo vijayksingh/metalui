@@ -41,6 +41,8 @@ public struct MetalNumberField: View {
     @State private var lastMove: Date?
     @State private var refusals = 0
     @State private var scrubbed: MetalNumberScrub?
+    /// The pointer is on the label.
+    @State private var pointed = false
     @GestureState private var dragging = false
     @FocusState private var focused: Bool
     @Environment(\.isEnabled) private var isEnabled
@@ -115,11 +117,11 @@ public struct MetalNumberField: View {
             .onContinuousHover { phase in
                 guard mutable else { return }
                 switch phase {
-                case .active: NSCursor.resizeLeftRight.set()
-                case .ended: if scrubbed == nil { NSCursor.arrow.set() }
+                case .active: pointed = true; NSCursor.resizeLeftRight.set()
+                case .ended: pointed = false; if scrubbed == nil { NSCursor.arrow.set() }
                 }
             }
-            .onDisappear { if scrubbed != nil { NSCursor.arrow.set() } }
+            .onDisappear { if pointed || scrubbed != nil { NSCursor.arrow.set() } }
             #endif
             // The input has the name.
             .accessibilityHidden(true)

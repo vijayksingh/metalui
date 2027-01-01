@@ -157,7 +157,7 @@ private struct MetalFloatStateKey: EnvironmentKey { static let defaultValue: Met
 private struct MetalFloatWidthKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
 private struct MetalInFloatKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
-    /// Set inside a panel whose shadows are drawn for it, in a window underneath.
+    /// Inside a panel, where it is and what its plate looks like.
     var metalFloatState: MetalFloatState? {
         get { self[MetalFloatStateKey.self] }
         set { self[MetalFloatStateKey.self] = newValue }
@@ -193,7 +193,9 @@ private struct MetalFloatRoom: Layout {
         guard let panel = subviews.first else { return .zero }
         let own = panel.sizeThatFits(.unspecified)
         if own.width <= most.width && own.height <= most.height { return own }
-        let fitted = panel.sizeThatFits(ProposedViewSize(width: min(own.width, most.width), height: own.width > most.width ? nil : most.height))
+        let width = min(own.width, most.width)
+        var fitted = own.width > most.width ? panel.sizeThatFits(ProposedViewSize(width: width, height: nil)) : own
+        if fitted.height > most.height { fitted = panel.sizeThatFits(ProposedViewSize(width: width, height: most.height)) }
         return CGSize(width: min(fitted.width, most.width), height: min(fitted.height, most.height))
     }
 
@@ -229,7 +231,6 @@ private struct MetalFloatRoot: View {
 
 private extension AnyView {
     /// The trigger's whole environment, less what was only about the trigger's own place. What is set nearest the panel wins.
-    /// - Parameter state: the Mac draws the plate's shadows in a window underneath, and the plate has to know. iOS has none.
     func metalInFloat(width: CGFloat, state: MetalFloatState?, environment: EnvironmentValues) -> AnyView {
         AnyView(
             self.environment(\.metalFloatWidth, width)
@@ -323,6 +324,14 @@ private struct MetalFloatPlateModifier: ViewModifier {
     @Environment(\.metalFloatState) private var window
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
+    /// The Mac draws the shadows in a window underneath.
+    private var apart: Bool {
+        #if canImport(AppKit)
+        return window != nil
+        #else
+        return false
+        #endif
+    }
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: radius, style: .continuous) }
     private var shadows: [MetalShadow] { recipe.shadows("self", colorway: MetalRecipeColorway(colorway)) }
 
@@ -335,7 +344,7 @@ private struct MetalFloatPlateModifier: ViewModifier {
 
     private func face(_ plate: MetalFloatPlate) -> some View {
         ZStack {
-            if window == nil { MetalOuterShadows(layers: plate.shadows, shape: shape, excludesInterior: true) }
+            if !apart { MetalOuterShadows(layers: plate.shadows, shape: shape, excludesInterior: true) }
             back
             ForEach(Array(recipe.fills("self", colorway: MetalRecipeColorway(colorway)).enumerated().reversed()), id: \.offset) { _, fill in
                 fill.view(in: shape, self: nil)
@@ -680,6 +689,8 @@ private struct MetalFloatBridge: NSViewRepresentable {
 
     /// A click anywhere but here, in something opened from here, or on the trigger closes it, and still does what it was for.
     private func clicked(_ event: NSEvent) {
+        // While the panel has the keyboard, macOS would spend this click on bringing the other window forward.
+        if let window, window.isKeyWindow, let other = event.window, other === trigger?.window { other.makeKey() }
         var at = event.window
         while let here = at {
             if here === window { return }
@@ -750,8 +761,10 @@ private final class MetalFloatLayer: UIView {
 
     /// An iPad's own keyboard has an Escape key. What is typed in hears it first.
     override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(escaped))]
+        takesKeyboard ? [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(escaped))] : nil
     }
+    var takesKeyboard = false
+    override var canBecomeFirstResponder: Bool { takesKeyboard }
     @objc private func escaped() { close() }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
@@ -793,7 +806,7 @@ private struct MetalFloatBridge: UIViewRepresentable {
         host.rightToLeft = rightToLeft
         host.close = close
         host.state.reduceMotion = reduceMotion
-        host.show(panel.metalInFloat(width: width, state: nil, environment: environment))
+        host.show(panel.metalInFloat(width: width, state: host.state, environment: environment))
     }
 
     static func dismantleUIView(_ view: MetalFloatTrigger, coordinator: MetalFloatHost) { coordinator.leave() }
@@ -837,6 +850,7 @@ private struct MetalFloatBridge: UIViewRepresentable {
         guard let layer else { open(in: window); return }
         layer.closesOutside = plan.closesOutside
         layer.takesPointer = plan.takesPointer
+        layer.takesKeyboard = plan.takesKeyboard
         place()
     }
 
@@ -864,6 +878,9 @@ private struct MetalFloatBridge: UIViewRepresentable {
         state.sized = { [weak self] size in self?.grew(size) }
         size = hosting.sizeThatFits(in: bounds.size)
         place()
+        layer.takesKeyboard = plan.takesKeyboard
+        // So that Escape is heard before anything in the panel is typed in.
+        if plan.takesKeyboard { layer.becomeFirstResponder() }
         state.open(instant: false)
     }
 

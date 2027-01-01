@@ -99,13 +99,14 @@ public struct MetalPersonCue: View {
         }
         .padding(recipe.points("self.pad"))
         .frame(minWidth: recipe.points("self.min-width"), alignment: .leading)
-        .metalListRoom(lit: highlighted, keyed: keyed)
+        .metalYields(atMost: MetalRecipes.popover.points("self.max-width"))
+        .metalListRoom(lit: highlighted, radius: recipe.points("self.radius"), keyed: keyed)
         .metalFloatPlate(radius: recipe.points("self.radius"))
         .metalAnimation(.settle, value: highlighted)
         .focusable().focusEffectDisabled().focused($listFocused)
         .defaultFocus($listFocused, true)
         .task {
-            await Task.yield(); listFocused = true
+            await Task.yield(); listFocused = true; keyed += 1
         }
         .onKeyPress(.downArrow) { move(1); keyed += 1; return .handled }
         .onKeyPress(.upArrow) { move(-1); keyed += 1; return .handled }

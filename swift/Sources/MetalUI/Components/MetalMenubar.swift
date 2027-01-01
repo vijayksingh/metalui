@@ -234,7 +234,6 @@ public struct MetalMenubarKeys: View {
             if open == word.id { show(nil) }
         }
         // More rows than the screen has room for scroll.
-        .metalScrollsWhenTall(atMost: .infinity)
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         .metalFloatPlate(radius: radius)
         .onKeyPress(keys: [.leftArrow, .rightArrow], phases: [.down, .repeat]) { press in
