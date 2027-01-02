@@ -7,7 +7,7 @@ import SwiftUI
 //   open      the place under the header grows to its content on the settle spring, without overshoot, and the content
 //             fades in where it will stay. The chevron turns from the end to down
 //   close     height and content leave on the release spring, which is quicker. The chevron turns back
-//   focus     the green ring on the header. Tab goes from header to header, Space or Return opens
+//   focus     the green ring just inside the header. Tab goes from header to header, Space or Return opens
 //   disabled  the header is dimmed and doesn't react
 // Reduce Motion: a section is open or shut at once, and its content fades in.
 //
@@ -189,7 +189,7 @@ private struct MetalAccordionHeader: View {
             }
             .animation(.easeInOut(duration: MetalRecipes.row.durationSeconds("self.fade")), value: lit)
             .onHover { hovering = $0 }
-            .metalPressStop(ring: radius, press: toggle)
+            .metalPressStop(ring: radius, inside: true, press: toggle)
             .opacity(isEnabled ? Double.one : recipe.scalar("trigger.disabled"))
             .accessibilityLabel(title)
             .accessibilityValue(open ? "Expanded" : "Collapsed")

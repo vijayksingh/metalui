@@ -98,6 +98,7 @@ private struct MetalStopKeys: ViewModifier {
 
 private struct MetalPressStop: ViewModifier {
     let ring: Double?
+    let inside: Bool
     let holds: Bool
     let press: () -> Void
     @Environment(\.isEnabled) private var isEnabled
@@ -109,7 +110,7 @@ private struct MetalPressStop: ViewModifier {
             .metalKeyboardStop(holds: holds, press: press)
             .focused($focused)
             .focusEffectDisabled()
-            .metalFocusRing(focused && isEnabled && ring != nil, radius: ring ?? .zero)
+            .metalFocusRing(focused && isEnabled && ring != nil, radius: ring ?? .zero, inside: inside)
     }
 }
 
@@ -169,15 +170,18 @@ extension View {
     }
 
     /// For a button with nothing of its own for the keyboard: the stop, the keys and the ring. Put it before `disabled`.
-    /// - Parameter ring: the corner radius of the control. Leave it out where a `MetalButtonStyle` draws the ring.
-    func metalPressStop(ring: Double? = nil, holds: Bool = false, press: @escaping () -> Void) -> some View {
-        modifier(MetalPressStop(ring: ring, holds: holds, press: press))
+    /// - Parameters:
+    ///   - ring: the corner radius of the control. Leave it out where a `MetalButtonStyle` draws the ring.
+    ///   - inside: the ring is drawn within the control's edge, where words begin right under it.
+    func metalPressStop(ring: Double? = nil, inside: Bool = false, holds: Bool = false, press: @escaping () -> Void) -> some View {
+        modifier(MetalPressStop(ring: ring, inside: inside, holds: holds, press: press))
     }
 
-    func metalFocusRing(_ on: Bool, radius: Double) -> some View {
+    func metalFocusRing(_ on: Bool, radius: Double, inside: Bool = false) -> some View {
         overlay {
             if on {
-                MetalRounded(radius: radius).inset(by: -(MetalRing.focusOffset + MetalRing.focusWidth / 2))
+                MetalRounded(radius: radius)
+                    .inset(by: inside ? MetalRing.focusWidth / 2 : -(MetalRing.focusOffset + MetalRing.focusWidth / 2))
                     .stroke(MetalShared.focus.color, lineWidth: MetalRing.focusWidth)
                     .allowsHitTesting(false)
             }

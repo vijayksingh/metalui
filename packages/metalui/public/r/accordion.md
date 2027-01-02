@@ -25,7 +25,7 @@ Sections that open in place. React: `Accordion` from `@unlocalhosted/metalui`, o
 | opening | the panel grows to its content; content fades in | settle spring, no overshoot |
 | open | shared chevron points down | quarter-turn morph on the settle spring |
 | closing | height and content leave | release spring; shared chevron morphs back on settle |
-| focus | the green ring on the header | – |
+| focus | the green ring just inside the header, clear of the words of an open section | – |
 | disabled | 40 % | – |
 
 Reduce Motion: the height snaps, the content crossfades, the shared glyph changes in place. React uses `MorphIcon`; SwiftUI uses `MetalMorphIcon(.chevron, turn:)` on the same shared planner and settle class. No separate SVG or CSS rotation. In a SwiftUI group, a section that shuts as another opens goes on the settle spring with it, so the headers between them stay together.

@@ -13,7 +13,7 @@ import { wrapWords } from '../../text/words';
  *   open      the panel grows to its content on the settle spring (no overshoot) as the content
  *             fades in; the shared chevron turns from right to down on the settle spring
  *   close     height and content leave on the release spring; the chevron turns back
- *   focus     the green ring on the header; Tab moves between headers, Enter or Space opens
+ *   focus     the green ring just inside the header, clear of an open section's words; Tab moves between headers, Enter or Space opens
  *   disabled  40 %
  * Reduce Motion: the height snaps, the content crossfades, the chevron snaps.
  * Slots: Accordion.Root, Accordion.Item, Accordion.Trigger, Accordion.Panel.
@@ -22,7 +22,7 @@ import { wrapWords } from '../../text/words';
 const ROOT = 'mu-accordion grid grid-cols-1';
 const ITEM = 'mu-accordion-item relative [&+&]:before:absolute [&+&]:before:inset-x-accordion-trigger-pad-x [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:recipe-rule';
 const HEADER = 'mu-accordion-header m-0';
-const TRIGGER = 'mu-accordion-trigger group/acc flex w-full items-center gap-accordion-trigger-gap min-h-accordion-trigger-height py-mu-space-6 px-accordion-trigger-pad-x rounded-accordion-trigger-radius border-0 bg-transparent type-ui text-ink text-start cursor-pointer outline-none transition-row pointer-hover:recipe-row-panel-hover focus-visible:focus-ring data-disabled:opacity-accordion-trigger-disabled data-disabled:cursor-default';
+const TRIGGER = 'mu-accordion-trigger group/acc flex w-full items-center gap-accordion-trigger-gap min-h-accordion-trigger-height py-mu-space-6 px-accordion-trigger-pad-x rounded-accordion-trigger-radius border-0 bg-transparent type-ui text-ink text-start cursor-pointer outline-none transition-row pointer-hover:recipe-row-panel-hover focus-visible:focus-ring-inside data-disabled:opacity-accordion-trigger-disabled data-disabled:cursor-default';
 const CHEVRON = 'mu-accordion-chevron ms-auto flex-none size-accordion-chevron-size text-ink2 rtl:-scale-x-100';
 const PANEL = 'mu-accordion-panel accordion-panel';
 const BODY = 'mu-accordion-body px-accordion-panel-pad-x pb-accordion-panel-pad-bottom type-body text-ink2 wrap-anywhere';

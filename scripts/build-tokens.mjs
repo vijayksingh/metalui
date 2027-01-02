@@ -629,7 +629,8 @@ ${FROSTS.map((r) => `@utility material-frost-${r} {
     opacity: 1;
   }
 }
-/* The focus ring (foundations): the focus ink at its width, off the edge, or flush on it. */
+/* The focus ring (foundations): the focus ink at its width, off the edge, flush on it, or inside it where words or
+   another control begin right at the edge. */
 @utility focus-ring {
   outline: var(--mu-focus-width) solid var(--mu-focus);
   outline-offset: var(--mu-focus-offset);
@@ -637,6 +638,10 @@ ${FROSTS.map((r) => `@utility material-frost-${r} {
 @utility focus-ring-flush {
   outline: var(--mu-focus-width) solid var(--mu-focus);
   outline-offset: var(--mu-zero);
+}
+@utility focus-ring-inside {
+  outline: var(--mu-focus-width) solid var(--mu-focus);
+  outline-offset: calc(var(--mu-focus-width) * -1);
 }
 /* A text entry on a touch screen is at least 16px: Safari zooms the page into a smaller one on focus and
    leaves it zoomed (docs/CSS_HABITS.md). The doubled class outranks the entry's own type role. */

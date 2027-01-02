@@ -15,6 +15,7 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 ### Fixed
 
 - A link in running text can be changed to a longer address again, up to what its `footprint` allows. 0.7.0 refused one that needed more room than the link took up already.
+- The focus ring of an accordion header is drawn inside the header. It ran through the first line of an open section. React and SwiftUI.
 - SwiftUI on the Mac: the arrow keys, Return and typed letters work in an open menu, select, menu bar, navigation panel, person cue and the fold of a path. In 0.7.0 they did nothing there. The address field of a link cue, the calendar of a date picker and the search of recent tags have the keyboard as soon as they open, and a key pressed while a panel is still opening isn't lost.
 - SwiftUI: a panel that closes inside an animation goes at once. The calendar of a date picker stayed for half a second after a day was chosen, and a tooltip after the pointer had left.
 - SwiftUI: the up and down arrows open a select that has the keyboard. A row that scrolls under a still pointer no longer takes the highlight from the arrow keys.
