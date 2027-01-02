@@ -22,7 +22,6 @@ public struct MetalLinkCue: View {
     @State private var hovering = false
     @FocusState private var navigationFocused: Bool
     @FocusState private var editFocused: Bool
-    @FocusState private var fieldFocused: Bool
     @Environment(\.metalColorway) private var colorway
     @Environment(\.metalCuePresentation) private var presentation
     @Environment(\.isEnabled) private var enabled
@@ -137,19 +136,8 @@ public struct MetalLinkCue: View {
             Text(label).font(.metal(MetalType.title)).foregroundStyle(colorway.tokens.ink.color)
             Text("Write the full URL. The document keeps your exact words.").font(.metal(MetalType.body)).foregroundStyle(colorway.tokens.ink2.color).fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: MetalSpace.s16) {
-                MetalWell(.field) {
-                    HStack(spacing: MetalRecipes.field.points("regular.gap")) {
-                        MetalIcon(.link, size: MetalRecipes.field.points("regular.glyph"))
-                        TextField("URL", text: $draft).textFieldStyle(.plain).tint(MetalShared.focus.color).font(.metal(MetalType.ui))
-                            .focused($fieldFocused).defaultFocus($fieldFocused, true).onSubmit(apply)
-                            .accessibilityLabel("\(label) URL")
-                            .onChange(of: draft) { _, _ in error = nil }
-                    }
-                    .padding(.leading, MetalRecipes.field.points("regular.pad-left"))
-                    .padding(.trailing, MetalRecipes.field.points("regular.pad-right"))
-                    .frame(height: MetalRecipes.field.points("regular.height"))
-                }
-                .overlay { if fieldFocused { RoundedRectangle(cornerRadius: MetalRecipes.field.points("regular.radius"), style: .continuous).strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
+                MetalLinkCueField(label: label, draft: $draft, apply: apply)
+                    .onChange(of: draft) { _, _ in error = nil }
                 if let error { Text(error).font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.danger.color).accessibilityLabel(error) }
                 HStack(spacing: MetalSpace.s8) {
                     MetalButton("Apply URL", icon: .check, cap: .primary, size: .compact, action: apply)
@@ -167,7 +155,6 @@ public struct MetalLinkCue: View {
             cancel()
             return .handled
         }
-        .task { await Task.yield(); fieldFocused = true }
         .metalColorway(colorway)
     }
     private func begin() {
@@ -187,5 +174,32 @@ public struct MetalLinkCue: View {
     private func cancel() {
         guard original != nil else { return }
         original = nil; presented = false; error = nil; onCancel()
+    }
+}
+
+/// The address being written. It keeps its own focus, because its panel is a window of its own.
+private struct MetalLinkCueField: View {
+    let label: String
+    @Binding var draft: String
+    let apply: () -> Void
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let recipe = MetalRecipes.field
+        MetalWell(.field) {
+            HStack(spacing: recipe.points("regular.gap")) {
+                MetalIcon(.link, size: recipe.points("regular.glyph"))
+                TextField("URL", text: $draft).textFieldStyle(.plain).tint(MetalShared.focus.color).font(.metal(MetalType.ui))
+                    .focused($focused).defaultFocus($focused, true).onSubmit(apply)
+                    .accessibilityLabel("\(label) URL")
+            }
+            .padding(.leading, recipe.points("regular.pad-left"))
+            .padding(.trailing, recipe.points("regular.pad-right"))
+            .frame(height: recipe.points("regular.height"))
+        }
+        .overlay { if focused { RoundedRectangle(cornerRadius: recipe.points("regular.radius"), style: .continuous).strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
+        .onAppear { focused = true }
+        // A new window takes the keyboard a moment after its contents appear.
+        .task { await Task.yield(); focused = true }
     }
 }

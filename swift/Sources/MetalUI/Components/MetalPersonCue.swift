@@ -35,7 +35,6 @@ public struct MetalPersonCue: View {
     @State private var lastKey = Date.distantPast
     @Namespace private var glide
     @FocusState private var focused: Bool
-    @FocusState private var listFocused: Bool
     @Environment(\.metalColorway) private var colorway
     @Environment(\.metalCuePresentation) private var presentation
     @Environment(\.isEnabled) private var enabled
@@ -103,11 +102,8 @@ public struct MetalPersonCue: View {
         .metalListRoom(lit: highlighted, radius: recipe.points("self.radius"), keyed: keyed)
         .metalFloatPlate(radius: recipe.points("self.radius"))
         .metalAnimation(.settle, value: highlighted)
-        .focusable().focusEffectDisabled().focused($listFocused)
-        .defaultFocus($listFocused, true)
-        .task {
-            await Task.yield(); listFocused = true; keyed += 1
-        }
+        .metalPanelFocus()
+        .task { await Task.yield(); keyed += 1 }
         .onKeyPress(.downArrow) { move(1); keyed += 1; return .handled }
         .onKeyPress(.upArrow) { move(-1); keyed += 1; return .handled }
         .onKeyPress(.home) { highlighted = available.first?.value; keyed += 1; return .handled }

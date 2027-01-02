@@ -416,34 +416,49 @@ private struct MetalBehindWindow: NSViewRepresentable {
     let dark: Bool
     let radius: CGFloat
 
-    func makeNSView(context: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
+    func makeNSView(context: Context) -> MetalFrostView {
+        let view = MetalFrostView()
         view.blendingMode = .behindWindow
         view.state = .active
         view.material = .popover
         return view
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+    func updateNSView(_ view: MetalFrostView, context: Context) {
         view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        view.maskImage = Self.corners(radius)
+        view.radius = radius
     }
+}
 
-    /// The plate's corners. A blur of what is behind a window can only be cut by an image.
-    private static func corners(_ radius: CGFloat) -> NSImage? {
-        guard radius.isFinite, radius > .zero else { return nil }
+/// A blur with the plate's corners. What is behind a window can only be cut by an image.
+private final class MetalFrostView: NSVisualEffectView {
+    private struct Cut: Equatable { let size: CGSize, radius: CGFloat, stretches: Bool }
+    private var cut: Cut?
+    var radius = CGFloat.zero { didSet { if radius != oldValue { needsLayout = true } } }
+
+    override func layout() {
+        super.layout()
+        guard radius.isFinite, radius > .zero, bounds.width > .zero, bounds.height > .zero else { cut = nil; maskImage = nil; return }
         // Nine parts: the corners keep their size and the middle stretches. A continuous corner is longer than its radius.
+        // A plate too low or too narrow for that gets an image of its own size.
         let corner = (radius * 2).rounded(.up), side = corner * 2 + 1
-        let image = NSImage(size: CGSize(width: side, height: side), flipped: false) { rect in
+        let stretches = min(bounds.width, bounds.height) > side
+        let now = Cut(size: stretches ? CGSize(width: side, height: side) : bounds.size, radius: radius, stretches: stretches)
+        guard now != cut else { return }
+        cut = now
+        let shape = MetalRounded(radius: radius)
+        let image = NSImage(size: now.size, flipped: false) { rect in
             guard let context = NSGraphicsContext.current?.cgContext else { return false }
-            context.addPath(RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: rect).cgPath)
+            context.addPath(shape.path(in: rect).cgPath)
             context.setFillColor(CGColor(gray: .zero, alpha: 1))
             context.fillPath()
             return true
         }
-        image.capInsets = NSEdgeInsets(top: corner, left: corner, bottom: corner, right: corner)
-        image.resizingMode = .stretch
-        return image
+        if stretches {
+            image.capInsets = NSEdgeInsets(top: corner, left: corner, bottom: corner, right: corner)
+            image.resizingMode = .stretch
+        }
+        maskImage = image
     }
 }
 

@@ -75,10 +75,30 @@ struct MetalRounded: InsettableShape {
         let rect = rect.insetBy(dx: inset, dy: inset)
         guard !rect.isNull, rect.width > 0, rect.height > 0 else { return Path() }
         let half = min(rect.width, rect.height) / 2, corner = max(.zero, radius.finite(or: .zero) - inset)
-        return corner < half - 0.5 ? Path(roundedRect: rect, cornerRadius: corner, style: .continuous)
-            : Path(roundedRect: rect, cornerRadius: half, style: .circular)
+        guard corner < half - 0.5 else { return Path(roundedRect: rect, cornerRadius: half, style: .circular) }
+        let outline = Path(roundedRect: rect, cornerRadius: corner, style: .continuous)
+        // A continuous corner runs on for about half its radius more. Where that doesn't fit, the system fills a rounded
+        // rectangle rounder than it outlines one, so what is filled and what is cut out around it part at the corners.
+        // Written out curve by curve it is the same either way.
+        return corner * 1.6 < half ? outline : outline.metalWrittenOut
     }
     func inset(by amount: CGFloat) -> MetalRounded { MetalRounded(radius: radius, inset: inset + amount) }
+}
+
+private extension Path {
+    var metalWrittenOut: Path {
+        var path = Path()
+        forEach { element in
+            switch element {
+            case .move(let to): path.move(to: to)
+            case .line(let to): path.addLine(to: to)
+            case .quadCurve(let to, let control): path.addQuadCurve(to: to, control: control)
+            case .curve(let to, let first, let second): path.addCurve(to: to, control1: first, control2: second)
+            case .closeSubpath: path.closeSubpath()
+            }
+        }
+        return path
+    }
 }
 
 /// Says once, in a debug build, what a component was given and what it shows instead. It never stops the app.

@@ -108,7 +108,24 @@ private struct MetalPressStop: ViewModifier {
     }
 }
 
+/// A panel on the Mac is a window of its own, and the focus kept by the view it opens from never reaches it. This one is
+/// kept in the panel.
+private struct MetalPanelFocus: ViewModifier {
+    @FocusState private var focused: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .focusable().focusEffectDisabled().focused($focused)
+            .onAppear { focused = true }
+            // A new window takes the keyboard a moment after its contents appear.
+            .task { await Task.yield(); focused = true }
+    }
+}
+
 extension View {
+    /// For a list in a panel: it has the keyboard as soon as it opens. Put what it does with its keys after this.
+    func metalPanelFocus() -> some View { modifier(MetalPanelFocus()) }
+
     /// For a control that draws its own ring: put `focused` after this and read it.
     /// - Parameters:
     ///   - holds: the control holds a value, as a switch does. Space changes it. Return is left to the form's own button.

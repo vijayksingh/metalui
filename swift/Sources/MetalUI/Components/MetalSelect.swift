@@ -45,7 +45,6 @@ public struct MetalSelect<Value: Hashable>: View {
     /// The row under the pointer or the arrows; two rows may share a value, and only one is lit.
     @State private var highlighted: MetalNth<Value>?
     @State private var keyed = 0
-    @FocusState private var listFocused: Bool
     @FocusState private var triggerFocused: Bool
     @Namespace private var glide
 
@@ -177,12 +176,8 @@ public struct MetalSelect<Value: Hashable>: View {
     private var list: some View {
         specimenList
         .metalAnimation(.chrome, value: highlighted)
-        .focusable().focusEffectDisabled().focused($listFocused)
-        .task {
-            await Task.yield()
-            listFocused = true
-            keyed += 1
-        }
+        .metalPanelFocus()
+        .task { await Task.yield(); keyed += 1 }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
         .onKeyPress(.home) { highlighted = enabledRows.first?.id; keyed += 1; return .handled }

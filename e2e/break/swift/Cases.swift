@@ -631,7 +631,7 @@ extension Break {
         add("Float", "a model shared as its parent type, from a disabled place", use: false, shows: ["from the shelf", "disabled"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Shelved().padding(14).metalFloatPlate(radius: 18) }.environmentObject(TallShelf() as Shelf).disabled(true) }
         add("Float", "a setting of the app's own that panels keep, in French", use: false, shows: ["the harbour", "janvier"]) { Color.gray.frame(width: 60, height: 20).metalFloat(isPresented: .constant(true)) { Planned().padding(14).metalFloatPlate(radius: 18) }.environment(\.planner, "the harbour").environment(\.locale, Locale(identifier: "fr")).metalPanels(keep: \.planner) }
         add("Float", "open already, then the pointer rests: a tooltip beside the edge", use: false, hover: CGPoint(x: 8, y: 8), shows: ["SELECT"]) { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select a part of the page to move", shortcut: "V") }
-        add("Float", "a tooltip inside a short scroller: whole", use: false, hover: CGPoint(x: 12, y: 12), shows: ["SELECT"]) { ScrollView { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select", shortcut: "V") }.frame(width: 60, height: 32) }
+        add("Float", "a tooltip inside a short scroller: whole", use: false, hover: CGPoint(x: 30, y: 14), shows: ["SELECT"]) { ScrollView { MetalIconButton("Select", icon: .select) {}.metalTooltip("Select", shortcut: "V") }.frame(width: 60, height: 32) }
     }
 
     /// One line of text, and the button that opens search.
@@ -834,6 +834,13 @@ extension Break {
         add("Keys", "combobox, ok typed: no matches", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 40], shows: ["No matches", "to nowhere"]) { city() }
         add("Keys", "combobox, o typed, Escape: the value is back", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 53], shows: ["to Lisbon"], lacks: ["Oslo"]) { city("Lisbon") }
         add("Keys", "combobox, its second row clicked: to Athens", use: false, click: CGPoint(x: 60, y: 16), then: CGPoint(x: 60, y: 89), shows: ["to Athens"]) { city() }
+        func level() -> some View { Hold(Optional(1)) { v in VStack(alignment: .leading, spacing: 200) { MetalSelect("Priority", selection: v, options: [MetalSelectOption(1, label: "High"), MetalSelectOption(2, label: "Low"), MetalSelectOption(3, label: "Open"), MetalSelectOption(4, label: "Later")]); Text("level \(v.wrappedValue ?? 0)") } } }
+        add("Keys", "select, two down, Return: level 3", use: false, click: CGPoint(x: 60, y: 16), keys: [125, 125, 36], shows: ["level 3"]) { level() }
+        add("Keys", "select, o typed, Return: level 3", use: false, click: CGPoint(x: 60, y: 16), keys: [31, 36], shows: ["level 3"]) { level() }
+        add("Keys", "select, one down, Escape: shut, still level 1", use: false, click: CGPoint(x: 60, y: 16), keys: [125, 53], shows: ["level 1"], lacks: ["Low"]) { level() }
+        add("Keys", "person cue, one down, Return: Grace", use: false, click: CGPoint(x: 10, y: 9), keys: [125, 36], shows: ["with Grace"]) { Hold("Ada") { v in VStack(alignment: .leading, spacing: 200) { MetalPersonCue(v.wrappedValue, choices: ["Ada", "Grace", "Linus"].map { MetalPersonCueChoice($0) }, label: "Person") { v.wrappedValue = $0; return true }; Text("with \(v.wrappedValue)") } } }
+        // Read from right to left its edit key is at the left edge.
+        add("Keys", "link cue, its edit key clicked, ok typed, Return: it says what an address needs", use: false, click: CGPoint(x: 7, y: 9), keys: [31, 40, 36], shows: ["Enter an absolute"]) { MetalLinkCue("https://example.com/plan", footprint: ["https://example.com/plan"], label: "Plan") { _ in true }.metalCuePresentation(.documentLine).environment(\.layoutDirection, .rightToLeft) }
         add("Keys", "combobox, its cross clicked: to nowhere", use: false, click: CGPoint(x: 222, y: 16), shows: ["to nowhere"]) { city("Lisbon") }
     }
 
