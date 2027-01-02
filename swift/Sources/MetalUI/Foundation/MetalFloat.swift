@@ -312,6 +312,9 @@ private struct MetalFloatModifier<Panel: View>: ViewModifier {
         content.background {
             if isPresented {
                 MetalFloatAnchor(plan: plan, onHover: onHover, close: { isPresented = false }, panel: AnyView(panel()))
+                    // Closed inside an animation, SwiftUI would fade this empty view before it lets it go, and the panel would
+                    // stay open and still for as long. The panel has its own way out.
+                    .transition(.identity)
             }
         }
     }

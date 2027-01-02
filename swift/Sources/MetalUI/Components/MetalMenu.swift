@@ -276,6 +276,8 @@ private struct MetalMenuPresenter: ViewModifier {
                 // A click is measured from the left. The leading edge is wherever the app reads from.
                 .environment(\.layoutDirection, point == nil ? direction : .leftToRight)
                 .allowsHitTesting(false)
+                // Closed inside an animation it goes at once, and the menu with it.
+                .transition(.identity)
             }
         }
     }
