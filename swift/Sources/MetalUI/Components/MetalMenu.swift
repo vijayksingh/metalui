@@ -216,7 +216,11 @@ public struct MetalMenuPanel: View {
         .disabled(item.disabled)
         .opacity(item.disabled ? recipe.scalar("row.disabled") : .one)
         // Only the pointer's own move lights a row. One that scrolls under it while an arrow is held stays as it is.
-        .metalPointerMoves { if $0 != nil, !item.disabled { highlighted = index; pointed = true } }
+        .metalPointerMoves { at in
+            guard at != nil else { return }
+            // Over a row that can't be chosen none is lit, or Return would run the one the pointer came from.
+            if item.disabled { if pointed { highlighted = nil } } else { highlighted = index; pointed = true }
+        }
         .onTapGesture { choose(index) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
