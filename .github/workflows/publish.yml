@@ -42,8 +42,21 @@ jobs:
       - name: Publish
         if: steps.registry.outputs.exists == 'false'
         run: npm publish --workspace @unlocalhosted/metalui --access public
-      # The icons on their own, built from the same source. npm needs a first version published by hand before it
-      # trusts this workflow (docs/RELEASING.md), so a package npm has never seen is skipped, not failed.
+
+  # The icons on their own, built from the same source. A job apart, so that npm refusing this package stops neither
+  # MetalUI nor the release page, and it can be run again alone. npm needs a first version published by hand before it
+  # trusts this workflow (docs/RELEASING.md), so a package npm has never seen is skipped, not failed.
+  icons:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org/'
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
       - run: npm run build -w @unlocalhosted/metalui-icons
       - name: Publish the icons package
         run: |

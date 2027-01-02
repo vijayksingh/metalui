@@ -34,7 +34,7 @@ After trusted publishing is active, restrict token-based publishing in npm packa
 
 `@unlocalhosted/metalui-icons` (`packages/icons`) publishes the three icon sets without the components. It has no source of its own: its build reads `packages/metalui/src`, and `scripts/build-icons-package.mjs` adds the SVGs, the manifests and the few token rules the icons read. It carries the same version as MetalUI and goes out on the same tag. Someone who has both packages should import icons from `@unlocalhosted/metalui`, so their bundle holds one copy.
 
-Its first version, 0.6.0, was published by hand on 28 December 2026, for the same reason as MetalUI's: npm can only trust a workflow for a package that exists. The last line below lets the workflow publish the versions after it. Until that has been run, a release tag fails at the icons package, after MetalUI has been published.
+Its first version, 0.6.0, was published by hand on 28 December 2026, for the same reason as MetalUI's: npm can only trust a workflow for a package that exists. The last line below lets the workflow publish the versions after it. Until that has been run, the icons job of a release fails. MetalUI and the release page on GitHub don't wait for it, and once npm trusts the workflow, `gh run rerun <run> --failed` publishes the icons of that release.
 
 ```sh
 npm login
