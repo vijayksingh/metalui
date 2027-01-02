@@ -2,7 +2,7 @@ import * as React from 'react';
 import { IconButton, Tooltip, TooltipProvider } from '@unlocalhosted/metalui';
 import { Icon } from '@unlocalhosted/metalui/icons';
 import { tokens } from '../../lib/tokens';
-import { useColorway, type Colorway } from '../../app/colorway';
+import type { Colorway } from '../../app/colorway';
 import { Callouts, Exploded, Glyph, IsoCap, capTop, recipeLayers, scalePx, useFit, type LayerDef, type SpotDef } from './kit';
 import { HintLayer } from '../edit';
 import type { XrayViewProps } from '.';
@@ -108,9 +108,11 @@ export function tooltipLook(m: TooltipConfig, colorway: Colorway) {
   if (m.lift !== INITIAL.lift || !same(m.on.slice(1), INITIAL.on.slice(1))) style['--mu-r-tooltip-self-shadow'] = shadow;
   return { colorway, raw, fill, shadow, style: style as React.CSSProperties };
 }
+/** A tooltip takes the colours of the place it opens from. Here that is always the dark strip its tool stands on, so the
+ *  label is dark glass whichever colorway the page is in: on the table, in the model and in the specimen. */
+const PLACE: Colorway = 'graphite';
 export function useTooltipLook(m: TooltipConfig) {
-  const { colorway } = useColorway();
-  return React.useMemo(() => tooltipLook(m, colorway), [m, colorway]);
+  return React.useMemo(() => tooltipLook(m, PLACE), [m]);
 }
 export type Look = ReturnType<typeof useTooltipLook>;
 
@@ -129,7 +131,7 @@ const KEY_CLASS = 'mu-tooltip-key text-tooltip-key-ink';
 /** The tooltip's chip, set to a config: the table's object and the model's face are this. */
 export function TooltipChip({ m, look, onClick, style }: { m: TooltipConfig; look: Look; onClick?: () => void; style?: React.CSSProperties }) {
   return (
-    <span className={`${POPUP} ${m.long ? 'whitespace-normal' : 'whitespace-nowrap'} xr-tipchip`} data-wrap={m.long ? '' : undefined} style={{ ...look.style, ...style }} onClick={onClick}>
+    <span className={`${POPUP} ${m.long ? 'whitespace-normal' : 'whitespace-nowrap'} xr-tipchip`} data-mu-colorway={look.colorway} data-wrap={m.long ? '' : undefined} style={{ ...look.style, ...style }} onClick={onClick}>
       {chipLabel(m)}
       {m.showKey && !m.long && <span className={KEY_CLASS}> · {KEY}</span>}
     </span>
