@@ -55,6 +55,8 @@ test('every glyph has a detail link; search and breadcrumbs preserve browsing co
 });
 
 test('detail motion, mobile layout, and both colorways work with reduced motion', async ({ page }) => {
+  // it walks ten pages and takes nine pictures of them
+  test.slow();
   const running = () => page.locator('.icon-detail-specimen').evaluate(node => node.getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length);
   // Life: Play holds the stage's hover for the act, then lets the pose settle back.
   await page.goto('/icons/life/breakfast');
