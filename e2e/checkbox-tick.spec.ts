@@ -124,22 +124,18 @@ test('the mixed parent draws a dash, which bends into the tick when everything i
 test('the parent\'s cascade draws each row\'s tick in turn, from the top', async ({ page }) => {
   await open(page, '/components/checkbox-group', 'bone');
   const g = page.getByRole('group', { name: 'Export contents', exact: true });
-  const starts = await g.evaluate((el) => new Promise<number[]>((done) => {
-    const paths = [...el.querySelectorAll('.mu-dimple-tick path')].slice(1) as SVGPathElement[];
-    const first: number[] = paths.map(() => -1);
-    const t0 = performance.now();
+  // When each pen begins, on the page's own clock: a slow machine drops frames, so the first frame a tick is seen in
+  // says when the machine drew it, not when it began.
+  const starts = await g.evaluate(async (el) => {
     (el.querySelector('[role=checkbox]') as HTMLElement).click();
-    const step = () => {
-      paths.forEach((p, i) => { if (first[i] < 0 && getComputedStyle(p).visibility !== 'hidden') first[i] = performance.now() - t0; });
-      if (performance.now() - t0 < 600) requestAnimationFrame(step); else done(first);
-    };
-    step();
-  }));
+    await new Promise((next) => requestAnimationFrame(next));
+    const pens = [...el.querySelectorAll('.mu-dimple-tick path')].slice(1).flatMap((path) => path.getAnimations());
+    await Promise.all(pens.map((pen) => pen.ready));
+    return pens.map((pen) => Number(pen.startTime) + Number(pen.effect!.getTiming().delay));
+  });
   // Notes was ticked already; photos, links, drawings and voice notes begin 30 ms apart.
-  const fresh = starts.slice(-4);
-  fresh.forEach((t, i) => { if (i) expect(t).toBeGreaterThan(fresh[i - 1]); });
-  expect(fresh[3] - fresh[0]).toBeGreaterThan(60);
-  expect(fresh[3] - fresh[0]).toBeLessThan(160);
+  expect(starts).toHaveLength(4);
+  starts.slice(1).forEach((t, i) => expect(Math.abs(t - starts[i] - 30)).toBeLessThan(1));
 });
 
 test('the tick tuner drives the pen, and its group goes from mixed to all', async ({ page }) => {

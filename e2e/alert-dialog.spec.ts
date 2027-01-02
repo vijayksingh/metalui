@@ -37,15 +37,13 @@ test('the refusal rings out against where the plate stands', async ({ page }) =>
   const dialog = page.getByRole('alertdialog', { name: 'Delete 3 regions?' });
   await expect(dialog).toBeVisible();
   await page.waitForTimeout(600);
-  const xs = await dialog.evaluate(async (el) => {
+  // The shake is stepped through by hand, 10 ms at a time: a slow machine draws too few frames to see it swing past.
+  const xs = await dialog.evaluate((el) => {
     document.querySelector('.mu-alert-dialog-scrim')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-    const out: number[] = [];
-    const t0 = performance.now();
-    await new Promise<void>((done) => {
-      const frame = () => { out.push(new DOMMatrix(getComputedStyle(el).transform).m41); if (performance.now() - t0 < 1300) requestAnimationFrame(frame); else done(); };
-      requestAnimationFrame(frame);
-    });
-    return out;
+    const shake = el.getAnimations().find((a) => a.id === 'mu-refusal')!;
+    shake.pause();
+    const end = Number(shake.effect!.getComputedTiming().endTime);
+    return Array.from({ length: Math.ceil(end / 10) }, (_, i) => { shake.currentTime = i * 10; return new DOMMatrix(getComputedStyle(el).transform).m41; });
   });
   // It leaves a nest aside, swings past where it stands, and comes to rest there.
   expect(Math.max(...xs)).toBeGreaterThan(5);

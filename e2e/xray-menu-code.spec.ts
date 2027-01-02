@@ -58,6 +58,8 @@ async function openSnippetMenu(page: Page, trigger: Locator, zoom: string) {
   await trigger.click();
   const plate = page.locator('.mu-menu-positioner .mu-menu');
   await expect(plate).toBeVisible();
+  // on a slow machine the plate can still be waiting to grow: nothing is moving yet, and it isn't its own size
+  await expect(plate).not.toHaveAttribute('data-starting-style');
   await plate.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
   // the popup is portalled and placed by the library, which keeps writing its place inline as the page moves: for the
   // comparison a stylesheet holds it still, mid-viewport, magnified as the specimen is
