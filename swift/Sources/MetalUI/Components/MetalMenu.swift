@@ -128,14 +128,16 @@ public struct MetalMenuPanel: View {
         .focusEffectDisabled()
         .focused($focused)
         .onAppear {
-            focused = true
             #if os(macOS)
             // Opened by a key, it starts on its first row.
             if MetalInput.shared.byKey { highlighted = choosable.first }
             #endif
         }
-        // A new window takes the keyboard a moment after its contents appear.
-        .task { await Task.yield(); focused = true }
+        .metalTakesKeyboard { focused = true }
+        // The keyboard is on the menu, so a screen reader has to be told which row is lit.
+        .onChange(of: keyed) { _, _ in
+            if let lit = highlighted, items.indices.contains(lit) { AccessibilityNotification.Announcement(items[lit].label).post() }
+        }
         .onHover { if !$0 { highlighted = nil } }
         // A click elsewhere takes focus: the menu closes, nothing runs.
         .onChange(of: focused) { _, now in if !now, !inFloat { onClose() } }
@@ -207,7 +209,8 @@ public struct MetalMenuPanel: View {
         .metalIconInteraction(MetalIconInteraction(isHovered: on, isPressed: false))
         .disabled(item.disabled)
         .opacity(item.disabled ? recipe.scalar("row.disabled") : .one)
-        .onHover { hovering in if hovering && !item.disabled { highlighted = index } }
+        // Only the pointer's own move lights a row. One that scrolls under it while an arrow is held stays as it is.
+        .metalPointerMoves { if $0 != nil, !item.disabled { highlighted = index } }
         .onTapGesture { choose(index) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)

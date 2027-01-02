@@ -575,10 +575,7 @@ private struct MetalNavigationLinks: View {
         .focusEffectDisabled()
         .focused($focused)
         .onKeyPress(phases: [.down, .repeat]) { key($0) }
-        .task(id: entered) {
-            guard entered, !links.isEmpty else { return }
-            // Asked once the panel's window has been told to take the keyboard.
-            await Task.yield()
+        .metalTakesKeyboard(entered && !links.isEmpty) {
             if cursor == nil { cursor = 0 }
             focused = true
         }

@@ -198,8 +198,6 @@ private struct MetalLinkCueField: View {
             .frame(height: recipe.points("regular.height"))
         }
         .overlay { if focused { RoundedRectangle(cornerRadius: recipe.points("regular.radius"), style: .continuous).strokeBorder(MetalShared.focus.color, lineWidth: MetalRing.focusWidth) } }
-        .onAppear { focused = true }
-        // A new window takes the keyboard a moment after its contents appear.
-        .task { await Task.yield(); focused = true }
+        .metalTakesKeyboard { focused = true }
     }
 }

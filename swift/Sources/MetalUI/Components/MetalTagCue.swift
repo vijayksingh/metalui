@@ -65,7 +65,7 @@ private func recentTags(_ tags: [String]) -> [String] {
             }
             if filtered.isEmpty { Text("No recent tags").font(.metal(MetalType.meta)).foregroundStyle(colorway.tokens.ink2.color) }
             else { list }
-        }.onAppear { focused = true }.onChange(of: query) { _, _ in
+        }.metalTakesKeyboard { focused = true }.onChange(of: query) { _, _ in
             highlight = 0
             if let first = filtered.first { proxy.scrollTo(first) }
         } }
@@ -83,7 +83,7 @@ private func recentTags(_ tags: [String]) -> [String] {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .onHover { if $0 { highlight = index } }
+                .metalPointerMoves { if $0 != nil { highlight = index } }
                 .accessibilityLabel(tag)
                 .accessibilityHint(index == highlight ? "Current choice" : "Recent tag")
             }

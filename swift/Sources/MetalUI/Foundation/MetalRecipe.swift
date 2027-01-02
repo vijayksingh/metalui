@@ -53,7 +53,12 @@ private struct MetalInsetShadowShape<Base: Shape>: Shape {
             .insetBy(dx: extent + spread, dy: extent + spread)
             .offsetBy(dx: offset.width, dy: offset.height)
         guard hole.width > .zero, hole.height > .zero else { return path }
-        path.addPath(base.path(in: hole))
+        if let rounded = base as? MetalRounded {
+            // As in CSS, its corners lose what the spread takes.
+            path.addPath(rounded.inset(by: spread).path(in: hole.insetBy(dx: -spread, dy: -spread)))
+        } else {
+            path.addPath(base.path(in: hole))
+        }
         return path
     }
 }
@@ -125,6 +130,8 @@ struct MetalSpreadShape<Base: Shape>: Shape {
     func path(in rect: CGRect) -> Path {
         let r = rect.insetBy(dx: -spread, dy: -spread)
         guard r.width > 0, r.height > 0 else { return Path() }
+        // As in CSS, its corners grow and shrink with the spread, so a hairline around a plate has the plate's own curve.
+        if let rounded = base as? MetalRounded { return rounded.inset(by: -spread).path(in: rect) }
         return base.path(in: r)
     }
 }

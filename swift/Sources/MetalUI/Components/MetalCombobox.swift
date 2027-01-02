@@ -120,11 +120,8 @@ public struct MetalCombobox: View {
             }
             .onChange(of: isEnabled) { _, now in if !now { close() } }
             .onChange(of: asked) { _, _ in if isEnabled { focused = true } }
-            .task {
-                // Asked once the field is in its window: before that there is nothing to give the keyboard to.
-                if takesFocus { focused = true }
-                if startsOpen { show(from: nil) }
-            }
+            .metalTakesKeyboard(takesFocus) { focused = true }
+            .task { if startsOpen { show(from: nil) } }
     }
 
     /// On iOS a field has the keyboard because a finger touched it.

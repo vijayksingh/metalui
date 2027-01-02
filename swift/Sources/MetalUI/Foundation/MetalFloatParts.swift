@@ -40,13 +40,14 @@ struct MetalFloatFit<Content: View>: View {
             .environment(\.layoutDirection, direction)
             .onGeometryChange(for: CGSize.self, of: { $0.size }) { next in take(next) }
             .mask(alignment: held) {
-                RoundedRectangle(cornerRadius: radius, style: .continuous).frame(width: drawn?.width, height: drawn?.height)
+                MetalRounded(radius: radius).frame(width: drawn?.width, height: drawn?.height)
             }
             .background(alignment: held) {
                 Color.clear.frame(width: drawn?.width, height: drawn?.height).metalFloatPlate(radius: radius)
             }
             // The panel is placed by its left edge, so the plate grows from there whichever way the app reads.
             .metalFromLeft()
+            .onAppear { window?.fits = true }
     }
 
     private func take(_ next: CGSize) {
@@ -82,7 +83,8 @@ private struct MetalListRoom<ID: Hashable>: ViewModifier {
                     content
                     // Without its bar, which would take its room from the rows.
                     ScrollView(.vertical, showsIndicators: false) { content }
-                        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+                        .clipShape(MetalRounded(radius: radius))
+                        .onAppear { if let lit { reader.scrollTo(lit) } }
                 }
                 .onChange(of: keyed) { _, _ in if let lit { reader.scrollTo(lit) } }
             }
@@ -110,7 +112,7 @@ extension View {
     /// light a row.
     func metalPointerMoves(_ heard: @escaping (CGPoint?) -> Void) -> some View {
         #if canImport(AppKit)
-        return background { MetalPointerWatch(heard: heard) }
+        return modifier(MetalPointerMoves(heard: heard))
         #else
         return onContinuousHover { phase in
             switch phase {
@@ -143,6 +145,16 @@ extension View {
 }
 
 #if canImport(AppKit)
+private struct MetalPointerMoves: ViewModifier {
+    let heard: (CGPoint?) -> Void
+    @Environment(\.metalSnapshot) private var snapshot
+
+    // A still has no pointer, and can't draw a view of the system's.
+    func body(content: Content) -> some View {
+        content.background { if !snapshot { MetalPointerWatch(heard: heard) } }
+    }
+}
+
 private struct MetalPointerWatch: NSViewRepresentable {
     let heard: (CGPoint?) -> Void
 

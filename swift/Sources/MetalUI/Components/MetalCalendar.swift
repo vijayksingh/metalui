@@ -167,7 +167,7 @@ public struct MetalCalendar: View {
         .padding(recipe.points("self.pad"))
         .foregroundStyle(colorway.tokens.ink.color)
         .accessibilityElement(children: .contain).accessibilityLabel(label)
-        .onAppear { if takesKeyboard { focused = true } }
+        .metalTakesKeyboard(takesKeyboard) { focused = true }
         .onChange(of: firstChosen) { _, next in if let next, monthBinding == nil, next < month || next >= addMonths(month, months) { show(next) } }
     }
     private func stepKey(_ by: Int, turn: MetalMorphTurn) -> some View {

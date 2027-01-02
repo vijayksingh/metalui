@@ -108,21 +108,50 @@ private struct MetalPressStop: ViewModifier {
     }
 }
 
-/// A panel on the Mac is a window of its own, and the focus kept by the view it opens from never reaches it. This one is
-/// kept in the panel.
 private struct MetalPanelFocus: ViewModifier {
     @FocusState private var focused: Bool
 
     func body(content: Content) -> some View {
+        content.focusable().focusEffectDisabled().focused($focused).metalTakesKeyboard { focused = true }
+    }
+}
+
+private struct MetalTakesKeyboard: ViewModifier {
+    let wanted: Bool
+    let ask: () -> Void
+    @Environment(\.metalFloatState) private var panel
+
+    func body(content: Content) -> some View {
         content
-            .focusable().focusEffectDisabled().focused($focused)
-            .onAppear { focused = true }
-            // A new window takes the keyboard a moment after its contents appear.
-            .task { await Task.yield(); focused = true }
+            .onAppear { if wanted { ask() } }
+            .task(id: wanted) {
+                guard wanted else { return }
+                await Task.yield()
+                ask()
+            }
+            .background { if let panel { MetalKeyboardArrives(panel: panel, wanted: wanted, ask: ask) } }
+    }
+}
+
+private struct MetalKeyboardArrives: View {
+    @ObservedObject var panel: MetalFloatState
+    let wanted: Bool
+    let ask: () -> Void
+
+    var body: some View {
+        Color.clear.allowsHitTesting(false).accessibilityHidden(true)
+            .onChange(of: panel.hasKeyboard && wanted, initial: true) { _, now in if now { ask() } }
     }
 }
 
 extension View {
+    /// Asks for the keyboard as it appears, and in a panel again when the panel has it: that is a window of its own, which
+    /// takes the keyboard a moment after its contents appear. What asks keeps its `@FocusState` in the panel. One kept by
+    /// the view the panel opens from belongs to that view's window and does nothing here.
+    func metalTakesKeyboard(_ wanted: Bool = true, _ ask: @escaping () -> Void) -> some View {
+        modifier(MetalTakesKeyboard(wanted: wanted, ask: ask))
+    }
+
     /// For a list in a panel: it has the keyboard as soon as it opens. Put what it does with its keys after this.
     func metalPanelFocus() -> some View { modifier(MetalPanelFocus()) }
 

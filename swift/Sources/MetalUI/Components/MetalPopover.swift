@@ -23,6 +23,9 @@ public enum MetalPopoverAlign: Sendable { case start, center, end }
 ///         TextField("Name", text: $name)
 ///     }
 ///
+/// To put the keyboard in a field of it yourself, keep the field and its `@FocusState` in a view of their own inside
+/// `content`. On the Mac the popover is a window, and focus kept by the view it opens from doesn't reach into it.
+///
 /// The trigger's own action opens and closes it. To hold it open while something is being saved, give it a binding that
 /// doesn't take the change.
 public struct MetalPopover<Trigger: View, Content: View>: View {
@@ -78,7 +81,7 @@ public struct MetalPopover<Trigger: View, Content: View>: View {
                 // Taller than the room beside the trigger, it scrolls: its last button stays in reach.
                 .metalScrollsWhenTall(atMost: .infinity)
         }
-        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .clipShape(MetalRounded(radius: radius))
         .metalFloatPlate(radius: radius)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)

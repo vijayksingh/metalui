@@ -131,6 +131,10 @@ struct MetalFloatPlate: Equatable {
     @Published var corner = CGPoint.zero
     /// The most room there is for the panel.
     @Published var most = CGSize(width: CGFloat.infinity, height: CGFloat.infinity)
+    /// What is typed goes to the panel. It is so a moment after its contents appear.
+    @Published var hasKeyboard = false
+    /// Its plate goes from one size to the next by itself. Any other plate is its new size at once, and so is its shadow.
+    var fits = false
     var reduceMotion = false
     /// Hears every change of the panel's own size.
     var sized: (CGSize) -> Void = { _ in }
@@ -485,8 +489,11 @@ private struct MetalFloatShade: View {
 }
 
 private final class MetalFloatWindow: NSPanel {
-    var takesKeyboard = false
+    var takesKeyboard = false { didSet { if takesKeyboard { since = Date() } } }
     var escaped: () -> Void = {}
+    /// Keys pressed after the panel opened and before anything in it could hear them.
+    private var early: [NSEvent] = []
+    private var since = Date.distantPast
 
     init(level: NSWindow.Level) {
         super.init(contentRect: CGRect(x: 0, y: 0, width: 1, height: 1), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
@@ -507,7 +514,21 @@ private final class MetalFloatWindow: NSPanel {
     /// What is inside hears Escape first; this is what nothing in there wanted.
     override func cancelOperation(_ sender: Any?) { escaped() }
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 { escaped() } else { super.keyDown(with: event) }
+        let escape: UInt16 = 53, tab: UInt16 = 48
+        if event.keyCode == escape { escaped(); return }
+        // Nobody in here has the keyboard yet: SwiftUI hands it over a moment after the window appears, and a second press
+        // of an arrow can be quicker. It goes on to whatever takes the keyboard. Tab is what gives it to something.
+        let waits = firstResponder === self && event.keyCode != tab && early.count < 16 && Date().timeIntervalSince(since) < 0.5
+        if waits { early.append(event) } else { super.keyDown(with: event) }
+    }
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let taken = super.makeFirstResponder(responder)
+        if taken, firstResponder !== self, !early.isEmpty {
+            let keys = early
+            early = []
+            DispatchQueue.main.async { [weak self] in keys.forEach { self?.sendEvent($0) } }
+        }
+        return taken
     }
 }
 
@@ -613,6 +634,7 @@ private struct MetalFloatBridge: NSViewRepresentable {
             if window.isKeyWindow { parent.makeKey() }
             window.takesKeyboard = plan.takesKeyboard
             if plan.takesKeyboard { window.makeKey() }
+            state.hasKeyboard = plan.takesKeyboard
         }
         // The trigger's move and the panel's new size are one move.
         hosting?.layoutSubtreeIfNeeded()
@@ -650,7 +672,10 @@ private struct MetalFloatBridge: NSViewRepresentable {
         place()
         parent.addChildWindow(shade, ordered: .above)
         parent.addChildWindow(window, ordered: .above)
-        if plan.takesKeyboard { window.makeKey() }
+        if plan.takesKeyboard {
+            window.makeKey()
+            state.hasKeyboard = true
+        }
         watch(parent)
         state.open(instant: MetalInput.shared.byKey)
     }
@@ -698,7 +723,7 @@ private struct MetalFloatBridge: NSViewRepresentable {
         }
         // Turned round halfway, it is somewhere between the two, and the window covers that already.
         if !covered.contains(next) { cover(covered.union(next)) }
-        state.put(next, travels: true, slides: plan.slides)
+        state.put(next, travels: plan.slides || state.fits, slides: plan.slides)
         tidying = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .metalWait(MetalSprings.settle.duration))
             guard !Task.isCancelled, let self, !self.left else { return }
@@ -763,7 +788,12 @@ private struct MetalFloatBridge: NSViewRepresentable {
         guard let window else { return }
         window.ignoresMouseEvents = true
         // Only if it still has the keyboard: the next panel may have taken it already.
-        if window.isKeyWindow { window.parent?.makeKey() }
+        if window.isKeyWindow {
+            // Two panels can close at once, and one that is closing can't take it.
+            var back = window.parent
+            while let panel = back as? MetalFloatWindow, !panel.takesKeyboard { back = panel.parent }
+            back?.makeKey()
+        }
         window.takesKeyboard = false
         // This keeps the panel until it has faded: nothing else holds on to it now.
         Task { @MainActor in
@@ -815,6 +845,15 @@ private final class MetalFloatLayer: UIView {
     var takesKeyboard = false
     override var canBecomeFirstResponder: Bool { takesKeyboard }
     @objc private func escaped() { close() }
+    /// VoiceOver's own way out of what is open.
+    override func accessibilityPerformEscape() -> Bool { close(); return true }
+
+    /// VoiceOver reads the panel in front and nothing behind it. A tooltip or a list under a field is read with the rest.
+    static func readInFront(of window: UIWindow?, without gone: MetalFloatLayer? = nil) {
+        let open = window?.subviews.compactMap { $0 as? MetalFloatLayer }.filter { $0 !== gone } ?? []
+        let front = open.last { $0.takesKeyboard }
+        open.forEach { $0.accessibilityViewIsModal = $0 === front }
+    }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         if let panel = subviews.first, panel.frame.contains(point) {
@@ -899,7 +938,11 @@ private struct MetalFloatBridge: UIViewRepresentable {
         guard let layer else { open(in: window); return }
         layer.closesOutside = plan.closesOutside
         layer.takesPointer = plan.takesPointer
-        layer.takesKeyboard = plan.takesKeyboard
+        if layer.takesKeyboard != plan.takesKeyboard {
+            layer.takesKeyboard = plan.takesKeyboard
+            MetalFloatLayer.readInFront(of: window)
+            state.hasKeyboard = plan.takesKeyboard
+        }
         place()
     }
 
@@ -929,7 +972,13 @@ private struct MetalFloatBridge: UIViewRepresentable {
         place()
         layer.takesKeyboard = plan.takesKeyboard
         // So that Escape is heard before anything in the panel is typed in.
-        if plan.takesKeyboard { layer.becomeFirstResponder() }
+        if plan.takesKeyboard {
+            layer.becomeFirstResponder()
+            // What asks for the keyboard in there asks after the layer, or the layer would keep it.
+            state.hasKeyboard = true
+            MetalFloatLayer.readInFront(of: window)
+            UIAccessibility.post(notification: .screenChanged, argument: hosting.view)
+        }
         state.open(instant: false)
     }
 
@@ -971,7 +1020,16 @@ private struct MetalFloatBridge: UIViewRepresentable {
         left = true
         if let typing { NotificationCenter.default.removeObserver(typing) }
         typing = nil
-        layer?.isUserInteractionEnabled = false
+        if let layer {
+            layer.isUserInteractionEnabled = false
+            MetalFloatLayer.readInFront(of: layer.window, without: layer)
+            layer.accessibilityElementsHidden = true
+            if layer.takesKeyboard {
+                layer.takesKeyboard = false
+                layer.resignFirstResponder()
+                UIAccessibility.post(notification: .screenChanged, argument: nil)
+            }
+        }
         Task { @MainActor in
             self.state.leave()
             try? await Task.sleep(for: .metalWait(MetalMotionTokens.vanish))

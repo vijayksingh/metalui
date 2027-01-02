@@ -82,7 +82,8 @@ public struct MetalSelect<Value: Hashable>: View {
 
     private func show() {
         open = true
-        highlighted = selection.map { MetalNth($0) } ?? enabledRows.first?.id
+        // A choice that can't be made any more isn't lit: Return would do nothing.
+        highlighted = (enabledRows.first { $0.element.value == selection } ?? enabledRows.first)?.id
     }
 
     public var body: some View {
@@ -116,6 +117,11 @@ public struct MetalSelect<Value: Hashable>: View {
         .metalKeyboardStop(press: show)
         .focused($triggerFocused)
         .focusEffectDisabled()
+        .onKeyPress(keys: [.downArrow, .upArrow], phases: .down) { _ in
+            guard !open else { return .ignored }
+            show()
+            return .handled
+        }
         .onHover { hovering = $0 }
         .background {
             ZStack {
@@ -178,6 +184,10 @@ public struct MetalSelect<Value: Hashable>: View {
         .metalAnimation(.chrome, value: highlighted)
         .metalPanelFocus()
         .task { await Task.yield(); keyed += 1 }
+        // The keyboard is on the list, so a screen reader has to be told which row is lit.
+        .onChange(of: keyed) { _, _ in
+            if let lit = enabledRows.first(where: { $0.id == highlighted }) { AccessibilityNotification.Announcement(lit.element.label).post() }
+        }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
         .onKeyPress(.home) { highlighted = enabledRows.first?.id; keyed += 1; return .handled }
@@ -208,7 +218,8 @@ public struct MetalSelect<Value: Hashable>: View {
                 MetalTickGlyph(mark: selection == option.value ? .tick : nil, side: select.points("mark.glyph"),
                                color: colorway.tokens.ink.color)
                     .frame(width: select.points("mark.slot"))
-                if let lead = option.lead { MetalIcon(lead, size: recipe.points("row.glyph")) }
+                    .accessibilityHidden(true)
+                if let lead = option.lead { MetalIcon(lead, size: recipe.points("row.glyph")).accessibilityHidden(true) }
                 Text(option.label).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(recipe.font("row.font"))
@@ -223,7 +234,9 @@ public struct MetalSelect<Value: Hashable>: View {
         .buttonStyle(.plain)
         .disabled(option.disabled)
         .opacity(option.disabled ? recipe.scalar("row.disabled") : .one)
-        .onHover { if $0 && !option.disabled { highlighted = entry.id } }
+        // The list is the keyboard's one stop, and the arrows go from row to row.
+        .focusable(false)
+        .metalPointerMoves { if $0 != nil, !option.disabled { highlighted = entry.id } }
         .accessibilityAddTraits(selection == option.value ? [.isSelected] : [])
     }
 

@@ -15,7 +15,9 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 ### Fixed
 
 - A link in running text can be changed to a longer address again, up to what its `footprint` allows. 0.7.0 refused one that needed more room than the link took up already.
-- SwiftUI on the Mac: the arrow keys, Return and typed letters work in an open menu, select, menu bar, navigation panel, person cue and the fold of a path. In 0.7.0 they did nothing there. The address field of a link cue has the keyboard as soon as it opens.
+- SwiftUI on the Mac: the arrow keys, Return and typed letters work in an open menu, select, menu bar, navigation panel, person cue and the fold of a path. In 0.7.0 they did nothing there. The address field of a link cue, the calendar of a date picker and the search of recent tags have the keyboard as soon as they open, and a key pressed while a panel is still opening isn't lost.
+- SwiftUI: the up and down arrows open a select that has the keyboard. A row that scrolls under a still pointer no longer takes the highlight from the arrow keys.
+- SwiftUI: VoiceOver says which row of a menu, select or person cue the keys are on. On iPhone and iPad it reads an open panel and not what is behind it.
 - SwiftUI: a text area with more lines than it shows draws its last line. It was left blank until someone wrote in it.
 - SwiftUI: an island that has the keyboard shows its ring, and the corners of a low popover no longer have a grey edge.
 - SwiftUI, in an app that reads from right to left: the arrow of a sorted table column points up or down.

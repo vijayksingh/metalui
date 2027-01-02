@@ -104,6 +104,10 @@ public struct MetalPersonCue: View {
         .metalAnimation(.settle, value: highlighted)
         .metalPanelFocus()
         .task { await Task.yield(); keyed += 1 }
+        // The keyboard is on the list, so a screen reader has to be told which row is lit.
+        .onChange(of: keyed) { _, _ in
+            if let lit = available.first(where: { $0.value == highlighted }) { AccessibilityNotification.Announcement(lit.label ?? lit.value).post() }
+        }
         .onKeyPress(.downArrow) { move(1); keyed += 1; return .handled }
         .onKeyPress(.upArrow) { move(-1); keyed += 1; return .handled }
         .onKeyPress(.home) { highlighted = available.first?.value; keyed += 1; return .handled }
@@ -140,7 +144,9 @@ public struct MetalPersonCue: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain).disabled(choice.disabled).opacity(choice.disabled ? recipe.scalar("row.disabled") : .one)
-        .onHover { if $0 && !choice.disabled { highlighted = choice.value } }
+        // The list is the keyboard's one stop, and the arrows go from row to row.
+        .focusable(false)
+        .metalPointerMoves { if $0 != nil, !choice.disabled { highlighted = choice.value } }
         .accessibilityLabel(choice.label.map { $0 == choice.value ? choice.value : "\($0) (\(choice.value))" } ?? choice.value)
         .accessibilityAddTraits(value == choice.value ? [.isSelected] : [])
     }
