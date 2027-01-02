@@ -181,6 +181,17 @@ private final class MetalPointerView: NSView {
 
     override var isFlipped: Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        appeared = NSEvent.mouseLocation
+    }
+    /// Where the pointer was when this came into its window.
+    private var appeared = NSPoint.zero
+    /// The pointer came in, and may have stopped at once. Or this came in under the pointer, which is not the same.
+    override func mouseEntered(with event: NSEvent) {
+        let at = NSEvent.mouseLocation
+        if at != appeared, at != MetalInput.shared.rested { heard(convert(event.locationInWindow, from: nil)) }
+    }
     override func mouseMoved(with event: NSEvent) { heard(convert(event.locationInWindow, from: nil)) }
     override func mouseExited(with event: NSEvent) { heard(nil) }
 }

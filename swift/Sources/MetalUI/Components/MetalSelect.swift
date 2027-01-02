@@ -184,21 +184,16 @@ public struct MetalSelect<Value: Hashable>: View {
         .metalAnimation(.chrome, value: highlighted)
         .metalPanelFocus()
         .task { await Task.yield(); keyed += 1 }
-        // The keyboard is on the list, so a screen reader has to be told which row is lit.
-        .onChange(of: keyed) { _, _ in
-            if let lit = enabledRows.first(where: { $0.id == highlighted }) { AccessibilityNotification.Announcement(lit.element.label).post() }
-        }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
-        .onKeyPress(.home) { highlighted = enabledRows.first?.id; keyed += 1; return .handled }
-        .onKeyPress(.end) { highlighted = enabledRows.last?.id; keyed += 1; return .handled }
-        .onKeyPress(.return) { choose(); return .handled }
-        .onKeyPress(.space) { choose(); return .handled }
+        .onKeyPress(.home) { light(enabledRows.first); return .handled }
+        .onKeyPress(.end) { light(enabledRows.last); return .handled }
+        .onKeyPress(.return) { choose(highlighted); return .handled }
+        .onKeyPress(.space) { choose(highlighted); return .handled }
         .onKeyPress(.escape) { open = false; return .handled }
         .onKeyPress { press in
             guard let character = press.characters.first, character.isLetter || character.isNumber, press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
-            highlighted = enabledRows.first { $0.element.label.localizedLowercase.hasPrefix(String(character).localizedLowercase) }?.id ?? highlighted
-            keyed += 1
+            light(enabledRows.first { $0.element.label.localizedLowercase.hasPrefix(String(character).localizedLowercase) })
             return .handled
         }
         .accessibilityElement(children: .contain)
@@ -212,7 +207,7 @@ public struct MetalSelect<Value: Hashable>: View {
         let on = highlighted == entry.id
         return Button {
             highlighted = entry.id
-            choose()
+            choose(entry.id)
         } label: {
             HStack(spacing: recipe.points("row.gap")) {
                 MetalTickGlyph(mark: selection == option.value ? .tick : nil, side: select.points("mark.glyph"),
@@ -240,20 +235,28 @@ public struct MetalSelect<Value: Hashable>: View {
         .accessibilityAddTraits(selection == option.value ? [.isSelected] : [])
     }
 
-    private func move(_ step: Int) {
+    /// Lights the row a key went to and brings it into view. The keyboard is on the list, so a screen reader has to be told
+    /// which row that is.
+    private func light(_ row: Row?) {
+        guard let row else { return }
+        highlighted = row.id
         keyed += 1
+        AccessibilityNotification.Announcement(row.element.label).post()
+    }
+
+    private func move(_ step: Int) {
         let enabled = enabledRows
         guard !enabled.isEmpty else { return }
         guard let index = enabled.firstIndex(where: { $0.id == highlighted }) else {
-            highlighted = step > .zero ? enabled.first?.id : enabled.last?.id
+            light(step > .zero ? enabled.first : enabled.last)
             return
         }
-        highlighted = enabled[min(max(index + step, .zero), enabled.count - 1)].id
+        light(enabled[min(max(index + step, .zero), enabled.count - 1)])
     }
 
-    private func choose() {
-        guard let highlighted, enabledRows.contains(where: { $0.id == highlighted }) else { return }
-        selection = highlighted.value
+    private func choose(_ row: MetalNth<Value>?) {
+        guard let row, enabledRows.contains(where: { $0.id == row }) else { return }
+        selection = row.value
         open = false
     }
 }

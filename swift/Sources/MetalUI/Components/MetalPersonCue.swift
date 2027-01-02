@@ -104,24 +104,19 @@ public struct MetalPersonCue: View {
         .metalAnimation(.settle, value: highlighted)
         .metalPanelFocus()
         .task { await Task.yield(); keyed += 1 }
-        // The keyboard is on the list, so a screen reader has to be told which row is lit.
-        .onChange(of: keyed) { _, _ in
-            if let lit = available.first(where: { $0.value == highlighted }) { AccessibilityNotification.Announcement(lit.label ?? lit.value).post() }
-        }
-        .onKeyPress(.downArrow) { move(1); keyed += 1; return .handled }
-        .onKeyPress(.upArrow) { move(-1); keyed += 1; return .handled }
-        .onKeyPress(.home) { highlighted = available.first?.value; keyed += 1; return .handled }
-        .onKeyPress(.end) { highlighted = available.metalFirsts { $0.value }.last?.value; keyed += 1; return .handled }
-        .onKeyPress(.return) { choose(); return .handled }
-        .onKeyPress(.space) { choose(); return .handled }
+        .onKeyPress(.downArrow) { move(1); return .handled }
+        .onKeyPress(.upArrow) { move(-1); return .handled }
+        .onKeyPress(.home) { light(available.first); return .handled }
+        .onKeyPress(.end) { light(available.metalFirsts { $0.value }.last); return .handled }
+        .onKeyPress(.return) { choose(highlighted); return .handled }
+        .onKeyPress(.space) { choose(highlighted); return .handled }
         .onKeyPress(.escape) { cancel(); return .handled }
         .onKeyPress { press in
             guard press.characters.first?.isLetter == true, press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
-            keyed += 1
             let now = Date(); if now.timeIntervalSince(lastKey) > MetalSpringClass.release.spring.duration { prefix = "" }; lastKey = now
             prefix += press.characters.localizedLowercase
-            if let match = available.first(where: { ($0.label ?? $0.value).localizedLowercase.hasPrefix(prefix) }) { highlighted = match.value }
-            else { prefix = press.characters.localizedLowercase; highlighted = available.first { ($0.label ?? $0.value).localizedLowercase.hasPrefix(prefix) }?.value ?? highlighted }
+            if let match = available.first(where: { ($0.label ?? $0.value).localizedLowercase.hasPrefix(prefix) }) { light(match) }
+            else { prefix = press.characters.localizedLowercase; light(available.first { ($0.label ?? $0.value).localizedLowercase.hasPrefix(prefix) }) }
             return .handled
         }
         .accessibilityElement(children: .contain).accessibilityLabel(label)
@@ -130,7 +125,7 @@ public struct MetalPersonCue: View {
     private func row(_ choice: MetalPersonCueChoice) -> some View {
         let recipe = MetalRecipes.menu
         return Button {
-            highlighted = choice.value; choose()
+            highlighted = choice.value; choose(choice.value)
         } label: {
             HStack(spacing: recipe.points("row.gap")) {
                 avatar(choice).frame(width: recipe.points("row.glyph"), height: recipe.points("row.glyph")).accessibilityHidden(true)
@@ -155,15 +150,23 @@ public struct MetalPersonCue: View {
         guard mutable, onBegin() else { return }
         original = value; highlighted = available.first(where: { $0.value == value })?.value ?? available.first?.value; prefix = ""; open = true
     }
+    /// Lights the person a key went to and brings them into view. The keyboard is on the list, so a screen reader has to be
+    /// told who that is.
+    private func light(_ choice: MetalPersonCueChoice?) {
+        guard let choice else { return }
+        highlighted = choice.value
+        keyed += 1
+        AccessibilityNotification.Announcement(choice.label ?? choice.value).post()
+    }
     private func move(_ step: Int) {
         let people = available.metalFirsts { $0.value }
         guard !people.isEmpty else { return }
         let index = people.firstIndex { $0.value == highlighted } ?? .zero
-        highlighted = people[min(max(index + step, .zero), people.count - 1)].value
+        light(people[min(max(index + step, .zero), people.count - 1)])
     }
-    private func choose() {
-        guard original != nil, let highlighted, available.contains(where: { $0.value == highlighted }) else { return }
-        if highlighted != value && !onChange(highlighted) { cancel(); return }
+    private func choose(_ name: String?) {
+        guard original != nil, let name, available.contains(where: { $0.value == name }) else { return }
+        if name != value && !onChange(name) { cancel(); return }
         original = nil; open = false; onCommit()
     }
     private func cancel() {

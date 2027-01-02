@@ -75,6 +75,8 @@ public struct MetalMenuPanel: View {
     @Environment(\.metalInFloat) private var inFloat
     @State private var highlighted: Int?
     @State private var keyed = 0
+    /// The pointer lit the row, so it goes dark when the pointer leaves. A row the keys went to stays lit.
+    @State private var pointed = false
     @FocusState private var focused: Bool
     @Namespace private var glide
 
@@ -134,23 +136,18 @@ public struct MetalMenuPanel: View {
             #endif
         }
         .metalTakesKeyboard { focused = true }
-        // The keyboard is on the menu, so a screen reader has to be told which row is lit.
-        .onChange(of: keyed) { _, _ in
-            if let lit = highlighted, items.indices.contains(lit) { AccessibilityNotification.Announcement(items[lit].label).post() }
-        }
-        .onHover { if !$0 { highlighted = nil } }
+        .onHover { if !$0, pointed { highlighted = nil } }
         // A click elsewhere takes focus: the menu closes, nothing runs.
         .onChange(of: focused) { _, now in if !now, !inFloat { onClose() } }
         .onKeyPress(.downArrow) { move(1); return .handled }
         .onKeyPress(.upArrow) { move(-1); return .handled }
-        .onKeyPress(.home) { highlighted = choosable.first; keyed += 1; return .handled }
-        .onKeyPress(.end) { highlighted = choosable.last; keyed += 1; return .handled }
+        .onKeyPress(.home) { light(choosable.first); return .handled }
+        .onKeyPress(.end) { light(choosable.last); return .handled }
         .onKeyPress(.return) { choose(highlighted); return .handled }
         .onKeyPress(.space) { choose(highlighted); return .handled }
         .onKeyPress { press in
             guard let character = press.characters.first, character.isLetter || character.isNumber, press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
-            highlighted = choosable.first { items[$0].label.localizedLowercase.hasPrefix(String(character).localizedLowercase) } ?? highlighted
-            keyed += 1
+            light(choosable.first { items[$0].label.localizedLowercase.hasPrefix(String(character).localizedLowercase) })
             return .handled
         }
         .onKeyPress(.escape) { onClose(); return .handled }
@@ -158,15 +155,24 @@ public struct MetalMenuPanel: View {
         .accessibilityLabel(heading ?? "Menu")
     }
 
-    private func move(_ by: Int) {
+    /// Lights the row a key went to and brings it into view. The keyboard is on the menu, so a screen reader has to be told
+    /// which row that is.
+    private func light(_ index: Int?) {
+        guard let index else { return }
+        highlighted = index
+        pointed = false
         keyed += 1
+        AccessibilityNotification.Announcement(items[index].label).post()
+    }
+
+    private func move(_ by: Int) {
         let rows = choosable
         guard !rows.isEmpty else { return }
         guard let current = highlighted, let at = rows.firstIndex(of: current) else {
-            highlighted = by > 0 ? rows.first : rows.last
+            light(by > 0 ? rows.first : rows.last)
             return
         }
-        highlighted = rows[min(max(at + by, 0), rows.count - 1)]
+        light(rows[min(max(at + by, 0), rows.count - 1)])
     }
 
     private func choose(_ index: Int?) {
@@ -210,7 +216,7 @@ public struct MetalMenuPanel: View {
         .disabled(item.disabled)
         .opacity(item.disabled ? recipe.scalar("row.disabled") : .one)
         // Only the pointer's own move lights a row. One that scrolls under it while an arrow is held stays as it is.
-        .metalPointerMoves { if $0 != nil, !item.disabled { highlighted = index } }
+        .metalPointerMoves { if $0 != nil, !item.disabled { highlighted = index; pointed = true } }
         .onTapGesture { choose(index) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)

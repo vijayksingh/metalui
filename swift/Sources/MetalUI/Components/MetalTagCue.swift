@@ -83,6 +83,8 @@ private func recentTags(_ tags: [String]) -> [String] {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                // The field keeps the keyboard, and its arrows go from row to row.
+                .focusable(false)
                 .metalPointerMoves { if $0 != nil { highlight = index } }
                 .accessibilityLabel(tag)
                 .accessibilityHint(index == highlight ? "Current choice" : "Recent tag")

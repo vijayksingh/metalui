@@ -34,6 +34,8 @@ extension EnvironmentValues {
 @MainActor final class MetalInput: ObservableObject {
     static let shared = MetalInput()
     @Published private(set) var byKey: Bool
+    /// Where the pointer lay at the last key, on the screen. What a key brings under it there isn't pointed at.
+    private(set) var rested = CGPoint.zero
     private var monitor: Any?
 
     private init() {
@@ -42,7 +44,10 @@ extension EnvironmentValues {
         // Kept for as long as the app runs, and it lets every event through.
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]) { [weak self] event in
             if event.type != .keyDown { self?.used(key: false) }
-            else if event.modifierFlags.isDisjoint(with: [.command, .control]) { self?.used(key: true) }
+            else if event.modifierFlags.isDisjoint(with: [.command, .control]) {
+                self?.rested = NSEvent.mouseLocation
+                self?.used(key: true)
+            }
             return event
         }
         #else

@@ -515,20 +515,30 @@ private final class MetalFloatWindow: NSPanel {
     override func cancelOperation(_ sender: Any?) { escaped() }
     override func keyDown(with event: NSEvent) {
         let escape: UInt16 = 53, tab: UInt16 = 48
-        if event.keyCode == escape { escaped(); return }
+        if event.keyCode == escape { early = []; escaped(); return }
         // Nobody in here has the keyboard yet: SwiftUI hands it over a moment after the window appears, and a second press
         // of an arrow can be quicker. It goes on to whatever takes the keyboard. Tab is what gives it to something.
-        let waits = firstResponder === self && event.keyCode != tab && early.count < 16 && Date().timeIntervalSince(since) < 0.5
+        let waits = opening && firstResponder === self && event.keyCode != tab && event.modifierFlags.isDisjoint(with: [.command, .control])
         if waits { early.append(event) } else { super.keyDown(with: event) }
     }
+    private var opening: Bool { Date().timeIntervalSince(since) < 1 }
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         let taken = super.makeFirstResponder(responder)
-        if taken, firstResponder !== self, !early.isEmpty {
-            let keys = early
-            early = []
-            DispatchQueue.main.async { [weak self] in keys.forEach { self?.sendEvent($0) } }
-        }
+        // SwiftUI may be in the middle of an update here, so what was pressed follows after it.
+        if taken, firstResponder !== self, !early.isEmpty { DispatchQueue.main.async { [weak self] in self?.pass() } }
         return taken
+    }
+    override func sendEvent(_ event: NSEvent) {
+        // The next key mustn't overtake the ones before it.
+        if event.type == .keyDown, firstResponder !== self { pass() }
+        super.sendEvent(event)
+    }
+    /// What was pressed early goes to what has the keyboard now. A key that closes the panel is the last one, and where
+    /// nothing took the keyboard in time they are dropped: later they would land on something else.
+    private func pass() {
+        let keys = opening ? early : []
+        early = []
+        for key in keys where takesKeyboard { super.sendEvent(key) }
     }
 }
 
@@ -814,9 +824,10 @@ private struct MetalFloatBridge: NSViewRepresentable {
         left = true
         unwatch()
         for gone in [window, shade].compactMap({ $0 }) {
+            // A panel opened from this one closes with its contents, and finds its way back to the app's window by this one.
+            gone.contentView = nil
             gone.parent?.removeChildWindow(gone)
             gone.orderOut(nil)
-            gone.contentView = nil
         }
         window = nil
         shade = nil
@@ -846,13 +857,18 @@ private final class MetalFloatLayer: UIView {
     override var canBecomeFirstResponder: Bool { takesKeyboard }
     @objc private func escaped() { close() }
     /// VoiceOver's own way out of what is open.
-    override func accessibilityPerformEscape() -> Bool { close(); return true }
+    override func accessibilityPerformEscape() -> Bool {
+        guard takesKeyboard else { return false }
+        close()
+        return true
+    }
 
     /// VoiceOver reads the panel in front and nothing behind it. A tooltip or a list under a field is read with the rest.
-    static func readInFront(of window: UIWindow?, without gone: MetalFloatLayer? = nil) {
-        let open = window?.subviews.compactMap { $0 as? MetalFloatLayer }.filter { $0 !== gone } ?? []
+    @discardableResult static func readInFront(of window: UIWindow?) -> MetalFloatLayer? {
+        let open = window?.subviews.compactMap { $0 as? MetalFloatLayer } ?? []
         let front = open.last { $0.takesKeyboard }
         open.forEach { $0.accessibilityViewIsModal = $0 === front }
+        return front
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
@@ -940,6 +956,7 @@ private struct MetalFloatBridge: UIViewRepresentable {
         layer.takesPointer = plan.takesPointer
         if layer.takesKeyboard != plan.takesKeyboard {
             layer.takesKeyboard = plan.takesKeyboard
+            if plan.takesKeyboard { layer.becomeFirstResponder() } else { layer.resignFirstResponder() }
             MetalFloatLayer.readInFront(of: window)
             state.hasKeyboard = plan.takesKeyboard
         }
@@ -1022,12 +1039,14 @@ private struct MetalFloatBridge: UIViewRepresentable {
         typing = nil
         if let layer {
             layer.isUserInteractionEnabled = false
-            MetalFloatLayer.readInFront(of: layer.window, without: layer)
             layer.accessibilityElementsHidden = true
             if layer.takesKeyboard {
                 layer.takesKeyboard = false
                 layer.resignFirstResponder()
-                UIAccessibility.post(notification: .screenChanged, argument: nil)
+                // A month list closes over its date picker: that one is in front again.
+                let front = MetalFloatLayer.readInFront(of: layer.window)
+                front?.becomeFirstResponder()
+                UIAccessibility.post(notification: .screenChanged, argument: front)
             }
         }
         Task { @MainActor in
