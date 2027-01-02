@@ -9,7 +9,7 @@
       "title": "MetalUI tokens",
       "description": "Soft Hardware colorways (bone, graphite), materials, caps and springs as --mu-* custom properties, and the Tailwind v4 theme built on them. Every component needs it; it installs @unlocalhosted/metalui and imports its tokens.css and theme.css into your global CSS.",
       "dependencies": [
-        "@unlocalhosted/metalui@^0.7.0"
+        "@unlocalhosted/metalui@^0.7.1"
       ],
       "css": {
         "@import \"@unlocalhosted/metalui/tokens.css\"": {},
@@ -4831,7 +4831,7 @@
       "title": "AI composer",
       "description": "A chat block: a composer that grows, attachments, a model choice, and replies that stream in word by word with stop, copy and retry.",
       "dependencies": [
-        "@unlocalhosted/metalui@^0.7.0"
+        "@unlocalhosted/metalui@^0.7.1"
       ],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -4843,7 +4843,7 @@
           "target": "components/metalui/screens/ai-composer/ai-composer.tsx"
         }
       ],
-      "docs": "Docs: https://metalui.dev/blocks/ai-composer. Import it from components/metalui/screens/ai-composer/ai-composer. Needs @unlocalhosted/metalui@^0.7.0."
+      "docs": "Docs: https://metalui.dev/blocks/ai-composer. Import it from components/metalui/screens/ai-composer/ai-composer. Needs @unlocalhosted/metalui@^0.7.1."
     },
     {
       "name": "block-availability-picker",
@@ -4851,7 +4851,7 @@
       "title": "Availability picker",
       "description": "A booking block: a host, a call length, a calendar of the next six weeks, the day's free times re-labelled by time zone, and Confirm to Booked.",
       "dependencies": [
-        "@unlocalhosted/metalui@^0.7.0"
+        "@unlocalhosted/metalui@^0.7.1"
       ],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -4863,7 +4863,7 @@
           "target": "components/metalui/screens/availability-picker/availability-picker.tsx"
         }
       ],
-      "docs": "Docs: https://metalui.dev/blocks/availability-picker. Import it from components/metalui/screens/availability-picker/availability-picker. Needs @unlocalhosted/metalui@^0.7.0."
+      "docs": "Docs: https://metalui.dev/blocks/availability-picker. Import it from components/metalui/screens/availability-picker/availability-picker. Needs @unlocalhosted/metalui@^0.7.1."
     },
     {
       "name": "block-settings",
@@ -4871,7 +4871,7 @@
       "title": "Settings",
       "description": "A settings block: profile fields validated on blur and save, notification switches, a colorway and density, and a save bar that counts unsaved changes.",
       "dependencies": [
-        "@unlocalhosted/metalui@^0.7.0"
+        "@unlocalhosted/metalui@^0.7.1"
       ],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -4883,7 +4883,7 @@
           "target": "components/metalui/screens/settings/settings.tsx"
         }
       ],
-      "docs": "Docs: https://metalui.dev/blocks/settings. Import it from components/metalui/screens/settings/settings. Needs @unlocalhosted/metalui@^0.7.0."
+      "docs": "Docs: https://metalui.dev/blocks/settings. Import it from components/metalui/screens/settings/settings. Needs @unlocalhosted/metalui@^0.7.1."
     },
     {
       "name": "block-share-panel",
@@ -4891,7 +4891,7 @@
       "title": "Share panel",
       "description": "A sharing block: drop files that upload with progress, invite people by email with a permission, and turn on and copy a share link.",
       "dependencies": [
-        "@unlocalhosted/metalui@^0.7.0"
+        "@unlocalhosted/metalui@^0.7.1"
       ],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -4903,7 +4903,7 @@
           "target": "components/metalui/screens/share-panel/share-panel.tsx"
         }
       ],
-      "docs": "Docs: https://metalui.dev/blocks/share-panel. Import it from components/metalui/screens/share-panel/share-panel. Needs @unlocalhosted/metalui@^0.7.0."
+      "docs": "Docs: https://metalui.dev/blocks/share-panel. Import it from components/metalui/screens/share-panel/share-panel. Needs @unlocalhosted/metalui@^0.7.1."
     },
     {
       "name": "block-studio-week",
@@ -4912,7 +4912,7 @@
       "description": "One week of a canvas workspace on a dot matrix, hour by hour, with readouts for notes, regions, confirmed cues and time in the past, and the recognizer by kind.",
       "dependencies": [
         "@base-ui/react@^1.8.0",
-        "@unlocalhosted/metalui@^0.7.0"
+        "@unlocalhosted/metalui@^0.7.1"
       ],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -4924,7 +4924,7 @@
           "target": "components/metalui/screens/studio-week/studio-week.tsx"
         }
       ],
-      "docs": "Docs: https://metalui.dev/blocks/studio-week. Import it from components/metalui/screens/studio-week/studio-week. Needs @unlocalhosted/metalui@^0.7.0."
+      "docs": "Docs: https://metalui.dev/blocks/studio-week. Import it from components/metalui/screens/studio-week/studio-week. Needs @unlocalhosted/metalui@^0.7.1."
     },
     {
       "name": "block-task-inbox",
@@ -4932,7 +4932,7 @@
       "title": "Task inbox",
       "description": "A task list block: search and views, a tick that settles a task into Done, multi-select with a tool strip to complete, assign, snooze or delete, and Undo.",
       "dependencies": [
-        "@unlocalhosted/metalui@^0.7.0"
+        "@unlocalhosted/metalui@^0.7.1"
       ],
       "registryDependencies": [
         "https://metalui.dev/r/tokens.json"
@@ -4944,7 +4944,7 @@
           "target": "components/metalui/screens/task-inbox/task-inbox.tsx"
         }
       ],
-      "docs": "Docs: https://metalui.dev/blocks/task-inbox. Import it from components/metalui/screens/task-inbox/task-inbox. Needs @unlocalhosted/metalui@^0.7.0."
+      "docs": "Docs: https://metalui.dev/blocks/task-inbox. Import it from components/metalui/screens/task-inbox/task-inbox. Needs @unlocalhosted/metalui@^0.7.1."
     }
   ]
 }

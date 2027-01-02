@@ -4,6 +4,8 @@ All notable changes to `@unlocalhosted/metalui`. The format follows [Keep a Chan
 
 ## Unreleased
 
+## 0.7.1 - 2027-01-02
+
 ### Added
 
 - SwiftUI: `metalPanels(keep: \.yourSetting)` passes an `EnvironmentKey` of your own on to menus, popovers and everything else that opens in a panel. Language, reading direction, text size, colorway and your model objects go along by themselves.
