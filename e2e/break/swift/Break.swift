@@ -35,6 +35,8 @@ struct Try {
     let keys: [UInt16]
     /// Where the pointer rests, for what shows itself under it.
     let hover: CGPoint?
+    /// Where the pointer goes once the clicks have opened something, before the keys.
+    let over: CGPoint?
     /// Words that must be read off the picture: rows sharing an id were dropped once, and no picture looked wrong for it.
     let shows: [String]
     /// Words that must not be there, and the most height it may take.
@@ -175,8 +177,8 @@ enum Break {
     nonisolated(unsafe) static var beat = Date()
     static var colorway = MetalColorway.bone, seed = 1, steps = 16, lane = 0, lanes = 1, after = false, layers = false, screen = false, mirrored = false, settle = 0.12
 
-    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, drag: CGPoint? = nil, keys: [UInt16] = [], hover: CGPoint? = nil, shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, ring: Bool? = nil, @ViewBuilder _ make: @escaping @MainActor () -> V) {
-        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, to: drag, keys: keys, hover: hover, shows: shows, lacks: lacks, within: within, ring: ring, make: { AnyView(make()) }))
+    static func add<V: View>(_ component: String, _ what: String, use: Bool = true, click: CGPoint? = nil, then: CGPoint? = nil, drag: CGPoint? = nil, keys: [UInt16] = [], hover: CGPoint? = nil, over: CGPoint? = nil, shows: [String] = [], lacks: [String] = [], within: CGFloat = .infinity, ring: Bool? = nil, @ViewBuilder _ make: @escaping @MainActor () -> V) {
+        tries.append(Try(name: "\(component) / \(what)", use: use, clicks: [click, then].compactMap { $0 }, to: drag, keys: keys, hover: hover, over: over, shows: shows, lacks: lacks, within: within, ring: ring, make: { AnyView(make()) }))
     }
 
     static func main() {
@@ -278,7 +280,11 @@ enum Break {
         spin(settle)
         // Where a try has both, the pointer comes to rest first, as it does before anyone presses.
         if let hover = one.hover { rest(host, desk, hover) }
-        if !one.clicks.isEmpty { press(desk, one.clicks, one.to, one.keys) }
+        if !one.clicks.isEmpty { press(desk, one.clicks, one.to, one.over == nil ? one.keys : []) }
+        if let over = one.over {
+            roam(desk, over)
+            press(desk, [], nil, one.keys)
+        }
         if after, one.use { play(desk, seen.size, UInt64(index + 1) &+ UInt64(seed) &* 7919) }
         var faults: [String] = [], read: [String] = []
         let size = seen.size
@@ -379,6 +385,18 @@ enum Break {
                 watchers(of: host, at: spot).forEach { $0.mouseMoved(with: event) }
             }
             spin(0.08, hiding: desk)
+        }
+    }
+
+    /// The pointer moves over whatever lies at a point, an open panel too.
+    private static func roam(_ desk: NSWindow, _ at: CGPoint) {
+        for step in 0..<6 {
+            let (window, spot) = Panels.under(desk, CGPoint(x: inset + at.x + CGFloat(step), y: sheet.height - inset - at.y))
+            guard let content = window.contentView else { continue }
+            if let event = NSEvent.mouseEvent(with: .mouseMoved, location: spot, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0) {
+                watchers(of: content, at: spot).forEach { $0.mouseMoved(with: event) }
+            }
+            spin(0.03, hiding: desk)
         }
     }
 
